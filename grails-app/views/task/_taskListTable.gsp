@@ -1,24 +1,33 @@
 <%@ page import="au.org.ala.volunteer.User; au.org.ala.volunteer.Task" %>
-<table class="table table-sm table-striped task-table">
-    <thead>
-    <tr>
+<table class="table table-sm table-hover align-middle border-top task-table">
+    <thead class="table-light">
+    <tr class="fs-7 text-uppercase text-muted border-bottom">
         <g:sortableColumn property="id" width="30%" style="padding: 0.9em;"
-                          title="${message(code: 'task.id.label', default: 'External Id')}"
+                          title="${message(code: 'task.externalIdentifier.label', default: 'External Id')}"
                           params="${[q: params.q]}"/>
 
         <g:each in="${extraFields}"
                 var="field"><th style="padding: 0.9em;">${field.key?.capitalize().replaceAll(~/([a-z])([A-Z])/, '$1 $2')}</th></g:each>
 
-        <th style="padding: 0.9em;">${message(code: 'task.fullyTranscribedBy.label', default: 'Fully Transcribed By')}</th>
+%{--        <th style="padding: 0.9em;">${message(code: 'task.fullyTranscribedBy.label', default: 'Fully Transcribed By')}</th>--}%
 
-        <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">
-            <g:sortableColumn property="numberOfMatchingTranscriptions" style="padding: 0.9em;"
-                              title="${message(code: 'task.numberOfMatchingTranscriptions.label', default: 'Matching')}"
-                              params="${[q: params.q]}"/>
-        </g:if>
+%{--        <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">--}%
+%{--            <g:sortableColumn property="numberOfMatchingTranscriptions" style="padding: 0.9em;"--}%
+%{--                              title="${message(code: 'task.numberOfMatchingTranscriptions.label', default: 'Matching')}"--}%
+%{--                              params="${[q: params.q]}"/>--}%
+%{--        </g:if>--}%
+
+    <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">
+                <g:sortableColumn property="numberOfMatchingTranscriptions" style="padding: 0.9em;"
+                                  title="${message(code: 'task.transcriber.matching.label', default: 'Transcriber/Matching')}"
+                                  params="${[q: params.q]}"/>
+    </g:if>
+    <g:else>
+        <th style="padding: 0.9em;">${message(code: 'task.fullyTranscribedBy.label', default: 'Transcriber')}</th>
+    </g:else>
 
         <g:sortableColumn property="fullyValidatedBy" style="padding: 0.9em;"
-                          title="${message(code: 'task.fullyValidatedBy.label', default: 'Fully Validated By')}"
+                          title="${message(code: 'task.fullyValidatedBy.label', default: 'Validated By')}"
                           params="${[q: params.q]}"/>
 
         <g:sortableColumn property="isValid"
@@ -31,9 +40,9 @@
     </thead>
     <tbody>
     <g:each in="${taskInstanceList}" status="i" var="taskInstance">
-        <tr class="${(i % 2) == 0 ? 'odd' : 'even'}">
+        <tr>
 
-            <td style="padding: 0.9em;">
+            <td class="text-truncate" style="max-width: 400px; padding: 0.9em;">
                 <g:link controller="task" action="showDetails" id="${taskInstance.id}" title="${g.message(code: 'task.details.button.label')}"><i
                         class="fa fa-list-alt"></i></g:link>
                 ${taskInstance.externalIdentifier}
@@ -54,19 +63,19 @@
             </g:each>
 
             <td style="padding: 0.9em;">
-                <cl:transcriberNames task="${taskInstance}"/>
+                <cl:transcriberNames task="${taskInstance}" requiredTranscriptions="${projectInstance.requiredNumberOfTranscriptions}"/>
             </td>
 
-            <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">
-                <td style="padding: 0.9em;">
-                    <g:if test="${taskInstance.isFullyTranscribed}">
-                        ${taskInstance.numberOfMatchingTranscriptions}
-                    </g:if>
-                    <g:else>
-                        0
-                    </g:else>
-                </td>
-            </g:if>
+%{--            <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">--}%
+%{--                <td style="padding: 0.9em;">--}%
+%{--                    <g:if test="${taskInstance.isFullyTranscribed}">--}%
+%{--                        ${taskInstance.numberOfMatchingTranscriptions}--}%
+%{--                    </g:if>--}%
+%{--                    <g:else>--}%
+%{--                        0--}%
+%{--                    </g:else>--}%
+%{--                </td>--}%
+%{--            </g:if>--}%
 
             <td style="padding: 0.9em;">
                 <g:if test="${taskInstance.fullyValidatedBy}">
@@ -89,29 +98,29 @@
                 </g:else>
             </td>
 
-            <td style="text-align: center; padding: 0.9em;">
+            <td class="text-end">
     %{-- Validated/Review --}%
     <g:if test="${taskInstance.fullyValidatedBy}">
         <g:if test="${taskInstance.isValid}">
-                <a class="btn btn-sm btn-outline-secondary" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
                     <i class="fa fa-eye" title="Review"></i>
                 </a>
         </g:if>
         <g:else>
-                <a class="btn btn-sm btn-outline-secondary" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
                     <i class="fa fa-check" title="Complete Validation"></i>
                 </a>
         </g:else>
     </g:if>
     %{-- Transcribed --}%
     <g:elseif test="${taskInstance.isFullyTranscribed}">
-                <a class="btn btn-sm btn-outline-secondary" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
                     <i class="fa fa-check" title="Validate"></i>
                 </a>
     </g:elseif>
     %{-- Not Transcribed --}%
     <g:else>
-                <a class="btn btn-sm btn-outline-secondary" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}">
+                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}">
                     <i class="fa fa-pencil" title="Transcribe"></i>
                 </a>
     </g:else>

@@ -4,6 +4,8 @@ import com.google.common.base.Strings
 import com.google.common.hash.HashCode
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
+import groovy.json.JsonException
+import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.multipart.MultipartFile
@@ -12,7 +14,7 @@ import static javax.servlet.http.HttpServletResponse.*
 
 class TemplateController {
 
-    static allowedMethods = [save: "POST", update: "POST", cloneTemplate: "POST", addField: "POST"]
+    static allowedMethods = [save: "POST", update: "POST", cloneTemplate: "POST", addField: "POST", reorderFields: "POST"]
 
     def userService
     def templateFieldService
@@ -342,6 +344,60 @@ class TemplateController {
         }
 
         redirect(action:'manageFields', id: field?.template?.id)
+    }
+
+    @Transactional
+    def reorderFields() {
+        response.contentType = 'application/json'
+        if (!userService.isInstitutionAdmin()) {
+            render([message: 'You do not have permission to reorder template fields.'] as JSON, status: SC_FORBIDDEN)
+            return
+        }
+
+        def template = Template.get(params.long('id'))
+        if (!template) {
+            render([message: 'Template not found.'] as JSON, status: SC_NOT_FOUND)
+            return
+        }
+        if (!templateService.getTemplatePermissions(template).canEdit) {
+            render([message: 'You do not have permission to reorder template fields.'] as JSON, status: SC_FORBIDDEN)
+            return
+        }
+
+        def body
+        try {
+            body = new JsonSlurper().parse(request.reader)
+        } catch (JsonException ignored) {
+            render([message: 'Provide a valid JSON list of field IDs.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+        def fieldIds = body instanceof Map ? body.fieldIds : null
+        if (!(fieldIds instanceof List) || !fieldIds.every {
+            it != null && it.toString().isLong() && it.toString().toLong() > 0
+        }) {
+            render([message: 'Provide a valid list of field IDs.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+        List<Long> orderedIds = fieldIds.collect { it.toString().toLong() }
+        if (orderedIds.toSet().size() != orderedIds.size()) {
+            render([message: 'Field IDs must not be repeated.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+
+        def fields = TemplateField.findAllByTemplate(template)
+        def fieldsById = fields.collectEntries { [(it.id): it] }
+        if (orderedIds.toSet() != fieldsById.keySet()) {
+            render([message: 'The template fields have changed. Refresh the page before reordering.'] as JSON, status: SC_CONFLICT)
+            return
+        }
+
+        orderedIds.eachWithIndex { Long fieldId, int index ->
+            def field = fieldsById[fieldId]
+            field.displayOrder = index + 1
+            field.save(failOnError: true)
+        }
+        TemplateField.withSession { it.flush() }
+        render([fields: orderedIds.collect { [id: it.toString(), displayOrder: fieldsById[it].displayOrder] }] as JSON)
     }
 
     @Transactional

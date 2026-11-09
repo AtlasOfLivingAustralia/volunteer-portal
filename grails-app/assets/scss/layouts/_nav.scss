@@ -386,6 +386,12 @@ ul.profile-links {
 	}
 }
 
+@media (min-width: $screen-xl) and (max-width: $screen-xl-max) {
+	.menu-icon {
+		display: none;
+	}
+}
+
 @media (max-width: $screen-lg) {
 	.expedition-tab {
 		width: 100%;

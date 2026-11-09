@@ -127,6 +127,10 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
             isSiteAdmin() >> true
         }
         controller.userService = userServiceStub
+        def newsItemServiceStub = Stub(NewsItemService) {
+            getImageUrl(_) >> null
+        }
+        controller.newsItemService = newsItemServiceStub
         def newsItem = new NewsItem(title: "Existing News Item", content: "This is existing content.", isActive: true)
         newsItem.dateCreated = new Date()
         newsItem.createdBy = new User([id: 123L])
@@ -138,6 +142,31 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
         then:
         response.redirectedUrl == '/newsItem/manage'
         flash.message.contains("updated")
+    }
+
+    void "update should not save if no caption is present with a thumbnail"() {
+        given:
+        def userServiceStub = Stub(UserService) {
+            isSiteAdmin() >> true
+        }
+        controller.userService = userServiceStub
+        def newsItemServiceStub = Stub(NewsItemService) {
+            getImageUrl(_) >> "http://example.com/image.jpg"
+        }
+        controller.newsItemService = newsItemServiceStub
+        def newsItem = new NewsItem(title: "Existing News Item", content: "This is existing content.", isActive: true)
+        newsItem.dateCreated = new Date()
+        newsItem.createdBy = new User([id: 123L])
+        params.dateExpiresPicker = "15/10/2023"
+        params.imageCaption = ""
+
+        when:
+        controller.update(newsItem)
+
+        then:
+        view == '/newsItem/edit'
+        model.newsItem.errors.getFieldError('imageCaption') != null
+        model.newsItem.errors.getFieldError('imageCaption').defaultMessage == 'Image caption is required when an image is uploaded.'
     }
 
     void "update should reject dateExpiresPicker when format is not dd/MM/yyyy"() {

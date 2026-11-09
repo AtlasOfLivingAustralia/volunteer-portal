@@ -67,13 +67,13 @@
                 <!-- Logged In Starts -->
                 <cl:isNotLoggedIn>
                     <li class="nav-item">
-                        <cl:loginLink class="nav-link"><i class="fa fa-user"></i> Log in</cl:loginLink>
+                        <cl:loginLink class="nav-link"><i class="fa fa-user menu-icon"></i> Log in</cl:loginLink>
                     </li>
                 </cl:isNotLoggedIn>
                 <cl:isLoggedIn>
                     <li class="nav-item dropdown ${pageProperty(name: 'page.selectedNavItem') == 'userDashboard' ? 'active' : ''}">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" id="profileDropdownMenuLink">
-                            <span class="fa fa-user"></span>
+                            <span class="fa fa-user menu-icon"></span>
                            <!-- My Profile -->
                             <g:message code="action.myProfile" />
                         </a>
@@ -82,7 +82,7 @@
                     </li>
                     <cl:ifAdmin>
                         <li class="nav-item flex-nowrap ${pageProperty(name: 'page.selectedNavItem') == 'bvpadmin' ? 'active' : ''}">
-                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="fa fa-cog fa-lg"></i> Admin</a>
+                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="fa fa-cog fa-lg menu-icon"></i> Admin</a>
                         </li>
                     </cl:ifAdmin>
                 </cl:isLoggedIn>

@@ -2147,3 +2147,15 @@ parallel. Ships this release.
 - 2026-11-05 - Phase 8 group 5 datepicker popup styling completed.
   - Added scoped calendar styling and Font Awesome chevrons in `admin-stats.css`; no widget markup or vendor files changed.
   - Confirmed the active Statistics page uses the datepicker only; no `uib-timepicker` usage was found.
+- 2026-11-09 - Added a `reorderFields` endpoint to `TemplateController`. It checks permissions and input and returns a
+  409 if the template changed under the user. It has new Spock coverage in `TemplateControllerSpec`.
+  - Rebuilt the template field manager (`template/manageFields`) with drag-and-drop ordering. Migrated the field edit
+    and add-field views to BS5.
+  - Migrated the Wildlife Spotter transcribe view and its JS to the Bootstrap 5 Carousel and Tooltip APIs. Added tooltip
+    disposal and a shared comment-toggle helper.
+  - Updated task list and admin list tables. Transcribers now show in a dropdown badge.
+  - Replaced the project admin stats table with stat cards. Moved their SCSS out of the nested block.
+  - Added xl-breakpoint utilities, `fw-mono` and `lh-xl`, and fixed some z-index and position values in the audio and
+    wildlife CSS.
+  - Added success/error labels and changed "Image ID" to "Image Name".
+  - To do: run the Spock tests and clean out commented-out code.

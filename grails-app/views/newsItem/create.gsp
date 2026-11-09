@@ -21,7 +21,7 @@
 
 <g:hasErrors bean="${newsItem}">
     <g:render template="/common/notificationAlert"
-              model="[attachedBean: newsItem, style: 'danger',
+              model="[attachedBean: newsItem, style: 'danger', initiallyVisible: true,
                       alertTitle: message(code: 'default.not.updated.message', default: 'News Item could not be updated', args: [entityName, newsItem?.title]),
                       alertDescription: message(code: 'default.alert.description.error',
                               default: 'There were errors with saving your News Item. Please review the errors below and try again.', args: [entityName])]"/>
@@ -38,12 +38,14 @@
             <div class="card-body">
                 <div class="required mb-3">
                     <label class="form-label fw-semibold" for="title">Title</label>
-                    <g:textField class="form-control" maxlength="60" name="title" id="title" value="${params?.title}" required="required"/>
+                    <g:textField class="form-control ${hasErrors(bean: newsItem, field: 'title', 'is-invalid')}" maxlength="60" name="title" id="title" value="${params?.title}" required="required"/>
+                    <cl:fieldError bean="${newsItem}" field="title"/>
                 </div>
 
                 <div class="required mb-3">
                     <label class="form-label fw-semibold" for="content">Content</label>
-                    <g:textArea name="content" id="content" class="mce form-control" rows="10" value="${params?.content}" aria-required="true"/>
+                    <g:textArea name="content" id="content" class="mce form-control ${hasErrors(bean: newsItem, field: 'content', 'is-invalid')}" rows="10" value="${params?.content}" aria-required="true"/>
+                    <cl:fieldError bean="${newsItem}" field="content"/>
                     <span class="form-text text-muted">
                         Provide the content for the news item. The <strong>first
                         2 paragraphs</strong> will be displayed as larger, lead text.
@@ -62,13 +64,13 @@
                     <label class="form-label fw-semibold" for="dateExpiresPicker">Date Expires</label>
                     <div class="input-group">
                         <input type="text" class="form-control datepicker ${hasErrors(bean: newsItem, field: 'dateExpires', 'is-invalid')}" name="dateExpiresPicker" id="dateExpiresPicker" required="required" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Use format dd/MM/yyyy" aria-describedby="dateExpiresPickerHelp" value="${params?.dateExpiresPicker ?: ''}"/>
+                        <cl:fieldError bean="${newsItem}" field="dateExpires"/>
                         <button type="button" class="btn btn-outline-secondary datepicker-trigger">
                             <i class="fa fa-calendar" aria-hidden="true"></i>
                             <span class="visually-hidden">Choose date expires</span>
                         </button>
                     </div>
                     <div id="dateExpiresPickerHelp" class="form-text">Format: dd/MM/yyyy</div>
-                    <cl:fieldError bean="${newsItem}" field="dateExpires"/>
                 </div>
 
                 <div class="mb-3">

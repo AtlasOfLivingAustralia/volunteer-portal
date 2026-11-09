@@ -27,7 +27,7 @@ class NewsItemController {
         // list of all news items
         params.max = Math.min(params.max ? params.int('max') : 15, 100)
         def newsItemList = newsItemService.list(params)
-        def featuredNewsItem = featuredNewsItems?.first()
+        def featuredNewsItem = featuredNewsItems ? featuredNewsItems.first() : null
         render view: 'index', model:[featuredNewsItem: featuredNewsItem, newsItemList: newsItemList,
                                      newsItemCount: newsItemList.size()]
     }

@@ -189,31 +189,6 @@
 				padding-top: 1.5rem;
 			}
 		}
-
-		.project-stat-cards {
-			margin-top: 1rem;
-		}
-
-		.project-stat-card {
-			border: 0;
-			border-top: 0.25rem solid var(--brand-primary, #{$brand-color});
-			box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
-		}
-
-		.project-stat-value {
-			font-size: $font-size-2xl;
-			font-weight: 600;
-			line-height: 1.1;
-			color: var(--brand-primary, #{$brand-color});
-		}
-
-		.project-stat-label {
-			margin-top: 0.25rem;
-			font-size: $font-size-xs;
-			letter-spacing: 0.08em;
-			text-transform: uppercase;
-			color: var(--brand-primary, #{$brand-color});
-		}
 	}
 
 	&.expedition.old {
@@ -542,6 +517,7 @@ h2.eyebrow--body {
 	color: $black;
 	font-weight: $headings-font-weight;
 }
+
 .media-list {
 	.media {
 		border-bottom: 1px solid $divider-grey;
@@ -605,9 +581,11 @@ h2.eyebrow--body {
 		color: #ccc;
 	}
 }
+
 .not-a-badge-row {
   margin-bottom: 10px;
 }
+
 .not-a-badge {
   padding: 0;
   min-width: 10px;
@@ -624,12 +602,14 @@ h2.eyebrow--body {
 	margin-right: 5px;
   }
 }
+
 .icon-flipped {
 	transform: scaleX(-1);
 	-moz-transform: scaleX(-1);
 	-webkit-transform: scaleX(-1);
 	-ms-transform: scaleX(-1);
 }
+
 .leaderboard {
 	padding: 30px;
 	background-color: #fff;
@@ -686,6 +666,7 @@ h2.eyebrow--body {
 		max-width: 40px;
 	}
 }
+
 .volunteer-stats {
 	@extend .leaderboard;
 	background-color: $black;
@@ -750,6 +731,39 @@ h2.eyebrow--body {
 	position: relative;
 }
 
+/* Project Stat Cards */
+
+.project-stat-cards {
+	margin-top: 1rem;
+
+	.card {
+		margin-top: 1rem !important;
+	}
+}
+
+.project-stat-card {
+	border: 0;
+	border-top: 0.25rem solid var(--brand-primary, #{$brand-color});
+	box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
+}
+
+.project-stat-value {
+	font-size: $font-size-2xl;
+	font-weight: 600;
+	line-height: 1.1;
+	color: var(--brand-primary, #{$brand-color});
+}
+
+.project-stat-label {
+	margin-top: 0.25rem;
+	font-size: $font-size-xs;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--brand-primary, #{$brand-color});
+}
+
+/* Questionnaire Pills */
+
 /* 1. Base style for all inactive nav-pills inside your specific container */
 #qa-questions-pager .nav-pills .nav-link {
 	color: #555555;            /* Dark grey text/icon colour */
@@ -778,6 +792,7 @@ h2.eyebrow--body {
 .branding-row {
 	margin-bottom: 30px;
 }
+
 .transcription-branding {
 	img {
 		max-height: 40px;
@@ -791,6 +806,7 @@ h2.eyebrow--body {
 		margin: 0;
 	}
 }
+
 .transcription-sharing {
 	margin: 15px 0;
 	.fa {

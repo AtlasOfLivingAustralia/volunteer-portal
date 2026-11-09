@@ -21,32 +21,39 @@
 
     <div class="card">
         <div class="card-body">
-            <div class="row">
-                <g:uploadForm action="importFieldsFromCSV" controller="template">
-                    <g:hiddenField name="id" value="${templateInstance.id}"/>
-                    <div class="col-md-6">
-                        <button class="btn btn-sm btn-primary" id="btnAddField">
-                            <i class="fa fa-plus"></i>&nbsp;Add field
-                        </button>
-                        <button class="btn btn-sm btn-secondary" id="btnCleanUpOrdering">Clean up ordering</button>
-                        <button class="btn btn-sm btn-outline-secondary" id="btnPreviewTemplate">Preview Template</button>
-                        <button class="btn btn-sm btn-outline-secondary" id="btnExportAsCSV">Export as CSV</button>
+            <g:uploadForm action="importFieldsFromCSV" controller="template">
+            <div class="row align-items-center">
+                <g:hiddenField name="id" value="${templateInstance.id}"/>
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="input-group">
+                        <input type="file" class="form-control" id="uploadFile" name="uploadFile" accept=".csv,text/csv,text/plain"/>
+                        <button class="btn btn-sm btn-secondary" id="btnImportFromCSV">Import from CSV</button>
                     </div>
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <input type="file" class="form-control" id="uploadFile" name="uploadFile" accept=".csv,text/csv,text/plain"/>
-                            <button class="btn btn-sm btn-secondary" id="btnImportFromCSV">Import from CSV</button>
-                        </div>
-                    </div>
-                </g:uploadForm>
+                </div>
+                <div class="col-md-6 d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-primary" id="btnAddField">
+                        <i class="fa fa-plus me-1"></i>Add field
+                    </button>
+                    <button class="btn btn-sm btn-secondary" id="btnCleanUpOrdering"><i class="fa fa-indent me-1"></i> Clean up ordering</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnPreviewTemplate"><i class="fa fa-tv me-1"></i> Preview Template</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnExportAsCSV"><i class="fa fa-download me-1"></i> Export as CSV</button>
+                </div>
+
             </div>
+            </g:uploadForm>
 
+            <g:render template="/common/notificationAlert"
+                      model="[style: 'danger', initiallyVisible: false,
+                              alertTitle: message(code: 'default.success.label', default: 'Success'),
+                              alertDescription: 'Status message']"/>
 
+            <div class="small text-muted mb-2" id="fieldOrderingStatus" role="status" aria-live="polite"></div>
+            <p class="text-muted small mt-3" id="fieldOrderingHelp">Drag a field's handle to reorder. Changes are saved automatically. You can also use the arrows or Move Field button.</p>
             <div class="row">
-                <div class="col-md-12">
-                    <table class="table table-striped table-hover template-fields">
-                        <thead>
-                        <tr>
+                <div class="col-md-12 table-responsive">
+                    <table class="table table-hover align-middle border-top template-fields" aria-describedby="fieldOrderingHelp">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th>Order</th>
                             <th>DwC Field</th>
                             <th>Form type</th>
@@ -55,32 +62,40 @@
                             <th>Validation</th>
                             <th>Category</th>
                             <th>Help text</th>
-                            <th></th>
+                            <th scope="col"></th>
                         </tr>
                         </thead>
                         <tbody>
 
                         <g:each in="${fields}" var="field">
                             <tr fieldId="${field.id}" fieldOrder="${field.displayOrder}">
-                                <td>${field.displayOrder}</td>
-                                <td><a href="${createLink(controller: 'templateField', action: 'edit', id: field.id)}"><strong>${field.fieldType} (${field.fieldTypeClassifier})</strong>
-                                </a></td>
+                                <td class="text-end text-muted fw-mono text-nowrap">
+                                    <span class="field-drag-handle me-2" draggable="true" title="Drag to reorder field" aria-label="Drag to reorder field"><i class="fa fa-bars" aria-hidden="true"></i></span>
+                                    <span class="field-order">${field.displayOrder}</span>
+                                </td>
+                                <td>
+                                    <a href="${createLink(controller: 'templateField', action: 'edit', id: field.id)}">
+                                        <strong>${field.fieldType} (${field.fieldTypeClassifier})</strong>
+                                    </a>
+                                </td>
                                 <td>${field.type}</td>
-                                <td>${field.label}</td>
-                                <td>${field.layoutClass}</td>
-                                <td>${field.validationRule}</td>
+                                <td class="text-muted">${field.label}</td>
+                                <td class="text-muted">${field.layoutClass}</td>
+                                <td class="text-muted">${field.validationRule}</td>
                                 <td>${field.category}</td>
                                 <td class="text-center">
                                     <g:if test="${field.helpText}">
                                         <cl:helpText>${field.helpText}</cl:helpText>
                                     </g:if>
                                 </td>
-                                <td class="text-center flex-nowrap">
+                                <td class="text-end flex-nowrap">
+                                    <div class="btn-group btn-group-sm">
 %{--                                    <button class="btn btn-sm btn-outline-secondary btnEditField imageButton" title="Edit Field"><i class="fa fa-pencil"></i></button>--}%
-                                    <button class="btn btn-sm btn-outline-secondary btnMoveFieldDown" title="Move Field Down"><i class="fa fa-arrow-down"></i></button>
-                                    <button class="btn btn-sm btn-outline-secondary btnMoveFieldUp" title="Move Field Up"><i class="fa fa-arrow-up"></i></button>
-                                    <button class="btn btn-sm btn-outline-secondary btnMoveFieldAnywhere" title="Move Field Anywhere"><i class="fa fa-arrows"></i></button>
-                                    <button class="btn btn-sm btnDeleteField btn-danger" title="Delete Field"><i class="fa fa-times"></i></button>
+                                        <button class="btn btn-sm btn-light border btnMoveFieldDown" title="Move Field Down"><i class="fa fa-arrow-down"></i></button>
+                                        <button class="btn btn-sm btn-light border btnMoveFieldUp" title="Move Field Up"><i class="fa fa-arrow-up"></i></button>
+                                        <button class="btn btn-sm btn-light border btnMoveFieldAnywhere" title="Move Field Anywhere"><i class="fa fa-arrows"></i></button>
+                                        <button class="btn btn-sm btnDeleteField btn-danger" title="Delete Field"><i class="fa fa-times"></i></button>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>
@@ -125,6 +140,181 @@
 <asset:script type="text/javascript">
 
     $(document).ready(function() {
+
+        const fieldTable = document.querySelector('.template-fields');
+        const fieldManager = fieldTable.closest('.container');
+        const fieldRows = fieldTable.tBodies[0];
+        const orderingStatus = document.getElementById('fieldOrderingStatus');
+        let draggedRow = null;
+        let dropRow = null;
+        let dropAfter = false;
+        let savingOrder = false;
+
+        fieldRows.querySelectorAll('.field-drag-handle').forEach(function(handle) {
+            handle.style.cursor = 'grab';
+        });
+
+        function clearDropFeedback() {
+            if (dropRow) {
+                dropRow.classList.remove('border-top', 'border-bottom', 'border-primary');
+            }
+            dropRow = null;
+        }
+
+        function finishDrag() {
+            clearDropFeedback();
+            if (draggedRow) {
+                draggedRow.classList.remove('opacity-50');
+            }
+            draggedRow = null;
+        }
+
+        function setSavingOrder(saving) {
+            savingOrder = saving;
+            fieldTable.setAttribute('aria-busy', saving);
+            fieldRows.querySelectorAll('.field-drag-handle').forEach(function(handle) {
+                handle.draggable = !saving;
+            });
+            const controls = Array.from(fieldManager.querySelectorAll('button, input'));
+            controls.push(document.getElementById('btnApplyMove'));
+            controls.forEach(function(control) {
+                if (saving) {
+                    control.dataset.orderingDisabled = control.disabled;
+                    control.disabled = true;
+                } else {
+                    control.disabled = control.dataset.orderingDisabled === 'true';
+                    delete control.dataset.orderingDisabled;
+                }
+            });
+        }
+
+        fieldManager.addEventListener('click', function(event) {
+            if (savingOrder && event.target.closest('a, button')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+        fieldManager.querySelector('form').addEventListener('submit', function(event) {
+            if (savingOrder) {
+                event.preventDefault();
+            }
+        });
+
+        fieldRows.addEventListener('dragstart', function(event) {
+            const handle = event.target.closest('.field-drag-handle');
+            if (savingOrder || !handle) {
+                event.preventDefault();
+                return;
+            }
+            draggedRow = handle.closest('tr');
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', draggedRow.getAttribute('fieldId'));
+            event.dataTransfer.setDragImage(draggedRow, 0, 0);
+            draggedRow.classList.add('opacity-50');
+        });
+
+        fieldRows.addEventListener('dragover', function(event) {
+            if (!draggedRow || savingOrder) {
+                return;
+            }
+            const row = event.target.closest('tr');
+            clearDropFeedback();
+            if (!row || row === draggedRow || row.parentNode !== fieldRows) {
+                return;
+            }
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            const bounds = row.getBoundingClientRect();
+            dropAfter = event.clientY > bounds.top + bounds.height / 2;
+            dropRow = row;
+            row.classList.add(dropAfter ? 'border-bottom' : 'border-top', 'border-primary');
+        });
+
+        fieldRows.addEventListener('dragleave', function(event) {
+            if (!fieldRows.contains(event.relatedTarget)) {
+                clearDropFeedback();
+            }
+        });
+        fieldRows.addEventListener('dragend', finishDrag);
+
+        fieldRows.addEventListener('drop', function(event) {
+            if (!draggedRow || !dropRow || savingOrder) {
+                finishDrag();
+                return;
+            }
+            event.preventDefault();
+            const originalRows = Array.from(fieldRows.rows);
+            fieldRows.insertBefore(draggedRow, dropAfter ? dropRow.nextSibling : dropRow);
+            finishDrag();
+            const reorderedRows = Array.from(fieldRows.rows);
+            if (reorderedRows.every(function(row, index) { return row === originalRows[index]; })) {
+                return;
+            }
+
+            setSavingOrder(true);
+            //orderingStatus.textContent = 'Saving field order...';
+            $.ajax({
+                type: 'POST',
+                url: "${createLink(controller: 'template', action: 'reorderFields', id: templateInstance.id)}",
+                contentType: 'application/json',
+                dataType: 'json',
+                data: JSON.stringify({fieldIds: reorderedRows.map(function(row) { return row.getAttribute('fieldId'); })})
+            }).done(function(data) {
+                data.fields.forEach(function(field, index) {
+                    const row = reorderedRows[index];
+                    row.setAttribute('fieldOrder', field.displayOrder);
+                    row.querySelector('.field-order').textContent = field.displayOrder;
+                });
+                //orderingStatus.textContent = 'Field order saved.';
+                appendAlert('Field order saved.', 'success');
+            }).fail(function(xhr) {
+                originalRows.forEach(function(row) { fieldRows.appendChild(row); });
+                //orderingStatus.textContent = 'Field order could not be saved.';
+                appendAlert('Field order could not be saved.', 'danger');
+                bvp.alert(xhr.responseJSON && xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : 'Unable to save field order. Refresh the page to check the saved order before trying again.');
+            }).always(function() {
+                setSavingOrder(false);
+            });
+        });
+
+        const domainAlertContainer = $('#domain-alert-container');
+        const domainAlertContent = domainAlertContainer.html();
+
+        const appendAlert = (message, type) => {
+            const applyAlertContent = (alert) => {
+                const alertTitle = alert.find('#alert-title');
+                const alertDescription = alert.find('#alert-description');
+
+                if (type === 'success') {
+                    alertTitle.text('Success');
+                } else if (type === 'danger') {
+                    alertTitle.text('Error');
+                }
+
+                alertDescription.text(message);
+            };
+
+            let domainAlert = domainAlertContainer.find('#domain-alert');
+
+            if (domainAlert.length) {
+                // Existing alert: replace style and show it.
+                domainAlert.removeClass('alert-danger alert-success');
+                domainAlert.addClass('alert-' + type);
+                applyAlertContent(domainAlert);
+                domainAlert.removeClass('hide').addClass('show');
+                return;
+            }
+
+            // Missing alert: recreate from template content, then show and style it.
+            domainAlertContainer.html(domainAlertContent);
+            domainAlert = domainAlertContainer.find('#domain-alert');
+            domainAlert.removeClass('alert-danger alert-success');
+            domainAlert.addClass('alert-' + type);
+            applyAlertContent(domainAlert);
+            domainAlert.removeClass('hide').addClass('show');
+        };
 
         $(".btnMoveFieldUp").click(function(e) {
             e.preventDefault();

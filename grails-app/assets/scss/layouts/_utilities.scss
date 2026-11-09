@@ -1,0 +1,17 @@
+@media (min-width: $screen-xl) {
+  .position-relative-xl {
+    position: relative !important;
+  }
+
+  .overflow-y-auto-xl {
+    overflow-y: auto !important;
+  }
+
+  .position-static-xl {
+    position: static !important;
+  }
+
+  .position-absolute-xl {
+    position: absolute !important;
+  }
+}

@@ -64,7 +64,6 @@
                     <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive"><g:message code="status.inactive" /></span></small></g:if></h2>
                 <div id="projectDescription"> <!--class="hidden" -->
                     <p>${raw(projectInstance.description)}</p><!-- end description -->
-%{--                    <a href="#" title="read more" class="readmore">Read more »</a>--}%
                 </div>
                 <div class="cta-primary">
                     <g:if test="${percentComplete < 100}">
@@ -146,32 +145,32 @@
             </div>
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 project-stat-cards">
-                <div class="col">
-                    <div class="card project-stat-card h-100 text-center">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
                         <div class="card-body">
                             <div class="project-stat-value">${transcriberCount}</div>
                             <div class="project-stat-label">Volunteers</div>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card project-stat-card h-100 text-center">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
                         <div class="card-body">
                             <div class="project-stat-value">${tasksTotal}</div>
                             <div class="project-stat-label">Tasks</div>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card project-stat-card h-100 text-center">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
                         <div class="card-body">
                             <div class="project-stat-value">${tasksDone}</div>
                             <div class="project-stat-label">Transcribed</div>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card project-stat-card h-100 text-center">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
                         <div class="card-body">
                             <div class="project-stat-value">${projectSummary?.validatedCount ?: 0}</div>
                             <div class="project-stat-label">Validated</div>
@@ -216,20 +215,6 @@
                     <div class="expedition-team">
                         <div class="row g-4">
                             <g:each in="${roles}" status="i" var="role">
-%{--                                <g:set var="roleIcon" value="${role.icons[0]}"/>--}%
-%{--                                <div class="col-3 col-sm-2 roleIcon">--}%
-%{--                                    <img src='<g:resource file="${roleIcon?.icon}"/>' width="100" height="99" class="img-fluid" title="${roleIcon?.name}" alt="${roleIcon?.name}">--}%
-%{--                                </div>--}%
-%{--                                <div class="col-9 col-sm-4 roleList">--}%
-%{--                                    <h3>${role.name}</h3>--}%
-%{--                                    <ul>--}%
-%{--                                        <g:each in="${role.members}" var="member">--}%
-%{--                                            <li><a href="${createLink(controller: 'user', action: 'show', id: member.id, params: [projectId: projectInstance.id])}">${member.name} (${member.count})</a>--}%
-%{--                                            </li>--}%
-%{--                                        </g:each>--}%
-%{--                                    </ul>--}%
-%{--                                </div>--}%
-
                                 <g:set var="largeList" value="${role.members.size() > 7}"/>
                                 <div class="col-lg-6">
                                     <div class="card h-100 shadow-sm border-0">

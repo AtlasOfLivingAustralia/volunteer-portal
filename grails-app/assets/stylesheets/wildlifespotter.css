@@ -27,7 +27,19 @@
 #ct-animals-list, #ct-unlisted {
     /*margin: 0 -9px -9px -9px;*/
     overflow-y: auto;
-    height: 500px;
+    /*height: 500px;*/
+}
+
+@media (min-width: 1200px) {
+    #camera-trap-questions {
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: absolute;
+        top: 0;
+        right: calc(var(--bs-gutter-x) * .5) ;
+        bottom: 0;
+        left: calc(var(--bs-gutter-x) * .5);
+    }
 }
 
 .ct-item-container, .ct-sub-item-container {
@@ -69,10 +81,6 @@
     pointer-events: auto;
     /*display: block;*/
     /*display: initial;*/
-}
-
-.animalCount {
-    border-radius: 4px !important;
 }
 
 #ct-landing .btn-ct-landing {
@@ -161,7 +169,7 @@
     color: #666;
     background-color: white;
     display: none;
-    z-index: 1;
+    z-index: 100;
     border-radius: 15px;
     text-align: center;
 }
@@ -175,8 +183,8 @@
     height: 39px;
     line-height: 39px;
     border-radius: 20px;
-    top: 5px;
-    left: 25px;
+    top: 15px;
+    left: 15px;
 }
 
 .ws-selected.selected {
@@ -439,20 +447,20 @@
 /*box-shadow: none !important;*/
 /*}*/
 
-.detail-animal .carousel-inner > .item > img, .detail-animal .carousel-inner > .item > a > img {
+.detail-animal .carousel-inner > .carousel-item > img, .detail-animal .carousel-inner > .carousel-item > a > img {
     margin: 0 auto;
 }
 
 .ws-full-image-carousel-close {
     position: absolute;
-    right: 25px;
-    top: 5px;
+    right: 15px;
+    top: 15px;
     font-size: 35px;
     font-weight: bolder;
     width: 39px;
     height: 39px;
     display: block;
-    z-index: 5;
+    z-index: 100;
     color: white;
     background-color: #222;
     opacity: 0.5;
@@ -469,12 +477,23 @@
     opacity: 0.9;
 }
 
+.detail-animal {
+    max-width: 780px;
+}
+
+.detail-animal-carousel {
+    padding: 1.5rem;
+    border-radius: 0.25rem;
+    margin: 1rem 1rem 0;
+    border: 1px solid #dee2e6;
+}
+
 #ct-full-image-carousel .carousel-indicators {
     top: auto;
     bottom: -12px;
 }
 
-#ct-full-image-carousel .carousel-indicators li {
+#ct-full-image-carousel .carousel-indicators button {
     background-color: #444;
     background-color: rgba(0,0,0,0.25);
 }

@@ -6,10 +6,11 @@
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
     <title>Expedition administration</title>
     <content tag="primaryColour">${projectInstance.institution?.themeColour}</content>
+    <content tag="page"
 </head>
 
 <body class="admin">
-    <cl:headerContent title="Expedition administration - ${projectInstance ? projectInstance.featuredLabel : 'Tasks'}"
+    <cl:headerContent title="Expedition administration"
                       selectedNavItem="expeditions">
         <%
             pageScope.crumbs = [
@@ -17,14 +18,13 @@
                     [link: createLink(controller: 'project', action: 'index', id: projectInstance?.id), label: projectInstance?.featuredLabel]
             ]
         %>
-        <g:if test="${projectInstance.archived || projectInstance.inactive}">
-            <h2>
-        </g:if>
-            <g:if test="${projectInstance.archived}"> <small><span class="badge badge--archived"><g:message code="status.archived" /></span></small></g:if>
-            <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive"><g:message code="status.inactive" /></span></small></g:if>
-        <g:if test="${projectInstance.archived || projectInstance.inactive}">
-            </h2>
-        </g:if>
+        <h2>
+            ${projectInstance ? projectInstance.featuredLabel : 'Tasks'}
+
+            <g:if test="${projectInstance.archived}"> <small><span class="badge badge--archived ms-2"><g:message code="status.archived" /></span></small></g:if>
+            <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive ms-2"><g:message code="status.inactive" /></span></small></g:if>
+        </h2>
+
         <div style="padding-bottom: 1em;">
             <cl:projectCreatedBy project="${projectInstance}" />
         </div>
@@ -86,22 +86,66 @@
     <div class="card">
         <div class="card-body">
             <h4>Expedition Statistics</h4>
-            <table class="table table-sm">
-                <tr>
-                    <th style="text-align: center;"><g:message code="project.stats.total-tasks" default="Total Tasks"/></th>
-                    <th style="text-align: center;"><g:message code="project.stats.transcribed-tasks" default="Transcribed"/></th>
-                    <th style="text-align: center;"><g:message code="project.stats.validated-tasks" default="Validated"/></th>
-                    <th style="text-align: center;"><g:message code="project.stats.tasks-left" default="Tasks Left"/></th>
-                    <th style="text-align: center;"><g:message code="project.stats.disk-usage" default="Total Disk Usage"/></th>
-                </tr>
-                <tr>
-                    <td style="text-align: center;">${taskInstanceTotal}</td>
-                    <td style="text-align: center;">${transcribedCount}</td>
-                    <td style="text-align: center;">${validatedCount}</td>
-                    <td style="text-align: center;">${taskInstanceTotal - transcribedCount}</td>
-                    <td style="text-align: center;"><cl:formatFileSize size="${projectInstance?.sizeInBytes}"/></td>
-                </tr>
-            </table>
+
+            <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-5 g-3 project-stat-cards">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${taskInstanceTotal}</div>
+                            <div class="project-stat-label"><g:message code="project.stats.total-tasks" default="Total Tasks"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${transcribedCount}</div>
+                            <div class="project-stat-label"><g:message code="project.stats.transcribed-tasks" default="Transcribed"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${validatedCount}</div>
+                            <div class="project-stat-label"><g:message code="project.stats.validated-tasks" default="Validated"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${taskInstanceTotal - transcribedCount}</div>
+                            <div class="project-stat-label"><g:message code="project.stats.tasks-left" default="Tasks Left"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value"><cl:formatFileSize size="${projectInstance?.sizeInBytes}"/></div>
+                            <div class="project-stat-label"><g:message code="project.stats.disk-usage" default="Total Disk Usage"/></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+%{--            <table class="table table-sm">--}%
+%{--                <tr>--}%
+%{--                    <th style="text-align: center;"><g:message code="project.stats.total-tasks" default="Total Tasks"/></th>--}%
+%{--                    <th style="text-align: center;"><g:message code="project.stats.transcribed-tasks" default="Transcribed"/></th>--}%
+%{--                    <th style="text-align: center;"><g:message code="project.stats.validated-tasks" default="Validated"/></th>--}%
+%{--                    <th style="text-align: center;"><g:message code="project.stats.tasks-left" default="Tasks Left"/></th>--}%
+%{--                    <th style="text-align: center;"><g:message code="project.stats.disk-usage" default="Total Disk Usage"/></th>--}%
+%{--                </tr>--}%
+%{--                <tr>--}%
+%{--                    <td style="text-align: center;">${taskInstanceTotal}</td>--}%
+%{--                    <td style="text-align: center;">${transcribedCount}</td>--}%
+%{--                    <td style="text-align: center;">${validatedCount}</td>--}%
+%{--                    <td style="text-align: center;">${taskInstanceTotal - transcribedCount}</td>--}%
+%{--                    <td style="text-align: center;"><cl:formatFileSize size="${projectInstance?.sizeInBytes}"/></td>--}%
+%{--                </tr>--}%
+%{--            </table>--}%
         </div>
     </div>
     <div class="card">

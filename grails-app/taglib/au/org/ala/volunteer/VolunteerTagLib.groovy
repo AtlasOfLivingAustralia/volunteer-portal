@@ -1416,12 +1416,31 @@ function notify() {
             def mb = new MarkupBuilder(out)
             def transcribeUsers = transcribers ? User.findAllByUserIdInList(transcribers.toList()) : []
             if (transcribeUsers.size() > 1) {
-                mb.p {
-                    transcribeUsers.eachWithIndex { user, idx ->
-                        mkp.yieldUnescaped(g.link(controller: 'user', action: 'show', id: user.id) {
-                            cl.userDetails(id: user.userId, displayName: true)
-                        })
-                        if (idx + 1 < transcribeUsers.size()) mkp.yieldUnescaped('<br />')
+                mb.div(class: 'dropdown') {
+                    button(class: "badge bg-light text-dark border dropdown-toggle text-decoration-none",
+                            "type": "button",
+                            "data-bs-toggle": "dropdown",
+                            "aria-expanded": "false") {
+                        String label = "${transcribeUsers.size()} Transcribers"
+                        if (taskInstance.isFullyTranscribed) label += " | ${taskInstance.numberOfMatchingTranscriptions} matches"
+                        mkp.yieldUnescaped(label)
+                    }
+
+                    ul(class: "dropdown-menu dropdown-menu-end shadow-sm p-2", style: "min-width: 220px;") {
+                        li {
+                            mb.h6(class: "dropdown-header text-uppercase fs-7 px-2 pb-1 fw-semibold") {
+                                mkp.yieldUnescaped("All Transcribers")
+                            }
+                        }
+                        transcribeUsers.eachWithIndex { user, idx ->
+                            li {
+                                div(class:  "dropdown-item py-1 small") {
+                                    mkp.yieldUnescaped(g.link(controller: 'user', action: 'show', id: user.id) {
+                                        cl.userDetails(id: user.userId, displayName: true)
+                                    })
+                                }
+                            }
+                        }
                     }
                 }
             } else if (transcribeUsers.size() > 0) {

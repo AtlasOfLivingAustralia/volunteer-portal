@@ -1,3 +1,5 @@
+// Font size utilities
+
 html {
   font-size: $font-size-root;
 }
@@ -23,6 +25,18 @@ h6 { font-size: $font-size-xs; }    // 12px
   font-size: $font-size-xs;
 }
 
+// Font weight utilities
 .fw-semibold {
   font-weight: 600 !important;
+}
+
+.fw-mono {
+  font-family: $font-family-monospace !important;
+  font-weight: 400 !important;
+}
+
+// Line heights
+
+.lh-xl {
+    line-height: $line-height-xl !important;
 }
