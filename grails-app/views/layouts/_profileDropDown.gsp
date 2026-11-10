@@ -1,4 +1,4 @@
-<ul class="dropdown-menu" aria-labelledby="profileDropdownMenuLink">
+<ul class="dropdown-menu ${layout == 'end' ? 'dropdown-menu-end' : ''}" aria-labelledby="profileDropdownMenuLink">
     <li class="d-none d-sm-block">
         <div class="navbar-login logged-in">
             <div class="row">

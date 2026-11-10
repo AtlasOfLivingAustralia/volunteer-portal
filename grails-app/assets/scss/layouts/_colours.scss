@@ -25,6 +25,10 @@
     background-color: #f3faff;
 }
 
+.bg-transparent {
+    background-color: transparent !important;
+}
+
 /*
  * Text colours
  */
@@ -41,6 +45,10 @@
 .text-bg-info {
     background-color: #17a2b8;
     color: #000000;
+}
+
+.text-primary {
+    color: $brand-primary !important;
 }
 
 .text-warning {

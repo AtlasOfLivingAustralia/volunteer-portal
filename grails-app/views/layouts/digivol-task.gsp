@@ -83,45 +83,45 @@
 <body>
 
 <section id="transcription-template">
-    <div id="page-header" class="row branding-row">
-        <div class="col-sm-5">
+%{--    <div id="page-header" class="row branding-row">--}%
+%{--        <div class="col-sm-5">--}%
 
 
-            <div class="transcription-branding">
-                <img src="<g:transcriptionLogoUrl id="${taskInstance?.project?.institution}"/>" class="img-fluid institution-logo-main float-start">
-                <h1><g:link controller="project" action="show" id="${taskInstance?.project?.id}">${taskInstance?.project?.name}</g:link> ${taskInstance?.externalIdentifier}</h1>
-                <h2>
-                    <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>
-                    <g:if test="${taskInstance?.project?.imageSharingEnabled}"><ul class="list-inline" style="display: inline-block;">
-                        <li style="vertical-align: top;">
-                            <div class="fb-share-button" data-href="${shareUrl}" data-layout="button" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${URLEncoder.encode(shareUrl, 'UTF-8')}&amp;src=sdkpreparse">Share</a></div>
-                        </li>
-                        <li style="vertical-align: top;">
-                            <a href="https://twitter.com/share" class="twitter-share-button">Tweet</a> <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>
-                        </li>
-                    </ul></g:if>
-                </h2>
-            </div>
+%{--            <div class="transcription-branding">--}%
+%{--                <img src="<g:transcriptionLogoUrl id="${taskInstance?.project?.institution}"/>" class="img-fluid institution-logo-main float-start">--}%
+%{--                <h1><g:link controller="project" action="show" id="${taskInstance?.project?.id}">${taskInstance?.project?.name}</g:link> ${taskInstance?.externalIdentifier}</h1>--}%
+%{--                <h2>--}%
+%{--                    <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>--}%
+%{--                    <g:if test="${taskInstance?.project?.imageSharingEnabled}"><ul class="list-inline" style="display: inline-block;">--}%
+%{--                        <li style="vertical-align: top;">--}%
+%{--                            <div class="fb-share-button" data-href="${shareUrl}" data-layout="button" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${URLEncoder.encode(shareUrl, 'UTF-8')}&amp;src=sdkpreparse">Share</a></div>--}%
+%{--                        </li>--}%
+%{--                        <li style="vertical-align: top;">--}%
+%{--                            <a href="https://twitter.com/share" class="twitter-share-button">Tweet</a> <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>--}%
+%{--                        </li>--}%
+%{--                    </ul></g:if>--}%
+%{--                </h2>--}%
+%{--            </div>--}%
 
-        </div>
-        <div class="col-sm-7 col-12 transcription-controls">
+%{--        </div>--}%
+%{--        <div class="col-sm-7 col-12 transcription-controls">--}%
 
-            <div class="btn-group" role="group" aria-label="Transcription controls">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextFromProject" data-skip="true" data-container="body"
-                        title="Skip to the next image">Skip</button>
-                <vpf:taskTopicButton task="${taskInstance}" class="btn btn-sm btn-outline-secondary"/>
-                <g:if test="${taskInstance?.project?.tutorialLinks || taskInstance?.project?.tutorials?.size() > 0}">
-                    <g:link class="btn btn-sm btn-outline-secondary" controller="project" action="index" id="${taskInstance?.project?.id}"
-                            target="_blank" params="${[showTutorial: true]}">View Tutorials</g:link>
-                </g:if>
-                <g:else>
-                    <g:link class="btn btn-sm btn-outline-secondary" controller="tutorials" action="groupList" params="${[institution: taskInstance?.project?.institution?.id]}" target="_blank">View Tutorials</g:link>
-                </g:else>
-            </div>
+%{--            <div class="btn-group" role="group" aria-label="Transcription controls">--}%
+%{--                <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextFromProject" data-skip="true" data-container="body"--}%
+%{--                        title="Skip to the next image">Skip</button>--}%
+%{--                <vpf:taskTopicButton task="${taskInstance}" class="btn btn-sm btn-outline-secondary"/>--}%
+%{--                <g:if test="${taskInstance?.project?.tutorialLinks || taskInstance?.project?.tutorials?.size() > 0}">--}%
+%{--                    <g:link class="btn btn-sm btn-outline-secondary" controller="project" action="index" id="${taskInstance?.project?.id}"--}%
+%{--                            target="_blank" params="${[showTutorial: true]}">View Tutorials</g:link>--}%
+%{--                </g:if>--}%
+%{--                <g:else>--}%
+%{--                    <g:link class="btn btn-sm btn-outline-secondary" controller="tutorials" action="groupList" params="${[institution: taskInstance?.project?.institution?.id]}" target="_blank">View Tutorials</g:link>--}%
+%{--                </g:else>--}%
+%{--            </div>--}%
 
-        </div>
+%{--        </div>--}%
 
-    </div>
+%{--    </div>--}%
     <g:hasErrors bean="${taskInstance}">
         <div class="row">
             <div class="col-sm-12">
