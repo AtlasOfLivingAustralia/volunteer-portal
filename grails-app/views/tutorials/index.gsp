@@ -28,8 +28,8 @@
 
             <!-- Filter Dropdown -->
             <label>
-                <select class="form-select w-auto">
-                    <option selected>Sort by Name</option>
+                <select name="sort" id="institution-sort" class="form-select w-auto">
+                    <option value="name" selected>Sort by Name</option>
                     <option value="most">Most Tutorials</option>
                 </select>
             </label>
@@ -40,14 +40,13 @@
 
 <div class="container py-5">
     <!-- Cards Grid -->
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 institution-list">
 
         <!-- Featured Card: DigiVol Administration -->
         <div class="col">
-            <div class="card h-100 rounded-3 shadow-sm org-card featured border-0">
+            <div class="card h-100 rounded-3 shadow-sm org-card digivol-admin featured border-0">
                 <div class="card-body d-flex flex-column justify-content-between p-4">
                     <div class="mb-4">
-    %{--                    <img src="digivol-logo.png" alt="DigiVol Logo" style="max-height: 45px; width: auto;" class="brightness-filter">--}%
                         <asset:image class="institution-logo-parent" src="digivol-logo-email.png" style="max-height: 45px; width: auto;" alt="DigiVol Administration Tutorials"/>
                     </div>
                     <div>
@@ -55,7 +54,7 @@
                             <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="admin" class="text-white text-decoration-none stretched-link">DigiVol Administration</a>
                         </h5>
                         <span class="badge rounded-pill bg-white text-danger px-3 py-2 fw-medium">
-                            <i class="fa fa-book me-1"></i>${tutorialAdminCount} tutorials
+                            <i class="fa fa-book me-1"></i><span class="tutorial-count">${tutorialAdminCount}</span> tutorials
                         </span>
                     </div>
                 </div>
@@ -63,23 +62,23 @@
         </div>
 
         <g:each in="${tutorialGroups}" var="institution">
-        <div class="col">
-            <div class="card h-100 rounded-3 shadow-sm org-card bg-white">
-                <div class="logo-container">
-                    <img class="institution-logo-parent" src="<cl:institutionLogoUrl id="${institution.id}"/>" alt="${institution.name}">
-                </div>
-                <div class="card-body d-flex flex-column justify-content-between p-4">
-                    <h5 class="card-title fw-semibold text-dark fs-6 mb-3">
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="${institution.id}" class="text-dark text-decoration-none stretched-link">${institution.name}</a>
-                    </h5>
-                    <div>
-                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 fw-medium">
-                            <i class="fa fa-book me-1"></i> ${institution.tutorials.size()} tutorial<g:if test="${institution.tutorials.size() > 1}">s</g:if>
-                        </span>
+            <div class="col">
+                <div class="card h-100 rounded-3 shadow-sm org-card bg-white">
+                    <div class="logo-container">
+                        <img class="institution-logo-parent" src="<cl:institutionLogoUrl id="${institution.id}"/>" alt="${institution.name}">
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <h5 class="card-title fw-semibold text-dark fs-6 mb-3">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="${institution.id}" class="text-dark text-decoration-none stretched-link">${institution.name}</a>
+                        </h5>
+                        <div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 fw-medium">
+                                <i class="fa fa-book me-1"></i> <span class="tutorial-count">${institution.tutorials.size()}</span> tutorial<g:if test="${institution.tutorials.size() > 1}">s</g:if>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         </g:each>
 
     </div>
@@ -96,6 +95,7 @@
         const institutionCards = document.querySelectorAll('.org-card');
         const tutorialsModal = document.getElementById('tutorialsModal');
         const tutorialSearchInput = document.getElementById('tutorial-search');
+        const institutionSortSelect = document.getElementById('institution-sort');
 
         searchInput.addEventListener('input', function () {
             const filter = searchInput.value.toLowerCase();
@@ -161,6 +161,41 @@
                     item.style.setProperty('display', 'none', 'important');
                 }
             });
+        });
+
+        institutionSortSelect.addEventListener('change', function () {
+            const sortBy = institutionSortSelect.value;
+            const cardsArray = Array.from(institutionCards);
+            // Remove digiVol admin card from sorting
+            const digivolAdminCard = cardsArray.find(card => card.classList.contains('digivol-admin'));
+            if (digivolAdminCard) {
+                cardsArray.splice(cardsArray.indexOf(digivolAdminCard), 1);
+            }
+
+            if (sortBy === 'name') {
+                cardsArray.sort((a, b) => {
+                    const nameA = a.querySelector('.card-title a').textContent.toLowerCase();
+                    const nameB = b.querySelector('.card-title a').textContent.toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+            } else if (sortBy === 'most') {
+                cardsArray.sort((a, b) => {
+                    const countA = parseInt(a.querySelector('.badge .tutorial-count').textContent.trim());
+                    const countB = parseInt(b.querySelector('.badge .tutorial-count').textContent.trim());
+                    return countB - countA; // Descending order
+                });
+            }
+
+            // Re-append sorted cards to the container
+            const container = document.querySelector('.institution-list');
+            // Clear the container first
+            container.innerHTML = '';
+            // Append the digivol admin card first if it exists
+            if (digivolAdminCard) {
+                container.appendChild(digivolAdminCard.parentElement);
+            }
+            cardsArray.forEach(card => container.appendChild(card.parentElement));
+
         });
 
     });

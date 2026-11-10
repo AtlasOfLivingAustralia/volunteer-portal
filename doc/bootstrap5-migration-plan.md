@@ -2160,3 +2160,5 @@ parallel. Ships this release.
   - Added success/error labels and changed "Image ID" to "Image Name".
   - To do: run the Spock tests and clean out commented-out code.
   - Updated condensed nav to a more modern layout with BS5 classes.
+- 2026-11-10 - Added tutorial sort functionality.
+  - 
