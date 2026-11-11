@@ -33,7 +33,7 @@
                         <tr>
                             <g:sortableColumn property="id" title="${message(code: 'picklist.id.label', default: 'Id')}"/>
                             <g:sortableColumn property="name" title="${message(code: 'picklist.name.label', default: 'Name')}"/>
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -42,7 +42,7 @@
                                 <td><g:link action="show"
                                             id="${picklistInstance.id}">${picklistInstance.id}</g:link></td>
                                 <td>${picklistInstance.uiLabel}</td>
-                                <td><g:link class="btn btn-sm btn-outline-secondary" controller="picklist" action="show" title="View Picklist"
+                                <td><g:link class="btn btn-sm btn-light border" controller="picklist" action="show" title="View Picklist"
                                             id="${picklistInstance.id}"><i class="fa fa-eye"></i></g:link></td>
                             </tr>
                         </g:each>

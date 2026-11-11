@@ -106,10 +106,11 @@
 
                                 <td><g:formatDate format="yyyy-MM-dd" date="${institutionInstance.dateCreated}"/></td>
 
-                                <td>
+                                <td class="text-end">
                                     <g:form url="[action: 'delete', id: institutionInstance.id]" id="delete-${institutionInstance.id}" method="DELETE">
 
-                                        <a class="btn btn-sm btn-outline-secondary"
+                                        <div class="btn-group btn-group-sm" role="group">
+                                        <a class="btn btn-sm btn-light border"
                                             title="View institution home page"
                                            href="${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}"><i
                                                 class="fa fa-home"></i></a>
@@ -123,6 +124,7 @@
                                                 </button>
                                             </g:else>
                                         </cl:ifSiteAdmin>
+                                        </div>
                                     </g:form>
                                 </td>
                             </tr>

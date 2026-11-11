@@ -25,6 +25,10 @@ h6 { font-size: $font-size-xs; }    // 12px
   font-size: $font-size-xs;
 }
 
+.fs-9 {
+  font-size: $font-size-2xs;
+}
+
 // Font weight utilities
 .fw-semibold {
   font-weight: 600 !important;

@@ -50,7 +50,7 @@
                                 <th><g:message code="label.category.labelcolour.label" default="Tag Colour"/></th>
                                 <th><g:message code="label.category.datecreated.label" default="Date Updated"/></th>
                                 <th><g:message code="label.category.createdby.label" default="Created By"/></th>
-                                <th></th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>

@@ -47,7 +47,7 @@
                             <g:sortableColumn width="15%" property="lastUpdated" mapping="lastUpdated"
                                               title="${message(code: 'landingPageAdmin.lastUpdated.label', default: 'Last Updated')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>

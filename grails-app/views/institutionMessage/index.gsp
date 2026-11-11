@@ -104,7 +104,7 @@
                                                   title="${message(code: 'institutionMessage.status.label', default: 'Status')}"
                                                   params="${params}"/>
 
-                                <th>Action</th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                             </thead>
                             <tbody>
@@ -161,15 +161,17 @@
                                         <i class="fa fa-clock-o" title="Not Approved"></i>
                                     </g:else>
                                     </td>
-                                    <td style="text-wrap: none">
-                                        <a class="btn btn-sm btn-outline-secondary" title="Resend Message"
-                                           href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}"><i class="fa fa-share"></i></a>
+                                    <td class="text-end text-nowrap">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Message Actions">
+                                            <a class="btn btn-sm btn-light border" title="Resend Message"
+                                               href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}"><i class="fa fa-share"></i></a>
 
-                                <cl:ifSiteAdmin>
-                                    <g:if test="${!iMessage.approved}">
-                                        <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
-                                    </g:if>
-                                </cl:ifSiteAdmin>
+                                    <cl:ifSiteAdmin>
+                                        <g:if test="${!iMessage.approved}">
+                                            <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
+                                        </g:if>
+                                    </cl:ifSiteAdmin>
+                                        </div>
                                     </td>
                                 </tr>
                             </g:each>

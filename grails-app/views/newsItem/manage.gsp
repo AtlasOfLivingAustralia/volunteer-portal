@@ -5,11 +5,6 @@
     <g:set var="entityName" value="${message(code: 'newsItem.label', default: 'News Item')}" />
     <title><cl:pageTitle title="${g.message(code:"newsItem.manage.label", default:"Manage News Items")}" /></title>
 
-    <style>
-    .btn {
-        border-radius: 4px !important;
-    }
-    </style>
 </head>
 
 <body class="admin">
@@ -78,7 +73,7 @@
                             <g:sortableColumn property="createdBy" params="${params}"
                                               title="${message(code: 'newsItem.createdBy.label')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
@@ -107,20 +102,22 @@
 
                                 <td style="vertical-align: middle; white-space: nowrap;">${newsItem.createdBy.displayName}</td>
 
-                                <td style="white-space: nowrap;">
-                                <!-- Toggle Status -->
-                                    <g:if test="${!newsItem.isActive}">
-                                        <a class="btn btn-sm btn-outline-secondary toggle-news-item-status" alt="Activate" title="Activate News Item"><i class="fa fa-toggle-off"></i></a>
-                                    </g:if>
-                                    <g:else>
-                                        <a class="btn btn-sm btn-outline-secondary toggle-news-item-status" alt="Deactivate" title="Deactivate News Item"><i class="fa fa-toggle-on"></i></a>
-                                    </g:else>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="News Item Actions">
+                                        <!-- Toggle Status -->
+                                        <g:if test="${!newsItem.isActive}">
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Activate" title="Activate News Item"><i class="fa fa-toggle-off"></i></a>
+                                        </g:if>
+                                        <g:else>
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Deactivate" title="Deactivate News Item"><i class="fa fa-toggle-on"></i></a>
+                                        </g:else>
 
-                                <!-- Delete -->
-                                    <button role="button" class="btn btn-sm btn-danger delete-news-item"
-                                            data-news-item-title="${newsItem.title}"
-                                            data-href="${createLink(controller: "newsItem", action: "delete", id: newsItem.id)}"
-                                            title="Delete News Item"><i class="fa fa-times"></i></button>
+                                        <!-- Delete -->
+                                        <button role="button" class="btn btn-sm btn-danger delete-news-item"
+                                                data-news-item-title="${newsItem.title}"
+                                                data-href="${createLink(controller: "newsItem", action: "delete", id: newsItem.id)}"
+                                                title="Delete News Item"><i class="fa fa-times"></i></button>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

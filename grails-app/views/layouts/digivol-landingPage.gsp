@@ -38,8 +38,9 @@
 
                 <div class="col-md-9">
                     <div class="card subpanel">
-                        <div class="card-header text-end" style="padding-bottom: 25px;">
+                        <div class="card-header text-end pb-2">
                             <h4 class="float-start">${landingPageInstance.title} - <g:pageProperty name="page.pageTitle"/></h4>
+                            <p class="text-start clear-floats"><small><g:pageProperty name="page.pageDescription"/></small></p>
 
                             <div class="btn-group">
                                 <g:pageProperty name="page.adminButtonBar"/>

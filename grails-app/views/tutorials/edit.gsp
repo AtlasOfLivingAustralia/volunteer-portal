@@ -155,7 +155,7 @@
                     <table class="table table-striped" id="project-table">
                         <g:if test="${migrate}">
                             <tr>
-                                <th></th>
+                                <th><span class="visually-hidden">Select</span></th>
                                 <th>Project</th>
                                 <th>Institution</th>
                                 <th><a class="autoSelectMatch" title="Auto-check 100% matches">Match Likeliness</a></th>

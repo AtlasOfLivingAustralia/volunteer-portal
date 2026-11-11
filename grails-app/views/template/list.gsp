@@ -120,7 +120,7 @@
                             <g:sortableColumn property="viewName"
                                               title="${message(code: 'template.viewName.label', default: 'View Name')}"
                                               params="${params}"/>
-                            <th>Actions</th>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -144,29 +144,31 @@
                                 <td style="white-space: nowrap;">${cl.displayNameForUserId(id: templateInstance.author)}</td>
                                 <td>${fieldValue(bean: templateInstance, field: "viewName")}</td>
 
-                                <td style="white-space: nowrap;">
-                                    <a class="btn btn-sm btn-outline-secondary btnCloneTemplate" alt="Clone" title="Clone Template"><i class="fa fa-clone"></i></a>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Template Actions">
+                                        <a class="btn btn-sm btn-light border btnCloneTemplate" alt="Clone" title="Clone Template"><i class="fa fa-clone"></i></a>
                             <g:if test="${templateListItem.canEdit}">
-                                    <a class="btn btn-sm btn-outline-secondary" alt="Edit" title="Edit"
-                                       href="${createLink(controller: 'template', action: 'edit', id: templateInstance.id)}">
-                                        <i class="fa fa-pencil"></i>
-                                    </a>
+                                        <a class="btn btn-sm btn-light border" alt="Edit" title="Edit"
+                                           href="${createLink(controller: 'template', action: 'edit', id: templateInstance.id)}">
+                                            <i class="fa fa-pencil"></i>
+                                        </a>
                             </g:if>
                             <g:else>
-                                    <button class="btn btn-sm btn-outline-secondary" alt="Edit" title="You cannot edit this template" disabled><i class="fa fa-pencil"></i></button>
+                                        <button class="btn btn-sm btn-light border" alt="Edit" title="You cannot edit this template" disabled><i class="fa fa-pencil"></i></button>
                             </g:else>
-                                    <a class="btn btn-sm btn-outline-secondary" alt="Preview Template" title="Preview Template"
-                                       href="${createLink(controller: 'template', action: 'preview', id: templateInstance.id)}" target="_blank">
-                                        <i class="fa fa-tv"></i>
-                                    </a>
+                                        <a class="btn btn-sm btn-light border" alt="Preview Template" title="Preview Template"
+                                           href="${createLink(controller: 'template', action: 'preview', id: templateInstance.id)}" target="_blank">
+                                            <i class="fa fa-tv"></i>
+                                        </a>
                             <cl:ifSiteAdmin>
                             <g:if test="${templateListItem.canEdit && templateInstance.projects?.size() == 0}">
-                                    <a class="btn btn-sm btn-danger btnDeleteTemplate" data-link-count="${templateInstance.projects?.size()}" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
+                                        <a class="btn btn-sm btn-danger btnDeleteTemplate" data-link-count="${templateInstance.projects?.size()}" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
                             </g:if>
                             <g:else>
-                                    <button class="btn btn-sm btn-danger" alt="Delete" title="You cannot delete this template" disabled><i class="fa fa-times"></i></button>
+                                        <button class="btn btn-sm btn-danger" alt="Delete" title="You cannot delete this template" disabled><i class="fa fa-times"></i></button>
                             </g:else>
                             </cl:ifSiteAdmin>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

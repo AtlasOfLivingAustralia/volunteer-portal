@@ -83,7 +83,7 @@
                             <g:sortableColumn style="text-align: center" property="created"
                                               title="${message(code: 'user.created.label', default: 'A volunteer since')}"
                                               params="${[q: params.q]}"/>
-                            <th/>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
 
                         </thead>
@@ -109,17 +109,18 @@
 
                                 <td class="text-center"><g:formatDate format="yyyy-MM-dd" date="${userInstance.created}"/></td>
 
-                                <td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="User Actions">
+                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}">
+                                            <i class="fa fa-pencil"
 
-                                    <a class="btn btn-sm btn-outline-secondary doLink" data-href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}">
-                                        <i class="fa fa-pencil"
+                                               title="Edit User"></i>
+                                        </a>
 
-                                           title="Edit User"></i>
-                                    </a>
-
-                                    <a class="btn btn-sm btn-outline-secondary doLink" data-href="${createLink(controller: 'user', action: 'show', id: userInstance.id)}">
-                                        <i class="fa fa-id-card-o" title="Display Notebook for User"></i>
-                                    </a>
+                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'show', id: userInstance.id)}">
+                                            <i class="fa fa-id-card-o" title="Display Notebook for User"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

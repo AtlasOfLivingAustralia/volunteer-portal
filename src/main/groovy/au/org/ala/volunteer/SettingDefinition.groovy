@@ -10,7 +10,7 @@ public class SettingDefinition<T> {
     public static def PicklistCollectionCodes = new SettingDefinition("picklist.collection.codes", new ArrayList<String>(), "List of collection codes used to partition picklist items")
     public static def InstitutionsEnabled = new SettingDefinition("institutions.enabled", true, "Whether or not the institutions tab is displayed")
     public static def IneligibleLeaderBoardUsers = new SettingDefinition<List<String>>("leaderboard.ineligibleUsers", new ArrayList<String>(), "The list of users not eligible for the leaderboard")
-    public static def LabelCategories = new SettingDefinition<List<String>>("project.label.categories", ['country', 'subject'], "The list of users not eligible for the leaderboard")
+    public static def LabelCategories = new SettingDefinition<List<String>>("project.label.categories", ['country', 'subject'], "Default label categories for projects.  These are used to group labels on the project page and in the label management interface.")
     public static def FrontPageLogos = new SettingDefinition<List<String>>('frontpage.logos', [], "The list of insitution logos.")
     public static def EnableWelcomeEmail = new SettingDefinition("welcome.email.enabled", true, "Enable welcome emails to new users.")
     public static def WelcomeEmailSyncText = new SettingDefinition<String>('welcome.email.sync', "Welcome to DigiVol!", "The welcome email content for when the user hasn't yet transcribed a task.")

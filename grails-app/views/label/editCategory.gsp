@@ -138,7 +138,7 @@
                                 <th>Tag Name</th>
                                 <th>Last Updated</th>
                                 <th>Created By</th>
-                                <th></th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -154,44 +154,45 @@
                                     ${User.get(label.createdBy)?.displayName ?: 'System'}
                                 </td>
                                 <td class="col-md-2 text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary view-tags-button"
-                                            data-label-name="${label.value}"
-                                            data-label-id="${label.id}"
-                                            title="${message(code: 'label.viewtags.label', default: 'View Tag Usage')}">
-                                        <i class="fa fa-tags" aria-hidden="true"></i>
-                                    </button>
-
-                                    <g:set var="isEditable" value="${(!isProtected || (isProtected && !label.isDefault))}"/>
-                                    <g:if test="${(isEditable)}">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary change-cat-button"
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Label Actions">
+                                        <button type="button" class="btn btn-sm btn-light border view-tags-button"
                                                 data-label-name="${label.value}"
                                                 data-label-id="${label.id}"
-                                                title="${message(code: 'label.changecat.label', default: 'Move to a different Category')}">
-                                            <i class="fa fa-share-square-o" aria-hidden="true"></i>
+                                                title="${message(code: 'label.viewtags.label', default: 'View Tag Usage')}">
+                                            <i class="fa fa-tags" aria-hidden="true"></i>
                                         </button>
 
-                                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label-button"
-                                                title="${message(code: 'default.button.edit.label', default: 'Edit')}">
-                                            <i class="fa fa-pencil" aria-hidden="true"></i>
-                                        </button>
+                                        <g:set var="isEditable" value="${(!isProtected || (isProtected && !label.isDefault))}"/>
+                                        <g:if test="${(isEditable)}">
+                                            <button type="button" class="btn btn-sm btn-light border change-cat-button"
+                                                    data-label-name="${label.value}"
+                                                    data-label-id="${label.id}"
+                                                    title="${message(code: 'label.changecat.label', default: 'Move to a different Category')}">
+                                                <i class="fa fa-share-square-o" aria-hidden="true"></i>
+                                            </button>
 
-                                        <button type="button" class="btn btn-sm btn-outline-secondary save-label-button"
-                                                title="${message(code: 'default.button.add.label', default: 'Save')}">
-                                            <i class="fa fa-save" aria-hidden="true"></i>
-                                        </button>
+                                            <button type="button" class="btn btn-sm btn-light border edit-label-button"
+                                                    title="${message(code: 'default.button.edit.label', default: 'Edit')}">
+                                                <i class="fa fa-pencil" aria-hidden="true"></i>
+                                            </button>
 
-                                        <button type="button" class="btn btn-sm btn-outline-secondary cancel-label-button"
-                                                title="${message(code: 'default.button.cancel.label', default: 'Cancel')}">
-                                            <i class="fa fa-ban" aria-hidden="true"></i>
-                                        </button>
+                                            <button type="button" class="btn btn-sm btn-light border save-label-button"
+                                                    title="${message(code: 'default.button.add.label', default: 'Save')}">
+                                                <i class="fa fa-save" aria-hidden="true"></i>
+                                            </button>
 
-                                        <button type="button" class="btn btn-sm btn-danger delete-label-button"
-                                                data-href="${createLink(controller: 'label', action: 'deleteLabel', id: label.id)}"
-                                                title="${message(code: 'default.button.delete.label', default: 'Delete')}">
-                                            <i class="fa fa-times" aria-hidden="true"></i>
-                                        </button>
-                                    </g:if>
+                                            <button type="button" class="btn btn-sm btn-light border cancel-label-button"
+                                                    title="${message(code: 'default.button.cancel.label', default: 'Cancel')}">
+                                                <i class="fa fa-ban" aria-hidden="true"></i>
+                                            </button>
 
+                                            <button type="button" class="btn btn-sm btn-danger delete-label-button"
+                                                    data-href="${createLink(controller: 'label', action: 'deleteLabel', id: label.id)}"
+                                                    title="${message(code: 'default.button.delete.label', default: 'Delete')}">
+                                                <i class="fa fa-times" aria-hidden="true"></i>
+                                            </button>
+                                        </g:if>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

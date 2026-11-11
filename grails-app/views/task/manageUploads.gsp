@@ -6,18 +6,11 @@
     <title><cl:pageTitle title="${g.message(code:"task.manage.upload.label", default:"Manage Task Uploads")}" /></title>
 
     <style>
-        .btn, .custom-search-input {
-            border-radius: 5px;
-        }
-
         .task-error-count {
             padding-left: 0.6rem;
             padding-right: 0.6rem;
         }
 
-        /*.task-descriptor-table {*/
-        /*    font-size: 1.2rem;*/
-        /*}*/
         .task-descriptor-institution {
             font-size: 0.8rem;
             font-style: italic;
@@ -95,7 +88,7 @@
                                                   title="${message(code: 'task.manage.dateUpdated.label')}"
                                                   params="${params}"/>
 
-                                <th></th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -115,13 +108,15 @@
                                 <td class="row-centered">${taskUpload.retriesRemaining}</td>
                                 <td><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
                                 <td class="text-nowrap">
-                                    <button role="button" class="btn btn-sm btn-warning action-button task-error-count"
+                                    <button role="button" class="btn btn-sm btn-warning action-button task-error-count fw-semibold"
                                             data-task-id="${taskUpload.id}"
                                             data-href="${createLink(controller: "task", action: "taskDescriptorErrors", id: taskUpload.id)}"
                                             data-external-id="${taskUpload.externalIdentifier}"
-                                            title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">${taskUpload.errorCount}</button>
+                                            title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">
+                                        ${taskUpload.errorCount}
+                                    </button>
 
-                                    <button role="button" class="btn btn-sm action-button reset-task-descriptor"
+                                    <button role="button" class="btn btn-sm btn-light border action-button reset-task-descriptor"
                                         data-href="${createLink(controller: "task", action: "resetTaskDescriptorRetries", id: taskUpload.id, params: params)}"
                                         title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}"><i class="fa fa-refresh"></i></button>
 
@@ -152,14 +147,12 @@
 
 </div>
 
-<div id="taskErrorsModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<div id="taskErrorsModal" class="modal fade" tabindex="-1" role="dialog" style="max-height: 90vh;" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Task Descriptor Errors</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close align-self-start" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center"><em>Loading…</em></div>

@@ -156,7 +156,7 @@
                             <g:sortableColumn property="sizeInBytes" params="${params}"
                                               title="${message(code: 'project.manage.size.label')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
@@ -186,30 +186,31 @@
 
                                 <td style="vertical-align: middle; white-space: nowrap;"><span data-id="${projectInstance.project.id}">${projectInstance.project.getProjectSizeFormatted()}</span></td>
 
-                                <td style="white-space: nowrap;">
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group">
                                     <!-- Toggle Status -->
                                     <g:if test="${projectInstance.project.inactive}">
                                         <g:if test="${projectInstance.project.archived}">
-                                            <button role="button" class="btn btn-outline-secondary btn-sm"
+                                            <button role="button" class="btn btn-light border btn-sm"
                                                     title="You cannot activate an archived expedition." disabled><i class="fa fa-toggle-off"></i></button>
                                         </g:if>
                                         <g:else>
-                                            <a class="btn btn-sm btn-outline-secondary toggle-project-status" alt="Activate" title="Activate Expedition"><i class="fa fa-toggle-off"></i></a>
+                                            <a class="btn btn-sm btn-light border toggle-project-status" alt="Activate" title="Activate Expedition"><i class="fa fa-toggle-off"></i></a>
                                         </g:else>
                                     </g:if>
                                     <g:else>
-                                        <a class="btn btn-sm btn-outline-secondary toggle-project-status" alt="Deactivate" title="Deactivate Expedition"><i class="fa fa-toggle-on"></i></a>
+                                        <a class="btn btn-sm btn-light border toggle-project-status" alt="Deactivate" title="Deactivate Expedition"><i class="fa fa-toggle-on"></i></a>
                                     </g:else>
 
-                                    <!-- Export -->
-                                    <a class="btn btn-sm btn-outline-secondary export-project" alt="Export" title="Export Expedition (all tasks)"><i class="fa fa-table"></i></a>
+                                        <!-- Export -->
+                                        <a class="btn btn-sm btn-light border export-project" alt="Export" title="Export Expedition (all tasks)"><i class="fa fa-table"></i></a>
 
-                                    <!-- Clone -->
-                                    <a class="btn btn-sm btn-outline-secondary clone-project" alt="Clone" title="Clone Expedition"><i class="fa fa-clone"></i></a>
+                                        <!-- Clone -->
+                                        <a class="btn btn-sm btn-light border clone-project" alt="Clone" title="Clone Expedition"><i class="fa fa-clone"></i></a>
 
                                     <!-- Download Archive -->
                                     <g:if test="${!projectInstance.project.archived}">
-                                        <button role="button" class="btn btn-outline-secondary btn-sm download-archive"
+                                        <button role="button" class="btn btn-light border btn-sm download-archive"
                                                 data-project-id="${projectInstance.project.id}"
                                                 data-href="${createLink(controller: "project", action: "downloadImageArchive", id: projectInstance.project.id, params: params)}"
                                                 title="Download Task Images">
@@ -217,7 +218,7 @@
                                         </button>
                                     </g:if>
                                     <g:else>
-                                        <button role="button" class="btn btn-outline-secondary btn-sm download-archive"
+                                        <button role="button" class="btn btn-light border btn-sm download-archive"
                                                 title="You cannot download images from an archived expedition." disabled><i class="fa fa-download"></i></button>
                                     </g:else>
 
@@ -229,10 +230,10 @@
                                                 title="Archive Expedition"><i class="fa fa-times"></i></button>
                                     </g:if>
                                     <g:else>
-                                        <button role="button" class="btn btn-outline-secondary btn-sm download-archive"
+                                        <button role="button" class="btn btn-light border btn-sm download-archive"
                                                 title="This expedition has already been archived." disabled><i class="fa fa-times"></i></button>
                                     </g:else>
-%{--                                    </g:form>--}%
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

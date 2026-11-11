@@ -2161,4 +2161,19 @@ parallel. Ships this release.
   - To do: run the Spock tests and clean out commented-out code.
   - Updated condensed nav to a more modern layout with BS5 classes.
 - 2026-11-10 - Added tutorial sort functionality.
-  - 
+  - Continued the BS5 admin table cleanup across about 15 admin views:
+    - institution admin
+    - institution messages
+    - labels
+    - news manage
+    - tutorials manage
+    - templates
+    - users
+    - settings
+    - project manage
+    - manage uploads
+  - Standardised row actions to right-aligned columns with `btn-group btn-light border` buttons. Replaced the "Action" header text with hidden headers.
+  - Converted the task errors list to a collapsible Bootstrap accordion.
+  - Settings table: monospace setting keys, long values truncated to 500px, edit button restyled. Restyled test email form.
+  - Added `$font-size-2xs` and an `.fs-9` utility.
+

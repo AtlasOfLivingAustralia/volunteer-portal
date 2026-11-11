@@ -10,6 +10,7 @@
 <body class="admin">
 
 <content tag="pageTitle">Additional Tags</content>
+<content tag="pageDescription">Add tags to filter/select the types of expeditions you want to appear in this landing page.</content>
 
 <g:form action="saveProjectLabels" method="POST" >
     <g:hiddenField name="id" value="${landingPageInstance?.id}" />
@@ -27,9 +28,9 @@
                 Select Tag
                 <g:select name="tag" from="${labels}" optionKey="id"
                           optionValue="value" data-live-search="true"/></span></th>
-            <th></th>
 
-            <th><g:actionSubmit class="save btn btn-primary" action="saveProjectLabels"
+
+            <th class="text-end"><g:actionSubmit class="save btn btn-primary" action="saveProjectLabels"
                                 value="${message(code: 'default.button.save.label', default: 'Add Tag')}"/></th>
         </tr>
         </thead>

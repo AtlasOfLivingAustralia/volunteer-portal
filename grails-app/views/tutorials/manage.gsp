@@ -138,7 +138,7 @@
                             <g:sortableColumn property="lastUpdated" params="${params}"
                                               title="${message(code: 'tutorial.lastUpdated.label')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
@@ -171,37 +171,26 @@
 
                                 <td style="vertical-align: middle; white-space: nowrap;"><g:formatDate type="date" style="medium" date="${tutorial.lastUpdated}"/></td>
 
-                                <td style="white-space: nowrap;">
-                                <!-- Toggle Status -->
-                                    <g:if test="${!tutorial.isActive}">
-                                        <a class="btn btn-sm btn-outline-secondary toggle-tutorial-status" alt="Activate" title="Activate Tutorial"><i class="fa fa-toggle-off"></i></a>
-                                    </g:if>
-                                    <g:else>
-                                        <a class="btn btn-sm btn-outline-secondary toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial"><i class="fa fa-toggle-on"></i></a>
-                                    </g:else>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Tutorial Actions">
+                                        <!-- Toggle Status -->
+                                        <g:if test="${!tutorial.isActive}">
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Activate" title="Activate Tutorial"><i class="fa fa-toggle-off"></i></a>
+                                        </g:if>
+                                        <g:else>
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial"><i class="fa fa-toggle-on"></i></a>
+                                        </g:else>
 
-                                <!-- View PDF -->
-                                    <a class="btn btn-sm btn-outline-secondary" target="_blank" alt="View Tutorial" title="View Tutorial"
-                                        href="<cl:tutorialLink tutorial="${tutorial}" linkOnly="true"/>"><i class="fa fa-external-link"></i></a>
+                                        <!-- View PDF -->
+                                        <a class="btn btn-sm btn-light border" target="_blank" alt="View Tutorial" title="View Tutorial"
+                                            href="<cl:tutorialLink tutorial="${tutorial}" linkOnly="true"/>"><i class="fa fa-external-link"></i></a>
 
-                                <!-- Edit -->
-%{--                                    <g:set var="editParams" value="[migrate: params.migrate ?: false]"/>--}%
-%{--                                    <cl:ifSiteAdmin>--}%
-%{--                                        <g:if test="${params.admin}">--}%
-%{--                                            <g:set var="editParams" value="[admin: true, migrate: params.migrate ?: false]"/>--}%
-%{--                                        </g:if>--}%
-%{--                                    </cl:ifSiteAdmin>--}%
-%{--                                    <g:link action="edit" id="${tutorial.id}" title="Edit Tutorial" alt="Edit" params="${editParams}">--}%
-%{--                                        <span class="btn btn-sm btn-outline-secondary edit-tutorial">--}%
-%{--                                            <i class="fa fa-pencil"></i>--}%
-%{--                                        </span>--}%
-%{--                                    </g:link>--}%
-
-                                <!-- Delete -->
-                                    <button role="button" class="btn btn-danger btn-sm delete-tutorial"
-                                            data-tutorial-name="${tutorial.name}"
-                                            data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id)}"
-                                            title="Delete Tutorial"><i class="fa fa-times"></i></button>
+                                        <!-- Delete -->
+                                        <button role="button" class="btn btn-danger btn-sm delete-tutorial"
+                                                data-tutorial-name="${tutorial.name}"
+                                                data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id)}"
+                                                title="Delete Tutorial"><i class="fa fa-times"></i></button>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>

@@ -66,9 +66,9 @@
 
                                 <th>Recipient</th>
 
-                                <th>${message(code: 'institutionMessage.status.label', default: 'Status')}</th>
+                                <th class="text-center">${message(code: 'institutionMessage.status.label', default: 'Status')}</th>
 
-                                <th>Action</th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                             </thead>
                             <tbody>
@@ -106,12 +106,10 @@
                                         <i class="fa fa-building" title="Recipient Type: Institution"></i> Institution
                                     </g:else>
                                     </td>
-                                    <td style="text-wrap: none; text-align: center">
+                                    <td class="text-nowrap text-center">
                                         <i class="fa fa-clock-o" title="Not Approved"></i>
                                     </td>
-                                    <td style="text-wrap: none">
-%{--                                        <a class="btn btn-sm btn-outline-secondary" title="Edit/Approve Message"--}%
-%{--                                            href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}"><i class="fa fa-pencil"></i></a>--}%
+                                    <td class="text-nowrap text-end">
                                         <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
                                     </td>
                                 </tr>

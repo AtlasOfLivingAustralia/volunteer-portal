@@ -78,7 +78,7 @@
 
                                 <td><g:formatDate format="yyyy-MM-dd" date="${institutionInstance.dateCreated}"/></td>
 
-                                <td>
+                                <td class="text-end">
                                     <g:form url="[action: 'delete', id: institutionInstance.id]" method="DELETE">
                                         <cl:ifSiteAdmin>
                                                 <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
