@@ -2176,4 +2176,5 @@ parallel. Ships this release.
   - Converted the task errors list to a collapsible Bootstrap accordion.
   - Settings table: monospace setting keys, long values truncated to 500px, edit button restyled. Restyled test email form.
   - Added `$font-size-2xs` and an `.fs-9` utility.
-
+- 2026-11-11 - Updated institution contact panel to a BS5 card that shifts with responsive breakpoints.
+  - 

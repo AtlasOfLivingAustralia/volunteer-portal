@@ -16,6 +16,24 @@
   }
 }
 
+@media (min-width: $screen-xs) {
+  .d-xs-none {
+    display: none !important;
+  }
+
+  .d-xs-block {
+    display: block !important;
+  }
+
+  .order-xs-first {
+    order: -1 !important;
+  }
+
+  .order-xs-last {
+    order: 6 !important;
+  }
+}
+
 .clear-floats {
   clear: both;
 }

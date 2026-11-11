@@ -284,6 +284,39 @@
 	}
 }
 
+.a-feature.expedition, body.admin {
+	/* Project Stat Cards */
+
+	.project-stat-cards {
+		margin-top: 1rem;
+
+		.card {
+			margin-top: 1rem !important;
+		}
+	}
+
+	.project-stat-card {
+		border: 0;
+		border-top: 0.25rem solid var(--brand-primary, #{$brand-color});
+		box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
+	}
+
+	.project-stat-value {
+		font-size: $font-size-2xl;
+		font-weight: 600;
+		line-height: 1.1;
+		color: var(--brand-primary, #{$brand-color});
+	}
+
+	.project-stat-label {
+		margin-top: 0.25rem;
+		font-size: $font-size-xs;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--brand-primary, #{$brand-color});
+	}
+}
+
 @media (min-width: $screen-sm) and (max-width: $screen-lg) {
 	.a-feature {
 		&.expedition {
@@ -729,37 +762,6 @@ h2.eyebrow--body {
 	display: table-cell;
 	text-align: left;
 	position: relative;
-}
-
-/* Project Stat Cards */
-
-.project-stat-cards {
-	margin-top: 1rem;
-
-	.card {
-		margin-top: 1rem !important;
-	}
-}
-
-.project-stat-card {
-	border: 0;
-	border-top: 0.25rem solid var(--brand-primary, #{$brand-color});
-	box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
-}
-
-.project-stat-value {
-	font-size: $font-size-2xl;
-	font-weight: 600;
-	line-height: 1.1;
-	color: var(--brand-primary, #{$brand-color});
-}
-
-.project-stat-label {
-	margin-top: 0.25rem;
-	font-size: $font-size-xs;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--brand-primary, #{$brand-color});
 }
 
 /* Questionnaire Pills */

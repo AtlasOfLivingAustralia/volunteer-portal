@@ -33,28 +33,37 @@
 <cl:headerContent title="${institutionInstance.name}" selectedNavItem="institutions" hideTitle="${true}" complexBodyMarkup="1">
     <%pageScope.crumbs = [[link: createLink(controller: 'institution', action: 'list'), label: message(code: 'default.institutions.label', default: 'Institutions')]] %>
     <div class="row">
-        <div class="col-sm-4 col-sm-push-8">
+        <div class="d-block d-lg-none order-xs-first text-center mb-3">
             <img src="<cl:institutionLogoUrl id="${institutionInstance.id}"/>" class="img-fluid institution-logo-main" alt="${institutionInstance.name}">
-            <table class="table table-striped contact">
-                <tbody>
-                <g:if test="${institutionInstance?.displayContact}">
-                <tr>
-                    <th scope="row">Email</th>
-                    <td><a href="mailto:${institutionInstance.contactEmail}">${institutionInstance.contactName}</a></td>
-                </tr>
-                <tr>
-                    <th scope="row">Phone</th>
-                    <td>${institutionInstance.contactPhone}</td>
-                </tr>
-                </g:if>
-                <tr>
-                    <th scope="row">Website</th>
-                    <td><a href="${(institutionInstance.websiteUrl?.startsWith("http")) ? "" : "http://"}${institutionInstance.websiteUrl}" target="_blank">${(institutionInstance.websiteUrl?.startsWith("http")) ? institutionInstance.websiteUrl?.substring(7) : institutionInstance.websiteUrl}</a></td>
-                </tr>
-                </tbody>
-            </table>
         </div>
-        <div class="col-sm-8 col-sm-pull-4">
+        <div class="col-lg-4 order-xs-last order-lg-first">
+            <img src="<cl:institutionLogoUrl id="${institutionInstance.id}"/>" class="d-none d-lg-block img-fluid institution-logo-main mb-3" alt="${institutionInstance.name}">
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <g:if test="${institutionInstance?.displayContact}">
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Email address</span>
+                            <span class="small d-block ps-2 pt-2"><a href="mailto:${institutionInstance.contactEmail}">${institutionInstance.contactName}</a></span>
+                        </li>
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Phone</span>
+                            <span class="small d-block ps-2 pt-2">${institutionInstance.contactPhone}</span>
+                        </li>
+                        </g:if>
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Website</span>
+                            <span class="small d-block ps-2 pt-2">
+                                <a target="_blank"
+                                   href="${(institutionInstance.websiteUrl?.startsWith("http")) ? "" : "http://"}${institutionInstance.websiteUrl}" target="_blank">${(institutionInstance.websiteUrl?.startsWith("http")) ? institutionInstance.websiteUrl?.substring(7) : institutionInstance.websiteUrl}</a>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 order-lg-last">
             <h1 class="">${institutionInstance.name}</h1>
             <g:if test="${institutionInstance.isInactive}">
                 <h2><small><span class="badge badge--inactive"><g:message code="status.inactive" /></span></small></h2>
