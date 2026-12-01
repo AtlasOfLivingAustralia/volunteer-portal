@@ -382,9 +382,9 @@ class ForumTagLib {
                                     String buttonLabel = "${message(code: 'forum.project.reply.comment.answered', default: 'Reply and mark as ')}"
                                     button(type: "submit", class: "btn btn-success px-3 fw-bold shadow-sm d-inline-flex align-items-center gap-2", name: '_action_saveNewTopicMessageAnswered') {
                                         span(buttonLabel)
-                                        span(class: "badge bg-white text-success rounded-1 px-2 py-0.5 text-uppercase tracking-wider font-monospace fs-7 fw-bold") {
-                                            mkp.yield("Answered")
-                                        }
+                                        mkp.yieldUnescaped(web.badge(class: "bg-white text-success text-uppercase tracking-wider font-monospace fs-7 fw-bold") {
+                                            'Answered'
+                                        })
                                     }
                                 }
                             }
@@ -476,7 +476,7 @@ class ForumTagLib {
                         if (!newPost && !isEdit) {
                             if (topic.topicType == ForumTopicType.Question && !topic.isAnswered) {
                                 String buttonLabel = "${message(code: 'forum.project.reply.comment.answered', default: 'Reply and mark as ')}"
-                                buttonLabel += "<div class=\"badge badge--answered\">Answered</div>"
+                                buttonLabel += web.badge(badge: 'answered', element: 'div') { 'Answered' }
                                 mb.button(type: 'submit', class: 'forum-post-button', name: '_action_saveNewTopicMessageAnswered') {
                                     mkp.yieldUnescaped(buttonLabel)
                                 }
@@ -589,13 +589,13 @@ class ForumTagLib {
                 if (topic || taskInstance || projectInstance) {
                     if (topic) {
                         if (topic?.isAnswered) {
-                            span(class: "badge badge--answered border-answered rounded px-2.5 py-1.5 text-uppercase font-monospace") {
-                                mkp.yield(topic ? "Answered" : ForumTopicType.Discussion.name())
-                            }
+                            mkp.yieldUnescaped(web.badge(badge: 'answered', class: "border-answered rounded text-uppercase font-monospace") {
+                                topic ? 'Answered' : ForumTopicType.Discussion.name()
+                            })
                         } else {
-                            span(class: "badge badge--${topicTypeStyle} border-${topicTypeStyle} rounded px-2.5 py-1.5 text-uppercase font-monospace") {
-                                mkp.yield(topic ? topic.topicType.name() : ForumTopicType.Discussion.name())
-                            }
+                            mkp.yieldUnescaped(web.badge(badge: topicTypeStyle, class: "border-${topicTypeStyle} rounded text-uppercase font-monospace") {
+                                topic ? topic.topicType.name() : ForumTopicType.Discussion.name()
+                            })
                         }
                     }
 

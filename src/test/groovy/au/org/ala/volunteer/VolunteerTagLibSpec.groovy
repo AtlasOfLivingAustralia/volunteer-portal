@@ -7,6 +7,10 @@ import spock.lang.Specification
 
 class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<VolunteerTagLib> {
 
+    def setup() {
+        mockTagLib(WebUtilTagLib)
+    }
+
     /** Minimal stand-in for a domain object: the tag only ever reads `bean.errors`. */
     static class Thing {
         String name
@@ -87,5 +91,19 @@ class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<Volunt
         then:
         html == '<div class="invalid-feedback">Must not contain &lt;script&gt;</div>'
     }
-}
 
+    void "validation status renders the shared badge and escapes the validator name"() {
+        given:
+        tagLib.userService = Stub(UserService) {
+            detailsForUserId('validator') >> [displayName: '<Validator>']
+        }
+        def task = new Task(fullyValidatedBy: 'validator', isValid: true,
+            dateFullyValidated: Date.parse('yyyy-MM-dd HH:mm:ss', '2026-11-23 12:00:00'))
+
+        when:
+        def html = applyTemplate('<cl:validationStatus task="${task}"/>', [task: task])
+
+        then:
+        html == '<span class="badge badge--validated rounded">Validated by &lt;Validator&gt; on 2026-11-23 12:00:00</span>'
+    }
+}

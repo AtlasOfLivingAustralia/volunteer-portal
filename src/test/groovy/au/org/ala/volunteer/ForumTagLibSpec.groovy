@@ -6,6 +6,7 @@ import spock.lang.Specification
 class ForumTagLibSpec extends Specification implements TagLibUnitTest<ForumTagLib> {
 
     def setup() {
+        mockTagLib(WebUtilTagLib)
         tagLib.userService = Stub(UserService) {
             detailsForUserId(_ as String) >> [displayName: 'Chris Dunstall (AM)']
             isAdmin() >> false
@@ -43,9 +44,19 @@ class ForumTagLibSpec extends Specification implements TagLibUnitTest<ForumTagLi
         then:
         1 * tagLib.markdownService.renderMarkdown("line one  \nline two") >> '<p>line one<br/>line two</p>'
     }
+
+    void "forum header embeds the shared badge without escaping or duplicating it"() {
+        given:
+        def topic = new Expando(id: 1, title: 'Question', topicType: ForumTopicType.Question,
+            isAnswered: true, locked: false, instanceOf: { Class type -> false })
+
+        when:
+        def html = applyTemplate('<vpf:forumTopicHeader topic="${topic}"/>', [topic: topic])
+
+        then:
+        html.contains('<span class="badge badge--answered rounded border-answered text-uppercase font-monospace">Answered</span>')
+        html.count('badge--answered') == 1
+    }
 }
-
-
-
 
 

@@ -302,6 +302,60 @@ class VolunteerTagLib {
         out << " />"
     }
 
+    /**
+     * Gets the metadata for the projects featured image.
+     * @param project the project to search
+     * @return a map of metadata for the image file or null if none exists. Returns null if project is not provided.
+     */
+    def featuredImageMetaData = { attrs, body ->
+        def project = attrs.project as Project
+        def imageMetadata = projectService.getFeaturedImageMetadata(project)
+
+        def mb = new MarkupBuilder(out)
+        mb.div(class: "list-group list-group-flush") {
+            imageMetadata.each { key, value ->
+                div(class: "list-group-item d-flex justify-content-between align-items-start py-2 fs-7") {
+                    span(class: "fw-medium text-dark") {
+                        mkp.yield(key)
+                    }
+                    span(class: "text-muted font-monospace") {
+                        if (key.equalsIgnoreCase("lastModified")) {
+                            def date = new Date(value as Long)
+                            def formattedDate = date.format("yyyy-MM-dd HH:mm:ss") as String
+                            mkp.yield(formattedDate)
+                        } else if (key.equalsIgnoreCase("size")) {
+                            mkp.yieldUnescaped(PrettySize.toPrettySize(BigInteger.valueOf(value as Long)) as String)
+                        } else {
+                            mkp.yield(value)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    def featuredImageFilename = { attrs, body ->
+        def project = attrs.project as Project
+        def imageMetadata = projectService.getFeaturedImageMetadata(project)
+        out << imageMetadata?.filename
+    }
+
+    /**
+     * Renders the body content if the project has a featured image.
+     * @attr project The Project.
+     */
+    def ifProjectHasFeaturedImage = { attrs, body ->
+        if (projectService.hasFeaturedImage(attrs.project as Project)) {
+            out << body()
+        }
+    }
+
+    def ifProjectHasNoFeaturedImage = { attrs, body ->
+        if (!projectService.hasFeaturedImage(attrs.project as Project)) {
+            out << body()
+        }
+    }
+
     private boolean isInstitutionAdmin(Institution institution) {
         //return isAdmin() || userService.isInstitutionAdmin(institution)
         return userService.isInstitutionAdmin(institution)
@@ -403,26 +457,24 @@ class VolunteerTagLib {
                     }
                 }
             }
-            def mb = new MarkupBuilder(out)
-
             transcribers.each { transcriber ->
-                mb.span(class: "badge badge--transcribed") {
-                    mkp.yield("Transcribed by ${transcriber.user?.displayName} on ${transcriber.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")}")
+                out << web.badge(badge: 'transcribed') {
+                    HtmlUtils.htmlEscape("Transcribed by ${transcriber.user?.displayName} on ${transcriber.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")}")
                 }
             }
 
             if (validator) {
                 def status = "Not yet validated"
-                def badgeClass = "badge badge--neutral"
+                def badgeType = 'neutral'
                 if (!taskInstance.isValid) {
                     status = "Partially validated by ${validator.displayName} on ${taskInstance?.dateFullyValidated?.format("yyyy-MM-dd HH:mm:ss")}"
-                    badgeClass = "badge badge--in-progress"
+                    badgeType = 'in-progress'
                 } else if (taskInstance.isValid) {
                     status = "Validated by ${validator.displayName} on ${taskInstance?.dateFullyValidated?.format("yyyy-MM-dd HH:mm:ss")}"
-                    badgeClass = "badge badge--validated"
+                    badgeType = 'validated'
                 }
-                mb.span(class: badgeClass) {
-                    mkp.yield(status)
+                out << web.badge(badge: badgeType) {
+                    HtmlUtils.htmlEscape(status)
                 }
             }
 
@@ -718,23 +770,22 @@ class VolunteerTagLib {
         if (attrs.taskId) task = Task.get(attrs.taskId as long) as Task
         else if (attrs.task) task = attrs.task as Task
 
-        def fixedHeight = attrs.fixedHeight
+        def fixedHeight = attrs.fixedHeight ? Boolean.valueOf(attrs.fixedHeight as String) : true
         def height = attrs.height as Integer
         def withHidden = attrs.withHidden
         def openFullImage = attrs.openFullImage
         def noStyles = attrs.noStyles ? Boolean.valueOf(attrs.noStyles as String) : false
         def customCss = attrs.customCss
 
-        if (fixedHeight == null) fixedHeight = true
+        log.debug("taskThumbnail: fixedHeight=${fixedHeight}, height=${height}, withHidden=${withHidden}, openFullImage=${openFullImage}, noStyles=${noStyles}, customCss=${customCss}")
+
         if (withHidden == null) withHidden = false
         if (openFullImage == null) openFullImage = false
         if (height == null) {
             height = 100
-        } else {
-            fixedHeight = true
+            fixedHeight = true // override fixedHeight to true if height is not provided
         }
         if (customCss) {
-            fixedHeight = false
             noStyles = false
         }
 
@@ -796,7 +847,7 @@ class VolunteerTagLib {
             if (url && task.project.projectType.name != ProjectType.PROJECT_TYPE_AUDIO) {
                 String image = "<img src=\"${url}\" data-full-src=\"$fullUrl\" "
                 if (fixedHeight && !noStyles) {
-                    image += "style=\"height:${height}px\" "
+                    image += "style=\"max-height:${height}px\" "
                 }
                 if (!noStyles) {
                     image += "class=\"img-thumbnail ${openFullImage ? 'open-full-image' : ''} ${customCss}\" "
@@ -804,9 +855,6 @@ class VolunteerTagLib {
                 image += "data-task-id=${task.id} data-task-name=\"${task.externalIdentifier}\"/>"
                 out << image
 
-//                out << "<img src=\"${url}\" data-full-src=\"$fullUrl\"${fixedHeight && !noStyles ? " style=\"height:${height}px\"" : ''} " +
-//                        "${!noStyles ? "class=\"img-thumbnail ${openFullImage ? 'open-full-image' : ''} ${customCss}\"" : ''} " +
-//                        "data-task-id=${task.id} data-task-name=\"${task.externalIdentifier}\"/>"
                 if (withHidden) out << "<img class=\"hidden\" src=\"$fullUrl\"/>"
             } else {
                 out << "<img src=\"${url}\" data-full-src=\"$fullUrl\" />"
@@ -1043,6 +1091,17 @@ class VolunteerTagLib {
         }
     }
 
+    def ifAchievementHasNoBadge = { attrs, body ->
+        def achievementDescription = attrs.achievementDescription as AchievementDescription
+        if (!achievementDescription) {
+            def id = (attrs.achievementDescription ?: attrs.id) as Long
+            achievementDescription = AchievementDescription.get(id)
+        }
+        if (!achievementService.hasBadgeImage(achievementDescription)) {
+            out << body()
+        }
+    }
+
     /**
      * @attr email* @atte name
      */
@@ -1166,9 +1225,9 @@ class VolunteerTagLib {
             out << "        <span class=\"fw-medium text-dark\">${cl.userDisplayString(id: view.userId)}</span>"
             // If transcriptions exist, search the transcription list for the transcription that matches the viewed task and display a transcription badge.
             if (viewedTasksMatched.find { it.userId == view.userId && it.id == view.id }) {
-                out << "        <span class=\"badge badge--transcribed ms-auto me-2\">Transcribed</span>"
+                out << web.badge(badge: 'transcribed', class: 'ms-auto me-2') { 'Transcribed' }
             } else if (view.userId == task?.fullyValidatedBy && task?.isValid) {
-                out << "        <span class=\"badge badge--validated ms-auto me-2\">Validated</span>"
+                out << web.badge(badge: 'validated', class: 'ms-auto me-2') { 'Validated' }
             }
             out << "        <span class=\"text-muted font-monospace\">${view.lastUpdated?.format("yyyy-MM-dd HH:mm:ss")}</span>"
             out << "    </div>"
@@ -1343,7 +1402,7 @@ class VolunteerTagLib {
     def googleMapsScript = { attrs, body ->
         if ( attrs.containsKey('if') && !attrs.remove('if') ) return
         def url = "https://maps.googleapis.com/maps/api/js"
-        def opts = [:]
+        def opts = [loading: 'async', v: 'weekly']
         def callback = attrs.remove('callback')
         if (callback) {
             opts['callback'] = callback
@@ -1417,14 +1476,14 @@ function notify() {
             def transcribeUsers = transcribers ? User.findAllByUserIdInList(transcribers.toList()) : []
             if (transcribeUsers.size() > 1) {
                 mb.div(class: 'dropdown') {
-                    button(class: "badge bg-light text-dark border dropdown-toggle text-decoration-none",
+                    mkp.yieldUnescaped(web.badge(element: 'button', class: "bg-light text-dark border dropdown-toggle text-decoration-none",
                             "type": "button",
                             "data-bs-toggle": "dropdown",
                             "aria-expanded": "false") {
                         String label = "${transcribeUsers.size()} Transcribers"
                         if (taskInstance.isFullyTranscribed) label += " | ${taskInstance.numberOfMatchingTranscriptions} matches"
-                        mkp.yieldUnescaped(label)
-                    }
+                        label
+                    })
 
                     ul(class: "dropdown-menu dropdown-menu-end shadow-sm p-2", style: "min-width: 220px;") {
                         li {
@@ -1780,6 +1839,45 @@ function notify() {
         } else {
             out << "<a href=\"${createLink(controller: 'newsItem', action: 'index')}\" class=\"${cssClass}\">${body()}</a>"
         }
+    }
+
+    def searchBox = { attrs, body ->
+        def mb = new MarkupBuilder(out)
+        def id = attrs.id ?: "searchBox"
+        def searchWhat = attrs.searchWhat ?: ""
+        def placeholder = attrs.placeholder ?: "Search " + searchWhat
+        def formGroupClasses = attrs.formGroupClasses ?: "input-group float-start"
+        def value = attrs.value ?: ""
+        mb.div(class: formGroupClasses) {
+            span(class: "input-group-text bg-white border-end-0 text-muted") {
+                mkp.yieldUnescaped("<i class=\"fa fa-search\"></i>")
+            }
+            label(class: "visually-hidden", for: id) {
+                mkp.yieldUnescaped("Search " + searchWhat)
+            }
+            input(type: "text", class: "form-control border-start-0", id: id, name: id, placeholder: placeholder, value: value)
+        }
+
+    }
+
+    /**
+     * Renders a sortable table column header without the surrounding <th> tags.  This is useful for when you want to use the g.sortableColumn tag but don't want the <th> tags to be rendered.
+     * @attr property REQUIRED The property to sort by
+     * @attr title REQUIRED The title of the column
+     * @attr params The params to pass to the g.sortableColumn tag
+     */
+    def sortTableByColumn = { attrs ->
+        def sortColumn = g.sortableColumn(property: attrs.property, title: attrs.title, params: attrs.params)
+        // Move the th css classes to a span tag so that the column can be styled without the th tag
+        sortColumn = sortColumn.replaceAll(/<th([^>]*)>/, '<span$1>')
+        sortColumn = sortColumn.replaceAll(/<\/th>/, '</span>')
+        // Add the class 'ms-2' to the span tag's existing classes so that the sort icon is aligned with the column title
+        sortColumn = sortColumn.replaceAll(/class="([^"]*)"/) { fullMatch, existingClasses ->
+            def newClasses = existingClasses + " ms-2"
+            return "class=\"${newClasses}\""
+        }
+
+        out << sortColumn
     }
 
 }

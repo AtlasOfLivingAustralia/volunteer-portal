@@ -18,6 +18,11 @@
 //	border-radius: 0.5em;
 //}
 
+/* Badge Padding */
+.badge {
+	padding: 0.3rem 0.5rem 0.25rem !important;
+}
+
 /* Status — semantic */
 
 .badge--neutral {
@@ -54,7 +59,7 @@
 
 /* Forum topic types — semantic, same vocabulary as task status */
 
-.badge--question {
+.badge--question, .badge-paused {
 	background-color: $orange-light;
 	color: $orange;
 }
@@ -69,7 +74,7 @@
 	color: $purple;
 }
 
-.badge--discussion {
+.badge--discussion, .badge--info-subtle, .badge--primary {
 	background-color: $blue-light;
 	color: $brand-primary;
 }
@@ -130,6 +135,16 @@
 	background-color: #4b5359;
 }
 
+.badge--danger {
+	background-color: #d9534f;
+	color: #fff;
+}
+
+.badge--light {
+	background-color: #d0d0d0;
+	color: #3a3a3a;
+}
+
 /* Achievement status - semantic */
 
 .badge--achieved {
@@ -151,3 +166,4 @@
 .char-counter {
 	padding-top: 0.5rem;
 }
+
