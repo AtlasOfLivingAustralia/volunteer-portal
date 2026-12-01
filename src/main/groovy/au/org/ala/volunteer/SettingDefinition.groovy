@@ -19,6 +19,9 @@ public class SettingDefinition<T> {
     public static def ReportCleanupAge = new SettingDefinition("report.cleanup.ageToDelete", 5, "The age of reports in weeks to delete in the cleanup job")
     public static def TaskLockTimeout = new SettingDefinition("task.lock.timeout", 90, "The timeout value for a task before it expires and becomes available for someone else (in minutes).")
     public static def TaskBackgroundSaveTimer = new SettingDefinition("task.background.save", 15, "The time between background save calls on a task in minutes.")
+    public static def systemActivityTranscriberTokens = new SettingDefinition<List<String>>("system.activity.transcriber.tokens", ['/transcribe/', '/task/', '/validate/', '/picklist/'], "The list of tokens to look for in the last request URL to determine if a user is a transcriber.")
+    public static def systemActivityAdminTokens = new SettingDefinition<List<String>>("system.activity.admin.tokens", ['/admin/', '/stats/', '/ws/'], "The list of tokens to look for in the last request URL to determine if a user is an admin/API.")
+    public static def systemGeoLocationSource = new SettingDefinition<String>("system.geolocation.source", "https://www.geolocation.com/?ip={ip}", "The source to use for geolocation lookups.")
 
 
 //    public static def NotificationEmailServerName = new SettingDefinition("notifications.emailServer.name", "localhost", "The name or address of the SMTP server to user to send out notifications")

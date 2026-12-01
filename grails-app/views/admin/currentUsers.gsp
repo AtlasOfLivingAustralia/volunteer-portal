@@ -53,8 +53,8 @@
         </div>
     </div>
 </div>
-<asset:javascript src="digivol-module" asset-defer="" />
-<asset:javascript src="angular/angular-moment" asset-defer=""/>
+<asset:javascript src="digivol-module.js" asset-defer="" />
+<asset:javascript src="angular/angular-moment.js" asset-defer=""/>
 <asset:script type='text/javascript'>
 
     angular.module('currentUsers', ['digivol', 'angularMoment'])

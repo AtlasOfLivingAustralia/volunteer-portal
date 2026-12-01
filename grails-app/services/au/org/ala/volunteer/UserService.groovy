@@ -487,7 +487,10 @@ class UserService {
             clause.add(" and (" + institutionClause + " OR " + projectClause + ")")
         }
 
-        if (!Strings.isNullOrEmpty(parameters.q as String)) {
+        if (parameters.projectId) {
+            clause.add(" and p.id = :projectId ")
+            pValues.projectId = parameters.projectId
+        } else if (!Strings.isNullOrEmpty(parameters.q as String)) {
             clause.add(" and p.name ilike '%${parameters.q}%' ")
         }
 
