@@ -73,13 +73,13 @@
                             <ul class="nav nav-pills nav-stacked" style="margin-left: 10px">
                                 <g:each in="${image.shadowFiles}" var="shadow">
                                     <li>
-                                        <div class="badge badge--neutral">
+                                        <web:badge badge="neutral" element="div">
                                             <i class="fa fa-chevron-right"></i> <%= shadow.stagedFile.name.replace(shadow.fieldName, "<em>${shadow.fieldName}</em>")%>
                                             <button class="btnDeleteShadowFile btn btn-sm btn-danger"
                                                title="Delete shadow file ${shadow.stagedFile.name}"
                                                filename="${shadow.stagedFile.name}"><i
                                                     class="fa fa-remove"></i></button>
-                                        </div>
+                                        </web:badge>
                                     </li>
                                 </g:each>
                             </ul>

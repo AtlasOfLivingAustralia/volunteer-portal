@@ -9,9 +9,6 @@
     <style>
         #count_message {
           background-color: smoke;
-          /* Leaving this here for now (places counter inside field) */
-          /*margin-top: -26px;*/
-          /*margin-right: 3px;*/
         }
 
         #shortDescription {
@@ -24,163 +21,114 @@
 <body>
 
 <content tag="pageTitle">General Settings</content>
-
-<content tag="adminButtonBar">
-</content>
-
-<g:hasErrors>
-    <div class="alert alert-danger">
-        <ul>
-            <g:eachError><li><g:message error="${it}"/></li></g:eachError>
-        </ul>
-    </div>
-</g:hasErrors>
+<content tag="adminButtonBar"></content>
 
 <g:form name="updateGeneralSettings" method="post" action="updateGeneralSettings">
     <g:hiddenField name="id" id="projectId" value="${projectInstance?.id}"/>
     <g:hiddenField name="version" value="${projectInstance?.version}"/>
     <g:hiddenField name="formType" value="${Project.EDIT_SECTION_GENERAL}" />
 
-    <div class="form-group required">
-        <label class="form-label col-md-3" for="institutionId">Expedition institution</label>
-        <div class="col-md-6">
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="institutionId">Expedition institution</label>
         <g:select class="form-select" name="institutionId" id="institution" from="${institutionList}"
           optionKey="id" required="required"
           value="${projectInstance?.institution?.id}" noSelection="['':'- Select an Institution -']" />
-        </div>
-    </div>
-    <div id="institution-link-icon" class="col-md-3 form-label text-start">
-        <i class="fa fa-home"></i> <a id="institution-link" href="${createLink(controller: 'institution',
-            action: 'index', id: projectInstance?.institution?.id)}" target="_blank">Institution Page</a>
-    </div>
 
-    <div class="form-group required">
-        <label class="form-label col-md-3" for="name">Expedition name</label>
-
-        <div class="col-md-6">
-            <g:textField class="form-control" required="required" name="name" value="${projectInstance.name}"/>
+        <div id="institution-link-icon" class="text-muted text-start mt-2">
+            <i class="fa fa-home"></i> <a id="institution-link" href="${createLink(controller: 'institution',
+                action: 'index', id: projectInstance?.institution?.id)}" target="_blank">Institution Page</a>
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="form-label col-md-3" for="shortDescription">Short description</label>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="name">Expedition name</label>
+        <g:textField class="form-control" required="required" name="name" value="${projectInstance.name}"/>
+    </div>
 
-        <div class="col-md-6">
-            %{-- <g:textField class="form-control" maxlength="500" name="shortDescription" value="${projectInstance.shortDescription}"/> --}%
-            <g:textArea class="form-control" name="shortDescription" maxlength="500" rows="5" value="${projectInstance.shortDescription}" />
-            <div class="char-counter">
-                <span class="float-end badge badge--neutral" id="count_message"></span>
-            </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="shortDescription">Short description</label>
+        <g:textArea class="form-control" name="shortDescription" maxlength="500" rows="5" value="${projectInstance.shortDescription}" />
+        <div class="char-counter">
+            <web:badge badge="neutral" class="float-end" id="count_message"></web:badge>
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="form-label col-md-3" for="description">Long description</label>
-
-        <div class="col-md-9">
-            <g:textArea name="description" class="mce form-control" rows="10" value="${projectInstance?.description}" />
-        </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="description">Long description</label>
+        <g:textArea name="description" class="mce form-control" rows="10" value="${projectInstance?.description}" />
     </div>
 
-    <div class="form-group required">
-        <label class="form-label col-md-3" for="template">Template</label>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="template">Template</label>
+        <select name="template" id="template" required="required" class="form-select">
+            <cl:templateSelectOptions currentTemplateId="${projectInstance.template?.id}" templateList="${templates}" />
+        </select>
 
-        <div class="col-md-6">
-            <select name="template" id="template" required="required" class="form-select">
-                <cl:templateSelectOptions currentTemplateId="${projectInstance.template?.id}" templateList="${templates}" />
-            </select>
-        </div>
-
-        <div class="col-md-3">
-            <a class="btn btn-sm btn-outline-secondary" title="Edit Template" style="margin: 5px;" target="_blank"
+        <div class="btn-group btn-group-sm mt-2 ms-2" role="group" aria-label="Template actions">
+            <a class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="Edit selected template" target="_blank"
                href="${createLink(controller: 'template', action: 'edit', id: projectInstance?.template?.id)}">
                 <i class="fa fa-pencil"></i>
             </a>
-            <a class="btn btn-sm btn-outline-secondary" title="View All Templates" target="_blank"
+            <a class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="View all templates" target="_blank"
                href="${createLink(controller: 'template', action: 'list')}">
                 <i class="fa fa-list"></i>
             </a>
         </div>
     </div>
 
-    <div class="form-group required">
-        <label class="form-label col-md-3" for="projectType">Expedition type</label>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="projectType">Expedition type</label>
+        <g:select name="projectType" from="${projectTypes}" value="${projectInstance.projectType?.id}"
+                  optionValue="label" optionKey="id" required="required" class="form-select"/>
+    </div>
 
-        <div class="col-md-6">
-            <g:select name="projectType" from="${projectTypes}" value="${projectInstance.projectType?.id}"
-                      optionValue="label" optionKey="id" required="required" class="form-select"/>
+    <div class="multipleTranscriptionsSupport">
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="transcriptionsPerTask">Number of Transcriptions</label>
+            <g:textField class="form-control" name="transcriptionsPerTask" value="${projectInstance.transcriptionsPerTask}"/>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="thresholdMatchingTranscriptions">Threshold Of Matching Transcriptions (Auto Validation)</label>
+            <g:textField class="form-control" name="thresholdMatchingTranscriptions" value="${projectInstance.thresholdMatchingTranscriptions}"/>
         </div>
     </div>
 
-        <div class="multipleTranscriptionsSupport">
-            <div class="form-group">
-                <label class="form-label col-md-3" for="transcriptionsPerTask">Number of Transcriptions</label>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="label">Tags</label>
+        <input autocomplete="off" type="text" id="label" class="form-control typeahead"/>
 
-                <div class="col-md-6">
-                    <g:textField class="form-control" name="transcriptionsPerTask" value="${projectInstance.transcriptionsPerTask}"/>
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label col-md-3" for="thresholdMatchingTranscriptions">Threshold Of Matching Transcriptions (Auto Validation)</label>
-
-                <div class="col-md-6">
-                    <g:textField class="form-control" name="thresholdMatchingTranscriptions" value="${projectInstance.thresholdMatchingTranscriptions}"/>
-                </div>
-            </div>
-        </div>
-
-    <div class="form-group">
-        <label class="form-label col-md-3" for="label">Tags</label>
-
-        <div class="col-md-6">
-            <input autocomplete="off" type="text" id="label" class="form-control typeahead"/>
-
-        </div>
-
-        <div id="labels" class="col-md-offset-3 col-md-9">
+        <div id="labels" class="mt-2">
             <g:each in="${sortedLabels}" var="l">
                 <g:set var="labelColourName" value="${l.category.labelColour ?: 'base'}"/>
-                <span class="badge badge--${labelColourName}" title="${l.category.name}">
+                <web:badge badge="${labelColourName}" title="${l.category.name}">
                     ${l.value} <i class="fa fa-times-circle delete-label" data-label-id="${l.id}"></i>
-                </span>
+                </web:badge>
             </g:each>
         </div>
+    </div>
 
+    <div class="form-check mb-3">
+        <g:checkBox name="imageSharingEnabled" class="form-check-input" checked="${projectInstance.imageSharingEnabled}"/>&nbsp;
+        <label for="imageSharingEnabled" class="form-label fw-semibold">Enable buttons to share images from this project to social networks</label>
+    </div>
+
+    <div class="form-check mb-3">
+        <g:checkBox name="harvestableByAla" class="form-check-input" checked="${projectInstance.harvestableByAla}"/>&nbsp;
+        <label for="harvestableByAla" class="form-label fw-semibold">Data from this expedition should be harvested by the Atlas of Living Australia</label>
     </div>
 
     <div class="form-check">
-        <div class="col-md-9 col-md-offset-3">
-            <label for="imageSharingEnabled" class="form-label">
-                <g:checkBox name="imageSharingEnabled" class="form-check-input"
-                            checked="${projectInstance.imageSharingEnabled}"/>&nbsp;Enable buttons to share images from this project to social networks
-            </label>
-        </div>
+        <g:checkBox name="extractImageExifData" class="form-check-input"
+                    checked="${projectInstance.extractImageExifData}"/>&nbsp;
+        <label for="extractImageExifData" class="form-label fw-semibold">EXIF data from staged images should be included in project exports</label>
     </div>
 
-    <div class="form-check">
-        <div class="col-md-9 col-md-offset-3">
-            <label for="harvestableByAla" class="form-label">
-                <g:checkBox name="harvestableByAla" class="form-check-input"
-                            checked="${projectInstance.harvestableByAla}"/>&nbsp;Data from this expedition should be harvested by the Atlas of Living Australia
-            </label>
-        </div>
-    </div>
-
-    <div class="form-check">
-        <div class="col-md-9 col-md-offset-3">
-            <label for="extractImageExifData" class="form-label">
-                <g:checkBox name="extractImageExifData" class="form-check-input"
-                            checked="${projectInstance.extractImageExifData}"/>&nbsp;EXIF data from staged images should be included in project exports
-            </label>
-        </div>
-    </div>
-
-    <div class="form-group">
-        <div class="col-md-9 col-md-offset-3">
-            <g:submitButton name="update" class="save btn btn-primary"
-                            value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-        </div>
-    </div>
+    <content tag="pageFooter">
+        <g:submitButton name="update" class="save btn btn-primary"
+                        onclick="document.updateGeneralSettings.submit();"
+                        value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+    </content>
 
 </g:form>
 <asset:javascript src="label-autocomplete" asset-defer=""/>
@@ -240,8 +188,8 @@
             var labelColour = item.category.labelColour === undefined ? 'base' : item.category.labelColour;
             $.ajax(updateUrl, {type: 'POST', data: { labelId: item.id }})
                 .done(function(data) {
-                    $( "<span>" )
-                        .addClass("badge")
+                    $( '<web:badge badge="base"/>' )
+                        .removeClass("badge--base")
                         .addClass("badge--" + labelColour  )
                         .attr("title", item.category.name)
                         .text(item.value)
@@ -284,6 +232,14 @@
             var text_length = $('#shortDescription').val().length;
             $('#count_message').html(text_length + ' / ' + shortDescMax);
         });
+
+        function hydrateTooltips() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        }
+        hydrateTooltips();
     });
 </asset:script>
 </body>

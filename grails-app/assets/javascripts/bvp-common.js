@@ -190,7 +190,7 @@ let bvp = {};
             url: options.url !== undefined ? options.url : false,
             message: options.message !== undefined ? options.message : null,
             id: options.id !== undefined ? options.id : 'myModal',
-            size: options.size !== undefined ? options.size : null,
+            size: options.size !== undefined ? options.size : 'large',
             className: options.className !== undefined ? options.className : null,
             title: options.title !== undefined ? options.title : 'Modal Title',
             onClosing: options.onClosing || noop,
@@ -430,6 +430,57 @@ let bvp = {};
         const newQueryString = params.toString();
         return newQueryString ? `${url}?${newQueryString}` : url;
     };
+
+    /**
+     * Performs a search by updating the query string with the search term and redirecting to the new URL.
+     * @param searchBoxId The ID of the search input box.
+     * @param searchUrl The base URL to perform the search on.
+     * @param pageParams An array of parameters to keep in the query string (default is ['q']).
+     */
+    lib.doSearch = function(searchBoxId, searchUrl, pageParams = null) {
+        if (!pageParams) {
+            pageParams = ['q'];
+        }
+        const q = encodeURIComponent($("#" + searchBoxId).val());
+        let url = searchUrl;
+        url = lib.getNewLink(url, window.location.search, pageParams, {q: q});
+        console.log(url);
+        window.location = url;
+    };
+
+    let notificationTimeout;
+
+    function hideNotification() {
+        clearTimeout(notificationTimeout);
+        $('#domain-alert').addClass('d-none');
+    }
+
+    $(document).on('click', '#domain-alert .btn-close', hideNotification);
+
+    /**
+     * Displays a notification message in the top left corner of the screen.
+     * @param message The message to display.
+     * @param type The type of the notification using Bootstrap alert classes (e.g., 'info', 'success', 'danger', 'warning').
+     * @param duration The duration in milliseconds for which the notification should be visible. 0 disables auto-hide. Default is 5000ms.
+     */
+    bvp.notification = function(message, type = 'info', duration = 5000) {
+        const alert = $('#domain-alert');
+
+        clearTimeout(notificationTimeout);
+        alert.removeClass('alert-danger alert-success alert-info alert-warning')
+            .addClass('alert-' + type);
+        alert.find('#alert-title').text(
+            type === 'danger' ? 'Error' : type === 'success' ? 'Success' : 'Notice'
+        );
+        alert.find('#alert-description').text(message);
+        alert.removeClass('d-none'); // Show the alert
+
+        // If duration is greater than 0, set a timeout to hide the notification after the specified duration
+        if (duration > 0) {
+            notificationTimeout = setTimeout(hideNotification, duration);
+        }
+    };
+
 
 })(bvp);
 

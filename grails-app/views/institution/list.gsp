@@ -13,20 +13,34 @@
     <asset:script>
 
             $(function() {
+                const PAGE_PARAMS = ['q'];
+                const BASE_URL = "${createLink(controller: 'institution', action: 'list')}";
+
                 $("#searchForm").on('submit', function (e) {
                     e.preventDefault();
-                    doSearch();
+                    bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
                 });
 
-                $("#searchbox").focus();
+                $('#searchbox').keypress(function(e) {
+                    if (e.keyCode === 13) {
+                        e.preventDefault();
+                        bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+                    }
+                });
 
-                new bootstrap.Tooltip($('[data-bs-toggle="tooltip"]'));
+                $('.delete-search-keyword').on('click', function (e) {
+                    e.preventDefault();
+                    $('#searchbox').val('');
+                    bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+                });
+
+                function hydrateTooltips() {
+                    $('[data-bs-toggle="tooltip"]').each (function() {
+                        new bootstrap.Tooltip(this);
+                    });
+                }
+                hydrateTooltips();
             });
-
-            function doSearch() {
-                const q = $("#searchbox").val();
-                window.location = "${createLink(controller: 'institution', action: 'list')}?mode=${params.mode}&q=" + encodeURIComponent(q);
-            }
 
     </asset:script>
 </head>
@@ -35,59 +49,76 @@
 
 <cl:headerContent title="${message(code: 'default.institutionlist.label', default: "Institutions")}"
                   selectedNavItem="institutions">
-    <cl:ifSiteAdmin>
-        </div>
-        <div class="col-sm-2">
-            <a class="btn btn-secondary" href="${createLink(controller: 'institutionAdmin', action: 'index')}">Manage</a>
-    </cl:ifSiteAdmin>
-
 </cl:headerContent>
 
 <section id="main-content">
     <div class="container">
         <div class="row">
             <div class="col-12 col-lg-12 col-xl-8">
+                <div class="row mb-3">
+                    <div class="input-group float-start">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                        <label class="visually-hidden" for="searchbox">Search Institutions</label>
+                        <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Institutions..." id="searchbox">
+                    </div>
+                </div>
                 <div class="row">
-                    <div class="col-sm-6">
-                        <h2 class="eyebrow">
-                            <g:if test="${params.q || params.tag}">
-                                Expeditions matching:
-                                <g:if test="${params.q}">
-                                    <span class="tag currentFilter">
-                                        <span>${params.q}</span>
-                                        <a href="?mode=${params.mode}&q="><i class="remove fa fa-remove"></i></a>
-                                    </span>
-                                </g:if>
-                                <g:if test="${params.tag}">
-                                    <span class="tag currentFilter">
-                                        <span>${params.tag}</span>
-                                        <a href="?mode=${params.mode}&tag="><i class="remove fa fa-remove"></i></a>
-                                    </span>
-                                </g:if>
+                    <p class="float-start mb-1 text-muted fw-medium">
+                        <g:if test="${params.q || params.tag}">
+                            Institutions matching:
+                            <g:if test="${params.q}">
+                                <web:badge id="searchKeywordBadge" badge="keyword" class="ms-2" aria-label="Search Keyword">
+                                    <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
+                                </web:badge>
                             </g:if>
-                            <g:else>
-                                All institutions
-                            </g:else>
-                            <div class="subheading">Showing <g:formatNumber number="${totalInstitutions}" type="number"/> institutions</div>
-                        </h2>
-                    </div>
+                        </g:if>
+                        <g:else>
+                            All Institutions
+                        </g:else>
+                        <br />
+                        <web:badge class="small bg-secondary mt-2">Showing <g:formatNumber number="${totalInstitutions}" type="number"/> Institutions</web:badge>
+                    </p>
 
-                    <div class="col-sm-6">
-                        <div class="card-filter">
-                            <div class="custom-search-input body">
-                                <form id="searchForm" role="search">
-                                    <label class="visually-hidden" for="searchbox">Search expeditions</label>
-                                    <div class="input-group">
-                                        <input type="search" id="searchbox" class="form-control" placeholder="Search e.g. Bivalve"/>
-                                        <button id="btnSearch" class="btn" type="submit">
-                                            <i class="fa fa-search" aria-hidden="true"></i>
-                                            <span class="visually-hidden">Search</span>
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+%{--                    <div class="col-sm-6">--}%
+%{--                        <h2 class="eyebrow">--}%
+%{--                            <g:if test="${params.q || params.tag}">--}%
+%{--                                Expeditions matching:--}%
+%{--                                <g:if test="${params.q}">--}%
+%{--                                    <span class="tag currentFilter">--}%
+%{--                                        <span>${params.q}</span>--}%
+%{--                                        <a href="?mode=${params.mode}&q="><i class="remove fa fa-remove"></i></a>--}%
+%{--                                    </span>--}%
+%{--                                </g:if>--}%
+%{--                                <g:if test="${params.tag}">--}%
+%{--                                    <span class="tag currentFilter">--}%
+%{--                                        <span>${params.tag}</span>--}%
+%{--                                        <a href="?mode=${params.mode}&tag="><i class="remove fa fa-remove"></i></a>--}%
+%{--                                    </span>--}%
+%{--                                </g:if>--}%
+%{--                            </g:if>--}%
+%{--                            <g:else>--}%
+%{--                                All institutions--}%
+%{--                            </g:else>--}%
+%{--                            <div class="subheading">Showing <g:formatNumber number="${totalInstitutions}" type="number"/> institutions</div>--}%
+%{--                        </h2>--}%
+%{--                    </div>--}%
+
+%{--                    <div class="col-sm-6">--}%
+%{--                        <div class="card-filter">--}%
+%{--                            <div class="custom-search-input body">--}%
+%{--                                <form id="searchForm" role="search">--}%
+%{--                                    <label class="visually-hidden" for="searchbox">Search expeditions</label>--}%
+%{--                                    <div class="input-group">--}%
+%{--                                        <input type="search" id="searchbox" class="form-control" placeholder="Search e.g. Bivalve"/>--}%
+%{--                                        <button id="btnSearch" class="btn" type="submit">--}%
+%{--                                            <i class="fa fa-search" aria-hidden="true"></i>--}%
+%{--                                            <span class="visually-hidden">Search</span>--}%
+%{--                                        </button>--}%
+%{--                                    </div>--}%
+%{--                                </form>--}%
+%{--                            </div>--}%
+%{--                        </div>--}%
+%{--                    </div>--}%
                 </div>
 
                 <div class="row">

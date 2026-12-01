@@ -45,17 +45,17 @@
         <div class="card-body">
             <cl:ifSiteAdmin>
             <div class="row">
-                <div class="col-md-3">
+                <div class="col-md-5">
                     <g:select class="form-select statusFilter" name="statusFilter" from="${[[key: 'active', value: 'Active Institutions'], [key: 'inactive', value: 'Inactive Institutions']]}"
                               optionKey="key"
                               optionValue="value"
                               value="${params?.statusFilter}"
                               noSelection="['':'- Filter by Status -']" />
                 </div>
-                <div class="col-md-3">
-                    <input type="text" id="searchbox" class="form-control" value="${params.q}" placeholder="Filter by Institution..."/>
+                <div class="col-md-5">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Institutions" placeholder="Filter by Institution..." />
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                         href="${createLink(controller: 'institutionAdmin', action: 'index')}">Reset</a>
                 </div>
@@ -166,7 +166,9 @@
 </div>
 <asset:script type="text/javascript">
     $(function($) {
-        var api = "${createLink(controller: 'ajax', action: 'availableCollectoryProviders')}";
+        const BASE_URL = "${createLink(controller: 'institutionAdmin', action: 'index')}";
+        const PAGE_PARAMS = ['statusFilter', 'q'];
+        const api = "${createLink(controller: 'ajax', action: 'availableCollectoryProviders')}";
 
         $('#quick-create-modal').on('shown.bs.modal', function (e) {
             loadQuickCreateData();
@@ -208,42 +210,16 @@
         });
 
         $('.statusFilter').change(function() {
-            doSearch();
+            // doSearch();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {statusFilter: $('.statusFilter').val()});
         });
 
         $("#searchbox").keydown(function(e) {
-            if (e.keyCode == 13) {
-                doSearch();
+            if (e.keyCode === 13) {
+                // doSearch();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
             }
         });
-
-        function doSearch() {
-            // console.log(window.location.search);
-            const params = new URLSearchParams(window.location.search);
-            let statusFilter = params.get('statusFilter');
-            let q = params.get('q');
-
-            statusFilter = $('.statusFilter').val();
-            q = encodeURIComponent($('#searchbox').val());
-            // console.log(q);
-
-            let hasParams = false;
-            let url = "${createLink(controller: 'institutionAdmin', action: 'index')}?";
-
-            if (statusFilter) {
-                url += "statusFilter=" + statusFilter;
-                if (!hasParams) hasParams = true;
-            }
-            if (q) {
-                if (hasParams) {
-                    url += "&";
-                }
-                url += "q=" + q;
-            }
-
-            // console.log(url);
-            window.location = url;
-        }
     });
 </asset:script>
 </body>

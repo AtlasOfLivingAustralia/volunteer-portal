@@ -6,6 +6,15 @@
 </head>
 
 <body class="admin">
+
+<g:hasErrors bean="${projectInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: projectInstance, style: 'danger',
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Expedition could not be updated', args: [entityName, projectInstance?.name]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Expedition. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
 <div class="container">
 
     <cl:headerContent hideTitle="${true}" title="${message(code: 'default.project.label', default: 'Edit Expedition')}" selectedNavItem="bvpadmin">
@@ -17,14 +26,14 @@
             ]
         %>
         <h1>Expedition Settings - ${projectInstance.name}</h1>
-        <h2><g:if test="${projectInstance.archived}"> <small><span class="badge badge--archived"><g:message code="status.archived" /></span></small></g:if>
-            <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive"><g:message code="status.inactive" /></span></small></g:if></h2>
+        <h2><g:if test="${projectInstance.archived}"> <small><web:badge badge="archived"><g:message code="status.archived" /></web:badge></small></g:if>
+            <g:if test="${projectInstance.inactive}"> <small><web:badge badge="inactive"><g:message code="status.inactive" /></web:badge></small></g:if></h2>
         <cl:projectCreatedBy project="${projectInstance}" />
     </cl:headerContent>
 
     <div class="card">
         <div class="card-body">
-            <div class="row">
+            <div class="row g-2">
                 <div class="col-md-3">
                     <ul class="list-group">
                         <cl:settingsMenuItem
@@ -54,7 +63,7 @@
                 <div class="col-md-9">
                     <div class="card subpanel">
                         <div class="admin-card-header card-header text-end" >
-                            <h4 class="float-start">${projectInstance.name} - <g:pageProperty name="page.pageTitle"/></h4>
+                            <h4 class="float-start mb-2"><g:pageProperty name="page.pageTitle"/></h4>
                                 <div class="dropdown">
                                     <a class="btn btn-outline-secondary dropdown-toggle" id="projectSettingsDropdownMenuButton" data-bs-toggle="dropdown" href="#">
                                         <i class="fa fa-cog"></i>&nbsp;Actions
@@ -90,14 +99,21 @@
                                     </ul>
                                 </div>
 
-%{--                                <div class="btn-group" style="margin-left: 5px;margin-right: 5px">--}%
-%{--                                    <g:pageProperty name="page.adminButtonBar"/>--}%
-%{--                                </div>--}%
-
                         </div>
                         <div class="card-body">
                             <g:layoutBody/>
                         </div>
+                        <g:ifPageProperty name="page.pageFooter">
+                            <div class="card-footer bg-light d-flex justify-content-start py-3 g-2">
+                                <g:pageProperty name="page.pageFooter"/>
+                            </div>
+                        </g:ifPageProperty>
+                        <g:ifPageProperty name="page.pageFooterDanger">
+                            <div class="card-footer bg-danger-subtle border-top border-danger-subtle d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 py-3">
+                                <g:pageProperty name="page.pageFooterDanger"/>
+                            </div>
+                        </g:ifPageProperty>
+
                         <g:form name="activationForm" controller="project" action="update" class="d-none activation-form">
                             <g:hiddenField name="id" value="${projectInstance.id}"/>
                             <g:if test="${projectInstance.inactive}">

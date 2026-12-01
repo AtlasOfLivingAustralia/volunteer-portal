@@ -53,9 +53,9 @@
                                 <img src="<cl:newsItemThumbUrl newsItemId="${newsItem.id}"/>"
                                      class="img-fluid object-fit-cover rounded-start news-image pointer" alt="${newsItem?.imageCaption}"
                                      aria-label="${newsItem?.imageCaption}">
-                                <span class="position-absolute bottom-0 start-0 m-2 badge bg-dark bg-opacity-75 d-flex align-items-center gap-1 pointer news-image">
+                                <web:badge class="position-absolute bottom-0 start-0 m-2 bg-dark bg-opacity-75 d-flex align-items-center gap-1 pointer news-image">
                                     <i class="bi bi-zoom-in"></i> View Full Image
-                                </span>
+                                </web:badge>
                             </div>
                             <div class="col-md-7">
                                 <div class="card-body">

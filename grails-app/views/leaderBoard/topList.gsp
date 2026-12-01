@@ -29,7 +29,7 @@
                 <g:each in="${results}" var="row" status="i">
                     <tr class="${i == 0 ? 'fw-bold' : ''}">
                         <td>
-                            <span class="badge ${i == 0 ? 'bg-warning text-dark' : i == 1 ? 'bg-secondary' : i == 2 ? 'bg-bronze text-dark border' : 'bg-white text-dark border'} me-2">${i + 1}</span>
+                            <web:badge class="${i == 0 ? 'bg-warning text-dark' : i == 1 ? 'bg-secondary' : i == 2 ? 'bg-bronze text-dark border' : 'bg-white text-dark border'} me-2">${i + 1}</web:badge>
                             <a href="${createLink(controller: 'user', action: 'show', id: row.userId)}">${row.name}</a>
                         </td>
                         <td class="text-end ${i == 0 ? 'text-success' : ''}">${formatNumber(number: row.score, format: '###,###')}</td>

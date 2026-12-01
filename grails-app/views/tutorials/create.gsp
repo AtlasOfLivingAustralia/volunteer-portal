@@ -23,78 +23,65 @@
         ]
     %>
 </cl:headerContent>
+
+<g:hasErrors bean="${tutorial}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: tutorial, style: 'danger',
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Tutorial could not be updated', args: [entityName, tutorial?.name]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Tutorial. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
 <div id="create-tutorial" class="container">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${tutorial}">
-                        <div class="alert alert-danger">
-                            <ul class="errors" role="alert" style="padding-left: 0px;">
-                                <g:eachError bean="${tutorial}" var="error">
-                                    <li style="list-style: none" <g:if test="${error in FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                            error="${error}"/></li>
-                                </g:eachError>
-                            </ul>
-                        </div>
-                    </g:hasErrors>
+    <g:form action="save" enctype="multipart/form-data">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+                <p class="card-subtitle text-muted small mb-0">
+                    Fill out the following details for your ${entityName}.
+                </p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="mb-3 <cl:ifNotSiteAdmin>form-group required</cl:ifNotSiteAdmin>">
+                        <label class="form-label fw-semibold" for="institutionId">Institution</label>
+                        <cl:ifSiteAdmin>
+                            <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"
+                                      optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" />
+                            <div class="form-text text-muted">
+                                Leave institution blank for an Admin, site-wide tutorial. If an Institution is selected, the tutorial will only be available to users from that Institution.
+                            </div>
+                        </cl:ifSiteAdmin>
+                        <cl:ifNotSiteAdmin>
+                            <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"
+                                      optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />
+                        </cl:ifNotSiteAdmin>
+                    </div>
+
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="name">Tutorial name</label>
+                        <g:textField class="form-control" maxlength="130" name="name" id="name" value="${params?.name}" required="required"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="description">Description</label>
+                        <g:textField class="form-control" name="description" maxlength="255" id="description" value="${params?.description}" />
+                    </div>
+
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="tutorialFile">Upload Tutorial File</label>
+                        <input type="file" class="form-control" name="tutorialFile" id="tutorialFile" required="required" accept="application/pdf,.pdf"/>
+                    </div>
                 </div>
-                <div class="col-md-12">
-                    <h4>Tutorial Details</h4>
-                    <p>Fill out the following details for your Tutorial. </p>
-                </div>
-                <div class="col-md-12" style="margin-top: 20px;">
-                    <g:form action="save" enctype="multipart/form-data">
-
-                        <div class="form-group <cl:ifNotSiteAdmin>required</cl:ifNotSiteAdmin>">
-                            <label class="form-label col-md-3" for="institutionId">Institution</label>
-                            <div class="col-md-6">
-                            <cl:ifSiteAdmin>
-                                <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"
-                                          optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" />
-                            </cl:ifSiteAdmin>
-                            <cl:ifNotSiteAdmin>
-                                <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"
-                                          optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />
-                            </cl:ifNotSiteAdmin>
-                            </div>
-                        </div>
-
-                        <div class="form-group required">
-                            <label class="form-label col-md-3" for="name">Tutorial name</label>
-
-                            <div class="col-md-6">
-                                <g:textField class="form-control" maxlength="130" name="name" id="name" value="${params?.name}" required="required"/>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label col-md-3" for="description">Description</label>
-
-                            <div class="col-md-6">
-                                <g:textField class="form-control" name="description" maxlength="255" id="description" value="${params?.description}" />
-                            </div>
-                        </div>
-
-                        <div class="form-group required">
-                            <label class="form-label col-md-3" for="tutorialFile">Upload Tutorial File</label>
-
-                            <div class="col-md-6">
-                                <input type="file" class="form-control" name="tutorialFile" id="tutorialFile" required="required" accept="application/pdf,.pdf"/>
-                            </div>
-                        </div>
-
-                        <div class="form-group submit-button-row">
-                            <div class="col-md-offset-3 col-md-9">
-                                <g:submitButton name="create" class="save btn btn-sm btn-primary tutorial-upload"
-                                                value="${message(code: 'default.button.create.label', default: 'Save')}"/>
-                            </div>
-                        </div>
-                    </g:form>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                <div class="mb-2 submit-button-row">
+                    <g:submitButton name="create" class="save btn btn-primary tutorial-upload"
+                                    value="${message(code: 'default.button.create.label', default: 'Save')}"/>
                 </div>
             </div>
         </div>
-    </div>
+    </g:form>
 </div>
 </body>
 </html>

@@ -339,7 +339,7 @@
 <script type="text/ng-template" id="dateRange.html">
 <div class="row g-3 align-items-end">
     <div class="col-auto">
-        <label class="form-label" for="fromDate">From:</label>
+        <label class="form-label fw-semibold" for="fromDate">From:</label>
         <div class="input-group">
             <input type="text" id="fromDate" class="form-control" uib-datepicker-popup="{{$ctrl.format}}" name="fromDate" ng-model="$ctrl.startDate" is-open="$ctrl.fromDatePopupOpened" />
             <button type="button" class="btn btn-outline-secondary" ng-click="$ctrl.fromDatePopupOpened = true">
@@ -350,7 +350,7 @@
     </div>
 
     <div class="col-auto">
-        <label class="form-label" for="toDate">To:</label>
+        <label class="form-label fw-semibold" for="toDate">To:</label>
         <div class="input-group">
             <input type="text" id="toDate" class="form-control" uib-datepicker-popup="{{$ctrl.format}}" name="toDate" ng-model="$ctrl.endDate" is-open="$ctrl.toDatePopupOpened" />
             <button type="button" class="btn btn-outline-secondary" ng-click="$ctrl.toDatePopupOpened = true">
@@ -361,7 +361,7 @@
     </div>
 
     <div class="col-auto">
-        <label class="form-label" for="institutionId">Institution:</label>
+        <label class="form-label fw-semibold" for="institutionId">Institution:</label>
         <select name="institutionId" id="institutionId" class="form-select" ng-model="$ctrl.institutionId">
             <option value="0">- All Institutions -</option>
             <g:each in="${institutionList}" var="institution">

@@ -75,7 +75,7 @@
                 <g:form action="sendTestEmail">
                 <div class="form-floating mb-3">
                     <g:textField class="form-control" id="to" value="${grailsApplication.config.getProperty('grails.contact.emailAddress', 'me@test.com')}" name="to"/>
-                    <label class="form-label" for="to">Email address</label>
+                    <label class="form-label fw-semibold" for="to">Email address</label>
                 </div>
                 <div class="text-start">
                     <button class="btn btn-secondary" type="submit">Send test email</button>

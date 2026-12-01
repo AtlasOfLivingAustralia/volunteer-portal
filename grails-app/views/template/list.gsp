@@ -40,61 +40,64 @@
                    aria-controls="collapseInformation">Click here for more information</a>.
             </p>
             <div class="collapse" id="collapseInformation">
-                <div class="card card-body">
+                <div class="card card-body text-muted">
+                    <h5>Global Templates:</h5>
+                    <p>Global Templates (marked with the <i class="fa fa-globe" title="Global Template"></i> icon) are read-only
+                    templates available to all expeditions.</p>
+
+                    <h5>Editing:</h5>
                     <p>
-                        <b>Global Templates:</b><br/>
-                        Global Templates (marked with the <i class="fa fa-globe" title="Global Template"></i> icon) are read-only
-                        templates available to all expeditions.<br/>
-                        <b>Editing:</b><br/>
                         Editing is restricted to only those templates that are assigned to expeditions for your institution(s)
                         or templates that are not yet assigned to an expedition. All other templates are viewable and may be
-                        cloned for your own institutions/expeditions.<br/>
+                        cloned for your own institutions/expeditions.
+                    </p>
+                    <p>
                         To view templates that are not yet assigned to an expedition, select 'View all institutions' and filter by
-                        'Unassigned templates'.<br/>
-                        <b>Clone Template:</b><br/>
+                        'Unassigned templates'.
+                    </p>
+
+                    <h5>Clone Template:</h5>
+                    <p>
                         When cloning a template, it will be created unassigned to any expeditions. To find your newly
                         cloned template, select 'View ALL Institutions' in the institution filter and 'Unassigned templates'
-                        in the status filter.<br/>
-                    <cl:ifSiteAdmin>
-                        <b>Deleting:</b><br/>
+                        in the status filter.
+                    </p>
+                <cl:ifSiteAdmin>
+                    <h5>Deleting:</h5>
+                    <p>
                         Deleting is only available when the template is not assigned to an expedition. Please be aware
                         that this action is final and not reversable.
-                    </cl:ifSiteAdmin>
                     </p>
+                </cl:ifSiteAdmin>
+
                 </div>
             </div>
         </div>
     </div>
     <div class="card">
         <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
+            <div class="row g-2">
+                <div class="col-md-6">
                     <g:select class="form-select" name="institution" id="institution" from="${Institution.listApproved(sort: 'name', order: 'asc')}"
                               optionKey="id"
                               value="${params?.institution}" noSelection="['all':'- View ALL Institutions -']" />
                 </div>
-                <cl:ifSiteAdmin>
-                    <g:set var="searchWidth" value="2" />
-                    <g:set var="viewFilterWidth" value="2" />
-                </cl:ifSiteAdmin>
-                <cl:ifNotSiteAdmin>
-                    <g:set var="searchWidth" value="3" />
-                    <g:set var="viewFilterWidth" value="3" />
-                </cl:ifNotSiteAdmin>
-                <div class="col-md-${searchWidth}">
+                <div class="col-md-6">
                     <label class="visually-hidden" for="searchbox">Search templates</label>
-                    <input type="text" id="searchbox" class="form-control" value="${params.q}" placeholder="Filter by template name ..."/>
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Templates" placeholder="Filter by template name ..." />
                 </div>
-                <div class="col-md-${viewFilterWidth}">
+            </div>
+            <div class="row g-2" style="margin-top: 8px;">
+                <div class="col-md-6">
                     <g:select class="form-select" name="viewName" id="viewName" from="${viewFilter}"
                               value="${params?.viewName}" noSelection="['':'- View ALL views -']" />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-4">
                     <g:select class="form-select" name="status" id="status" from="${statusFilter}"
                         optionKey="key" optionValue="value"
                               value="${params?.status}" noSelection="['':'- View ALL templates -']" />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-2 text-end">
                     <button type="button" class="btn btn-sm btn-secondary" id="apply-filter">Apply</button>
                     <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'template', action: 'list')}">Reset</a>
@@ -185,39 +188,14 @@
 
 <asset:script type="text/javascript">
     $(function() {
-
-        function getQueryStringParams() {
-            const params = new URLSearchParams(window.location.search);
-            let institution = params.get('institution');
-            let q = params.get('q');
-            let statusFilter = params.get('status');
-            let viewName = params.get('viewName');
-
-            let paramString = "", s = false;
-            if (institution) {
-                paramString += (s ? "&" : "") + "institution=" + institution;
-                s = true;
-            }
-            if (q) {
-                paramString += (s ? "&" : "") + "q=" + q;
-                s = true;
-            }
-            if (viewName) {
-                paramString += (s ? "&" : "") + "viewName=" + viewName;
-                s = true;
-            }
-            if (statusFilter) {
-                paramString += (s ? "&" : "") + "status=" + statusFilter;
-            }
-            return paramString;
-        }
+        const BASE_URL = "${createLink(controller: 'template', action: 'list')}";
+        const PAGE_PARAMS = ['institution', 'q', 'viewName', 'status', 'sort', 'order'];
 
         $(".btnDeleteTemplate").click(function(e) {
             e.preventDefault();
-            // console.log("deleting template");
-            var templateId = $(this).parents("[templateId]").attr("templateId");
-            var templateName = $(this).parents("[templateName]").attr("templateName");
-            var linkCount = $(this).data('link-count');
+            const templateId = $(this).parents("[templateId]").attr("templateId");
+            const templateName = $(this).parents("[templateName]").attr("templateName");
+            let linkCount = $(this).data('link-count');
             if (linkCount === null || linkCount === undefined) linkCount = 0;
             if (templateId) {
                 let linkMsg = "";
@@ -225,19 +203,15 @@
                 let confirmMsg = "Are you sure you wish to delete template " + templateName + "? " + linkMsg
                 bvp.confirm(confirmMsg, function() {
                     let url = "${createLink(controller: 'template', action: 'delete')}/" + templateId;
-                    const params = getQueryStringParams();
-                    if (params) {
-                        url += "?" + params;
-                    }
-                    window.location = url;
+                    window.location = bvp.getNewLink(url, window.location.search, PAGE_PARAMS);
                 });
             }
         });
 
         $(".btnCloneTemplate").click(function(e) {
             e.preventDefault();
-            var oldTemplateId = $(this).parents("[templateId]").attr("templateId");
-            var oldTemplateName = $(this).parents("[templateName]").attr("templateName");
+            const oldTemplateId = $(this).parents("[templateId]").attr("templateId");
+            const oldTemplateName = $(this).parents("[templateName]").attr("templateName");
 
             if (oldTemplateId && oldTemplateName) {
                 bvp.showModal({
@@ -249,78 +223,26 @@
 
         $("#searchbox").keydown(function(e) {
             if (e.keyCode === 13) {
-                doSearch();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
             }
         });
 
         $('#institution').change(function() {
-            doSearch();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'institution': $(this).val()});
         });
 
         $('#viewName').change(function() {
-            doSearch();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'viewName': $(this).val()});
         });
 
         $('#status').change(function() {
-            doSearch();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'status': $(this).val()});
         });
 
         $('#apply-filter').click(function(e) {
-            e.preventDefault();
-            doSearch();
+            bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
         });
 
-        function doSearch() {
-            // console.log(window.location.search);
-            const params = new URLSearchParams(window.location.search);
-            let institutionId = params.get('institution');
-            let viewName = params.get('viewName');
-            let q = params.get('q');
-            let status = params.get('status');
-            let sort = params.get('sort');
-            let order = params.get('order');
-
-            function addAmpersand(string) {
-                return string + "&";
-            }
-
-            function addParam(url, param, value, addAmpersandToUrl = false) {
-                if (addAmpersandToUrl) url = addAmpersand(url);
-                return url + param + "=" + value;
-            }
-
-            institutionId = $('#institution').val();
-            q = encodeURIComponent($('#searchbox').val());
-            viewName = $('#viewName').val();
-            status = $('#status').val();
-
-            let hasParams = false;
-            let url = "${createLink(controller: 'template', action: 'list')}?";
-
-            if (institutionId) {
-                url = addParam(url, 'institution', institutionId, hasParams);
-                if (!hasParams) hasParams = true;
-            }
-            if (viewName) {
-                url = addParam(url, 'viewName', viewName, hasParams);
-                if (!hasParams) hasParams = true;
-            }
-            if (q) {
-                url = addParam(url, 'q', encodeURIComponent(q), hasParams);
-                if (!hasParams) hasParams = true;
-            }
-            if (status) {
-                url = addParam(url, 'status', status, hasParams);
-                if (!hasParams) hasParams = true;
-            }
-            if (sort) {
-                url = addParam(url, 'sort', sort, hasParams);
-                url = addParam(url, 'order', order, hasParams);
-            }
-
-            // console.log(url);
-            window.location = url;
-        }
     });
 
 </asset:script>

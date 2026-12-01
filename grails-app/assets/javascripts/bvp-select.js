@@ -22,10 +22,16 @@
 
     function initOne(el, options) {
         if (!el) return null;
-        if (hasTomSelect(el)) return el.tomselect;
+        let control;
+        if (hasTomSelect(el)) control = el.tomselect;
+        else {
+            let opts = options || {};
+            control = new TomSelect(el, opts);
+        }
 
-        let opts = options || {};
-        return new TomSelect(el, opts);
+        control.sync();
+        control.inputState();
+        return control;
     }
 
     function destroyOne(el) {

@@ -266,11 +266,13 @@
                     row.querySelector('.field-order').textContent = field.displayOrder;
                 });
                 //orderingStatus.textContent = 'Field order saved.';
-                appendAlert('Field order saved.', 'success');
+                // appendAlert('Field order saved.', 'success');
+                bvp.notification('Field order saved.', 'success', 4000);
             }).fail(function(xhr) {
                 originalRows.forEach(function(row) { fieldRows.appendChild(row); });
                 //orderingStatus.textContent = 'Field order could not be saved.';
-                appendAlert('Field order could not be saved.', 'danger');
+                // appendAlert('Field order could not be saved.', 'danger');
+                bvp.notification('Field order could not be saved.', 'danger', 4000);
                 bvp.alert(xhr.responseJSON && xhr.responseJSON.message
                     ? xhr.responseJSON.message
                     : 'Unable to save field order. Refresh the page to check the saved order before trying again.');
@@ -278,43 +280,6 @@
                 setSavingOrder(false);
             });
         });
-
-        const domainAlertContainer = $('#domain-alert-container');
-        const domainAlertContent = domainAlertContainer.html();
-
-        const appendAlert = (message, type) => {
-            const applyAlertContent = (alert) => {
-                const alertTitle = alert.find('#alert-title');
-                const alertDescription = alert.find('#alert-description');
-
-                if (type === 'success') {
-                    alertTitle.text('Success');
-                } else if (type === 'danger') {
-                    alertTitle.text('Error');
-                }
-
-                alertDescription.text(message);
-            };
-
-            let domainAlert = domainAlertContainer.find('#domain-alert');
-
-            if (domainAlert.length) {
-                // Existing alert: replace style and show it.
-                domainAlert.removeClass('alert-danger alert-success');
-                domainAlert.addClass('alert-' + type);
-                applyAlertContent(domainAlert);
-                domainAlert.removeClass('hide').addClass('show');
-                return;
-            }
-
-            // Missing alert: recreate from template content, then show and style it.
-            domainAlertContainer.html(domainAlertContent);
-            domainAlert = domainAlertContainer.find('#domain-alert');
-            domainAlert.removeClass('alert-danger alert-success');
-            domainAlert.addClass('alert-' + type);
-            applyAlertContent(domainAlert);
-            domainAlert.removeClass('hide').addClass('show');
-        };
 
         $(".btnMoveFieldUp").click(function(e) {
             e.preventDefault();

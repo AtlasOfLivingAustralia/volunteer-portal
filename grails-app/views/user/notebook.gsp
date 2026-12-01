@@ -114,9 +114,9 @@
                     <div class="mb-3">
                         <h6 class="text-dark fw-bold mb-1" style="font-size: 0.95rem; tracking-wide;">Badges</h6>
                         <div class="d-flex gap-2 text-muted small">
-                            <span class="badge text-bg-success"><i class="fa fa-trophy me-1"></i><strong>${achievements.size()}</strong> Earned</span>
+                            <web:badge class="text-bg-success"><i class="fa fa-trophy me-1"></i><strong>${achievements.size()}</strong> Earned</web:badge>
                             <span>•</span>
-                            <span class="badge text-bg-light"><i class="fa fa-hourglass-half me-1"></i><strong>${achievementList.size() - achievements.size()}</strong> In Progress</span>
+                            <web:badge class="text-bg-light"><i class="fa fa-hourglass-half me-1"></i><strong>${achievementList.size() - achievements.size()}</strong> In Progress</web:badge>
                         </div>
                     </div>
 

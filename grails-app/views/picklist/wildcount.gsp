@@ -53,7 +53,7 @@
             </div>
         </g:if>
         <div>
-            <label class="form-label" for="csv-input">CSV file</label>
+            <label class="form-label fw-semibold" for="csv-input">CSV file</label>
             <input type="file" class="form-control" id="csv-input" accept=".csv,text/csv">
         </div>
 

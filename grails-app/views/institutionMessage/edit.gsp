@@ -1,4 +1,4 @@
-<%@ page import="au.org.ala.volunteer.MessageAudit; org.springframework.validation.FieldError" %>
+<%@ page import="au.org.ala.volunteer.DateConstants; au.org.ala.volunteer.MessageAudit; org.springframework.validation.FieldError" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,7 +8,9 @@
     <title><cl:pageTitle title="${g.message(code: "default.edit.label", args: [entityName], default:"Edit Institution Message")}" /></title>
     <asset:javascript src="bvp-select.js" asset-defer="" />
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
+
     <g:set var="disableEdit" value="${institutionMessageInstance.approved}"/>
 
     <style type="text/css">
@@ -32,43 +34,44 @@
         ]
     %>
 </cl:headerContent>
+
+<g:hasErrors bean="${institutionMessageInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: institutionMessageInstance, style: 'danger',
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Institution Message could not be updated', args: [entityName, institutionMessageInstance?.title]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Institution Message. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
 <div id="create-institution" class="container">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${institutionMessageInstance}">
-                        <ul class="errors" role="alert">
-                            <g:eachError bean="${institutionMessageInstance}" var="error">
-                                <li <g:if test="${error in FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                        error="${error}"/></li>
-                            </g:eachError>
-                        </ul>
-                    </g:hasErrors>
-
-                    <g:form action="update">
-                        <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
-                        <g:if test="${institutionMessageInstance.dateSent}">
-                            <g:render template="review"/>
-                        </g:if>
-                        <g:else>
-                            <g:render template="form"/>
-                        </g:else>
-
-                        <g:if test="${!disableEdit}">
-                        <div class="form-group">
-                            <div class="col-md-offset-3 col-md-9">
-                                <g:submitButton name="update" class="save btn btn-primary"
-                                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                                <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
-                                                value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
-                            </div>
-                        </div>
-                        </g:if>
-                    </g:form>
-                </div>
-            </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+            <p class="card-subtitle text-muted small mb-0">
+                ${institutionMessageInstance.dateSent ? 'Review the following message details.' : 'Edit the following details for your message.'}
+            </p>
         </div>
+        <g:form action="update">
+            <div class="card-body">
+                    <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
+                <g:if test="${institutionMessageInstance.dateSent}">
+                    <g:render template="review"/>
+                </g:if>
+                <g:else>
+                    <g:render template="form"/>
+                </g:else>
+
+
+            </div>
+            <g:if test="${!disableEdit}">
+                <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                    <g:submitButton name="update" class="save btn btn-primary"
+                                    value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+                    <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
+                                    value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
+                </div>
+            </g:if>
+        </g:form>
     </div>
 
 <g:if test="${institutionMessageInstance.approved}">

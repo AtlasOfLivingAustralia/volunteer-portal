@@ -13,7 +13,7 @@
 
     <div class="row">
     <cl:ifSiteAdmin>
-        <div class="col-md-3">
+        <div class="col-md-5">
             <g:select class=" form-select statusFilter" name="statusFilter" from="${[[key: 'all', value: 'All Reports'], [key: 'active', value: 'Available Reports'], [key: 'archived', value: 'Archived Reports']]}"
                       optionKey="key"
                       optionValue="value"
@@ -21,12 +21,12 @@
                       noSelection="['':'- Filter by Status -']" />
         </div>
     </cl:ifSiteAdmin>
-        <div class="col-md-3">
+        <div class="col-md-5">
             <g:select class="form-select reportFilter" name="reportFilter" from="${reportFilterList}"
                       value="${params?.reportFilter}"
                       noSelection="['':'- Filter by Report -']" />
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <a class="btn btn-sm btn-outline-secondary"
                href="${createLink(controller: 'report', action: 'reportHistory')}">Reset</a>
         </div>

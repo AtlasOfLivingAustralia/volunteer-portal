@@ -14,12 +14,14 @@
             <g:if test="${taskInstance}">
             <div>
                 <div class="d-flex align-items-center gap-2">
-                    <h1 class="h6 mb-0 fw-bold text-primary">
+                    <h1 class="h6 mb-0 fw-bold text-primary mt-1">
                         <g:link controller="project" action="index" id="${taskInstance.project?.id}" target="_blank">${taskInstance.project?.name}</g:link>
                     </h1>
-                    <span class="badge bg-secondary-subtle text-secondary rounded-pill font-monospace small mt-1">
-                        <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>
-                    </span>
+                    <div class="mt-1">
+                        <web:badge class="bg-secondary-subtle text-white font-monospace small ms-2">
+                            <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>
+                        </web:badge>
+                    </div>
                 </div>
                 <small class="text-muted text-truncate d-block mt-2" style="max-width: 500px;">
                     ${taskInstance?.externalIdentifier}

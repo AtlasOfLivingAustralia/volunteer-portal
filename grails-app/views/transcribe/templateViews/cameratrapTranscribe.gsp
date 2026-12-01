@@ -179,7 +179,7 @@
                                                        }}"/>
                                                 <g:each in="${unlisteds}" var="u" status="s">
                                                     <div class="form-group">
-                                                        <label class="col-sm-2 form-label" for="recordValues.${s}.unlisted">Species name</label>
+                                                        <label class="col-sm-2 form-label fw-semibold" for="recordValues.${s}.unlisted">Species name</label>
 
                                                         <div class="col-sm-10">
                                                             <g:textField class="speciesName form-control autocomplete"
@@ -191,7 +191,7 @@
                                                     </div>
                                                 </g:each>
                                                 <div class="form-group">
-                                                    <label class="col-sm-2 form-label" for="recordValues.${unlisteds.size()}.unlisted">Species name</label>
+                                                    <label class="col-sm-2 form-label fw-semibold" for="recordValues.${unlisteds.size()}.unlisted">Species name</label>
 
                                                     <div class="col-sm-10">
                                                         <g:textField class="speciesName form-control autocomplete"
@@ -332,7 +332,7 @@
 
         <script id="new-unlisted-template" type="x-tmpl-mustache">
             <div class="form-group">
-                <label class="col-sm-2 form-label" for="recordValues.{{index}}.unlisted">Species name</label>
+                <label class="col-sm-2 form-label fw-semibold" for="recordValues.{{index}}.unlisted">Species name</label>
                 <div class="col-sm-10">
                     <input type="text" class="speciesName form-control autocomplete" data-picklist-id="${template.viewParams.animalsPicklistId}" id="recordValues.{{index}}.unlisted" name="recordValues.{{index}}.unlisted" placeholder="{{placeholder}}" />
                 </div>

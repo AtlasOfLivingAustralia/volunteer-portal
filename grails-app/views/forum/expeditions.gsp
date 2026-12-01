@@ -48,7 +48,7 @@
         <!-- METADATA RESULTS COUNT -->
             <div>
                 <p class="small text-muted mb-3 fw-medium">Showing watched expeditions:
-                    <span class="badge bg-secondary me-1">${formatNumber(number: forumProjectWatched.size(), format: '###,###')} expedition${forumProjectWatched.size() == 1 ? '' : 's'} found</span>
+                    <web:badge class="bg-secondary me-1">${formatNumber(number: forumProjectWatched.size(), format: '###,###')} expedition${forumProjectWatched.size() == 1 ? '' : 's'} found</web:badge>
 
                 </p>
             </div>
@@ -88,10 +88,10 @@
                             <g:if test="${projectRow.lastTopic}">
                                 <g:set var="topicTypeStyle" value="${projectRow.lastTopic.topicType.name().toLowerCase()}" />
                                 <g:if test="${projectRow.lastTopic.topicType == ForumTopicType.Question && projectRow.lastTopic.isAnswered}">
-                                    <div class="badge badge--answered">Answered</div>
+                                    <web:badge badge="answered" element="div">Answered</web:badge>
                                 </g:if>
                                 <g:else>
-                                    <div class="badge badge--${topicTypeStyle}">${projectRow.lastTopic.topicType.name()}</div>
+                                    <web:badge badge="${topicTypeStyle}" element="div">${projectRow.lastTopic.topicType.name()}</web:badge>
                                 </g:else>
                             </g:if>
                             <g:else>

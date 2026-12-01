@@ -81,33 +81,29 @@
     <div class="card">
         <div class="card-body">
             <g:if test="${!params.migrate}">
-            <div class="row">
-                <div class="col-md-4">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Tutorials" placeholder="Search tutorials..." />
 
+
+                </div>
+                <div class="col-md-6">
                     <g:select class="form-select institutionFilter" name="institutionFilter" from="${institutionList}"
                               optionKey="id"
                               value="${params?.institutionFilter}" noSelection="['':'- Filter by Institution -']" />
 
+
                 </div>
-                <div class="col-md-3">
+            </div>
+            <div class="row g-2" style="margin-top: 8px;">
+                <div class="col-md-6">
 
                     <g:select class="form-select statusFilter" name="statusFilter" from="${statusFilterList}"
                               optionKey="key" optionValue="value"
                               value="${params?.statusFilter}" noSelection="['':'- Filter by Status -']" />
-
-                </div>
-                <div class="col-md-3">
-                    <label class="visually-hidden" for="searchbox">Search tutorials</label>
-                    <div class="input-group">
-                        <input type="search" id="searchbox" class="form-control" value="${params.q}" placeholder="Search tutorials..."/>
-                        <button id="btnSearch" class="btn btn-sm btn-primary" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
-                            <span class="visually-hidden">Search</span>
-                        </button>
-                    </div>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-md-6 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'tutorials', action: 'manage', params: [reset: true])}">Reset</a>
                 </div>

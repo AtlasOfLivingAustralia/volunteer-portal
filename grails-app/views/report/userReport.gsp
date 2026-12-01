@@ -26,19 +26,21 @@
     </div>
 
     <g:form action="requestUserReport" method="POST">
-        <div class="form-group required">
-            <label for="dateStart" class="col-md-3 form-label">Date Range</label>
-            <div class="col-md-8">
+        <div class="mb-3 form-group required">
+            <label for="dateStart" class="form-label fw-semibold">Date Range</label>
+            <div class="col-12">
                 <div class="input-daterange input-group" id="datepicker">
-                    <input type="text" class="form-control" value="${defaultStartDate}" name="dateStart" required="required" />
+                    <label class="visually-hidden" for="dateStart">Start Date</label>
+                    <input type="text" class="form-control" value="${defaultStartDate}" id="dateStart" name="dateStart" required="required" />
                     <span class="input-group-text">to</span>
-                    <input type="text" class="form-control" value="${defaultEndDate}" name="dateEnd" required="required" />
+                    <label class="visually-hidden" for="dateEnd">End Date</label>
+                    <input type="text" class="form-control" value="${defaultEndDate}" id="dateEnd" name="dateEnd" required="required" />
                 </div>
             </div>
         </div>
-        <div class="form-group">
-            <label for="labelFilter" class="col-md-3 form-label">Filter by User Tag</label>
-            <div class="col-md-8">
+        <div class="mb-3">
+            <label for="labelFilter" class="form-label fw-semibold">Filter by User Tag</label>
+            <div class="col-12">
                 <div class="input-group">
                     <g:select name="labelFilter"
                               from="${userLabelList}"
@@ -49,11 +51,9 @@
                 </div>
             </div>
         </div>
-        <div class="form-group">
-            <div class="offset-sm-3 col-sm-8">
-                <g:actionSubmit class="save btn btn-primary" action="requestUserReport"
-                                value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
-            </div>
+        <div class="mb-3">
+            <g:actionSubmit class="save btn btn-primary" action="requestUserReport"
+                            value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
         </div>
     </g:form>
 

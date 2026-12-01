@@ -60,8 +60,8 @@
         <div class="row">
             <div class="col-sm-8">
                 <h1>${projectInstance.name}</h1>
-                <h2><g:if test="${projectInstance.archived}"> <small><span class="badge badge--archived"><g:message code="status.archived" /></span></small></g:if>
-                    <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive"><g:message code="status.inactive" /></span></small></g:if></h2>
+                <h2><g:if test="${projectInstance.archived}"> <small><web:badge badge="archived"><g:message code="status.archived" /></web:badge></small></g:if>
+                    <g:if test="${projectInstance.inactive}"> <small><web:badge badge="inactive"><g:message code="status.inactive" /></web:badge></small></g:if></h2>
                 <div id="projectDescription"> <!--class="hidden" -->
                     <p>${raw(projectInstance.description)}</p><!-- end description -->
                 </div>
@@ -125,15 +125,25 @@
                     </cl:ifValidator>
                 </div>
             </div>
+            <cl:hasNoProjectBackgroundImage project="${projectInstance}">
+                <cl:ifProjectHasFeaturedImage project="${projectInstance}">
+                    <div class="row">
+                        <div class="col-12 image-origin">
+                            <p><g:if test="${projectInstance.featuredImageCopyright}"><g:message code="image.attribution.prefix" /> - ${projectInstance.featuredImageCopyright}</g:if></p>
+                        </div>
+                    </div>
+                </cl:ifProjectHasFeaturedImage>
+            </cl:hasNoProjectBackgroundImage>
         </div>
 
         <cl:hasProjectBackgroundImage project="${projectInstance}">
             <div class="row">
                 <div class="col-sm-12 image-origin">
-                    <p><g:if test="${projectInstance.backgroundImageAttribution}"><g:message code="image.attribution.prefix" /> ${projectInstance.backgroundImageAttribution}</g:if></p>
+                    <p><g:if test="${projectInstance.backgroundImageAttribution}"><g:message code="image.attribution.prefix" /> - ${projectInstance.backgroundImageAttribution}</g:if></p>
                 </div>
             </div>
         </cl:hasProjectBackgroundImage>
+
     </div>
 
     <div class="progress-summary">
@@ -229,7 +239,7 @@
                                             <h6 class="card-title mb-0 fw-bold">${role.name}</h6>
                                             <g:if test="${largeList}">
                                             </div>
-                                            <span class="badge bg-light text-dark rounded-pill">${role.members.size()}</span>
+                                            <web:badge class="bg-light text-dark">${role.members.size()}</web:badge>
                                             </g:if>
                                         </div>
 
@@ -240,7 +250,7 @@
                                                 <g:each in="${role.members}" var="member">
                                                     <li class="list-group-item d-flex justify-content-between align-items-center py-2">
                                                         <a href="#" class="text-decoration-none text-dark fw-medium">${member.name}</a>
-                                                        <span class="badge bg-primary-subtle text-primary rounded-pill">${member.count}</span>
+                                                        <web:badge class="bg-primary-subtle text-primary">${member.count}</web:badge>
                                                     </li>
                                                 </g:each>
                                                 </g:if>
@@ -259,7 +269,7 @@
                                                 <li class="list-group-item d-flex justify-content-between align-items-center py-2">
                                                     <a href="${createLink(controller: 'user', action: 'show', id: member.id, params: [projectId: projectInstance.id])}"
                                                        class="text-decoration-none text-dark fw-medium">${member.name}</a>
-                                                    <span class="badge bg-primary-subtle text-primary rounded-pill">${member.count}</span>
+                                                    <web:badge class="bg-primary-subtle text-primary">${member.count}</web:badge>
                                                 </li>
                                                 </g:each>
                                             </ul>

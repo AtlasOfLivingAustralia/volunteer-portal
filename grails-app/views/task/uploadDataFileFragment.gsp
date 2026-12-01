@@ -1,7 +1,7 @@
 <g:form controller="task" action="uploadStagingDataFile" method="post" enctype="multipart/form-data">
     <g:hiddenField name="projectId" value="${projectInstance.id}"/>
     <div class="form-group">
-        <label for="dataFile" class="form-label col-md-3">Select a data file:</label>
+        <label for="dataFile" class="form-label fw-semibold col-md-3">Select a data file:</label>
 
         <div class="col-md-9">
             <input type="file" class="form-control" name="dataFile" id="dataFile"

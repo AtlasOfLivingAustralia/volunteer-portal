@@ -37,8 +37,8 @@
                 </div>
                 <div class="col-md-9">
                     <div class="card subpanel">
-                        <div class="card-header text-end" >
-                            <h4 class="float-start">${achievementDescriptionInstance?.name} - <g:pageProperty name="page.pageTitle"/></h4>
+                        <div class="admin-card-header card-header text-end">
+                            <h4 class="float-start mb-2"><g:pageProperty name="page.pageTitle"/></h4>
                             <div class="btn-group">
                                 <g:pageProperty name="page.adminButtonBar"/>
                             </div>
@@ -48,6 +48,11 @@
                         <div class="card-body">
                             <g:layoutBody/>
                         </div>
+                        <g:ifPageProperty name="page.pageFooter">
+                            <div class="card-footer bg-light d-flex justify-content-start py-3 g-2">
+                                <g:pageProperty name="page.pageFooter"/>
+                            </div>
+                        </g:ifPageProperty>
                     </div>
                 </div>
             </div>

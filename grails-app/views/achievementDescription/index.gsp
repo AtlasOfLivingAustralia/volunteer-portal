@@ -1,4 +1,4 @@
-<%@ page import="au.org.ala.volunteer.AchievementDescription" %>
+<%@ page import="au.org.ala.volunteer.DateConstants; au.org.ala.volunteer.AchievementDescription" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -24,7 +24,15 @@
     <div class="card">
         <div class="card-body">
             <div class="row">
-                <div class="col-md-12 table-responsive">
+                <div class="form-group">
+                    <label for="filter" class="visually-hidden">Sort by status</label>
+                    <select name="filter" id="filter" class="form-select" onchange="window.location.href=this.value">
+                        <option value="${createLink(action: 'index', params: [filter: 'all'])}" ${params.filter == 'all' ? 'selected' : ''}>All</option>
+                        <option value="${createLink(action: 'index', params: [filter: 'enabled'])}" ${params.filter == 'enabled' ? 'selected' : ''}>Enabled</option>
+                        <option value="${createLink(action: 'index', params: [filter: 'disabled'])}" ${params.filter == 'disabled' ? 'selected' : ''}>Disabled</option>
+                    </select>
+                </div>
+                <div class="col-12 table-responsive">
                     <table class="table table-striped table-hover">
                         <thead>
                         <tr>
@@ -32,7 +40,7 @@
                                               title="${message(code: 'achievementDescription.name.label', default: 'Name')}"/>
 
                             <g:sortableColumn width="10%" property="enabled" mapping="achievementDescription"
-                                              title="${message(code: 'achievementDescription.enabled.label', default: 'Enabled')}"/>
+                                              title="${message(code: 'achievementDescription.enabled.label', default: 'Status')}"/>
 
                             <g:sortableColumn width="15%" property="badge" mapping="achievementDescription"
                                               title="${message(code: 'achievementDescription.badge.label', default: 'Icon')}"/>
@@ -40,8 +48,7 @@
                             <g:sortableColumn width="15%" property="dateCreated" mapping="achievementDescription"
                                               title="${message(code: 'achievementDescription.dateCreated.label', default: 'Date Created')}"/>
 
-                            <g:sortableColumn width="15%" property="lastUpdated" mapping="achievementDescription"
-                                              title="${message(code: 'achievementDescription.lastUpdated.label', default: 'Last Updated')}"/>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
@@ -57,16 +64,35 @@
                                     </div>
                                 </td>
 
-                                <td style="vertical-align: middle;">${fieldValue(bean: achievementDescriptionInstance, field: "enabled")}</td>
+                                <td class="align-middle text-center enabled-status" style="vertical-align: middle;">
+                                    <web:badge badge="${achievementDescriptionInstance.enabled ? 'success' : 'danger'}">
+                                        ${achievementDescriptionInstance.enabled ? 'Enabled' : 'Disabled'}
+                                    </web:badge>
+                                </td>
 
-                                <td><img src="${cl.achievementBadgeUrl(achievement: achievementDescriptionInstance)}" height="140px"
-                                         width="140px"/></td>
+                                <td>
+                                    <img src="${cl.achievementBadgeUrl(achievement: achievementDescriptionInstance)}" width="40px"
+                                         alt="${fieldValue(bean: achievementDescriptionInstance, field: "name")}"/>
+                                </td>
 
                                 <td style="vertical-align: middle;"><g:formatDate
-                                        date="${achievementDescriptionInstance.dateCreated}"/></td>
+                                        date="${achievementDescriptionInstance.dateCreated}" format="${DateConstants.DATE_FORMAT_SHORT}"/></td>
 
-                                <td style="vertical-align: middle;"><g:formatDate
-                                        date="${achievementDescriptionInstance.lastUpdated}"/></td>
+                                <td class="align-middle text-end">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-light border toggle-enabled" data-id="${achievementDescriptionInstance.id}" data-enabled="${achievementDescriptionInstance.enabled}">
+                                            <g:if test="${achievementDescriptionInstance.enabled}">
+                                                <i class="fa fa-toggle-on"></i>
+                                            </g:if>
+                                            <g:else>
+                                                <i class="fa fa-toggle-off"></i>
+                                            </g:else>
+                                        </button>
+                                        <button type="button" class="btn btn-danger delete-button" data-id="${achievementDescriptionInstance.id}">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                </td>
 
                             </tr>
                         </g:each>
@@ -80,5 +106,68 @@
         </div>
     </div>
 </div>
+
+<asset:script type="text/javascript" asset-defer="">
+    $(function() {
+        $('.toggle-enabled').on('click', function(e) {
+            e.preventDefault();
+            const button = $(this);
+            const id = button.data('id');
+            const enabled = button.data('enabled');
+            $.ajax({
+                type: 'POST',
+                headers: {
+                    Accept : "application/json"
+                },
+                url: '${createLink(controller: 'achievementDescription', action: 'enable')}?format=json',
+                data: {
+                    id: id,
+                    enabled: !enabled
+                },
+                dataType: 'json'
+            }).done(function(data) {
+                button.data('enabled', !enabled);
+                button.find('i').toggleClass('fa-toggle-on fa-toggle-off');
+                const statusCell = button.closest('tr').find('.enabled-status');
+                changeStatusBadge(button, !enabled);
+            }).fail(function(jqXHR, textStatus, errorThrown) {
+                bvp.alert("Could not enable badge. Please refresh and try again. If the problem persists, please contact the system administrator.");
+                console.log(errorThrown);
+            });
+        });
+
+        function changeStatusBadge(button, enabled) {
+            const statusCell = button.closest('tr').find('.enabled-status');
+            let statusBadgeEnabled = '<web:badge badge="success">Enabled</web:badge>';
+            let statusBadgeDisabled = '<web:badge badge="danger">Disabled</web:badge>';
+            statusCell.html(enabled ? statusBadgeEnabled : statusBadgeDisabled);
+        }
+
+        $('.delete-button').on('click', function(e) {
+            e.preventDefault();
+            const button = $(this);
+            const id = button.data('id');
+            bvp.confirm('${message(code: 'default.button.delete.confirm.message', default: 'Are you sure?', args: [entityName])}', function() {
+                $.ajax({
+                    type: 'DELETE',
+                    headers: {
+                        Accept : "application/json"
+                    },
+                    url: '${createLink(controller: 'achievementDescription', action: 'delete')}?format=json',
+                    data: {
+                        id: id
+                    },
+                    dataType: 'json'
+                }).done(function(data) {
+                    location.reload();
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                    bvp.alert("Could not delete badge. Please refresh and try again. If the problem persists, please contact the system administrator.");
+                    console.log(errorThrown);
+                });
+            });
+        });
+    });
+</asset:script>
+
 </body>
 </html>

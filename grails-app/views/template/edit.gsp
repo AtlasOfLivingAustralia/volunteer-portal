@@ -6,18 +6,9 @@
     <g:set var="entityName" value="${message(code: 'template.label', default: 'Template')}"/>
     <title><g:message code="default.edit.label" args="[entityName]"/></title>
     <style>
-        /*h4.card-title {*/
-        /*    font-size: 12px;*/
-
-        /*}*/
-
         .card-title:hover {
             cursor: pointer;
         }
-
-        /*.card {*/
-        /*    margin: 5px !important;*/
-        /*}*/
 
         .collapse-toggle {
             border-radius: 5px;
@@ -36,155 +27,186 @@
         %>
     </cl:headerContent>
 
-    <div class="card">
-        <div class="card-body">
-            <g:hasErrors bean="${templateInstance}">
-                <div class="errors">
-                    <g:renderErrors bean="${templateInstance}" as="list"/>
-                </div>
-            </g:hasErrors>
-            <g:form method="post">
+    <g:hasErrors bean="${templateInstance}">
+        <g:render template="/common/notificationAlert"
+                  model="[attachedBean: templateInstance, style: 'danger',
+                          alertTitle: message(code: 'default.not.updated.message', default: 'Template could not be updated', args: [entityName, templateInstance?.name]),
+                          alertDescription: message(code: 'default.alert.description.error',
+                                  default: 'There were errors with saving your Template. Please review the errors below and try again.', args: [entityName])]"/>
+    </g:hasErrors>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <button class="btn btn-sm btn-outline-secondary float-end" id="btnPreview">
+                <i class="fa fa-tv me-2"></i>Preview Template
+            </button>
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+            <p class="card-subtitle text-muted small mb-0">
+                Edit the following details for your ${entityName}.
+            </p>
+        </div>
+
+        <g:form method="post">
+            <div class="card-body">
                 <g:hiddenField name="id" value="${templateInstance?.id}"/>
                 <g:hiddenField name="version" value="${templateInstance?.version}"/>
 
-                <div class="row g-3">
-                    <div class="form-group required">
-                        <label for="name" class="form-label"><g:message code="template.name.label" default="Name"/></label>
-                        <div class="col-md-6">
-                            <g:textField name="name" class="form-control ${hasErrors(bean: templateInstance, field: 'name', 'is-invalid')}" maxlength="200" required="required" value="${templateInstance?.name}"/>
-                            <cl:fieldError bean="${templateInstance}" field="name"/>
-                        </div>
-                        <div class="col-md-3">
-                            <cl:templateEditableButton template="${templateInstance}" styleClass="btn btn-sm btn-outline-secondary" id="btnEditFields" label="Edit Fields"/>
-                            <button class="btn btn-sm btn-outline-secondary" id="btnPreview">Preview Template</button>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="viewName" class="col-md-3 form-label"><g:message code="template.viewName.label" default="View Name"/></label>
-                        <div class="col-md-6">
-                            <g:if test="${availableViews}">
-                                <g:select from="${availableViews}" name="viewName" class="form-select ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
-                            </g:if>
-                            <g:else>
-                                <g:textField name="viewName" class="form-control ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
-                            </g:else>
-                            <cl:fieldError bean="${templateInstance}" field="viewName"/>
-                        </div>
-                    </div>
-
-                    <div id="row-view-params-form" style="display: none;">
-                    </div>
-
-                    <div id="row-view-params-json" class="form-group">
-                        <label class="col-md-3 form-label" for="viewParamsJSON"><g:message code="template.viewparams.label"
-                                                                                     default="Template View Parameters:"/></label>
-
-                        <div class="col-md-6">
-                            <g:textArea name="viewParamsJSON" rows="4" cols="40" class="form-control ${hasErrors(bean: templateInstance, field: 'viewParams', 'is-invalid')}"
-                                        value="${templateInstance.viewParams as grails.converters.JSON}" />
-                            <cl:fieldError bean="${templateInstance}" field="viewParams"/>
-                        </div>
-                    </div>
-
-                    <div class="form-check">
-                        <div class="col-md-6">
-                            <g:checkBox name="supportMultipleTranscriptions" class="form-check-input ${hasErrors(bean: templateInstance, field: 'supportMultipleTranscriptions', 'is-invalid')}" checked="${templateInstance.supportMultipleTranscriptions}"/>
-                            <label class="form-label" for="supportMultipleTranscriptions">
-                                <g:message code="template.multipletanscriptions.label"
-                                           default="Support multiple transcriptions per task?"/>
-                            </label>
-                            <cl:helpText>
-                                <g:message code="template.multipletanscriptions.helptext" default="Ignored for Specimen and Fieldnote Expedition types."/>
-                            </cl:helpText>
-                            <cl:fieldError bean="${templateInstance}" field="supportMultipleTranscriptions"/>
-                        </div>
-                    </div>
-
-                    <cl:ifSiteAdmin>
-                    <div class="form-check">
-                        <div class="col-md-6">
-                            <g:checkBox name="isGlobal" class="form-check-input ${hasErrors(bean: templateInstance, field: 'isGlobal', 'is-invalid')}" checked="${templateInstance.isGlobal}"/>
-                            <label class="form-label" for="isGlobal">
-                                <g:message code="template.isglobal.label"
-                                           default="Is a Global Template?"/>
-                            </label>
-                            <cl:helpText>
-                                <g:message code="template.globaltemplate.helptext" default="A global template is available to all institutions."/>
-                            </cl:helpText>
-                            <cl:fieldError bean="${templateInstance}" field="isGlobal"/>
-                        </div>
-                    </div>
-
-                    <div class="form-check">
-                        <div class="col-md-6">
-                            <g:checkBox name="isHidden" class="form-check-input ${hasErrors(bean: templateInstance, field: 'isHidden', 'is-invalid')}" checked="${templateInstance.isHidden}"/>
-                            <label class="form-label" for="isHidden">
-                                <g:message code="template.ishidden.label"
-                                           default="Hide Template?"/>
-                            </label>
-                            <cl:helpText>
-                                <g:message code="template.hidden.helptext" default="Hide this template from all users."/>
-                            </cl:helpText>
-                            <cl:fieldError bean="${templateInstance}" field="isHidden"/>
-                        </div>
-                    </div>
-                    </cl:ifSiteAdmin>
-
-                    <div class="form-group">
-                        <div class="col-md-offset-3 col-md-9">
-                            <g:actionSubmit class="btn btn-primary" action="update"
-                                            value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                            <cl:ifSiteAdmin>
-                                <g:actionSubmit class="btn btn-danger delete" action="delete" id="deleteButton"
-                                            disabled="${templateInstance.projects?.size() > 0}"
-                                            title="${(templateInstance.projects?.size() > 0 ? "Delete is not allowed when template is linked to an existing expedition." : "Delete")}"
-                                            value="${message(code: 'default.button.delete.label', default: 'Delete')}"/>
-                            </cl:ifSiteAdmin>
-                        </div>
-                    </div>
+                <div class="mb-3 form-group required">
+                    <label for="name" class="form-label fw-semibold"><g:message code="template.name.label" default="Name"/></label>
+                    <g:textField name="name" class="form-control ${hasErrors(bean: templateInstance, field: 'name', 'is-invalid')}" maxlength="200" required="required" value="${templateInstance?.name}"/>
+                    <cl:fieldError bean="${templateInstance}" field="name"/>
                 </div>
-            </g:form>
 
-            <div class="row">
-                <div class="form-group" style="padding-top: 10px;">
-                    <label class="col-md-12 form-label" style="padding-top: 5px;">
-                        <g:message code="template.project.label"
-                                   default="Projects that use this template:"/>
-                        &nbsp;
-                        <button class="btn btn-sm btn-outline-secondary collapse-toggle" style="float: right;" id="collapse-all-button"><i id="collapse-all" class="fa fa-expand" title="Expand/Collapse all"></i></button>
-                    </label>
-
-                    <div class="col-md-12">
-                        %{-- Accordian display --}%
-                        <div class="accordian" id="projectAccordian">
-                        <g:set var="instCounter" value="${0}"/>
-                        <g:each in="${projectUsageList}" var="institution">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="heading${instCounter}">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${instCounter}" aria-expanded="false" aria-controls="collapse${instCounter}">
-                                        ${(institution.key ? institution.key : "No institution")} ${(institution.value.size() > 0) ? "(${institution.value.size()})" : "" }
-                                    </button>
-                                </h2>
-                                <div id="collapse${instCounter}" class="accordion-collapse collapse" aria-labelledby="heading${instCounter}">
-                                    <div class="accordion-body">
-                                        <div class="overflow-auto" style="max-height: 350px;">
-                                            <ul class="list-group list-group-flush">
-                                            <g:each in="${institution.value}" var="project">
-                                                <li class="list-group-item" style="font-size: 0.9em;"><g:link controller="project" action="show" id="${project.id}">${project.name}</g:link></li>
+                <div class="mb-3">
+                    <div class="accordian" id="projectAccordian">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header d-flex align-items-center justify-content-between pe-2" id="fieldHeading">
+                                <button class="accordion-button collapsed py-2 flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFieldList" aria-expanded="false" aria-controls="collapseFieldList">
+                                    Configured Fields (${fields.size()})
+                                </button>
+                                <cl:templateEditableButton template="${templateInstance}" styleClass="btn btn-sm btn-outline-secondary ms-2 text-nowrap" id="btnEditFields" label="Edit Fields"/>
+                            </h2>
+                            <div id="collapseFieldList" class="accordion-collapse collapse" aria-labelledby="fieldHeading">
+                                <div class="accordion-body">
+                                    <div class="overflow-auto" style="max-height: 350px;">
+                                        <ul class="list-group list-group-flush">
+                                            <g:each in="${fields}" var="field">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                                                    <div class="min-w-0">
+                                                        <div class="fw-medium text-truncate">${field.label ?: field.fieldType?.label ?: field.fieldType?.name()}</div>
+                                                        <div class="small text-body-secondary font-monospace">${field.fieldTypeClassifier ?: ''}</div>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                        <span class="badge text-bg-light border font-monospace">dwc:${field.fieldType}</span>
+                                                        <span class="badge text-bg-secondary">${field.type}</span>
+                                                    </div>
+                                                </li>
                                             </g:each>
-                                            </ul>
-                                        </div>
+                                            <g:if test="${fields.size() == 0}">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                                                    <div class="min-w-0">
+                                                        <div class="fw-medium text-truncate">No fields configured</div>
+                                                    </div>
+                                                </li>
+                                            </g:if>
+                                        </ul>
                                     </div>
                                 </div>
                             </div>
-                            <%
-                                instCounter++
-                            %>
-                        </g:each>
                         </div>
                     </div>
                 </div>
+
+                <div class="mb-3">
+                    <label for="viewName" class="form-label fw-semibold"><g:message code="template.viewName.label" default="View Name"/></label>
+                    <g:if test="${availableViews}">
+                        <g:select from="${availableViews}" name="viewName" class="form-select ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
+                    </g:if>
+                    <g:else>
+                        <g:textField name="viewName" class="form-control ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
+                    </g:else>
+                    <cl:fieldError bean="${templateInstance}" field="viewName"/>
+                </div>
+
+                <div class="mb-3" id="row-view-params-form" style="display: none;">
+                </div>
+
+                <div id="row-view-params-json" class="mb-3">
+                    <label class="form-label fw-semibold" for="viewParamsJSON">
+                        <g:message code="template.viewparams.label" default="Template View Parameters:"/>
+                    </label>
+                    <g:textArea name="viewParamsJSON" rows="8" class="form-control ${hasErrors(bean: templateInstance, field: 'viewParams', 'is-invalid')}"
+                                value="${templateInstance.viewParams as grails.converters.JSON}" />
+                    <cl:fieldError bean="${templateInstance}" field="viewParams"/>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <g:checkBox name="supportMultipleTranscriptions" class="form-check-input
+                        ${hasErrors(bean: templateInstance, field: 'supportMultipleTranscriptions', 'is-invalid')}" checked="${templateInstance.supportMultipleTranscriptions}"/>
+                    <label class="form-check-label fw-semibold" for="supportMultipleTranscriptions">
+                        <g:message code="template.multipletanscriptions.label"
+                                   default="Support multiple transcriptions per task?"/>
+                    </label>
+                    <cl:helpText>
+                        <g:message code="template.multipletanscriptions.helptext" default="Ignored for Specimen and Fieldnote Expedition types."/>
+                    </cl:helpText>
+                    <cl:fieldError bean="${templateInstance}" field="supportMultipleTranscriptions"/>
+                </div>
+
+                <cl:ifSiteAdmin>
+                    <div class="mb-3 form-check">
+                        <g:checkBox name="isGlobal" class="form-check-input ${hasErrors(bean: templateInstance, field: 'isGlobal', 'is-invalid')}" checked="${templateInstance.isGlobal}"/>
+                        <label class="form-check-label fw-semibold" for="isGlobal">
+                            <g:message code="template.isglobal.label"
+                                       default="Is a Global Template?"/>
+                        </label>
+                        <cl:helpText>
+                            <g:message code="template.globaltemplate.helptext" default="A global template is available to all institutions."/>
+                        </cl:helpText>
+                        <cl:fieldError bean="${templateInstance}" field="isGlobal"/>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <g:checkBox name="isHidden" class="form-check-input ${hasErrors(bean: templateInstance, field: 'isHidden', 'is-invalid')}" checked="${templateInstance.isHidden}"/>
+                        <label class="form-check-label fw-semibold" for="isHidden">
+                            <g:message code="template.ishidden.label"
+                                       default="Hide Template?"/>
+                        </label>
+                        <cl:helpText>
+                            <g:message code="template.hidden.helptext" default="Hide this template from all users."/>
+                        </cl:helpText>
+                        <cl:fieldError bean="${templateInstance}" field="isHidden"/>
+                    </div>
+                </cl:ifSiteAdmin>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                <g:actionSubmit class="btn btn-primary" action="update"
+                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+                <cl:ifSiteAdmin>
+                    <g:actionSubmit class="btn btn-danger delete" action="delete" id="deleteButton"
+                                    disabled="${templateInstance.projects?.size() > 0}"
+                                    title="${(templateInstance.projects?.size() > 0 ? "Delete is not allowed when template is linked to an existing expedition." : "Delete")}"
+                                    value="${message(code: 'default.button.delete.label', default: 'Delete')}"/>
+                </cl:ifSiteAdmin>
+            </div>
+        </g:form>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label fw-semibold" style="padding-top: 5px;">
+                    <g:message code="template.project.label"
+                               default="Projects that use this template:"/>
+                </label>
+                <button class="btn btn-sm btn-outline-secondary collapse-toggle" style="float: right;" id="collapse-all-button"><i id="collapse-all" class="fa fa-expand" title="Expand/Collapse all"></i></button>
+            </div>
+            %{-- Accordian display --}%
+            <div class="accordian" id="projectAccordian">
+                <g:set var="instCounter" value="${0}"/>
+                <g:each in="${projectUsageList}" var="institution">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading${instCounter}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${instCounter}" aria-expanded="false" aria-controls="collapse${instCounter}">
+                                ${(institution.key ? institution.key : "No institution")} ${(institution.value.size() > 0) ? "(${institution.value.size()})" : "" }
+                            </button>
+                        </h2>
+                        <div id="collapse${instCounter}" class="accordion-collapse collapse" aria-labelledby="heading${instCounter}">
+                            <div class="accordion-body">
+                                <div class="overflow-auto" style="max-height: 350px;">
+                                    <ul class="list-group list-group-flush">
+                                    <g:each in="${institution.value}" var="project">
+                                        <li class="list-group-item" style="font-size: 0.9em;"><g:link controller="project" action="show" id="${project.id}">${project.name}</g:link></li>
+                                    </g:each>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <%
+                        instCounter++
+                    %>
+                </g:each>
             </div>
         </div>
     </div>

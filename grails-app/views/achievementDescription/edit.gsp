@@ -21,29 +21,28 @@
     </form>
 </content>
 
+<g:hasErrors bean="${achievementDescriptionInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: achievementDescriptionInstance, style: 'danger',
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Achievement could not be updated', args: [entityName, achievementDescriptionInstance?.name]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Achievement. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
 <div id="edit-achievementDescription" class="content scaffold-edit" role="main">
-    <g:hasErrors bean="${achievementDescriptionInstance}">
-        <ul class="errors" role="alert">
-            <g:eachError bean="${achievementDescriptionInstance}" var="error">
-                <li <g:if test="${error in org.springframework.validation.FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                        error="${error}"/></li>
-            </g:eachError>
-        </ul>
-    </g:hasErrors>
-    <g:form url="[resource: achievementDescriptionInstance, action: 'update']" method="PUT">
+    <g:form url="[resource: achievementDescriptionInstance, action: 'update']" name="achievementEditForm" method="PUT">
         <g:hiddenField name="version" value="${achievementDescriptionInstance?.version}"/>
+
         <g:render template="form"/>
-        <div class="form-group">
-            <div class="col-md-offset-3 col-md-9">
-                <g:actionSubmit class="save btn btn-primary" action="update"
-                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                <button type="button" class="btn btn-danger ms-2" id="deleteButton">Delete</button>
-            </div>
-        </div>
     </g:form>
     <g:form class="d-none delete-form" action="delete"
             id="${achievementDescriptionInstance?.id}" method="delete">
     </g:form>
+    <content tag="pageFooter">
+        <g:actionSubmit class="save btn btn-primary" action="update"
+                        value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+        <button type="button" class="btn btn-danger ms-2" id="deleteButton">Delete</button>
+    </content>
 </div>
 
 <asset:javascript src="codemirror/codemirror-groovy-js-sublime.js" asset-defer="" />
@@ -77,7 +76,7 @@
             });
 
             p.fail(function ( jqXHR, textStatus, errorThrown ) {
-                alert("Could not enable badge :(  Please refresh and try again.");
+                bvp.alert("Could not enable badge. Please refresh and try again. If the problem persists, please contact the system administrator.");
                 console.log(errorThrown);
             });
         });

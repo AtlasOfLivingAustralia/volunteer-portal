@@ -108,7 +108,7 @@
                                             <p>
                                                 <g:each in="${landingPage.label}" var="l">
                                                     <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
-                                                    <span class="badge badge--${labelClassName}"> ${l.category.name}/${l.value}</span>
+                                                    <web:badge badge="${labelClassName}"> ${l.category.name}/${l.value}</web:badge>
                                                 </g:each>
                                             </p>
                                         </div>

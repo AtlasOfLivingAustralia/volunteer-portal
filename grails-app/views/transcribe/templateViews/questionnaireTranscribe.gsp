@@ -148,7 +148,7 @@
 
 
     <script id="template-validation-badge" type="x-tmpl-mustache">
-        <span class="badge bg-{{badgeType}}" title="{{title}}"><i class="fa fa-{{iconType}}"></i></span>
+        <web:badge class="bg-{{badgeType}}" title="{{title}}"><i class="fa fa-{{iconType}}"></i></web:badge>
     </script>
 
     <script id="image-select-display" type="x-tmpl-mustache">

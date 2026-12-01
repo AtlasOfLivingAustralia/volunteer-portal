@@ -46,14 +46,7 @@
                               noSelection="['':'- Filter by Institution -']" />
                 </div>
                 <div class="col-md-6">
-                    <label class="visually-hidden" for="searchbox">Search task images</label>
-                    <div class="input-group">
-                        <input type="search" id="searchbox" class="form-control" value="${params.q}" placeholder="Search task images..."/>
-                        <button id="btnSearch" class="btn btn-sm btn-primary" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
-                            <span class="visually-hidden">Search</span>
-                        </button>
-                    </div>
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Task Images" placeholder="Search task images..." />
                 </div>
 
             </div>

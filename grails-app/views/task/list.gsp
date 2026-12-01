@@ -1,3 +1,5 @@
+%{-- DEPRECATED --}%
+
 <%@ page import="au.org.ala.volunteer.User; au.org.ala.volunteer.Task" %>
 <html>
 <head>

@@ -30,103 +30,91 @@
         pageScope.crumbs = [
                 [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'label'), label: message(code: 'default.label.admin', default: 'Manage Tags')]
-
         ]
     %>
 </cl:headerContent>
 
+<g:set var="isProtected" value="${(loadedDefaultLabels && labelCategory.isDefault)}"/>
+
 <div class="container" role="main">
 
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12" style="margin-left: 5px;">
-                    <h3>Category Details</h3>
-                    <div class="border-bottom border-secondary-subtle border-2 my-3"></div>
-                    <g:form controller="label" action="updateCategory" method="POST">
-                    <div class="form-group required">
-                        <label class="form-label col-md-2" for="name">
-                            Category Name:
-                        </label>
-                        <div class="col-md-4" style="vertical-align: middle;">
-                            <g:set var="isProtected" value="${(loadedDefaultLabels && labelCategory.isDefault)}"/>
-                            <input class="form-control" id="name" name="name" type="text"
-                                   placeholder="Example category"
-                                   value="${labelCategory.name}"
-                                   ${(isProtected ? "disabled='disabled'" : '')} required="required"/>
-                            <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
-                        </div>
-                    </div>
-                        <div class="form-group required">
-                            <label class="form-label col-md-2" for="labelColour">
-                                Tag Colour:
-                            </label>
-                            <div class="col-md-4" style="vertical-align: middle;">
-                                <g:select name="labelColour" id="label-colour"
-                                          class="form-select"
-                                          from="${LabelColour.values()}"
-                                          keys="${LabelColour.values()*.name()}"
-                                          required="required"
-                                          noSelection="['':'- Select a Tag Colour -']"
-                                          value="${labelCategory?.labelColour}"/>
-                            </div>
-                            <div class="col-md-1" id="example-tag-display">
-                                <g:set var="labelColourClass" value="${(!labelCategory.labelColour ? 'base' : labelCategory.labelColour)}"/>
-                                <span class="badge badge--${labelColourClass}" id="example-tag">Example Tag</span>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="col-md-offset-2 col-md-4">
-                                <input type="submit" class="save btn btn-sm btn-primary" id="addButton"
-                                       value="${message(code: 'default.button.add.label', default: 'Save Category')}"/>
-                            </div>
-                        </div>
-                    </g:form>
-                </div>
-            </div>
-
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${message(code: 'default.label.category.label', default: 'Category')} Details</h4>
+            <p class="card-subtitle text-muted small mb-0">Edit the following details for your ${message(code: 'default.label.category.label', default: 'Category')}. </p>
             <g:if test="${isProtected}">
-            <div class="row">
-                <div class="col-md-12" style="margin-top: 20px;margin-left: 5px;">
-                    <i>* This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags however.</i>
+                <blockquote class="card-subtitle text-muted small mt-2 quote mb-0">
+                    <i class="fa fa-info me-2"></i>This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags, however.
+                </blockquote>
+            </g:if>
+        </div>
+
+        <g:form controller="label" action="updateCategory" method="POST">
+            <div class="card-body">
+                <div class="mb-3 form-group required">
+                    <label class="form-label fw-semibold col-md-2" for="name">
+                        Category Name:
+                    </label>
+
+                    <input class="form-control" id="name" name="name" type="text"
+                           placeholder="Example category"
+                           value="${labelCategory.name}"
+                           ${(isProtected ? "disabled='disabled'" : '')} required="required"/>
+                    <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
+                </div>
+                <div class="mb-3 form-group required">
+                    <label class="form-label fw-semibold col-md-2" for="labelColour">
+                        Tag Colour:
+                    </label>
+                    <g:select name="labelColour" id="label-colour"
+                              class="form-select mb-3"
+                              from="${LabelColour.values()}"
+                              keys="${LabelColour.values()*.name()}"
+                              required="required"
+                              noSelection="['':'- Select a Tag Colour -']"
+                              value="${labelCategory?.labelColour}"/>
+                    <div class="mb-3" id="example-tag-display">
+                        <g:set var="labelColourClass" value="${(!labelCategory.labelColour ? 'base' : labelCategory.labelColour)}"/>
+                        <web:badge badge="${labelColourClass}" id="example-tag">Example Tag</web:badge>
+                    </div>
                 </div>
             </div>
-            </g:if>
-
-
-            <div class="row">
+            <div class="card-footer bg-light d-flex justify-content-start py-3">
+                <input type="submit" class="save btn btn-sm btn-primary" id="addButton"
+                       value="${message(code: 'default.button.add.label', default: 'Save Category')}"/>
             </div>
-        </div>
+        </g:form>
     </div>
 
-    <div class="card">
-        <div class="card-body">
-            <h3>${labelCategory.name} ${entityNamePlural}</h3>
-            <div class="border-bottom border-secondary-subtle border-2 my-3"></div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityNamePlural} for ${labelCategory.name}</h4>
+            <p class="card-subtitle text-muted small mb-0">Update the tags for this category. </p>
+        </div>
 
-            <div class="row">
-                <div class="col-md-12" style="margin-left: 5px;">
-                    <g:form controller="label" action="saveNewLabel" method="POST">
-                        <div class="form-group required">
-                            <label class="form-label col-md-2" for="value">
-                                Add ${entityName}:
-                            </label>
-                            <div class="col-md-4">
-                                <input class="form-control" id="value" name="value" type="text"
-                                       placeholder="Example ${entityName}"
-                                       required="required"/>
-                                <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
-                            </div>
-                            <input type="submit" class="save btn btn-sm btn-primary mt-2" id="addLabelButton"
+        <div class="card-body">
+            <div class="row mb-3">
+                <g:form controller="label" action="saveNewLabel" method="POST">
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold col-md-2" for="value">
+                            Add ${entityName}:
+                        </label>
+                        <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
+                        <div class="input-group">
+                            <input class="form-control" id="value" name="value" type="text"
+                                   placeholder="Example ${entityName}"
+                                   required="required"/>
+                            <input type="submit" class="save btn btn-secondary" id="addLabelButton"
                                    value="${message(code: 'default.button.add.label', default: 'Add Tag')}"/>
                         </div>
-                    </g:form>
-                </div>
+                    </div>
+                </g:form>
             </div>
 
             <div class="row">
-                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${labelCategory.labels?.size() ?: 0} ${entityNamePlural} found.
+                <div class="col-12">
+                    <cl:searchBox id="searchBox" searchWhat="${entityNamePlural}" placeholder="Search ${entityNamePlural}..."/>
+                    <web:badge class="small bg-secondary mt-2">${labelCategory.labels?.size() ?: 0} ${entityNamePlural}</web:badge>
                 </div>
             </div>
 
@@ -143,7 +131,7 @@
                         </thead>
                         <tbody>
                         <g:each in="${labelCategory.labels.sort { a, b -> a.value <=> b.value }}" status="i" var="label">
-                            <tr class="${(i % 2) == 0 ? 'even' : 'odd'} label-data">
+                            <tr class="label-data">
                                 <td style="vertical-align: middle;" class="label-value col-md-6" data-label-id="${label.id}">
                                     ${label.value}
                                 </td>
@@ -203,6 +191,11 @@
 
         </div>
     </div>
+    <div class="row">
+        <div class="col-12 mb-3">
+            <cl:returnToTopButton/>
+        </div>
+    </div>
 </div>
 
 <!-- View Tags Modal -->
@@ -236,7 +229,7 @@
                     <p>Select the new category for this ${message(code: 'default.label.label', default: 'Tag')}.</p>
                     <div class="col-md-12" style="margin-left: 5px;">
                         <div class="form-group">
-                            <label class="form-label col-md-4" for="newCategory">
+                            <label class="form-label fw-semibold col-md-4" for="newCategory">
                                 New Category:
                             </label>
                             <div class="col-md-8" style="vertical-align: middle;">
@@ -518,7 +511,23 @@ $(function($) {
     $('#label-colour').on('change', function() {
         var colourValue = $(this).val();
         var newLabelColour = "badge--" + colourValue;
-        $('#example-tag').removeClass().addClass("badge " + newLabelColour);
+        $('#example-tag').removeClass(function(index, classes) {
+            return classes.split(/\s+/).filter(function(cssClass) {
+                return cssClass.indexOf('badge--') === 0;
+            }).join(' ');
+        }).addClass(newLabelColour);
+    });
+
+    $('#searchBox').on('input', function() {
+        const searchTerm = $(this).val().toLowerCase();
+        $('#label-list tbody tr.label-data').each(function() {
+            const labelName = $(this).find('td.label-value').text().toLowerCase();
+            if (labelName.indexOf(searchTerm) !== -1) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
     });
 
 });

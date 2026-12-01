@@ -36,14 +36,14 @@
                                 </span>
 
                                 <g:if test="${achievementAwarded}">
-                                <span class="badge text-bg-success ms-auto me-2 px-3 py-2">
+                                <web:badge class="text-bg-success ms-auto me-2 px-3 py-2">
                                     <i class="fa fa-check-circle me-1"></i> Achieved
-                                </span>
+                                </web:badge>
                                 </g:if>
                                 <g:else>
-                                <span class="badge text-bg-light ms-auto me-2 px-3 py-2">
+                                <web:badge class="text-bg-light ms-auto me-2 px-3 py-2">
                                     <i class="fa fa-hourglass-half me-1"></i> In Progress
-                                </span>
+                                </web:badge>
                                 </g:else>
                             </button>
                         </h2>

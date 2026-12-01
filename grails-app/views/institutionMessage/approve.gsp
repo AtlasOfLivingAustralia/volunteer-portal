@@ -107,7 +107,10 @@
                                     </g:else>
                                     </td>
                                     <td class="text-nowrap text-center">
-                                        <i class="fa fa-clock-o" title="Not Approved"></i>
+                                        <web:badge badge="warning">
+                                            <i class="fa fa-clock-o" title="Pending approval"></i>
+                                            Pending
+                                        </web:badge>
                                     </td>
                                     <td class="text-nowrap text-end">
                                         <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>

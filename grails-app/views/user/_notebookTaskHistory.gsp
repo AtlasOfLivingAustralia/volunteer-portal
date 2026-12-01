@@ -82,9 +82,9 @@
                     <g:if test="${currentUser == row.fullyValidatedBy && row.status == message(code: 'status.validated')}">
                         <g:set var="statusPerspective" value=" by me" />
                     </g:if>
-                    <span class="badge badge--${row.status.replace(" ", "-").toLowerCase()} border-${row.status.replace(" ", "-").toLowerCase()} px-2.5 py-1.5 rounded">
+                    <web:badge badge="${row.status.replace(" ", "-").toLowerCase()}" class="border-${row.status.replace(" ", "-").toLowerCase()} px-2.5 py-1.5 rounded">
                         ${row.status}${statusPerspective}
-                    </span>
+                    </web:badge>
                 </td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm" role="group">

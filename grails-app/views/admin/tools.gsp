@@ -79,7 +79,7 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="form-label col-sm-2" for="query">Query text</label>
+                                        <label class="form-label fw-semibold col-sm-2" for="query">Query text</label>
 
                                         <div class="col-sm-10">
                                             <textarea class="form-control" id="query" name="query" rows="10">{
@@ -91,7 +91,7 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="form-label col-sm-2" for="searchType">Search Type</label>
+                                        <label class="form-label fw-semibold col-sm-2" for="searchType">Search Type</label>
 
                                         <div class="col-sm-10">
                                             <select id="searchType" class="form-select" name="searchType">
@@ -106,7 +106,7 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="form-label col-sm-2" for="aggregation">Aggregation</label>
+                                        <label class="form-label fw-semibold col-sm-2" for="aggregation">Aggregation</label>
 
                                         <div class="col-sm-10">
                                             <textarea class="form-control" id="aggregation" name="aggregation" rows="10">{

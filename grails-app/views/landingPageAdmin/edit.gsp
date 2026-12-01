@@ -6,7 +6,6 @@
     <meta name="layout" content="digivol-landingPage"/>
     <g:set var="entityName" value="${message(code: 'landingPage.label', default: 'Landing Page')}"/>
     <title><g:message code="default.edit.label" args="[entityName]"/></title>
-   %{-- <asset:stylesheet src="bootstrap-colorpicker"/>--}%
 </head>
 
 <body>

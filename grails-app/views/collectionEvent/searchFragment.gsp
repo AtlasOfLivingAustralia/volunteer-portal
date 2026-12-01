@@ -44,7 +44,7 @@
 
     <div class="row align-items-center g-2">
         <div class="col-md-2">
-            <label class="form-label mb-0" for="search_event_date">Event date</label>
+            <label class="form-label fw-semibold mb-0" for="search_event_date">Event date</label>
         </div>
 
         <div class="col-md-2">
@@ -52,7 +52,7 @@
         </div>
 
         <div class="col-md-2">
-            <label class="form-label mb-0" for="search_locality">Locality</label>
+            <label class="form-label fw-semibold mb-0" for="search_locality">Locality</label>
         </div>
 
         <div class="col-md-3">
@@ -83,6 +83,9 @@
 
 <script type="text/javascript">
 
+    const BASE_URL = "${createLink(controller: 'collectionEvent', action: 'searchResultsFragment', params: [taskId: taskInstance.id])}";
+    const PAGE_PARAMS = ["collector0", "collector1", "collector2", "collector3", "eventDate", "search_locality", "expandedSearch"];
+
     $("#event_search_button").click(function (e) {
         doSearch();
     });
@@ -94,38 +97,26 @@
     });
 
     function doSearch() {
-
         $('#search_results').html("<div>Searching...</div>")
 
-        var queryParams = ""
-        for (i = 0; i < 4; i++) {
-            queryParams += "&collector" + i + "=" + encodeURIComponent($('#search_collector_' + i).val())
+        let queryParams = {}
+        for (let i = 0; i < 4; i++) {
+            queryParams["collector" + i] = encodeURIComponent($('#search_collector_' + i).val());
         }
-        queryParams += '&eventDate=' + encodeURIComponent($('#search_event_date').val());
-        queryParams += '&search_locality=' + encodeURIComponent($('#search_locality').val());
-        queryParams += '&expandedSearch=' + $('#expandedSearch').is(':checked');
+        queryParams['eventDate'] = encodeURIComponent($('#search_event_date').val());
+        queryParams['search_locality'] = encodeURIComponent($('#search_locality').val());
+        queryParams['expandedSearch'] = $('#expandedSearch').is(':checked');
 
-        var taskUrl = "${createLink(controller: 'collectionEvent', action: 'searchResultsFragment', params: [taskId: taskInstance.id])}" + queryParams;
+        const taskUrl = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, queryParams);
         $.ajax({
             url: taskUrl, success: function (data) {
                 $("#search_results").html(data);
             }
         })
-
     }
 
-    var event_map;
-    // event_map = new GMaps({
-    //     div: '#event_map',
-    //     lat: -34.397,
-    //     lng: 150.644,
-    //     zoom: 10
-    // });
-
     doSearch();
-
-    var target = $("#taskImage img");
-
+    const target = $("#taskImage img");
     target.panZoom({
         pan_step: 10,
         zoom_step: 10,

@@ -1,5 +1,5 @@
 <div class="form-group">
-    <label class="form-label col-md-3" for="fieldType">Field type</label>
+    <label class="form-label fw-semibold col-md-3" for="fieldType">Field type</label>
 
     <div class="col-md-6">
         <g:select class="fieldType form-select" name="fieldType" from="${au.org.ala.volunteer.FieldDefinitionType.values()}"
@@ -23,7 +23,7 @@
 
 <div id="formatBlock">
     <div class="form-group">
-        <label class="form-label col-md-3" for="definition" id="formatLabel">Definition/Value</label>
+        <label class="form-label fw-semibold col-md-3" for="definition" id="formatLabel">Definition/Value</label>
 
         <div class="col-md-6">
             <g:textField name="definition" value="${fieldDefinition?.format}" class="form-control"/>
@@ -36,7 +36,7 @@
 </div>
 
 <div class="form-group">
-    <label class="form-label col-md-3" for="fieldName">Field name</label>
+    <label class="form-label fw-semibold col-md-3" for="fieldName">Field name</label>
 
     <div class="col-md-6">
         <g:select name="fieldName" from="${au.org.ala.volunteer.DarwinCoreField.values().sort({ it.name() })}"
@@ -45,7 +45,7 @@
 </div>
 
 <div class="form-group">
-    <label class="form-label col-md-3" for="recordIndex">Index (optional)</label>
+    <label class="form-label fw-semibold col-md-3" for="recordIndex">Index (optional)</label>
 
     <div class="col-md-6">
         <g:textField name="recordIndex" value="${fieldDefinition?.recordIndex}" class="form-control"/>

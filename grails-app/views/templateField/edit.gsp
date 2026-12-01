@@ -37,6 +37,8 @@
 
 
         <g:form method="post">
+            <g:hiddenField name="id" value="${templateFieldInstance?.id}"/>
+            <g:hiddenField name="version" value="${templateFieldInstance?.version}"/>
 
             <div class="card-body">
                 <div class="form-group required mb-3">
@@ -143,7 +145,7 @@
                 <!-- Read-Only Audit Metadata -->
                 <div class="row g-3 pt-2 border-top mt-3">
                 <div class="col-md-6">
-                    <label class="form-label text-muted small mb-1">Template</label>
+                    <label class="form-label fw-semibold text-muted small mb-1">Template</label>
                     <div class="fw-medium text-dark">
                         <span class="text-muted">${templateFieldInstance?.template?.name}</span>
                     </div>
@@ -152,7 +154,7 @@
             </div>
 
             <div class="card-footer bg-light d-flex justify-content-start py-3 gap-2">
-                <g:actionSubmit class="btn btn-primary save" action="update"
+                <g:actionSubmit class="btn btn-primary save" action="update" id="${templateFieldInstance?.id}"
                                 value="${message(code: 'default.button.update.label', default: 'Update')}"/>
                 <a href="${createLink(controller: 'template', action: 'manageFields', id: templateFieldInstance?.template?.id)}" class="btn btn-secondary">Cancel</a>
                 <g:actionSubmit class="btn btn-danger delete ms-5" action="delete"

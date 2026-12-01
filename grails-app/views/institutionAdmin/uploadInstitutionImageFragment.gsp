@@ -5,7 +5,7 @@
         <g:hiddenField name="imageType" value="${imageType ?: 'main'}"/>
         <div class="form-group">
             <div class="col-md-offset-2 col-md-6">
-                <label class="form-label" for="imagefile">Image file</label>
+                <label class="form-label fw-semibold" for="imagefile">Image file</label>
                 <input type="file" class="form-control" id="imagefile" name="imagefile" accept="image/jpeg,image/png"/>
             </div>
         </div>

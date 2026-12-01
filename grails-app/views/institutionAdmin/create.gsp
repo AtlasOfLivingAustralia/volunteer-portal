@@ -18,33 +18,33 @@
         ]
     %>
 </cl:headerContent>
-<div id="create-institution" class="container">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${institutionInstance}">
-                        <ul class="errors" role="alert">
-                            <g:eachError bean="${institutionInstance}" var="error">
-                                <li <g:if test="${error in org.springframework.validation.FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                        error="${error}"/></li>
-                            </g:eachError>
-                        </ul>
-                    </g:hasErrors>
 
-                    <g:form action="save">
-                        <input type="hidden" name="isApproved" value="true" />
-                            <g:render template="form"/>
-                        <div class="form-group">
-                            <div class="col-md-offset-3 col-md-9">
-                                <g:submitButton name="create" class="save btn btn-primary"
-                                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                            </div>
-                        </div>
-                    </g:form>
-                </div>
-            </div>
+<g:hasErrors bean="${institutionInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: institutionInstance, style: 'danger', initiallyVisible: true,
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Institution could not be updated', args: [entityName, institutionInstance?.name]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Institution. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
+<div id="create-institution" class="container">
+
+    <div class="card shadow mb-3">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Institution Details</h4>
+            <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Institution. </p>
         </div>
+
+        <g:form id="createInstitutionForm" action="save">
+            <div class="card-body">
+                <input type="hidden" name="isApproved" value="true" />
+                <g:render template="form"/>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start py-3">
+                <g:submitButton name="create" class="save btn btn-primary"
+                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+            </div>
+        </g:form>
     </div>
 </div>
 </body>

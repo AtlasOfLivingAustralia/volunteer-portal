@@ -60,7 +60,7 @@
 
             <div class="col-sm-3">
                 <g:if test="${sequenceNumber >= 0}">
-                    <span class="float-end badge badge--neutral">Sequence number: ${sequenceNumber}</span>
+                    <web:badge badge="neutral" class="float-end">Sequence number: ${sequenceNumber}</web:badge>
                 </g:if>
             </div>
 

@@ -103,7 +103,7 @@
                 <div class="card h-100 shadow-sm border">
                     <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center py-3">
                         <h5 class="card-title mb-0 fw-semibold fs-6 text-uppercase text-secondary">Metadata Details</h5>
-                        <span class="badge bg-secondary-subtle text-secondary border fs-7">Task ID: ${taskInstance.id}</span>
+                        <web:badge class="bg-secondary-subtle text-secondary border fs-7">Task ID: ${taskInstance.id}</web:badge>
                     </div>
 
 
@@ -132,7 +132,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="text-muted fw-medium">Transcribed</span>
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle">${transcriptions?.size()} Contributed</span>
+                                    <web:badge class="bg-success-subtle text-success border border-success-subtle">${transcriptions?.size()} Contributed</web:badge>
                                     <g:if test="${transcriptions?.size() > 0}">
                                     <button class="btn btn-sm btn-link p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#transcribedHistory" aria-expanded="true">
                                         View Transcribers <i class="fa fa-chevron-down ms-1"></i>
@@ -152,8 +152,8 @@
                         <div class="list-group-item d-flex justify-content-between align-items-center py-2 fs-7">
                             <span class="text-muted fw-medium">Validation Status</span>
                             <g:if test="${taskInstance.dateFullyValidated}">
-                                <g:if test="${!taskInstance.isValid}"><span class="badge badge--in-progress ms-auto me-2">In progress</span></g:if>
-                                <g:if test="${taskInstance.isValid}"><span class="badge badge--validated ms-auto me-2">Validated</span></g:if>
+                                <g:if test="${!taskInstance.isValid}"><web:badge badge="in-progress" class="ms-auto me-2">In progress</web:badge></g:if>
+                                <g:if test="${taskInstance.isValid}"><web:badge badge="validated" class="ms-auto me-2">Validated</web:badge></g:if>
                                 <span class="me-2">
                                     <a href="#" class="scroll-link" data-target-transcription="transcription-${taskInstance.fullyValidatedBy}">
                                         ${cl.displayNameForUserId(id: taskInstance.fullyValidatedBy) ?: "Unknown"}
@@ -192,7 +192,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="text-muted fw-medium">Views</span>
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle">${viewedTasks?.size()} Views</span>
+                                    <web:badge class="bg-success-subtle text-success border border-success-subtle">${viewedTasks?.size()} Views</web:badge>
                                     <g:if test="${viewedTasks?.size() > 0}">
                                         <button class="btn btn-sm btn-link p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#viewedTasks" aria-expanded="false">
                                             Activity Log <i class="fa fa-chevron-down ms-1"></i>
@@ -260,10 +260,10 @@
                                         <g:else><cl:displayNameForUserId id="${groupEntry.key}"/></g:else>
                                         </strong>
                                         <g:if test="${taskInstance.fullyValidatedBy == groupEntry.key}">
-                                            <span class="badge badge--validated ms-2">Validator</span>
+                                            <web:badge badge="validated" class="ms-2">Validator</web:badge>
                                         </g:if>
                                     </span>
-                                    <span class="badge bg-light text-dark border fw-normal">${groupEntry.value?.size()} fields</span>
+                                    <web:badge class="bg-light text-dark border fw-normal">${groupEntry.value?.size()} fields</web:badge>
                                 </div>
                             </td>
                         </tr>
@@ -274,7 +274,7 @@
                             <td>
                                 <g:if test="${field.superceded}">
                                     <span class="text-decoration-line-through me-2">${field.value}</span>
-                                    <span class="badge badge-keyword border border-red ms-auto">Superseded</span>
+                                    <web:badge badge="keyword" class="border ms-auto">Superseded</web:badge>
                                 </g:if>
                                 <g:else>
                                     <span class="fw-semibold text-body me-2">${field.value}</span>
@@ -296,7 +296,7 @@
                                     <span>
                                         System Metadata
                                     </span>
-                                    <span class="badge bg-light text-dark border fw-normal">${fieldsByTranscriber['system']?.size()} fields</span>
+                                    <web:badge class="bg-light text-dark border fw-normal">${fieldsByTranscriber['system']?.size()} fields</web:badge>
                                 </div>
                             </td>
                         </tr>
@@ -307,7 +307,7 @@
                             <td>
                                 <g:if test="${field.superceded}">
                                     <span class="text-decoration-line-through me-2">${field.value}</span>
-                                    <span class="badge badge-keyword border border-red ms-auto">Superseded</span>
+                                    <web:badge badge="keyword" class="border ms-auto">Superseded</web:badge>
                                 </g:if>
                                 <g:else>
                                     <span class="fw-semibold text-body me-2">${field.value}</span>

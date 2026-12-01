@@ -18,7 +18,7 @@
                 <span class="input-group-text bg-white border-end-0">
                     <i class="bi bi-search text-muted"></i>
                 </span>
-                <input type="text" id="searchbox" class="form-control border-start-0 ps-0" placeholder="Search by keyword...">
+                <input type="text" id="searchbox" class="form-control border-start-0 ps-0" value="${params.q}" placeholder="Search by keyword...">
                 <label class="visually-hidden" for="searchbox">Search by keyword</label>
             </div>
             <button type="reset" id="reset-button" class="btn btn-outline-secondary">Reset</button>
@@ -35,12 +35,14 @@
         <div class="card border-0 bg-primary-subtle text-primary-emphasis mb-5 shadow-sm overflow-hidden">
             <div class="card-body p-4 p-md-5">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary rounded-pill">Latest News</span>
+                    <web:badge class="bg-primary">Latest News</web:badge>
                     <small class="text-secondary fw-semibold">${featuredNewsItem.dateCreated.format('dd/MM/yyyy')}</small>
                 </div>
+                <cl:ifNewsItemHasThumb newsItemId="${featuredNewsItem.id}">
                 <div class="position-absolute top-0 end-0 m-2">
                     <img src="<cl:newsItemThumbUrl newsItemId="${featuredNewsItem.id}"/>" class="img-thumbnail img-fluid shadow-sm" alt="News Item Thumbnail" style="max-width: 200px; max-height: 200px;"/>
                 </div>
+                </cl:ifNewsItemHasThumb>
                 <h2 class="card-title h3 fw-bold mb-3">
                     <g:link controller="newsItem" action="show" params="${[id: featuredNewsItem.id]}" class="text-decoration-none text-reset stretched-link">${featuredNewsItem.title}</g:link>
                 </h2>
@@ -96,6 +98,7 @@
 <asset:script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function () {
         const persistParams = ['q', 'sort', 'order'];
+        const BASE_URL = "${createLink(controller: 'newsItem', action: 'index')}";
         const searchBox = document.getElementById('searchbox');
         const sortSelect = document.getElementById('news-sort');
         const resetButton = document.getElementById('reset-button');
@@ -103,23 +106,18 @@
         searchBox.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                doSearch();
+                bvp.doSearch('searchbox', BASE_URL, persistParams);
             }
         });
 
         sortSelect.addEventListener('change', function () {
             const [sort, order] = sortSelect.value.split('|');
-            window.location = bvp.getNewLink("${createLink(controller: 'newsItem', action: 'index')}", window.location.search, persistParams, {sort: sort, order: order});
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, persistParams, {sort: sort, order: order});
         });
 
         resetButton.addEventListener('click', function () {
-            window.location = bvp.getNewLink("${createLink(controller: 'newsItem', action: 'index')}", window.location.search, persistParams, {q: ''});
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, persistParams, {q: ''});
         });
-
-        function doSearch() {
-            const q = encodeURIComponent(searchBox.value);
-            window.location = bvp.getNewLink("${createLink(controller: 'newsItem', action: 'index')}", window.location.search, persistParams, {q: q});
-        }
 
         function hydrateSortSelect() {
             const urlParams = new URLSearchParams(window.location.search);

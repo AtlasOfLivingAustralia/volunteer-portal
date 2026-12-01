@@ -238,9 +238,9 @@
                                    style="min-width: 0;" target="_blank">
                                     {{contributor.topicTitle}}
                                 </a>
-                                <span class="badge badge--{{contributor.topicType.toLowerCase()}} mt-1 d-inline-block">
+                                <web:badge badge="{{contributor.topicType.toLowerCase()}}" class="mt-1 d-inline-block">
                                     {{contributor.topicType}}
-                                </span>
+                                </web:badge>
                             </div>
 
                             <div class="mt-2">
@@ -306,9 +306,9 @@
                                    style="min-width: 0;" target="_blank">
                                     {{contributor.topicTitle}}
                                 </a>
-                                <span class="badge badge--{{contributor.topicType.toLowerCase()}} mt-1 d-inline-block">
+                                <web:badge badge="{{contributor.topicType.toLowerCase()}}" class="mt-1 d-inline-block">
                                     {{contributor.topicType}}
-                                </span>
+                                </web:badge>
                             </div>
 
                             <div class="mt-2">

@@ -112,14 +112,14 @@
         <!-- METADATA RESULTS COUNT -->
             <div>
                 <p class="small text-muted mb-0 fw-medium">Showing matching topics:
-                    <span id="projectForumBadge" class="badge badge-project border-primary ms-2" aria-label="Expedition Filter">
+                    <web:badge id="projectForumBadge" badge="project" class="ms-2" aria-label="Expedition Filter">
                         <i class="fa fa-times-circle pointer delete-project-filter me-1" title="Remove Expedition Filter"></i><span id="projectForumBadgeText"></span>
-                    </span>
-                    <span id="searchKeywordBadge" class="badge badge-keyword border-red" aria-label="Search Keyword">
+                    </web:badge>
+                    <web:badge id="searchKeywordBadge" badge="keyword" aria-label="Search Keyword">
                         <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Keyword Filter"></i><span id="searchKeywordBadgeText"></span>
-                    </span>
+                    </web:badge>
                     <br/>
-                    <span class="badge bg-secondary me-1">${formatNumber(number: topicCount, format: '###,###')} forum topics found</span>
+                    <web:badge class="bg-secondary me-1">${formatNumber(number: topicCount, format: '###,###')} forum topics found</web:badge>
 
                 </p>
             </div>
@@ -176,14 +176,14 @@
                     <div class="col-md-2 text-md-center">
                         <g:set var="topicTypeStyle" value="${topic.style}" />
                         <g:if test="${topic.topicType == ForumTopicType.Question && topic.isAnswered}">
-                        <span class="badge badge--answered border-answered rounded px-2.5 py-1.5 text-uppercase font-monospace flex-grow-1">
+                        <web:badge badge="answered" class="border-answered rounded px-2.5 py-1.5 text-uppercase font-monospace flex-grow-1">
                             Answered
-                        </span>
+                        </web:badge>
                         </g:if>
                         <g:else>
-                        <span class="badge badge--${topicTypeStyle} border-${topicTypeStyle} rounded px-2.5 py-1.5 text-uppercase font-monospace flex-grow-1">
+                        <web:badge badge="${topicTypeStyle}" class="border-${topicTypeStyle} rounded px-2.5 py-1.5 text-uppercase font-monospace flex-grow-1">
                             ${topic.topicType.name()}
-                        </span>
+                        </web:badge>
                         </g:else>
                         <div class="text-muted pt-1 small">
                             <span><i class="fa fa-reply me-1 text-secondary"></i>Replies: ${topic.replies}</span>
@@ -327,7 +327,8 @@
 
         $("#searchKeyword").keydown(function(e) {
             if (e.keyCode === 13) {
-                doSearch();
+                // doSearch();
+                bvp.doSearch('searchKeyword', BASE_URL, PARAMS);
             }
         });
 
@@ -344,28 +345,29 @@
         });
 
         $('#forumSearchBtn').on('click', function() {
-            doSearch();
+            // doSearch();
+            bvp.doSearch('searchKeyword', BASE_URL, PARAMS);
         });
 
-        function doSearch() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const queryQ = urlParams.get('q');
-            const queryProjectId = urlParams.get('projectId');
-            let q = encodeURIComponent($('#searchKeyword').val());
-            if (!q && queryQ) {
-                q = queryQ;
-            }
-
-            let projectId = $('#projectFilter').val();
-            if (!projectId && queryProjectId) {
-                projectId = queryProjectId;
-            }
-            let searchParams = {q: q};
-            if (projectId) {
-                searchParams.projectId = projectId;
-            }
-            window.location = bvp.getNewLink(BASE_URL, window.location.search, PARAMS, searchParams);
-        }
+        // function doSearch() {
+        //     const urlParams = new URLSearchParams(window.location.search);
+        //     const queryQ = urlParams.get('q');
+        //     const queryProjectId = urlParams.get('projectId');
+        //     let q = encodeURIComponent($('#searchKeyword').val());
+        //     if (!q && queryQ) {
+        //         q = queryQ;
+        //     }
+        //
+        //     let projectId = $('#projectFilter').val();
+        //     if (!projectId && queryProjectId) {
+        //         projectId = queryProjectId;
+        //     }
+        //     let searchParams = {q: q};
+        //     if (projectId) {
+        //         searchParams.projectId = projectId;
+        //     }
+        //     window.location = bvp.getNewLink(BASE_URL, window.location.search, PARAMS, searchParams);
+        // }
 
         function hydrateSortOrderSelect() {
             const urlParams = new URLSearchParams(window.location.search);

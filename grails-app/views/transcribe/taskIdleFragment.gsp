@@ -17,7 +17,7 @@
 
     <g:if test="${isValidator}">
         <div class="text-center">
-            Task identifier: <div class="badge badge--neutral">${taskInstance.externalIdentifier}</div>
+            Task identifier: <web:badge badge="neutral" element="div">${taskInstance.externalIdentifier}</web:badge>
             <br/>
             <small>
                 Copy and paste this into the search box to easily find the task in the admin list.

@@ -53,9 +53,9 @@
                         <h5 class="card-title fw-semibold text-white mb-2">
                             <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="admin" class="text-white text-decoration-none stretched-link">DigiVol Administration</a>
                         </h5>
-                        <span class="badge rounded-pill bg-white text-danger px-3 py-2 fw-medium">
+                        <web:badge class="bg-white text-danger fw-medium">
                             <i class="fa fa-book me-1"></i><span class="tutorial-count">${tutorialAdminCount}</span> tutorials
-                        </span>
+                        </web:badge>
                     </div>
                 </div>
             </div>
@@ -72,9 +72,9 @@
                             <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="${institution.id}" class="text-dark text-decoration-none stretched-link">${institution.name}</a>
                         </h5>
                         <div>
-                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 fw-medium">
+                            <web:badge class="bg-primary-subtle text-primary border border-primary-subtle fw-medium">
                                 <i class="fa fa-book me-1"></i> <span class="tutorial-count">${institution.tutorials.size()}</span> tutorial<g:if test="${institution.tutorials.size() > 1}">s</g:if>
-                            </span>
+                            </web:badge>
                         </div>
                     </div>
                 </div>
@@ -205,4 +205,3 @@
 
 </body>
 </html>
-

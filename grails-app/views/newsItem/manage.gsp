@@ -23,24 +23,18 @@
 <div class="container" role="main">
     <div class="card">
         <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="News Items" placeholder="Search news items..." />
+
+                </div>
+                <div class="col-md-5">
                     <g:select class="form-select statusFilter" name="statusFilter" from="${statusFilterList}"
                               optionKey="key" optionValue="value"
                               value="${params?.statusFilter}" noSelection="['':'- Filter by Status -']" />
                 </div>
-                <div class="col-md-4">
-                    <label class="visually-hidden" for="searchbox">Search news items</label>
-                    <div class="input-group">
-                        <input type="search" id="searchbox" class="form-control" value="${params.q}" placeholder="Search news items..."/>
-                        <button id="btnSearch" class="btn btn-sm btn-primary" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
-                            <span class="visually-hidden">Search</span>
-                        </button>
-                    </div>
-                </div>
 
-                <div class="col-md-4">
+                <div class="col-md-1 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'newsItem', action: 'manage')}">Reset</a>
                 </div>

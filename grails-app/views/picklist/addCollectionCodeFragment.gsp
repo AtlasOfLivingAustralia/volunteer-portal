@@ -2,7 +2,7 @@
 </div>
 
 <div class="form-group">
-    <label class="form-label col-md-3" for="newCollectionCode">Collection code:</label>
+    <label class="form-label fw-semibold col-md-3" for="newCollectionCode">Collection code:</label>
 
     <div class="col-md-6">
         <g:textField name="newCollectionCode" class="form-control"/>

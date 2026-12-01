@@ -6,27 +6,24 @@
     <g:set var="entityName" value="${message(code: 'picklist.label', default: 'Picklist')}"/>
     <title><g:message code="default.show.label" args="[entityName]"/></title>
     <asset:script type="text/javascript">
-        function doSearch() {
-            var query = $("#searchbox").val();
-            location.href = "?q=" + query;
-        }
+        const BASE_URL = "${createLink(controller: 'picklist', action: 'show', id: picklistInstance.id)}";
+        const PAGE_PARAMS = ["q", "sort", "order", "max", "offset"];
 
         $(document).ready(function () {
 
             $("#searchbox").keypress(function (e) {
-                if (e.keyCode == 13) {
+                if (e.keyCode === 13) {
                     e.preventDefault();
-                    doSearch();
+                    // doSearch();
+                    bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
                 }
             });
 
             $("#btnSearch").click(function (e) {
                 e.preventDefault();
-                doSearch();
+                // doSearch();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
             });
-
-            $("#searchbox").focus();
-
         }); // end .ready()
     </asset:script>
 

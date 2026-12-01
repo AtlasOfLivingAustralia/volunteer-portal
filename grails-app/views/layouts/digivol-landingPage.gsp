@@ -39,16 +39,25 @@
                 <div class="col-md-9">
                     <div class="card subpanel">
                         <div class="card-header text-end pb-2">
-                            <h4 class="float-start">${landingPageInstance.title} - <g:pageProperty name="page.pageTitle"/></h4>
-                            <p class="text-start clear-floats"><small><g:pageProperty name="page.pageDescription"/></small></p>
+                            <h4 class="float-start"><g:pageProperty name="page.pageTitle"/></h4>
+                            <g:ifPageProperty name="page.pageDescription">
+                                <p class="text-start clear-floats"><small><g:pageProperty name="page.pageDescription"/></small></p>
+                            </g:ifPageProperty>
 
-                            <div class="btn-group">
-                                <g:pageProperty name="page.adminButtonBar"/>
-                            </div>
+                            <g:ifPageProperty name="page.adminButtonBar">
+                                <div class="btn-group">
+                                    <g:pageProperty name="page.adminButtonBar"/>
+                                </div>
+                            </g:ifPageProperty>
                         </div>
                         <div class="card-body">
                             <g:layoutBody/>
                         </div>
+                        <g:ifPageProperty name="page.pageFooter">
+                            <div class="card-footer bg-light d-flex justify-content-start py-3 g-2">
+                                <g:pageProperty name="page.pageFooter"/>
+                            </div>
+                        </g:ifPageProperty>
                     </div>
                 </div>
             </div>

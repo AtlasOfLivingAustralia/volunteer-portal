@@ -8,6 +8,7 @@
     <title><cl:pageTitle title="${g.message(code: "default.new.label", args: [entityName], default:"Create Institution Message")}" /></title>
     <asset:javascript src="bvp-select.js" asset-defer="" />
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
     <g:set var="disableEdit" value="${false}"/>
 </head>
@@ -26,24 +27,28 @@
     %>
 </cl:headerContent>
 <div id="create-institution" class="container">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:form action="save">
-                        <g:render template="form"/>
-                        <div class="form-group">
-                            <div class="col-md-offset-3 col-md-9">
-                                <small id="includeContactHelp" class="form-text text-muted" style="margin-bottom: 2em;">Note: Creating this message does not send immediately to volunteers. Messages must be approved by DigiVol Administrators before messages are sent.</small><br />
-                                <br />
-                                <g:submitButton name="create" class="save btn btn-primary"
-                                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                            </div>
-                        </div>
-                    </g:form>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+            <p class="card-subtitle text-muted small mb-0">
+                Fill out the following details for your ${entityName}.
+            </p>
+        </div>
+
+        <g:form action="save">
+            <div class="card-body">
+                <g:render template="form"/>
+                <div class="mb-3">
+                    <small id="includeContactHelp" class="form-text text-muted" style="margin-bottom: 2em;">Note: Creating this message does not send immediately to volunteers. Messages must be approved by DigiVol Administrators before messages are sent.</small><br />
                 </div>
             </div>
-        </div>
+            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                <g:submitButton name="create" class="save btn btn-primary"
+                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+                <a href="${createLink(controller: 'institutionMessage', action: 'manage')}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </g:form>
     </div>
 </div>
 

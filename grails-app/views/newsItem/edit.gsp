@@ -96,7 +96,7 @@
                     <label class="form-label fw-semibold" for="newsItemThumb">Image Thumbnail</label>
                     <div class="news-image-row">
                         <img src="<cl:newsItemThumbUrl newsItemId="${newsItem.id}"/>" class="img-fluid img-thumbnail w-200" alt="News Item Thumbnail" />
-                        <button role="button" class="btn btn-outline-danger btn-sm news-image-remove-btn d-block"
+                        <button role="button" class="btn btn-outline-danger btn-sm thumbnail-admin-remove-button d-block"
                                 data-href="${createLink(controller: "newsItem", action: "clearImage", id: newsItem.id)}"
                                 title="Clear Image">Remove image</button>
                     </div>
@@ -120,7 +120,7 @@
             <!-- Read-Only Audit Metadata -->
             <div class="row g-3 pt-2 border-top mt-3">
                 <div class="col-md-6">
-                    <label class="form-label text-muted small mb-1">${entityName} Created</label>
+                    <label class="form-label fw-semibold text-muted small mb-1">${entityName} Created</label>
                     <div class="fw-medium text-dark">
                         <g:formatDate date="${newsItem?.dateCreated}" format="dd/MM/yyyy HH:mm:ss"/>
                         <span class="text-muted">(by ${newsItem.createdBy?.displayName})</span>
@@ -128,7 +128,7 @@
                 </div>
                 <div class="col-md-6">
                     <g:if test="${newsItem?.updatedBy}">
-                    <label class="form-label text-muted small mb-1">${entityName} Last Updated</label>
+                    <label class="form-label fw-semibold text-muted small mb-1">${entityName} Last Updated</label>
                     <div class="fw-medium text-dark">
                         <g:formatDate date="${newsItem?.lastUpdated}" format="dd/MM/yyyy HH:mm:ss"/>
                         <span class="text-muted">(by ${newsItem.updatedBy?.displayName})</span>

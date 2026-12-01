@@ -21,8 +21,8 @@
         <h2>
             ${projectInstance ? projectInstance.featuredLabel : 'Tasks'}
 
-            <g:if test="${projectInstance.archived}"> <small><span class="badge badge--archived ms-2"><g:message code="status.archived" /></span></small></g:if>
-            <g:if test="${projectInstance.inactive}"> <small><span class="badge badge--inactive ms-2"><g:message code="status.inactive" /></span></small></g:if>
+            <g:if test="${projectInstance.archived}"> <small><web:badge badge="archived" class="ms-2"><g:message code="status.archived" /></web:badge></small></g:if>
+            <g:if test="${projectInstance.inactive}"> <small><web:badge badge="inactive" class="ms-2"><g:message code="status.inactive" /></web:badge></small></g:if>
         </h2>
 
         <div style="padding-bottom: 1em;">
@@ -207,6 +207,8 @@
 <asset:javascript src="amplify" asset-defer=""/>
 <asset:script type="text/javascript">
     $(document).ready(function () {
+        const BASE_URL = "${createLink(controller: 'task', action: 'projectAdmin', id: projectInstance.id)}";
+        const PAGE_PARAMS = ['q', 'mode', 'max', 'offset', 'statusFilter', 'sort', 'order'];
 
         $(".lastViewedTask").click(function(e) {
             e.preventDefault();
@@ -222,33 +224,36 @@
 
         $("#searchButton").click(function (e) {
             e.preventDefault();
-            doSearch();
+            bvp.doSearch('projectAdminSearch', BASE_URL, PAGE_PARAMS);
         });
 
         $("#projectAdminSearch").keyup(function (e) {
             if (e.keyCode === 13) {
                 e.preventDefault();
-                doSearch();
+                bvp.doSearch('projectAdminSearch', BASE_URL, PAGE_PARAMS);
             }
         });
 
         $('.statusFilter').change(function() {
             let filter = $(this).val();
-            var url = "${createLink(controller: 'task', action: 'projectAdmin', id: projectInstance.id)}?";
-        <g:if test="${params.q}">
-            url += "q=${params.q}&";
-        </g:if>
-        <g:if test="${params.mode}">
-            url += "mode=${params.mode}&max=${params.max}&";
-        </g:if>
-            url += "statusFilter=" + filter;
 
-            window.location = url;
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {statusFilter: filter});
+%{--            --}%
+%{--            var url = "${createLink(controller: 'task', action: 'projectAdmin', id: projectInstance.id)}?";--}%
+%{--        <g:if test="${params.q}">--}%
+%{--            url += "q=${params.q}&";--}%
+%{--        </g:if>--}%
+%{--        <g:if test="${params.mode}">--}%
+%{--            url += "mode=${params.mode}&max=${params.max}&";--}%
+%{--        </g:if>--}%
+%{--            url += "statusFilter=" + filter;--}%
+
+%{--            window.location = url;--}%
         });
 
         $("#btnExportAll").click(function(e) {
             e.preventDefault();
-            var options = {
+            const options = {
                 title:'Export all tasks',
                 url:"${createLink(action: "exportOptionsFragment", params: [exportCriteria: 'all', projectId: projectInstance.id]).encodeAsJavaScript()}"
             };
@@ -257,7 +262,7 @@
 
         $("#btnExportTranscribed").click(function(e) {
             e.preventDefault();
-            var options = {
+            const options = {
                 title:'Export transcribed tasks',
                 url:"${createLink(action: "exportOptionsFragment", params: [exportCriteria: 'transcribed', projectId: projectInstance.id]).encodeAsJavaScript()}"
             };
@@ -266,7 +271,7 @@
 
         $("#btnExportValidated").click(function(e) {
             e.preventDefault();
-            var options = {
+            const options = {
                 title:'Export validated tasks',
                 url:"${createLink(action: "exportOptionsFragment", params: [exportCriteria: 'validated', projectId: projectInstance.id]).encodeAsJavaScript()}"
             };
@@ -278,15 +283,6 @@
 </g:if>
 
     }); // end .ready()
-
-    function doSearch() {
-        const baseUrl = "${createLink(controller: 'task', action: 'projectAdmin', id: projectInstance.id)}";
-        const params = ['q', 'mode', 'max', 'offset', 'statusFilter', 'sort', 'order']
-        let query = $("#projectAdminSearch").val();
-        let newUrl = bvp.getNewLink(baseUrl, window.location.search, params, {q: query});
-        window.location.href = newUrl;
-        // location.href = baseUrl + "?q=" + query;
-    }
 
     function validateInSeparateWindow(taskId) {
         window.open("${createLink(controller: 'validate', action: 'task').encodeAsJavaScript()}/" + taskId, "bvp_validate_window");

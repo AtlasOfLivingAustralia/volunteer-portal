@@ -34,20 +34,20 @@
         <div class="card-body">
 
             %{--                    TODO Convert to user search --}%
-            <div class="row">
-                <div class="col-md-3">
+            <div class="row g-2">
+                <div class="col-md-6">
 
+
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Users" placeholder="Search users..." />
+                </div>
+                <div class="col-md-5">
                     <g:select class="form-select labelFilter" name="labelFilter" from="${userLabels}"
                               optionKey="id"
                               optionValue="value"
                               value="${params?.labelFilter}"
                               noSelection="['':'- Filter by Tag -']" />
-
                 </div>
-                <div class="col-md-3">
-                    <input type="text" id="searchbox" class="form-control" value="${params.q}" placeholder="Search by name or email..."/>
-                </div>
-                <div class="col-md-3">
+                <div class="col-md-1 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                         href="${createLink(controller: 'user', action: 'adminList')}">Reset</a>
                 </div>
@@ -99,7 +99,7 @@
                                 <td>
                                     <g:each in="${userInstance.labels}" var="l">
                                         <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
-                                        <span class="badge badge--${labelClassName}">${l.value}</span>
+                                        <web:badge badge="${labelClassName}">${l.value}</web:badge>
                                     </g:each>
                                 </td>
 
@@ -137,6 +137,8 @@
 
 <asset:script type="text/javascript">
 $(function($) {
+    const BASE_URL = "${createLink(controller: 'user', action: 'adminList')}";
+    const PAGE_PARAMS = ['labelFilter', 'q', 'sort', 'order', 'max', 'offset'];
 
     $('.doLink').click(function(event) {
         event.stopPropagation(); // Prevent row click event from firing
@@ -152,43 +154,15 @@ $(function($) {
     }
 
     $('.labelFilter').change(function() {
-        doSearch();
+        window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'labelFilter': $(this).val()});
     });
 
     $("#searchbox").keydown(function(e) {
         if (e.keyCode === 13) {
-            doSearch();
+            // doSearch();
+            bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
         }
     });
-
-    function doSearch() {
-        // console.log(window.location.search);
-        const params = new URLSearchParams(window.location.search);
-        let statulabelFiltersFilter = params.get('labelFilter');
-        let q = params.get('q');
-
-        var labelFilter = $('.labelFilter').val();
-        q = encodeURIComponent($('#searchbox').val());
-        // console.log(q);
-
-        let hasParams = false;
-        let url = "${createLink(controller: 'user', action: 'adminList')}?";
-
-        if (labelFilter) {
-            url += "labelFilter=" + labelFilter;
-            if (!hasParams) hasParams = true;
-        }
-        if (q) {
-            if (hasParams) {
-                url += "&";
-            }
-            url += "q=" + q;
-        }
-
-        // console.log(url);
-        window.location = url;
-    }
-
 });
 </asset:script>
 </body>

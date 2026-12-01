@@ -70,7 +70,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <g:select class="form-select institutitonFilter" name="institution" from="${institutionList}"
                                   optionKey="id"
                                   value="${params?.institution}" noSelection="['':'- Filter by Institution -']" />
@@ -154,11 +154,17 @@
                                     </td>
                                     <td style="text-wrap: none; text-align: center">
                                     <g:if test="${iMessage.approved}">
-                                        <i class="fa fa-check"
-                                           title="Approved/Sent: ${new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z").format(iMessage.dateSent)} (by ${iMessage.approvedBy.displayName})"></i>
+                                        <web:badge badge="success">
+                                            <i class="fa fa-check"
+                                               title="Approved/Sent: ${new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z").format(iMessage.dateSent)} (by ${iMessage.approvedBy.displayName})"></i>
+                                            Sent
+                                        </web:badge>
                                     </g:if>
                                     <g:else>
-                                        <i class="fa fa-clock-o" title="Not Approved"></i>
+                                        <web:badge badge="warning">
+                                            <i class="fa fa-clock-o" title="Pending approval"></i>
+                                            Pending
+                                        </web:badge>
                                     </g:else>
                                     </td>
                                     <td class="text-end text-nowrap">

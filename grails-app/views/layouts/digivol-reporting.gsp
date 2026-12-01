@@ -31,9 +31,8 @@
                                     title="User Reporting"/>
 
                             <cl:settingsMenuItem
-                                    href="${createLink(controller: 'admin', action: 'currentUsers')}"
-                                    title="Current Online Users"
-                                    target="_blank"/>
+                                    href="${createLink(controller: 'admin', action: 'systemActivity')}"
+                                    title="System Activity"/>
                         </cl:ifSiteAdmin>
 
                         <cl:settingsMenuItem
@@ -44,7 +43,7 @@
 
                 <div class="col-md-9">
                     <div class="card subpanel">
-                        <div class="card-header text-end" style="padding-bottom: 25px;">
+                        <div class="card-header text-end">
                             <h4 class="float-start"><g:pageProperty name="page.pageTitle"/></h4>
 
                             <div class="btn-group">

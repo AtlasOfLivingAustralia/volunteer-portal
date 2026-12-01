@@ -29,7 +29,7 @@
 <div id="toolContentHeader">
     <div class="row align-items-center g-2">
         <div class="col-md-2">
-            <label class="form-label mb-0" for="localitySearch">Locality</label>
+            <label class="form-label fw-semibold mb-0" for="localitySearch">Locality</label>
         </div>
 
         <div class="col-md-4">

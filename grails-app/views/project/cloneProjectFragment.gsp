@@ -17,7 +17,7 @@
     </div>
 
     <div class="form-group">
-        <label for="newName" class="form-label">New expedition name:</label>
+        <label for="newName" class="form-label fw-semibold">New expedition name:</label>
         <g:textField name="newName" id="expeditionName" class="form-control" value="Copy of ${project?.name}"/>
     </div>
 
@@ -28,12 +28,10 @@
 </g:form>
 
 <script>
-
     $("#expeditionName").select().focus();
 
     $("#btnCancelCloneProject").click(function (e) {
         e.preventDefault();
         bvp.hideModal();
     });
-
 </script>

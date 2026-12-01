@@ -21,33 +21,19 @@
             <div class="row">
                 <div class="col-12 col-lg-12 col-xl-8">
                     <div class="row">
-                        <div class="col-sm-6">
-                            <h2 class="eyebrow">
-                                <g:if test="${params.q || params.tag}">
-                                    Expeditions matching:
-                                    <g:if test="${params.q}">
-                                        <span class="tag currentFilter">
-                                            <span>${params.q}</span>
-                                            <a href="?mode=${params.mode}&q="><i class="remove fa fa-remove"></i></a>
-                                        </span>
-                                    </g:if>
-                                    <g:if test="${params.tag}">
-                                        <span class="tag currentFilter">
-                                            <span>${params.tag}</span>
-                                            <a href="?mode=${params.mode}&tag="><i class="remove fa fa-remove"></i></a>
-                                        </span>
-                                    </g:if>
-                                </g:if>
-                                <g:else>
-                                    All Expeditions
-                                </g:else>
-                                <div class="subheading">Showing <g:formatNumber number="${filteredProjectsCount}" type="number"/> expeditions</div>
-                            </h2>
-                        </div>
 
-                        <div class="col-sm-6">
-                            <div class="card-filter">
-                                <div class="btn-group float-end" role="group" aria-label="...">
+                        <div class="card-filter row">
+                            <!-- Search Bar -->
+                            <div class="col-md-9">
+                                <div class="input-group float-start">
+                                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                                    <label class="visually-hidden" for="searchbox">Search Expeditions</label>
+                                    <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Expeditions..." id="searchbox">
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 pt-sm-2">
+                                <div class="btn-group float-end" role="group" style="margin-right: -1rem;" aria-label="...">
                                     <a href="${createLink(action: 'list', params: queryStringParams + [mode: 'grid'])}"
                                        class="btn btn-outline-secondary btn-sm ${params.mode != 'grid' ? '' : 'active'}">
                                         <i class="fa fa-th-large "></i>
@@ -57,26 +43,34 @@
                                         <i class="fa fa-th-list"></i>
                                     </a>
                                 </div>
-
-                                <div class="custom-search-input body">
-                                    <form id="searchForm" role="search">
-                                        <label class="visually-hidden" for="searchbox">Search expeditions</label>
-                                        <div class="input-group">
-                                            <input type="search" id="searchbox" class="form-control" placeholder="Search e.g. Bivalve"/>
-                                            <button id="btnSearch" class="btn" type="submit">
-                                                <i class="fa fa-search" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Search</span>
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
                             </div>
-
                         </div>
+
                     </div>
 
-                    <div class="row ">
-                        <div class="col-sm-12">
+                    <div class="row">
+                        <div class="align-items-baseline">
+                            <p class="float-start mb-1 text-muted fw-medium">
+                                <g:if test="${params.q || params.tag}">
+                                    Expeditions matching:
+                                    <g:if test="${params.q}">
+                                        <web:badge id="searchKeywordBadge" badge="keyword" class="ms-2" aria-label="Search Keyword">
+                                            <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
+                                        </web:badge>
+                                    </g:if>
+                                    <g:if test="${params.tag}">
+                                        <web:badge id="tagKeywordBadge" badge="project" class="ms-2" aria-label="Tag Keyword">
+                                            <i class="fa fa-times-circle pointer delete-tag-keyword me-1" title="Remove Tag Keyword Filter"></i><span id="tagKeywordBadgeText">${params.tag}</span>
+                                        </web:badge>
+                                    </g:if>
+                                </g:if>
+                                <g:else>
+                                    All Expeditions
+                                </g:else>
+                                <br />
+                                <web:badge class="small bg-secondary mt-2">Showing <g:formatNumber number="${filteredProjectsCount}" type="number"/> expeditions</web:badge>
+                            </p>
+
                             <g:set var="statusFilterMode" value="${ params.statusFilter ?: ProjectStatusFilterType.showAll}" />
                             <g:set var="activeFilterMode" value="${ params.activeFilter ?: ProjectActiveFilterType.showAll}" />
                             <g:set var="urlParams" value="${[sort: params.sort ?: "", order: params.order ?: "", offset: 0, q: params.q ?: "", mode: params.mode ?: "", tag: params.tag ?: "", statusFilter:statusFilterMode, activeFilter: activeFilterMode]}" />
@@ -90,7 +84,7 @@
                             </div>
 
                             <cl:ifAdmin>
-                                <div class="btn-group float-end" role="group" aria-label="Filter by activity" style="padding-right: 10px; margin-bottom: 10px;margin-top: -10px;">
+                                <div class="btn-group float-end" role="group" aria-label="Filter by activity">
                                     <g:each in="${ProjectActiveFilterType.values()}" var="mode">
                                         <g:set var="href" value="?${(urlParams + [activeFilter: mode]).collect { it }.join('&')}" />
                                         <g:set var="isActive" value="${activeFilterMode.toString() == mode?.toString()}" />
@@ -119,22 +113,33 @@
 <asset:script>
 
     $(function() {
+        const PAGE_PARAMS = ['mode', 'tag', 'statusFilter', 'activeFilter', 'q'];
+        const BASE_URL = "${createLink(controller: 'project', action: 'list')}";
+
+        $('.delete-search-keyword').on('click', function (e) {
+            e.preventDefault();
+            $('#searchbox').val('');
+            bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+        });
+
+        $('.delete-tag-keyword').on('click', function (e) {
+            e.preventDefault();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {tag: ''});
+        });
+
+        $("#searchbox").on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+            }
+        });
+
         $("#searchForm").on('submit', function (e) {
             e.preventDefault();
-            doSearch();
+            bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
         });
 
-        function doSearch() {
-            const q = $("#searchbox").val();
-            const params = ['mode', 'tag', 'statusFilter', 'activeFilter', 'q'];
-            let url = "${createLink(controller: 'project', action: 'list')}";
-            // Check the query string for mode, only append it to the url if it exists
-            url = bvp.getNewLink(url, window.location.search, params, {q: q});
-            console.log(url);
-
-            window.location = url;
-        }
-        });
+    });
 
 </asset:script>
 </body>

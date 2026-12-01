@@ -4,7 +4,12 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta name="layout" content="digivol-landingPage"/>
     <title><g:message code="landingPageAdmin.label" default="Landing Page Configuration"/></title>
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
+    <style>
+        #landing-page-tag-field .ts-dropdown {
+            background-color: var(--bs-body-bg, #fff);
+        }
+    </style>
 </head>
 
 <body class="admin">
@@ -16,51 +21,61 @@
     <g:hiddenField name="id" value="${landingPageInstance?.id}" />
     <g:hiddenField name="labelIds" value="${landingPageInstance.label*.toMap()?.id?.toString().replaceAll("\\[", "").replaceAll("\\]","")}" />
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th><span>
-                Select a Category filter for tags
-                <g:select name="tagCategory" from="${labelCats}" class="form-select"
-                          noSelection="${['all': '--- All Categories ---']}"/>
-            </span></th>
-            <th><span>
-                Select Tag
-                <g:select name="tag" from="${labels}" optionKey="id"
-                          optionValue="value" data-live-search="true"/></span></th>
+    <div class="row g-2">
 
+        <div class="mb-3">
+            <label for="tagCategory" class="form-label fw-semibold">Tag Category</label>
+            <g:select name="tagCategory" from="${labelCats}" class="form-select" noSelection="${['all': '--- All Categories ---']}"/>
+        </div>
 
-            <th class="text-end"><g:actionSubmit class="save btn btn-primary" action="saveProjectLabels"
-                                value="${message(code: 'default.button.save.label', default: 'Add Tag')}"/></th>
-        </tr>
-        </thead>
-    </table>
+        <div id="landing-page-tag-field" class="mb-3">
+            <label for="tag" class="form-label fw-semibold">Tag</label>
+            <g:select name="tag" from="${labels}" optionKey="id" class="form-select"
+                      optionValue="value" noSelection="${['': 'Select a tag...']}"/>
+        </div>
 
-    <div id="labels">
-        <b>Selected tags:</b><br/>
-        <g:each in="${landingPageInstance.label}" var="l">
-            <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
-            <span class="badge badge--${labelClassName}"> ${l.category.name}/${l.value} <i class="fa fa-times-circle delete-label" data-label-id="${l.id}"></i> </span>
-        </g:each>
+        <div class="mb-3">
+            <g:actionSubmit class="save btn btn-primary" action="saveProjectLabels"
+                            value="${message(code: 'default.button.save.label', default: 'Add Tag')}"/>
+        </div>
+
     </div>
+
+    <cl:hr/>
+
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="fw-bold">Selected tags:</div>
+            <div class="ms-2 ms-auto" id="labels">
+                <g:each in="${landingPageInstance.label}" var="l">
+                    <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
+                    <web:badge badge="${labelClassName}"> ${l.category.name}/${l.value} <i class="fa fa-times-circle delete-label pointer" data-label-id="${l.id}"></i> </web:badge>
+                </g:each>
+                <g:if test="${landingPageInstance.label?.size() == 0}">
+                    <span class="text-muted">No tags selected</span>
+                </g:if>
+            </div>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="fw-bold">No. of projects due to selection:</div>
+            <div class="ms-2 ms-auto">
+                <span id="projectCount" class="fw-mono">${projectCount ?: 0}</span>
+            </div>
+        </li>
+    </ul>
 </g:form>
 <asset:javascript src="bvp-select.js" asset-defer="" />
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
 <asset:script type="text/javascript" asset-defer="">
     $(function() {
-        function tagSelectOptions() {
-                const base = {
-                create: false,
-                persist: false,
-                allowEmptyOption: true,
-                searchField: ['text'],
-                placeholder: 'Select a tag...'
-            };
+        const tagSelectOptions = {
+            create: false,
+            persist: false,
+            allowEmptyOption: false,
+            searchField: ['text']
+        };
 
-            return base;
-        }
-
-        bvpSelect.init('#tag', tagSelectOptions());
+        bvpSelect.init('#tag', tagSelectOptions);
 
         $("#tagCategory").change(function() {
             var selectedCategory = $(this).children("option:selected").val();
@@ -72,17 +87,18 @@
                 //url: '/landingPageAdmin/filterLabelCategory?category=' + selectedCategory,
                 success: function (data) {
 
-                   if (data) {
-                       bvpSelect.destroy('#tag');
-                       $('#tag option').remove();
-                       for (var o in data) {
-                            if (data[o].value !== undefined) {
-                                $('#tag').append('<option value="' + data[o].id + '">' + ("" + data[o].value) + '</option>');
+                    if (data) {
+                        bvpSelect.destroy('#tag');
+                        const tagSelect = $('#tag');
+                        tagSelect.find('option').not('[value=""]').remove();
+                        for (const tag of data) {
+                            if (tag.value !== undefined) {
+                                tagSelect.append(new Option(tag.value, tag.id));
                             }
                         }
-                       bvpSelect.refresh('#tag');
-                   }
-
+                        tagSelect.val('');
+                        bvpSelect.refresh('#tag', tagSelectOptions);
+                    }
                 },
                 error: function (jqXHR, textStatus, errorThrown) {
                     console.log('landingPageAdmin/filterLabelCategory: Error - ' + errorThrown);
@@ -92,8 +108,8 @@
 
         function onDeleteLabelClick (e) {
             e.preventDefault();
-            var landingPageId = $('#id').val();
-            var labelIdToRemove = e.target.dataset.labelId
+            let landingPageId = $('#id').val();
+            let labelIdToRemove = e.target.dataset.labelId;
 
             $.ajax({
                 type: 'POST',
@@ -102,10 +118,14 @@
                 url: '${createLink(controller: "landingPageAdmin", action: "deleteLabel")}?selectedLabelId=' + labelIdToRemove + '&landingPageId=' + landingPageId,
                 //url: '/landingPageAdmin/deleteLabel?selectedLabelId=' + labelIdToRemove + '&landingPageId=' + landingPageId,
                 success: function (data) {
-                    var t = $(e.target);
-                    var p = t.parent("span");
+                    // Remove tag
+                    let t = $(e.target);
+                    let p = t.parent("span");
                     p.remove();
-                },  error: function (jqXHR, textStatus, errorThrown) {
+                    // Update project count
+                    $('#projectCount').text(data.projectCount);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
                     console.log('landingPageAdmin/deleteLabel: Error - ' + errorThrown);
                 }
             });

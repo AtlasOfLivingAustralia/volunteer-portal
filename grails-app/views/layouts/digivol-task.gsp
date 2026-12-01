@@ -160,7 +160,7 @@
 
                                         <div class="col-12 col-lg-6">
                                             <div class="col-12 mt-sm-1 mt-lg-0">
-                                                <label for="recordValues.0.transcriberNotes" class="form-label">${(validator) ? 'Transcriber' : 'Your'} Notes</label>
+                                                <label for="recordValues.0.transcriberNotes" class="form-label fw-semibold">${(validator) ? 'Transcriber' : 'Your'} Notes</label>
                                                 <g:textArea name="recordValues.0.transcriberNotes"
                                                             value="${recordValues?.get(0)?.transcriberNotes}"
                                                             id="recordValues.0.transcriberNotes" rows="5" cols="40" class="form-control"/>
@@ -170,7 +170,7 @@
                                         <div class="col-12 col-lg-6">
                                             <g:if test="${validator}">
                                                 <div class="col-12 mt-sm-1 mt-lg-0">
-                                                    <label for="recordValues.0.validatorNotes" class="form-label">Validator Notes</label>
+                                                    <label for="recordValues.0.validatorNotes" class="form-label fw-semibold">Validator Notes</label>
                                                     <g:textArea name="recordValues.0.validatorNotes"
                                                                 value="${recordValues?.get(0)?.validatorNotes}"
                                                                 id="recordValues.0.validatorNotes" rows="5" cols="40"

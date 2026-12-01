@@ -1,95 +1,98 @@
 <%@ page import="au.org.ala.volunteer.AggregationType; au.org.ala.volunteer.AchievementType; au.org.ala.volunteer.AchievementDescription" %>
-<div class="form-group required">
-    <label class="form-label col-md-3" for="name">
+<div class="mb-3 form-group required">
+    <label class="form-label fw-semibold" for="name">
         <g:message code="achievementDescription.name.label" default="Name"/>
     </label>
-
-    <div class="col-md-6">
-        <g:textField class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'name', 'is-invalid')}" name="name" required="required" value="${achievementDescriptionInstance?.name}"/>
-        <cl:fieldError bean="${achievementDescriptionInstance}" field="name"/>
-    </div>
+    <g:textField class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'name', 'is-invalid')}" name="name" required="required" value="${achievementDescriptionInstance?.name}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="name"/>
 </div>
 
-<div class="form-group required">
-    <label class="form-label col-md-3" for="description">
-        <g:message code="achievementDescription.description.label" default="Description"/>    </label>
-
-    <div class="col-md-6">
-        <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'description', 'is-invalid')}" rows="5" name="description" required="required"
-                    value="${achievementDescriptionInstance?.description}"/>
-        <cl:fieldError bean="${achievementDescriptionInstance}" field="description"/>
-    </div>
+<div class="mb-3 form-group required">
+    <label class="form-label fw-semibold" for="description">
+        <g:message code="achievementDescription.description.label" default="Description"/>
+    </label>
+    <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'description', 'is-invalid')}" rows="5" name="description" required="required"
+                value="${achievementDescriptionInstance?.description}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="description"/>
 </div>
 
-<div class="form-group required">
-    <label class="form-label col-md-3" for="type">
-        <g:message code="achievementDescription.type.label" default="Type"/>    </label>
-
-    <div class="col-md-6">
-        <g:select name="type" class="form-select" from="${AchievementType?.values()}" keys="${AchievementType.values()*.name()}" required="required"
-                  value="${achievementDescriptionInstance?.type?.name()}"/>
-    </div>
+<div class="mb-3 form-group required">
+    <label class="form-label fw-semibold" for="type">
+        <g:message code="achievementDescription.type.label" default="Type"/>
+    </label>
+    <g:select name="type" class="form-select" from="${AchievementType?.values()}" keys="${AchievementType.values()*.name()}" required="required"
+              value="${achievementDescriptionInstance?.type?.name()}"/>
 </div>
 
-<div class="form-group esType">
-    <label class="form-label col-md-3" for="searchQuery">
-        <g:message code="achievementDescription.searchQuery.label" default="Search Query"/>    </label>
-
-    <div class="col-md-9">
+<div class="mb-3 esType">
+    <label class="form-label fw-semibold" for="searchQuery">
+        <g:message code="achievementDescription.searchQuery.label" default="Search Query"/>
+    </label>
         <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'searchQuery', 'is-invalid')}" rows="10" name="searchQuery"
                     value="${achievementDescriptionInstance?.searchQuery}"/>
         <cl:fieldError bean="${achievementDescriptionInstance}" field="searchQuery"/>
-    </div>
 </div>
 
-<div class="form-group esType">
-    <label class="form-label col-md-3" for="count">
-        <g:message code="achievementDescription.count.label" default="Count"/>    </label>
-
-    <div class="col-md-6">
-        <g:field class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'count', 'is-invalid')}" name="count" type="number" min="0"
-                 value="${achievementDescriptionInstance?.count}"/>
-        <cl:fieldError bean="${achievementDescriptionInstance}" field="count"/>
-    </div>
+<div class="mb-3 esType">
+    <label class="form-label fw-semibold" for="count">
+        <g:message code="achievementDescription.count.label" default="Count"/>
+    </label>
+    <g:field class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'count', 'is-invalid')}" name="count" type="number" min="0"
+             value="${achievementDescriptionInstance?.count}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="count"/>
 </div>
 
-<div class="form-group agType">
-    <label class="form-label col-md-3" for="aggregationQuery">
-        <g:message code="achievementDescription.aggregationQuery.label" default="Aggregation Query"/>    </label>
-
-    <div class="col-md-9">
-        <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'aggregationQuery', 'is-invalid')}" rows="10" name="aggregationQuery"
-                    value="${achievementDescriptionInstance?.aggregationQuery}"/>
-        <cl:fieldError bean="${achievementDescriptionInstance}" field="aggregationQuery"/>
-    </div>
+<div class="mb-3 agType">
+    <label class="form-label fw-semibold" for="aggregationQuery">
+        <g:message code="achievementDescription.aggregationQuery.label" default="Aggregation Query"/>
+    </label>
+    <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'aggregationQuery', 'is-invalid')}" rows="10" name="aggregationQuery"
+                value="${achievementDescriptionInstance?.aggregationQuery}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="aggregationQuery"/>
 </div>
 
-<div class="form-group grType">
-    <label class="form-label col-md-3" for="code">
+<div class="mb-3 grType">
+    <label class="form-label fw-semibold" for="code">
         <g:message code="achievementDescription.badge.label" default="Code"/>
     </label>
-
-    <div class="col-md-9">
-        <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'code', 'is-invalid')}" rows="10" name="code" value="${achievementDescriptionInstance?.code}"/>
-        <cl:fieldError bean="${achievementDescriptionInstance}" field="code"/>
-    </div>
+    <g:textArea class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'code', 'is-invalid')}" rows="10" name="code" value="${achievementDescriptionInstance?.code}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="code"/>
 </div>
 
-<div class="form-group">
-    <label class="form-label col-md-3" for="file-select">
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="file-select">
         <g:message code="achievementDescription.badge.label" default="Badge image"/>
     </label>
-
-    <div class="col-md-9">
-        <g:hiddenField name="badge" value="${achievementDescriptionInstance?.badge}"/>
-        <img id="badge-image" class="admin-badge-display" src="<cl:achievementBadgeUrl achievement="${achievementDescriptionInstance}"/>"
-             width="140" height="140" alt="Badge Image"/>
-        <div class="input-group">
+    <g:hiddenField name="badge" value="${achievementDescriptionInstance?.badge}"/>
+    <cl:ifAchievementHasBadge achievementDescription="${achievementDescriptionInstance}">
+        <div class="thumbnail-admin-row">
+            <img id="badge-image" class="admin-badge-display img-fluid img-thumbnail"
+                 src="<cl:achievementBadgeUrl achievement="${achievementDescriptionInstance}"/>"
+                 style="max-width: 140px;"
+                 alt="Achievment Badge Image"/>
+        </div>
+        <div class="input-group mt-2">
+            <input type="file" class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'badge', 'is-invalid')}" id="file-select" accept="image/jpeg,image/png"/>
+            <button type="button" id="upload-button" class="btn btn-secondary">Replace Image</button>
+            <cl:fieldError bean="${achievementDescriptionInstance}" field="badge"/>
+        </div>
+    </cl:ifAchievementHasBadge>
+    <cl:ifAchievementHasNoBadge achievementDescription="${achievementDescriptionInstance}">
+        <div id="upload-badge-image" class="thumbnail-admin-row d-none">
+            <img id="badge-image" class="admin-badge-display img-fluid img-thumbnail"
+                 src="https://via.placeholder.com/140x140/a6cade/2B779A.png?text=Achievement+Badge"
+                 style="max-width: 140px;"
+                 alt="Achievment Badge Image"/>
+        </div>
+        <div class="input-group mt-2">
             <input type="file" class="form-control ${hasErrors(bean: achievementDescriptionInstance, field: 'badge', 'is-invalid')}" id="file-select" accept="image/jpeg,image/png"/>
             <button type="button" id="upload-button" class="btn btn-secondary">Upload</button>
             <cl:fieldError bean="${achievementDescriptionInstance}" field="badge"/>
         </div>
-    </div>
+        <div class="form-text text-muted">
+            Upload a badge before submitting the form.
+        </div>
+    </cl:ifAchievementHasNoBadge>
 </div>
 
 <div id="upload-progress" class="fieldcontain d-none" role="status" aria-live="polite" aria-atomic="true" aria-label="Badge image upload status">
@@ -104,12 +107,12 @@
 
 <asset:script type="text/javascript">
 jQuery(function($) {
-    var id = "${achievementDescriptionInstance?.id ?: 0}";
-    var badgeBase = "${cl.achievementBadgeBase()}";
-    var noBadgeUrl = "<g:resource dir="/images/achievements" file="blank.png"/>";
+    const id = "${achievementDescriptionInstance?.id ?: 0}";
+    const badgeBase = "${cl.achievementBadgeBase()}";
+    const noBadgeUrl = "https://via.placeholder.com/140x140/a6cade/2B779A.png?text=Achievement+Badge";
 
     function toggleTypeFields() {
-        var type = $('#type').val();
+        const type = $('#type').val();
         switch (type) {
             case "ELASTIC_SEARCH_QUERY":
                 toggleEsFields(true);
@@ -135,26 +138,26 @@ jQuery(function($) {
 
     function toggleFields(selector, on) {
         // The asterisk comes from .form-group.required in modules/_forms.scss - one mechanism, no indicator span.
-        var $group = $(selector);
+        const $group = $(selector);
         $group.toggleClass('required', on).toggleClass('d-none', !on);
         $group.find('input,textarea,select').attr('aria-required', on ? 'true' : null);
     }
 
-    var searchEditor = CodeMirror.fromTextArea(document.getElementById("searchQuery"), {
+    const searchEditor = CodeMirror.fromTextArea(document.getElementById("searchQuery"), {
         matchBrackets: true,
         autoCloseBrackets: true,
         mode: "application/json",
         lineWrapping: true,
         theme: 'monokai'
     });
-    var aggEditor = CodeMirror.fromTextArea(document.getElementById("aggregationQuery"), {
+    const aggEditor = CodeMirror.fromTextArea(document.getElementById("aggregationQuery"), {
         matchBrackets: true,
         autoCloseBrackets: true,
         mode: "application/json",
         lineWrapping: true,
         theme: 'monokai'
     });
-    var codeEditor = CodeMirror.fromTextArea(document.getElementById("code"), {
+    const codeEditor = CodeMirror.fromTextArea(document.getElementById("code"), {
         matchBrackets: true,
         autoCloseBrackets: true,
         mode: "text/x-groovy",
@@ -163,8 +166,8 @@ jQuery(function($) {
     });
 
     function updateTextArea(editor, event) {
-        var ta = editor.getTextArea();
-        var val = editor.getValue();
+        const ta = editor.getTextArea();
+        const val = editor.getValue();
         ta.value = val;
         //editor.getTextArea().value = editor.getValue()
     }
@@ -176,8 +179,8 @@ jQuery(function($) {
     toggleTypeFields();
     $('#type').change(function(e) { toggleTypeFields(); });
 
-    var $uploadProgress = $('#upload-progress');
-    var $uploadStatusMessage = $('#upload-status-message');
+    const $uploadProgress = $('#upload-progress');
+    const $uploadStatusMessage = $('#upload-status-message');
 
     function announceUploadStatus(message) {
         $uploadStatusMessage.text(message);
@@ -186,13 +189,13 @@ jQuery(function($) {
     function upload(event) {
         event.preventDefault();
         // Get the selected files from the input.
-        var files = $('#file-select').prop('files');
+        const files = $('#file-select').prop('files');
         // Create a new FormData object.
-        var formData = new FormData();
+        const formData = new FormData();
         // Loop through each of the selected files.
-        if (files.length == 0) return;
+        if (files.length === 0) return;
 
-        var file = files[0];
+        const file = files[0];
 
         // Check the file type.
         if (!file.type.match('image.*')) {
@@ -200,11 +203,11 @@ jQuery(function($) {
             return;
         }
 
-        if (id != 0) formData.append('id', id);
+        if (id !== "0") formData.append('id', id);
 
         // Add the file to the request.
         formData.append('imagefile', file, file.name);
-        var r = $.ajax({
+        const r = $.ajax({
             type: 'POST',
             headers: {
                 Accept : "application/json"
@@ -218,27 +221,28 @@ jQuery(function($) {
 
         event.target.innerHTML = 'Uploading...';
         announceUploadStatus('Uploading badge image.');
+
         r.done(function( data, textStatus, jqXHR ) {
             $uploadProgress.addClass('d-none');
             announceUploadStatus('Badge image upload complete.');
             $('#badge').val(data.filename).trigger('change');
+            event.target.innerHTML = 'Upload';
         });
 
         r.fail(function ( jqXHR, textStatus, errorThrown ) {
             $uploadProgress.addClass('d-none');
             announceUploadStatus('Badge image upload failed.');
-            alert("Upload failed :(");
+            bvp.alert("Upload failed.");
             console.log(errorThrown);
         });
     }
 
-    function uploadProgressXhrFactory()
-    {
-        var xhr = new window.XMLHttpRequest();
+    function uploadProgressXhrFactory() {
+        const xhr = new window.XMLHttpRequest();
         //Upload progress
         xhr.upload.addEventListener("progress", function(evt){
             if (evt.lengthComputable) {
-                var percentComplete = evt.loaded / evt.total;
+                const percentComplete = evt.loaded / evt.total;
                 $uploadProgress.removeClass('d-none');
                 $('#upload-progress .progress-bar')
                     .width(percentComplete*100+"%")
@@ -251,9 +255,10 @@ jQuery(function($) {
     $('#upload-button').click(upload);
 
     $('#badge').change(function (e) {
-        var i = $(e.target).val();
-        var src = i ? badgeBase + i : noBadgeUrl;
+        const i = $(e.target).val();
+        const src = i ? badgeBase + i : noBadgeUrl;
         $('#badge-image').attr('src',src);
+        $('#upload-badge-image').removeClass('d-none');
     });
 
 });

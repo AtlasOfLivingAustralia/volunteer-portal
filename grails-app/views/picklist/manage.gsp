@@ -26,7 +26,7 @@
                         <g:hiddenField name="id" value="${params.id}"/>
 
                         <div class="form-group">
-                            <label class="col-md-2 form-label" for="picklistId">Picklist</label>
+                            <label class="col-md-2 form-label fw-semibold" for="picklistId">Picklist</label>
 
                             <div class="col-md-4">
                                 <g:select name="picklistId" class="form-select"
@@ -44,7 +44,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label col-md-2" for="institutionCode">Collection Code</label>
+                            <label class="form-label fw-semibold col-md-2" for="institutionCode">Collection Code</label>
 
                             <div class="col-md-4">
                                 <g:select name="institutionCode" class="form-select"
@@ -65,7 +65,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="form-label col-md-2" for="picklist">
+                            <label class="form-label fw-semibold col-md-2" for="picklist">
                                 <g:message code="picklist.paste.here.label"
                                            default="CSV List"/>
                             </label>
@@ -112,7 +112,7 @@
                     <div class="modal-body">
 
                         <div class="form-group">
-                            <label class="form-label col-md-3" for="upPicklistId">Picklist</label>
+                            <label class="form-label fw-semibold col-md-3" for="upPicklistId">Picklist</label>
 
                             <div class="col-md-6">
                                 <g:select id="upPicklistId" class="form-select" name="picklistId" from="${picklistInstanceList}" optionKey="id"
@@ -121,7 +121,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label col-md-3" for="upInstitutionCode">Collection Code</label>
+                            <label class="form-label fw-semibold col-md-3" for="upInstitutionCode">Collection Code</label>
 
                             <div class="col-md-6">
                                 <g:select id="upInstitutionCode" class="form-select" name="institutionCode" from="${collectionCodes}"
@@ -130,7 +130,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label col-md-3" for="picklistFile">Picklist file</label>
+                            <label class="form-label fw-semibold col-md-3" for="picklistFile">Picklist file</label>
 
                             <div class="col-md-6">
                                 <input type="file" class="form-control" id="picklistFile" name="picklistFile" accept=".csv,text/csv,text/plain"/>

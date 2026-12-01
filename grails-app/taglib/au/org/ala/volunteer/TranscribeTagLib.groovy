@@ -889,7 +889,7 @@ class TranscribeTagLib {
         def cn = recordValues?.get(0)?.catalogNumber
         def m
         if (cn && sequenceNumber) {
-            m = message(code: 'transcribe.subheading.full', default: 'Catalog Number {0} <span>({1} of {2})</span>', args: [cn, sequenceNumber, maxSeqNo])
+            m = message(code: 'transcribe.subheading.full', default: 'Catalog Number {0} | <span>({1} of {2})</span>', args: [cn, sequenceNumber, maxSeqNo])
         } else if (cn) {
             m = message(code: 'transcribe.subheading.catalog', default: 'Catalog Number {0}', args: [cn])
         } else if (sequenceNumber) {

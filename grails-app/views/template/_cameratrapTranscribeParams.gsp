@@ -3,7 +3,7 @@
 <div class="form-check">
         <div class="checkbox">
             <g:checkBox class="form-check-input" name="hideDefaultButtons" data-default="true"/>
-            <label class="form-label" for="hideDefaultButtons">
+            <label class="form-label fw-semibold" for="hideDefaultButtons">
                 <g:message code="template.hideDefaultButtons.label" default="Hide Default Buttons"/>
             </label>
         </div>
@@ -12,7 +12,7 @@
 <div class="form-check">
     <div class="checkbox">
         <g:checkBox class="form-check-input" name="hideSectionNumbers" data-default="true"/>
-        <label class="form-label" for="hideSectionNumbers">
+        <label class="form-label fw-semibold" for="hideSectionNumbers">
             <g:message code="template.hideSectionNumbers.label" default="Hide Section Numbers"/>
         </label>
     </div>
@@ -21,14 +21,14 @@
 <div class="form-check">
     <div class="checkbox">
         <g:checkBox class="form-check-input" name="exportGroupByIndex" data-default="true"/>
-        <label class="form-label" for="exportGroupByIndex">
+        <label class="form-label fw-semibold" for="exportGroupByIndex">
             <g:message code="template.exportGroupByIndex.label" default="Group fields by index in CSV export"/>
         </label>
     </div>
 </div>
 
 <div class="form-group">
-    <label class="col-md-3 form-label" for="jumpNTasks"><g:message code="template.cameratrap.jump.label"
+    <label class="col-md-3 form-label fw-semibold" for="jumpNTasks"><g:message code="template.cameratrap.jump.label"
                                                              default="Number of tasks to jump on save / skip"/></label>
 
     <div class="col-md-6">
@@ -37,7 +37,7 @@
 </div>
 
 <div class="form-group">
-    <label class="col-md-3 form-label" for="animalsPicklistId"><g:message code="template.cameratrap.animals.label"
+    <label class="col-md-3 form-label fw-semibold" for="animalsPicklistId"><g:message code="template.cameratrap.animals.label"
                                                                     default="All Animals Picklist"/></label>
 
     <div class="col-md-6">
