@@ -1,0 +1,32 @@
+/* Image Style Components */
+
+.thumbnail-admin-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.thumbnail-admin-remove-button {
+    align-self: flex-start;
+    margin-top: 7px;
+}
+
+/* Achievement Badges */
+
+.achievements {
+    padding-top: 20px;
+    margin-top: 10px;
+    border-top: 1px solid $divider-grey;
+}
+
+.badges {
+    margin-top: 20px;
+    img {
+        max-width: 70px;
+        margin: 0 20px 20px 0;
+    }
+}
+
+.admin-badge-display {
+    padding: 0.25rem;
+}

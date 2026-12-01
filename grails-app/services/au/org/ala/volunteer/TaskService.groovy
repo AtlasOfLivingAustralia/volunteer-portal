@@ -21,6 +21,7 @@ import java.sql.Connection
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.concurrent.TimeUnit
 
 import static au.org.ala.volunteer.jooq.tables.Field.FIELD
 import static au.org.ala.volunteer.jooq.tables.Project.PROJECT
@@ -31,7 +32,6 @@ import static org.jooq.impl.DSL.max
 import static org.jooq.impl.DSL.name
 import static org.jooq.impl.DSL.select
 import static org.jooq.impl.DSL.selectOne
-import static org.jooq.impl.DSL.table
 import static org.jooq.impl.DSL.when
 import static org.jooq.impl.DSL.field
 
@@ -2048,20 +2048,23 @@ ORDER BY record_idx, name;
     }
 
     /**
-     * Gets the first Task for a given project, ordered by id ascending.
+     * Gets an arbitrary Task for a given project.  This is used to get a task for a project when the specific task is
+     * not important, such as when generating a thumbnail for a project or determining if a project is using S3 storage.
      * @param project the project to find the first task for
      * @return the first Task for the given project or null if no tasks exist for the project.
      */
-    Task getFirstTaskForProject(Project project) {
+    Task getArbitraryTaskFromProject(Project project) {
         if (!project) {
             return null
         }
 
+        def sw = Stopwatch.createStarted()
         def c = Task.createCriteria()
-        def list = c.list(max: 1) {
-            eq("project", project)
-            order("id", "asc")
-        }
-        return list ? list.get(0) : null
+
+        def taskList = Task.executeQuery("select t.id from Task t where t.project = :project", [project: project], [max: 1])
+        def taskId = taskList ? taskList.first() as Long : null
+        def task = taskId ? Task.get(taskId) : null
+        log.debug("getArbitraryTaskFromProject(${project?.id}) took ${sw.stop().elapsed(TimeUnit.MILLISECONDS)} ms")
+        return task
     }
 }

@@ -5,10 +5,14 @@ import com.google.common.base.Strings
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
 import grails.web.servlet.mvc.GrailsParameterMap
+import com.google.common.base.Stopwatch
+import org.hibernate.sql.JoinType
 import org.jooq.DSLContext
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.multipart.MultipartHttpServletRequest
+
+import java.util.concurrent.TimeUnit
 
 import static au.org.ala.volunteer.jooq.tables.TaskDescriptor.TASK_DESCRIPTOR
 import static java.util.concurrent.TimeUnit.MILLISECONDS
@@ -32,6 +36,7 @@ class ProjectController {
     def exportService
     def projectService
     def picklistService
+    def stagingService
     def projectStagingService
     def authService
     def groovyPageRenderer
@@ -693,7 +698,16 @@ class ProjectController {
         } else {
             def currentlyLoading = jooqContext.call().fetchExists(TASK_DESCRIPTOR, TASK_DESCRIPTOR.PROJECT_ID.eq(projectId))
             def taskCount = Task.countByProject(project)
-            return [projectInstance: project, taskCount: taskCount, currentlyLoading: currentlyLoading]
+            def hasDataFile = stagingService.projectHasDataFile(project)
+            def dataFileUrl = stagingService.dataFileUrl(project)
+            def profile = projectStagingService.findProjectStagingProfile(project)
+            return [projectInstance: project,
+                    taskCount: taskCount,
+                    currentlyLoading: currentlyLoading,
+                    hasDataFile: hasDataFile,
+                    dataFileUrl: dataFileUrl,
+                    dataFileName: StagingService.DATA_FILE_NAME,
+                    projectStagingProfile: profile]
         }
     }
 
@@ -951,8 +965,17 @@ class ProjectController {
             
             if (f != null && f.size > 0) {
                 def allowedMimeTypes = ['image/jpeg', 'image/png']
+
                 if (!allowedMimeTypes.contains(f.getContentType())) {
                     flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    render(view: 'editBannerImageSettings', model: [projectInstance:project])
+                    return
+                }
+
+                // disallow images larger than 512KB
+                def MAX_EXPEDITION_SIZE = 512 * 1024
+                if (f.size >= MAX_EXPEDITION_SIZE) {
+                    flash.message = "Image size cannot be bigger than 512 KB (half a MB)"
                     render(view: 'editBannerImageSettings', model: [projectInstance:project])
                     return
                 }
@@ -964,6 +987,7 @@ class ProjectController {
                     f.transferTo(file)
                     projectService.checkAndResizeExpeditionImage(project)
                 } catch (Exception ex) {
+                    project.attach()
                     flash.message = "Failed to upload image: " + ex.message
                     log.error("Failed to upload image: " + ex.message, ex)
                     render(view: 'editBannerImageSettings', model: [projectInstance:project])
@@ -1092,6 +1116,10 @@ class ProjectController {
                 ilike("shortDescription", "%${q}%")
                 ilike("description", "%${q}%")
             }
+            and {
+                eq('archived', false)
+                eq('inactive', false)
+            }
         }
 
         [projectList: projectList]
@@ -1219,13 +1247,16 @@ class ProjectController {
 
         def statusFilter = (params.statusFilter ?: null)
 
+        def sw = Stopwatch.createStarted()
         def results = getProjectsForManagement(institutionFilter, statusFilter)
+        log.debug("getProjectsForManagement took ${sw.stop().elapsed(MILLISECONDS)} ms")
         def projectList = results.projectList
         def completions = projectService.calculateCompletion(projectList)
         def totalProjects = results.count
         // Drop the sortFields to prevent junking up the querystring.
         params.remove('sortFields')
 
+        sw.reset().start()
         List<ManageProject> projectsWithSize = projectList.collect {
             log.debug("Project: ${it}")
             final counts = completions[it.id as long]
@@ -1239,8 +1270,13 @@ class ProjectController {
                 validated = 0.0
             }
 
-            new ManageProject(project: it, percentTranscribed: transcribed, percentValidated: validated)
+            new ManageProject(project   : it,
+                    projectUsesS3       : projectService.isProjectUsingS3(it),
+                    numTasks            : results.taskCounts != null ? results.taskCounts[it.id] : Task.countByProject(it),
+                    percentTranscribed  : transcribed,
+                    percentValidated    : validated)
         }
+        log.debug("Collecting projectsWithSize took ${sw.stop().elapsed(MILLISECONDS)} ms")
 
         render(view: 'manage', model: ['archiveProjectInstanceList'    : projectsWithSize,
                                        'archiveProjectInstanceListSize': totalProjects,
@@ -1294,7 +1330,15 @@ class ProjectController {
             fetchProjects()
             maxResults(params.int('max'))
             firstResult(params.int('offset') ?: 0)
-            if (params.sortFields) {
+            if (params.sort == 'numTasks') {
+                createAlias('tasks', 'sortTask', JoinType.LEFT_OUTER_JOIN)
+                projections {
+                    groupProperty('id')
+                    count('sortTask.id', 'taskCount')
+                }
+                order('taskCount', params.order as String)
+                order('id', 'asc')
+            } else if (params.sortFields) {
                 params.sortFields.each {
                     order(it as String, params.order as String)
                 }
@@ -1302,6 +1346,13 @@ class ProjectController {
                 order(params.sort as String, params.order as String)
             }
         } as List
+
+        Map taskCounts = null
+        if (params.sort == 'numTasks') {
+            taskCounts = results.collectEntries { [(it[0]): it[1]] }
+            def projectIds = results.collect { it[0] }
+            results = projectIds ? Project.getAll(projectIds) : []
+        }
 
         int resultCount = Project.createCriteria().get() {
             fetchProjects.delegate = delegate
@@ -1311,7 +1362,7 @@ class ProjectController {
             }
         } as int
 
-        return [projectList: results, count: resultCount]
+        return [projectList: results, count: resultCount, taskCounts: taskCounts]
     }
 
     def cloneProjectFragment() {
@@ -1453,5 +1504,51 @@ class ProjectController {
         } else {
             respond project
         }
+    }
+
+    def listProjectsForJson() {
+        if (!userService.isInstitutionAdmin()) {
+            render status: 403
+            return
+        }
+
+        def term = params.term
+        // decode the term to handle special characters like spaces, etc.
+        if (term) {
+            term = URLDecoder.decode(term, "UTF-8")
+        }
+        def search = "%${term}%"
+
+        def projects = Project.createCriteria().list {
+            or {
+                ilike("name", search)
+                ilike("featuredLabel", search)
+            }
+            maxResults 20
+            order("name", "asc")
+        }
+
+        def projectList = projects.collect { Project p ->
+            [id: p.id, name: p.name, label: p.featuredLabel]
+        }
+
+        render projectList as JSON
+    }
+
+    def removeFeaturedImage(Project project) {
+        if (!projectService.isAdminForProject(project)) {
+            render(view: '/notPermitted')
+            return
+        }
+
+        if (project) {
+            project.featuredImageCopyright = null
+            projectService.deleteFeaturedImage(project)
+            flash.message = "Expedition image removed."
+        } else {
+            flash.message = "Expedition not found."
+        }
+
+        redirect(action: "editBannerImageSettings", id: project?.id)
     }
 }

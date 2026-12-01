@@ -1,5 +1,16 @@
 package au.org.ala.volunteer
 
+import com.drew.imaging.ImageMetadataReader
+import com.drew.metadata.Directory
+import com.drew.metadata.exif.ExifIFD0Directory
+import com.drew.metadata.exif.ExifSubIFDDirectory
+import com.drew.metadata.file.FileSystemDirectory
+import com.drew.metadata.file.FileTypeDirectory
+import com.drew.metadata.gif.GifHeaderDirectory
+import com.drew.metadata.heif.HeifDirectory
+import com.drew.metadata.jpeg.JpegDirectory
+import com.drew.metadata.png.PngDirectory
+import com.drew.metadata.webp.WebpDirectory
 import com.google.common.base.Stopwatch
 import grails.events.EventPublisher
 import grails.gorm.transactions.Transactional
@@ -555,17 +566,18 @@ class ProjectService implements EventPublisher {
                                 .leftOuterJoin(taskJoinTable).on(PROJECT.ID.eq(taskJoinTable.field(0, Long)))
 
         // apply the query paramter
-        if (tag) {
-            // #392 Add Project Type to the tag search (i.e. clicking on Project Type searches by 'tag')
-            def tagSearch = []
-            def labelJoinTable = context.select([PROJECT_LABELS.PROJECT_ID]).from(PROJECT_LABELS.leftJoin(LABEL).on(PROJECT_LABELS.LABEL_ID.eq(LABEL.ID))).where(LABEL.VALUE.in(tag))
-            def typeJoinTable = context.select([PROJECT.ID]).from(PROJECT.leftJoin(PROJECT_TYPE).on(PROJECT.PROJECT_TYPE_ID.eq(PROJECT_TYPE.ID))).where(PROJECT_TYPE.NAME.in(tag))
-
-            tagSearch.add(PROJECT.ID.in(labelJoinTable))
-            tagSearch.add(PROJECT.ID.in(typeJoinTable))
-
-            whereClauses += jOr(tagSearch)
-        }
+//        if (tag) {
+//            // #392 Add Project Type to the tag search (i.e. clicking on Project Type searches by 'tag')
+//            def tagSearch = []
+//            def labelJoinTable = context.select([PROJECT_LABELS.PROJECT_ID]).from(PROJECT_LABELS.leftJoin(LABEL).on(PROJECT_LABELS.LABEL_ID.eq(LABEL.ID))).where(LABEL.VALUE.in(tag))
+//            def typeJoinTable = context.select([PROJECT.ID]).from(PROJECT.leftJoin(PROJECT_TYPE).on(PROJECT.PROJECT_TYPE_ID.eq(PROJECT_TYPE.ID))).where(PROJECT_TYPE.NAME.in(tag))
+//
+//            tagSearch.add(PROJECT.ID.in(labelJoinTable))
+//            tagSearch.add(PROJECT.ID.in(typeJoinTable))
+//
+//            whereClauses += jOr(tagSearch)
+//        }
+        if (tag) { whereClauses += projectTagCondition(context, tag) }
 
         if (q) {
             def queryClauses = []
@@ -707,6 +719,48 @@ class ProjectService implements EventPublisher {
     }
 
     /**
+     * Returns the count of public landing page projects for the given landing page.
+     * @param landingPage the landing page to count projects for
+     * @return the count of public landing page projects
+     */
+    int countPublicLandingPageProjects(LandingPage landingPage) {
+        DSLContext context = jooqContextFactory()
+        List<Condition> conditions = [ACTIVE_ONLY]
+
+        if (landingPage.projectType) {
+            conditions.add(PROJECT.PROJECT_TYPE_ID.eq(landingPage.projectType.id))
+        }
+
+        def tags = landingPage.label*.value
+        if (tags) {
+            conditions.add(projectTagCondition(context, tags))
+        }
+
+        return context.selectCount()
+                .from(PROJECT)
+                .where(conditions)
+                .fetchOne(0, Integer)
+    }
+
+    /**
+     * Returns a condition that matches projects with the given tag(s) in either the project labels or the project type.
+     * @param context the DSLContext to use for the query
+     * @param tag the list of tags to match
+     * @return a Condition that matches projects with the given tag(s)
+     */
+    private Condition projectTagCondition(DSLContext context, List<String> tag) {
+        def labelMatches = context.select(PROJECT_LABELS.PROJECT_ID)
+                .from(PROJECT_LABELS.leftJoin(LABEL).on(PROJECT_LABELS.LABEL_ID.eq(LABEL.ID)))
+                .where(LABEL.VALUE.in(tag))
+
+        def typeMatches = context.select(PROJECT.ID)
+                .from(PROJECT.leftJoin(PROJECT_TYPE).on(PROJECT.PROJECT_TYPE_ID.eq(PROJECT_TYPE.ID)))
+                .where(PROJECT_TYPE.NAME.in(tag))
+
+        return PROJECT.ID.in(labelMatches).or(PROJECT.ID.in(typeMatches))
+    }
+
+    /**
      * Copies the expedition banner image and the background image from one project to another (To be used with the clone project process).
      * @param sourceProject the source project being copied from.
      * @param destinationProject The new destination project.
@@ -745,7 +799,20 @@ class ProjectService implements EventPublisher {
             def filePath = "${grailsApplication.config.getProperty('images.home', String)}/project/${projectInstance.id}/expedition-image.jpg"
             def file = new File(filePath)
             if (!file.exists()) {
-                return
+                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} does not exist at path ${filePath}")
+            }
+
+            // Check actual file type
+            def imageMetadata = ImageMetadataReader.readMetadata(file)
+            def fileTypeDir = imageMetadata.getFirstDirectoryOfType(FileTypeDirectory)
+            String actualMime = fileTypeDir?.getString(FileTypeDirectory.TAG_DETECTED_FILE_MIME_TYPE)
+            String expectedExt = fileTypeDir?.getString(FileTypeDirectory.TAG_EXPECTED_FILE_NAME_EXTENSION)
+
+            // Allow jpeg or png
+            if ((actualMime != "image/jpeg" || expectedExt != "jpg") && (actualMime != "image/png" || expectedExt != "png")) {
+                log.info("Featured image for project ${projectInstance.id} is not a JPEG or PNG. Actual mime type: ${actualMime}, expected extension: ${expectedExt}. Deleting file.")
+                file.delete()
+                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} is not a JPEG or PNG. Actual mime type: ${actualMime}, expected extension: ${expectedExt}. File deleted.")
             }
 
             // Now check image size...
@@ -767,7 +834,7 @@ class ProjectService implements EventPublisher {
             return true
         } catch (Exception ex) {
             log.error("Could not check and resize expedition image for $projectInstance", ex)
-            return false
+            throw new IllegalArgumentException("Could not check and resize expedition image for project ${projectInstance.id}: ${ex.message}", ex)
         }
     }
 
@@ -803,7 +870,7 @@ class ProjectService implements EventPublisher {
         long sizeInBytes = 0L
 
         if (project) {
-            Task task = taskService.getFirstTaskForProject(project)
+            Task task = taskService.getArbitraryTaskFromProject(project)
             if (task?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
                 try {
                     sizeInBytes = s3Service.calculateTotalSizeForProject(projectId)
@@ -838,7 +905,7 @@ class ProjectService implements EventPublisher {
         }
         // Get first task, if its image is in S3, get info from S3 Service
         try {
-            def firstTask = taskService.getFirstTaskForProject(project)
+            def firstTask = taskService.getArbitraryTaskFromProject(project)
             if (firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
                 def s3Size = s3Service.calculateTotalSizeForPrefix("${project.id}/")
                 project.sizeInBytes = s3Size
@@ -959,7 +1026,7 @@ class ProjectService implements EventPublisher {
             throw new IllegalArgumentException("Project cannot be null")
         }
         def removalSuccess = false
-        def firstTask = taskService.getFirstTaskForProject(project)
+        def firstTask = taskService.getArbitraryTaskFromProject(project)
         if (firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
             s3Service.deleteForPrefix("${project.id}/")
             s3Service.delete("${project.id}")
@@ -1385,6 +1452,102 @@ class ProjectService implements EventPublisher {
         }
     }
 
+    boolean hasFeaturedImage(Project project) {
+        if (!project) return false
+        def localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
+        def file = new File(localPath)
+        return file.exists()
+    }
+
+    void deleteFeaturedImage(Project project) {
+        if (!project) {
+            throw new IllegalArgumentException("Delete featured image - project must be provided")
+        }
+
+        String localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
+        File file = new File(localPath)
+        if (file.exists()) {
+            file.delete()
+        }
+    }
+
+    /**
+     * Gets the metadata for the projects featured image.
+     * @param project the project to search
+     * @return a map of metadata for the image file or null if none exists. Returns null if project is not provided.
+     */
+    def getFeaturedImageMetadata(Project project) {
+        if (!project) return null
+        def localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
+        log.debug("Getting featured image metadata for project ${project.id} at path ${localPath}")
+        def file = new File(localPath)
+
+        return ImageUtils.getImageMetadata(file)
+
+//        if (!file.exists()) {
+//            return null
+//        } else {
+//            def imageMetadata = ImageMetadataReader.readMetadata(file)
+//            imageMetadata.directories.each { Directory dir ->
+//                log.debug("Found directory: ${dir.class.simpleName} -> ${dir.tags.collect { "${it.tagName}=${it.description}" }}")
+//            }
+//
+//            def jpegDir = imageMetadata.getFirstDirectoryOfType(JpegDirectory)
+//            def pngDir  = imageMetadata.getFirstDirectoryOfType(PngDirectory)
+//            def webpDir = imageMetadata.getFirstDirectoryOfType(WebpDirectory)
+//            def gifDir  = imageMetadata.getFirstDirectoryOfType(GifHeaderDirectory)
+//            def exifDir = imageMetadata.getFirstDirectoryOfType(ExifIFD0Directory)
+//            def subIfd  = imageMetadata.getFirstDirectoryOfType(ExifSubIFDDirectory)
+//            def heifDir = imageMetadata.getFirstDirectoryOfType(HeifDirectory)
+//
+//            Integer width = jpegDir?.getInteger(JpegDirectory.TAG_IMAGE_WIDTH) ?:
+//                    pngDir?.getInteger(PngDirectory.TAG_IMAGE_WIDTH) ?:
+//                            webpDir?.getInteger(WebpDirectory.TAG_IMAGE_WIDTH) ?:
+//                                    heifDir?.getInteger(HeifDirectory.TAG_IMAGE_WIDTH) ?:
+//                                            gifDir?.getInteger(GifHeaderDirectory.TAG_IMAGE_WIDTH) ?:
+//                                                    subIfd?.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_WIDTH) ?:
+//                                                            exifDir?.getInteger(ExifIFD0Directory.TAG_IMAGE_WIDTH)
+//
+//            Integer height = jpegDir?.getInteger(JpegDirectory.TAG_IMAGE_HEIGHT) ?:
+//                    pngDir?.getInteger(PngDirectory.TAG_IMAGE_HEIGHT) ?:
+//                            webpDir?.getInteger(WebpDirectory.TAG_IMAGE_HEIGHT) ?:
+//                                    heifDir?.getInteger(HeifDirectory.TAG_IMAGE_HEIGHT) ?:
+//                                            gifDir?.getInteger(GifHeaderDirectory.TAG_IMAGE_HEIGHT) ?:
+//                                                    subIfd?.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_HEIGHT) ?:
+//                                                            exifDir?.getInteger(ExifIFD0Directory.TAG_IMAGE_HEIGHT)
+//
+//            if (!width || !height) {
+//                def bufferedImage = ImageIO.read(file)
+//                if (bufferedImage) {
+//                    width = bufferedImage.width
+//                    height = bufferedImage.height
+//                }
+//            }
+//
+//            Integer orientation = exifDir?.getInteger(ExifIFD0Directory.TAG_ORIENTATION)
+//            if (orientation in [5, 6, 7, 8] && width && height) {
+//                (width, height) = [height, width]
+//            }
+//            def simplifiedRatio = (width && height) ? simplifyRatio(width, height) : null
+
+//            return [width           : width,
+//                    height          : height,
+//                    size            : file.length(),
+//                    ratio           : simplifiedRatio,
+//                    lastModified    : file.lastModified()]
+//        }
+    }
+
+    private def simplifyRatio(int width, int height) {
+        def gcd = { int a, int b -> b == 0 ? a : gcd(b, a % b) }
+        def divisor = gcd(width, height)
+        return [width: width / divisor, height: height / divisor]
+    }
+
+    private int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b)
+    }
+
     /**
      * Returns a queryString parameter to assist with cache-busting images.
      * @param project the project being used.
@@ -1480,5 +1643,19 @@ class ProjectService implements EventPublisher {
         }
 
         project.save(flush: true, failOnError: true)
+    }
+
+    /**
+     * Checks if the project is using S3 for its multimedia storage.
+     * @param project the project to check
+     * @return true if the project is using S3, false otherwise
+     */
+    def isProjectUsingS3(Project project) {
+        if (!project) return false
+        def firstTask = taskService.getArbitraryTaskFromProject(project)
+        def sw = Stopwatch.createStarted()
+        def isUsingS3 = firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)
+        log.debug("isProjectUsingS3: ${isUsingS3} (took ${sw.stop().elapsed(MILLISECONDS)} ms)")
+        return isUsingS3
     }
 }
