@@ -75,7 +75,7 @@ class UserController {
             render(view: '/notPermitted')
             return
         }
-        params.max = Math.min(params.max ? params.int('max') : 20, 100)
+        //params.max = Math.min(params.max ? params.int('max') : 20, 100)
 
         def userList = UserOptOut.list(params)
         def userListCount = UserOptOut.list().size()

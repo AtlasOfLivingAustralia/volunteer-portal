@@ -46,6 +46,7 @@
 
     function buildUserOptions(data, selectedUserId, includeOptOut) {
         var html = "";
+        html += "<option>Select a recipient</option>";
         $.each(data || [], function (_, u) {
             var selectedAttr = (u.id === selectedUserId) ? " selected='selected'" : "";
             var disabledAttr = "";

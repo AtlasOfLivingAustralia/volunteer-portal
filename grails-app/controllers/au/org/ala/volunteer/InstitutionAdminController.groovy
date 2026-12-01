@@ -194,6 +194,20 @@ class InstitutionAdminController {
         respond institutionInstance
     }
 
+    def logo(Institution institutionInstance) {
+        if (!userService.isSiteAdmin() && !userService.isInstitutionAdmin(institutionInstance)) {
+            log.error("Admin access requested by ${userService.getCurrentUser()}, failed security check, redirecting.")
+            flash.message = "You do not have permission to view this page"
+            render(view: '/notPermitted')
+            return
+        }
+        if (!institutionInstance?.isApproved) {
+            redirect(action: 'edit', id: institutionInstance?.id)
+            return
+        }
+        respond institutionInstance
+    }
+
     @Transactional
     def approve(Institution institution) {
         if (institution == null) {
@@ -422,7 +436,7 @@ class InstitutionAdminController {
         if (institutionInstance) {
             institutionService.clearLogo(institutionInstance)
         }
-        redirect(action: 'edit', id: institutionInstance.id)
+        redirect(action: 'logo', id: institutionInstance.id)
     }
 
     def clearBannerImage(Institution institutionInstance) {
@@ -505,7 +519,7 @@ class InstitutionAdminController {
                 flash.message = "Form must be multipart file!"
             }
         }
-        redirect(action: 'edit', id: institution.id)
+        redirect(action: imageType == 'logo' ? 'logo' : 'edit', id: institution.id)
     }
 
     /**

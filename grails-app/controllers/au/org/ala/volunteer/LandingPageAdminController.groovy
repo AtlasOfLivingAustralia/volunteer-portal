@@ -10,8 +10,8 @@ import static org.springframework.http.HttpStatus.NO_CONTENT
 class LandingPageAdminController {
 
     def fileUploadService
-    def settingsService
     def projectTypeService
+    def projectService
 
     def index(Integer max) {
         params.max = Math.min(max ?: 10, 100)
@@ -19,7 +19,7 @@ class LandingPageAdminController {
     }
 
     def create() {
-        def landingPageInstance = chainModel?.landingPage ?: new LandingPage()
+        def landingPageInstance = chainModel?.landingPage as LandingPage ?: new LandingPage()
         landingPageInstance.label = new HashSet<Label>()
         landingPageInstance.numberOfContributors = 10
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
@@ -28,7 +28,7 @@ class LandingPageAdminController {
     def edit (LandingPage landingPageInstance) {
         if (!landingPageInstance) {
             if (chainModel?.landingPage) {
-                landingPageInstance = chainModel.landingPage
+                landingPageInstance = chainModel.landingPage as LandingPage
             } else {
                 def landingPageId = params['id']
                 landingPageInstance = LandingPage.findById(landingPageId)
@@ -42,9 +42,12 @@ class LandingPageAdminController {
     }
 
     def editSelections(LandingPage landingPageInstance) {
-        //final labelCats = Label.withCriteria { projections { distinct 'category' } }
         final labelCats = LabelCategory.list(sort: 'name').collect { it.name }
-        ['landingPageInstance': landingPageInstance, 'labels': Label.listOrderByCategory(), 'labelCats': labelCats]
+
+        ['landingPageInstance'  : landingPageInstance,
+         'labels'               : Label.listOrderByCategory(),
+         'labelCats'            : labelCats,
+         'projectCount'         : projectService.countPublicLandingPageProjects(landingPageInstance)]
     }
 
     def filterLabelCategory () {
@@ -52,7 +55,6 @@ class LandingPageAdminController {
         def list
         def category = params['category'] ?: null
         if (category != 'all') {
-            //list = Label.findAllByCategory(category)
             LabelCategory labelCategory = LabelCategory.findByName(category as String)
             list = Label.findAllByCategory(labelCategory)
         } else {
@@ -114,6 +116,7 @@ class LandingPageAdminController {
         } else {
             landingPageInstance.save flush: true
         }
+        flash.message = message(code: 'default.updated.message', args: [message(code: 'LandingPageAdmin.label', default: 'Landing Page'), landingPageInstance.title])
         redirect(action: "edit", params: ['id': landingPageInstance.id])
     }
 
@@ -129,7 +132,8 @@ class LandingPageAdminController {
                     label.id != labelIdToRemove.toLong()
                 }
                 landingPage.save(flush: true)
-                render status: NO_CONTENT
+
+                render([projectCount: projectService.countPublicLandingPageProjects(landingPage)] as JSON)
             }
         }
     }
@@ -138,12 +142,16 @@ class LandingPageAdminController {
     def uploadImage() {
         Long landingPageId = params['id'].toLong()
         def landingPage = LandingPage.findById (landingPageId)
-        if (params.containsKey('clear-hero')) {
+        def actionParam = params['actionParam']
+        log.debug("uploadImage actionParam: ${actionParam}, landingPage: ${landingPage}")
+        if (actionParam == 'clear-hero') {
+            log.debug("Clearing hero image for landing page: ${landingPage}")
             landingPage.landingPageImage = null
             landingPage.save(flush: true)
             flash.message = message(code: 'landingPageAdmin.image.cleared', default: 'Image removed.')
 
-        } else if (params.containsKey('save-hero')) {
+        } else if (actionParam == 'save-hero') {
+            log.debug("Saving hero image for landing page: ${landingPage}")
             def imageFile = request.getFile('heroImage')
             if (imageFile && !imageFile.empty) {
                 def heroImage = fileUploadService.uploadImage('landingPage', imageFile)

@@ -505,20 +505,20 @@ class InstitutionService {
 
     int getAverageTranscriptionTimeForInstitution(Institution institution) {
         Transcription.executeQuery("select avg(t.timeToTranscribe) from Transcription t where t.timeToTranscribe is not null " +
-                "and t.project.institution = :institution", [institution: institution])?.get(0)
+                "and t.project.institution = :institution", [institution: institution])?.get(0) as Integer ?: 0
     }
 
     int getMaxTranscriptionTimeForInstitution(Institution institution) {
         Transcription.executeQuery("select max(t.timeToTranscribe) from Transcription t where t.timeToTranscribe is not null " +
-                "and t.project.institution = :institution", [institution: institution])?.get(0)
+                "and t.project.institution = :institution", [institution: institution])?.get(0) as Integer ?: 0
     }
 
     int countTranscribedTasksForInstitution(Institution institution) {
-        Task.executeQuery("select count(*) from Task where isFullyTranscribed = true and project.institution = :institution", [institution: institution])?.get(0)
+        Task.executeQuery("select count(*) from Task where isFullyTranscribed = true and project.institution = :institution", [institution: institution])?.get(0) as Integer ?: 0
     }
 
     int countValidatedTasksForInstitution(Institution institution) {
-        Task.executeQuery("select count(*) from Task where fullyValidatedBy is not null and project.institution = :institution", [institution: institution])?.get(0)
+        Task.executeQuery("select count(*) from Task where fullyValidatedBy is not null and project.institution = :institution", [institution: institution])?.get(0) as Integer ?: 0
     }
 
     /**

@@ -17,7 +17,7 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         def fileUploadService = Mock(FileUploadService)
         controller.fileUploadService = fileUploadService
         params.id = landingPage.id.toString()
-        params['clear-hero'] = 'Reset'
+        params.actionParam = 'clear-hero'
 
         when:
         controller.uploadImage()
@@ -35,7 +35,7 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         def fileUploadService = Mock(FileUploadService)
         controller.fileUploadService = fileUploadService
         params.id = landingPage.id.toString()
-        params['save-hero'] = 'Upload'
+        params.actionParam = 'save-hero'
         request.addFile(new MockMultipartFile('heroImage', 'hero.png', 'image/png', 'image-bytes'.bytes))
 
         when:
@@ -54,7 +54,7 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         def fileUploadService = Mock(FileUploadService)
         controller.fileUploadService = fileUploadService
         params.id = landingPage.id.toString()
-        params['save-hero'] = 'Upload'
+        params.actionParam = 'save-hero'
 
         when:
         controller.uploadImage()

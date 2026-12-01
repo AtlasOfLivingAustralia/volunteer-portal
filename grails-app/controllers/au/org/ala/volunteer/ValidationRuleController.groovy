@@ -42,7 +42,7 @@ class ValidationRuleController {
             return
         }
         def rule = new ValidationRule(name: "<New rule>")
-        render(view: 'edit', model: [rule: rule])
+        render(view: 'edit', model: [rule: rule, isNew: true])
     }
 
     def edit() {

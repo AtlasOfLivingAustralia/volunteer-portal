@@ -113,6 +113,7 @@ class TemplateController {
             def projectUsageList = [:]
             def projectList = template.projects.sort { a, b -> a.institution?.name <=> b.institution?.name }
             def institutionName = ""
+            def fields = TemplateField.findAllByTemplate(template)?.sort { it.displayOrder }
 
             for (Project project in projectList) {
                 log.debug("Sorted project list: ${project}")
@@ -123,7 +124,7 @@ class TemplateController {
                 }
                 projectUsageList[institutionName].add(project)
             }
-            return [templateInstance: template, availableViews: availableViews, projectUsageList: projectUsageList]
+            return [templateInstance: template, availableViews: availableViews, projectUsageList: projectUsageList, fields: fields]
         }
     }
 

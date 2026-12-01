@@ -102,6 +102,19 @@ class InstitutionAdminControllerSpec extends Specification implements Controller
             model.institutionInstance == institution
     }
 
+    void "Test that the logo action returns the approved institution"() {
+        given:
+            populateValidParams(params)
+            def institution = new Institution(params)
+            institution.isApproved = true
+
+        when:
+            controller.logo(institution)
+
+        then:
+            model.institutionInstance == institution
+    }
+
     void "Test the update action performs an update on a valid domain instance"() {
         when:"Update is called for a domain instance that doesn't exist"
             request.contentType = FORM_CONTENT_TYPE

@@ -430,7 +430,8 @@ class TranscribeController {
                     projectService.emailNotification(project, message, ProjectService.NOTIFICATION_TYPE_COMPLETION)
                 }
             }
-            render(view: 'noTasks', model: [complete: params.complete])
+            log.debug("Rendering no tasks view for project: [${project.id}]")
+            render(view: 'noTasks', model: [complete: params.complete, project: project, user: currentUser])
         }
     }
 
