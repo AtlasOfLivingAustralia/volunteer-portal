@@ -762,8 +762,17 @@ plugin calls; `window.confirm()` / `window.alert()`; `onclick="return confirm(�
 
 #### Badges
 
-All tags are Bootstrap 5 `.badge`. BS5 supplies the box model, weight and `color: #fff`; `scss/modules/_badges.scss`
-owns everything else and is imported from `main.scss` after `modules/buttons`. BS3's `.label` / `.label-*` is gone.
+Render Bootstrap badges with `<web:badge>` (or `web.badge` from another tag library), not handwritten badge markup.
+The tag supplies `.badge rounded px-2 py-1`; `scss/modules/_badges.scss` owns the colour modifiers.
+BS3's `.label` / `.label-*` is gone.
+
+Use `badge="validated"`, `badge="answered"` or a label-category colour such as `badge="${labelColourName}"`.
+The existing aliases `success`, `warning` and `primary` remain supported, as does `default="true"` for a neutral badge.
+Use `class` for extra styling or Bootstrap colours; explicit padding classes override the defaults.
+Badges always use `rounded`; custom rounding classes are removed by the tag.
+HTML attributes such as `id`, `title`, `aria-*` and `data-*` are preserved and escaped. Body markup is preserved.
+For a dropdown trigger use `element="button" type="button"`; existing block badges can use `element="div"`.
+Without a badge type, `default="true"` or CSS classes, the tag renders only its body.
 
 Two modifier vocabularies, because the app has two unrelated kinds of tag. **Never mix them.**
 
@@ -776,8 +785,8 @@ The palette set mirrors the `LabelColour` enum (`src/main/groovy/au/org/ala/volu
 so `LabelCategory.labelColour` maps straight to a class name and needs no lookup table. Default is `base`. Adding an
 enum value means adding the matching modifier.
 
-`.badge` uses `border-radius: 0.5em` — softened corners, not a full pill. The 1em pill was the pre-2026 style and
-was dropped on 2026-09-25 for a flatter, more current badge. Modifiers set `background-color` only, except
+The tag standardises all badges to softened corners using `rounded`, not `rounded-pill`.
+Modifiers set `background-color` only, except
 `--yellow`, `--green`, `--inactive` and `--validated`, which also set `color: #212529` because their backgrounds fail
 contrast against white.
 
@@ -868,7 +877,7 @@ loads after the SCSS and silently wins.
 
 | Class                                                  | Meaning                                                            |
 |--------------------------------------------------------|--------------------------------------------------------------------|
-| `form-label`                                           | Every label. Always paired with `for` + control `id`               |
+| `form-label fw-semibold`                               | Every label. Always paired with `for` + control `id`               |
 | `form-control`                                         | Text-like `<input>` and `<textarea>` only                          |
 | `form-select`                                          | `<select>`                                                         |
 | `form-check` + `form-check-input` + `form-check-label` | Checkbox / radio                                                   |
@@ -950,7 +959,7 @@ The pattern, per field:
 
 ```gsp
 <div class="form-group">
-    <label class="form-label col-md-3" for="name">…</label>
+    <label class="form-label fw-semibold col-md-3" for="name">…</label>
     <div class="col-md-6">
         <g:textField name="name" class="form-control ${hasErrors(bean: bean, field: 'name', 'is-invalid')}" …/>
         <cl:fieldError bean="${bean}" field="name"/>
@@ -1006,6 +1015,9 @@ Every search control needs a `visually-hidden` `<label for>`; a placeholder is n
 from `:first-child` / `:last-child`
 (`bootstrap.css` 2713–2727). Any extra element inside the group — even a zero-layout `visually-hidden` label — shifts
 those selectors and squares off the control. Never put anything in an `.input-group` except the controls themselves.
+
+Typeahead inserts a `.twitter-typeahead` wrapper at runtime. `_forms.scss` lets that wrapper flex as the control
+and passes Bootstrap's input-group corner radii down to the input and hint.
 
 The pill's focus ring is drawn on the wrapper via `:focus-within`; the inner input suppresses its own `box-shadow`. This
 is the one sanctioned place where a
@@ -1105,7 +1117,7 @@ Bootstrap 5 styles file inputs natively. `<input type="file" class="form-control
 
 | Context                  | Markup                                                                          |
 |--------------------------|---------------------------------------------------------------------------------|
-| Any file upload          | `<label class="form-label" for="x">` then `<input type="file" id="x" name="x" class="form-control">` |
+| Any file upload          | `<label class="form-label fw-semibold" for="x">` then `<input type="file" id="x" name="x" class="form-control">` |
 | Upload with its own button | `.input-group` > the input + the submit button                                |
 | Angular template-config pages | `ngf-select` on `<button type="button">`. Legacy, maintenance only         |
 
@@ -2177,4 +2189,10 @@ parallel. Ships this release.
   - Settings table: monospace setting keys, long values truncated to 500px, edit button restyled. Restyled test email form.
   - Added `$font-size-2xs` and an `.fs-9` utility.
 - 2026-11-11 - Updated institution contact panel to a BS5 card that shifts with responsive breakpoints.
-  - 
+- 2026-12-01 - Built the System Activity admin dashboard: live users, active vs idle counts, open event-source requests, longest session, and 15-minute rate of change.
+  - Added `ActivityMonitorService` with rolling 60-minute snapshots, with Spock specs.
+  - Added the `<web:badge>` taglib so badges are rendered consistently, and moved the existing views to it.
+  - Improved expedition management: sort by task count, S3 and data-file indicators, a JSON project search, and removal of featured images.
+  - Added a 512 KB limit on banner uploads, and improved image metadata handling.
+  - Migrated about 120 views to Bootstrap 5, covering forms, labels, layouts, and typeahead styling.
+  - Updated the Bootstrap 5 migration docs.
