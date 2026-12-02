@@ -23,7 +23,7 @@
             </div>
 
             <div>
-                <button class="btn btn-sm btn-secondary" type="button" id="btnUploadLogoImage">Upload logo</button>
+                <button class="btn btn-sm btn-primary" type="button" id="btnUploadLogoImage">Upload logo</button>
                 <cl:ifInstitutionHasLogo institution="${institutionInstance}">
                     <a href="${createLink(action: 'clearLogoImage', id: institutionInstance.id)}"
                        class="btn btn-sm btn-outline-danger">Clear logo</a>

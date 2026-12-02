@@ -6,8 +6,6 @@
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
     <g:set var="entityName" value="${message(code: 'project.label', default: 'Project')}"/>
     <title><cl:pageTitle title="${g.message(code:"default.list.label", args:['Expedition'])}"/></title>
-
-    <asset:stylesheet src="digivol-image-resize"/>
 </head>
 
 <body class="digivol">

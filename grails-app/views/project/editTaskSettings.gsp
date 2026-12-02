@@ -59,20 +59,20 @@
                             <i class="fa fa-file-excel-o text-muted me-1"></i>${dataFileName ?: 'task_data.csv'}
                         </a>
                     </div>
-                    <g:if test="${projectStagingProfile}">
-                        <div class="d-flex flex-wrap gap-1 align-items-start mt-1 flex-wrap">
-                            <span class="text-muted small me-1">Extra columns:</span>
-                            <g:each in="${projectStagingProfile.fieldDefinitions.sort({ it.id })}" var="field">
-                                <span class="badge bg-white text-dark border fw-normal font-monospace">${field.fieldName}</span>
-                            </g:each>
-                        </div>
-                    </g:if>
-                    <g:else>
-                        <span class="text-muted small fst-italic">No optional data columns mapped</span>
-                    </g:else>
                 </g:if>
                 <g:else>
                     <span class="text-muted small">No supplementary data file uploaded.</span>
+                </g:else>
+                <g:if test="${projectStagingProfile}">
+                    <div class="d-flex flex-wrap gap-1 align-items-start mt-1 flex-wrap">
+                        <span class="text-muted small me-1">Extra columns:</span>
+                        <g:each in="${projectStagingProfile.fieldDefinitions.sort({ it.id })}" var="field">
+                            <span class="badge bg-white text-dark border fw-normal font-monospace">${field.fieldName}</span>
+                        </g:each>
+                    </div>
+                </g:if>
+                <g:else>
+                    <span class="text-muted small fst-italic">No optional data columns mapped</span>
                 </g:else>
             </div>
         </div>

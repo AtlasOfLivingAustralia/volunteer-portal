@@ -35,7 +35,7 @@
             <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Institution. </p>
         </div>
 
-        <g:form id="createInstitutionForm" action="save">
+        <g:form name="createInstitutionForm" action="save">
             <div class="card-body">
                 <input type="hidden" name="isApproved" value="true" />
                 <g:render template="form"/>

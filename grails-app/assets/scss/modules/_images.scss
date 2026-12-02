@@ -30,3 +30,9 @@
 .admin-badge-display {
     padding: 0.25rem;
 }
+
+/* Cropped Images */
+
+img.cropme {
+    object-fit: cover;
+}

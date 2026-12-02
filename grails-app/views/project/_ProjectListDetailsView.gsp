@@ -27,7 +27,7 @@
                                     </div>
                                 </cl:ifInstitutionAdmin>
                                 <a href="${createLink(controller: 'project', action: 'index', id: projectSummary.project.id)}">
-                                    <cl:featuredImage project="${projectSummary.project}" class="img-fluid cropme${projectSummary.project?.inactive ? ' expedition-inactive' : ''}" />
+                                    <cl:featuredImage project="${projectSummary.project}" class="img-fluid cropme${projectSummary.project?.inactive ? ' expedition-inactive' : ''}" width="200" />
                                 </a>
                             </div>
                             <div class="col-12 col-md-9 ${projectSummary.project?.inactive ? 'expedition-inactive' : ''}">

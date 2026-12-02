@@ -8,7 +8,6 @@
     <content tag="pageType">institution</content>
     <script type="text/javascript" src="https://www.google.com/jsapi"></script>
 
-    <asset:stylesheet src="digivol-image-resize.css"/>
     <asset:script>
 
         $(document).ready(function () {
@@ -166,18 +165,13 @@
                             </div>
                         </div>
 
-%{--                        <div class="btn-group float-end" role="group" aria-label="...">--}%
-%{--                            <a href="?mode=" class="btn btn-outline-secondary btn-sm ${params.mode != 'list' ? 'active' : ''}"><i class="fa fa-th-large"></i></a>--}%
-%{--                            <a href="?mode=list" class="btn btn-outline-secondary btn-sm ${params.mode == 'list' ? 'active' : ''}"><i class="fa fa-th-list"></i></a>--}%
-%{--                        </div>--}%
-
                         <div class="col-md-3 pt-sm-2">
                             <div class="btn-group float-end" role="group" style="margin-right: -1rem;" aria-label="Grid/List View">
-                                <a href="${createLink(action: 'index', params: queryStringParams + [mode: 'grid'])}"
+                                <a href="${createLink(action: 'index', id: institutionInstance.id, params: queryStringParams + [mode: 'grid'])}"
                                    class="btn btn-outline-secondary btn-sm ${params.mode != 'grid' ? '' : 'active'}">
                                     <i class="fa fa-th-large "></i>
                                 </a>
-                                <a href="${createLink(action:'index', params: queryStringParams)}"
+                                <a href="${createLink(action:'index', id: institutionInstance.id, params: queryStringParams)}"
                                    class="btn btn-outline-secondary btn-sm ${params.mode == 'grid' ? '' : 'active'}">
                                     <i class="fa fa-th-list"></i>
                                 </a>
@@ -234,7 +228,7 @@
                 </div>
 
                 <g:set var="model" value="${[extraParams:[statusFilter: statusFilterMode?.toString(), activeFilter: activeFilterMode?.toString()]]}" />
-                <g:if test="${params.mode == 'list'}">
+                <g:if test="${params.mode == 'list' || !params.mode}">
                     <g:render template="/project/ProjectListDetailsView" model="${model}" />
                 </g:if>
                 <g:else>

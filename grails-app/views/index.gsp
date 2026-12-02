@@ -7,7 +7,6 @@
     <title><cl:pageTitle title="Home"/></title>
     <content tag="disableBreadcrumbs">true</content>
     <content tag="selectedNavItem">bvp</content>
-    <asset:stylesheet src="digivol-image-resize.css" />
     <g:set var="frontPage" value="${FrontPage.instance()}" />
     <asset:script type="text/javascript">
 

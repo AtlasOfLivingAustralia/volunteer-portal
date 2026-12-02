@@ -286,11 +286,9 @@ class VolunteerTagLib {
         def height = attrs.remove("height")
         def alt = attrs.remove("alt")
         def title = attrs.remove("title")
-        def preLoad = "true".equalsIgnoreCase(attrs.remove("preLoad") as String)
 
         out << "<img "
-        if (preLoad) out << "src=\"\" realsrc="
-        else out << "src="
+        out << "src="
         out << featuredImageUrl
         if (cssClass) out << " class=\"${cssClass.encodeAsHTML()}\""
         if (style) out << " style=\"${style.encodeAsHTML()}\""
