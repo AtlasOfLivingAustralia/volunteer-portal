@@ -757,7 +757,7 @@ class VolunteerTagLib {
 
         if (url) {
             out << "<img src=\"${url}\" data-full-src=\"$fullUrl\"/>"
-            out << "<img class=\"hidden\" src=\"$fullUrl\"/>"
+            out << "<img class=\"d-none\" src=\"$fullUrl\"/>"
         }
         log.debug("multimediaThumbnail: ${sw.stop().elapsed(TimeUnit.SECONDS)}")
     }

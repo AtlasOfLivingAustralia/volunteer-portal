@@ -36,34 +36,34 @@
                 </a>
                 <ul class="dropdown-menu">
                     <cl:ifAdmin>
-                    <li>
-                        <a href="${createLink(controller: 'project', action: 'edit', id: projectInstance.id)}" class="dropdown-item">
-                            <i class="fa fa-pencil fa-fw"></i>&nbsp;Edit project</a>
-                    </li>
-                    <li class="dropdown-divider"></li>
-                    <li>
-                        <a href="${createLink(controller: 'institutionMessage', action: 'create', params: [projectId: projectInstance.id])}" class="dropdown-item">
-                            <i class="fa fa-envelope-o fa-fw"></i>&nbsp;Send a message to Volunteers</a>
-                    </li>
-                    <li>
-                        <a href="${createLink(controller: 'picklist', id: projectInstance.id)}" class="dropdown-item">
-                            <i class="fa fa-list-alt fa-fw"></i>&nbsp;Manage picklists
-                        </a>
-                    </li>
-                    <g:if test="${projectInstance.picklistInstitutionCode}">
-                    <li class="dropdown-divider"></li>
-                    <li>
-                        <a href="${createLink(controller: 'projectTools', action: 'matchRecordedByIdFromPicklist', id: projectInstance.id)}" class="dropdown-item">
-                            <i class="fa fa-wrench fa-fw"></i>&nbsp;Update empty recordedByID values from picklist match
-                        </a>
-                    </li>
-                    </g:if>
-                    <li>
-                        <a href="${createLink(controller: 'projectTools', action: 'reindexProjectTasks', id: projectInstance.id)}" class="dropdown-item">
-                            <i class="fa fa-flag fa-fw"></i>&nbsp;Reindex tasks
-                        </a>
-                    </li>
-                    <li class="dropdown-divider"></li>
+                        <li>
+                            <a href="${createLink(controller: 'project', action: 'edit', id: projectInstance.id)}" class="dropdown-item">
+                                <i class="fa fa-pencil fa-fw"></i>&nbsp;Edit project</a>
+                        </li>
+                        <li class="dropdown-divider"></li>
+                        <li>
+                            <a href="${createLink(controller: 'institutionMessage', action: 'create', params: [projectId: projectInstance.id])}" class="dropdown-item">
+                                <i class="fa fa-envelope-o fa-fw"></i>&nbsp;Send a message to Volunteers</a>
+                        </li>
+                        <li>
+                            <a href="${createLink(controller: 'picklist', id: projectInstance.id)}" class="dropdown-item">
+                                <i class="fa fa-list-alt fa-fw"></i>&nbsp;Manage picklists
+                            </a>
+                        </li>
+                        <g:if test="${projectInstance.picklistInstitutionCode}">
+                            <li class="dropdown-divider"></li>
+                            <li>
+                                <a href="${createLink(controller: 'projectTools', action: 'matchRecordedByIdFromPicklist', id: projectInstance.id)}" class="dropdown-item">
+                                    <i class="fa fa-wrench fa-fw"></i>&nbsp;Update empty recordedByID values from picklist match
+                                </a>
+                            </li>
+                        </g:if>
+                        <li>
+                            <a href="${createLink(controller: 'projectTools', action: 'reindexProjectTasks', id: projectInstance.id)}" class="dropdown-item">
+                                <i class="fa fa-flag fa-fw"></i>&nbsp;Reindex tasks
+                            </a>
+                        </li>
+                        <li class="dropdown-divider"></li>
                     </cl:ifAdmin>
                     <li>
                         <a href="${createLink(controller: 'user', action: 'myStats', id: userInstance.id, params: ['projectId': projectInstance.id])}" class="dropdown-item">
@@ -75,10 +75,12 @@
                             <i class="fa fa-building fa-fw"></i>&nbsp;View Institution page
                         </a>
                     </li>
-                    <li class="dropdown-divider"></li>
-                    <li><a href="#" id="btnExportAll" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export all tasks</a></li>
-                    <li><a href="#" id="btnExportTranscribed" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export transcribed tasks</a></li>
-                    <li><a href="#" id="btnExportValidated" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export validated tasks</a></li>
+                    <cl:ifAdmin>
+                        <li class="dropdown-divider"></li>
+                        <li><a href="#" id="btnExportAll" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export all tasks</a></li>
+                        <li><a href="#" id="btnExportTranscribed" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export transcribed tasks</a></li>
+                        <li><a href="#" id="btnExportValidated" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export validated tasks</a></li>
+                    </cl:ifAdmin>
                 </ul>
             </div>
     </cl:headerContent>

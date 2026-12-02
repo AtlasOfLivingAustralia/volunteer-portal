@@ -638,6 +638,7 @@ Log entry for that date.*
         not headings, and create empty outline levels.
       - Prompt: "Fix the heading document outline: one h1 per page, no skipped levels, and no headings used purely for
         visual weight. Convert the transcribe step labels to non-heading elements without changing the grid layout."
+    - [ ] transcribe/templateViews/journalTranscribe - section 3 move to container-fluid.
   - [ ] **Inspect the 2026-09-24 `.well` → `.card` conversions.** 25 containers that rendered flat now draw a border
     and background. Highest risk: `admin/tools.gsp` and `admin/mappingTool.gsp`, where the new cards sit inside an
     existing `.card` > `.card-body` (card-in-card); and the 10 transcribe sections, which also gain the
@@ -645,6 +646,38 @@ Log entry for that date.*
 - [ ] `_dateWidget.gsp` 16 and 48 — `(from)` / `(to)` are bare text in a `col-md-3`, not `<label>`s, and the six inputs
   are identified by placeholder only. Fold into the transcribe pages task.
 - [ ] Review form layout on all admin pages (No AI)
+- [ ] **Unrestricted file upload on four admin endpoints, with an attacker-controlled saved filename.** Found
+  2026-09-28 while deriving `accept` attributes. Security, not styling — does not belong in Phase 8.
+  - `FileUploadService.uploadFile(File, MultipartFile)` (57-61) names the stored file `f.originalFilename`
+    **verbatim** — no sanitisation, no extension allow-list, no path-segment stripping. Reached from
+    `FrontPageController` 104 (hero image) and 135 (`addLogoImage`, via `uploadImages`), and
+    `LandingPageAdminController` 148 (hero image), all through the two-argument `uploadImage`. The three-argument
+    overload (47-55) is safe by comparison because each caller supplies a `renameFile` closure that builds the
+    name from a content hash.
+  - None of those four endpoints checks `getContentType()`, and neither does
+    `PicklistController.uploadCsvFile` (43) or `TemplateController.importFieldsFromCSV` (508). The six
+    controllers that *do* check (`NewsItem`, `Tutorials`, `Task` ×2, `Project` ×2, `InstitutionAdmin`,
+    `AchievementDescription`, `Ajax` ×2) establish the pattern these are missing.
+  - `FileUploadService.extension(MultipartFile)` (85-91) falls back to the extension of the **user-supplied**
+    `originalFilename`, then to `'jpg'` — so even where the name is rebuilt, the extension can still come from the
+    uploader.
+  - Separate bug in the same method: `uploadImage` 40 guards `mpf.name.length() > 255`, but `name` is the *form
+    field* name, not the filename. The 255-character limit it is trying to enforce never applies to
+    `originalFilename`.
+  - Prompt: "Decide the fix shape: give the two-argument `uploadFile` the same hash-based rename the
+    three-argument overload gets, or sanitise `originalFilename` at the service boundary. Then add
+    `getContentType()` allow-lists to the six unguarded actions, matching the existing six that have them. Treat
+    `accept` attributes as unrelated — they are a picker convenience and are trivially bypassed."
+- [ ] `LandingPageAdminController.save()` 106-118 chains to `create`/`edit` with model key **`landingPage`**, but
+  `landingPageAdmin/_generalForm.gsp` reads **`landingPageInstance`** — and reads it without safe navigation
+  (`landingPageInstance.title`, line 8). On a validation failure the bean is therefore null and the form should throw
+  rather than re-render with errors. Found 2026-09-28 while migrating that form to `is-invalid`; the new field-level
+  feedback on that page cannot work until this is fixed, since the bean never reaches the view.
+  - Prompt: "Confirm by submitting the landing-page form with a blank required field, then align the model key.
+    Check `saveProjectLabels()` 65-69 for the same mismatch."
+- [ ] `admin/manageUserRoles.gsp` The institution or expedition is required for a role but the form toggles between
+  selects depending on the radio buttons. Fix so that the toggle action switches the required between the selected
+  select.
 
 #### Open decisions
 
@@ -1155,58 +1188,25 @@ parallel. Ships this release.
   `encodeURIComponent`. Any `&`, `#` or `+` in the search term corrupts the query string. Every other `doSearch()` in
   the app encodes. Behaviour bug.
 - [ ] `admin/tools.gsp` 68–72 — buttons in a `<g:form>` with no `type="button"`, default to submit.
-- [ ] `frontPage/edit.gsp` — "Find an expedition" doesn't fill in the select. The handler (222–228) calls
+- [X] `frontPage/edit.gsp` — "Find an expedition" doesn't fill in the select. The handler (222–228) calls
   `bvp.selectProjectId()` then
   `$("#projectOfTheDay").val(projectId)`, but the select is populated by
   `<cl:projectSelectGrouped archiveFlag="${false}" inactiveFlag="${false}"/>`
   (49). If the chosen expedition is archived or inactive there is no matching
   `<option>`, so jQuery's `.val()` silently no-ops and the previous value stays.
-    - Prompt: "Decide whether the finder should be restricted to the same active/non-archived set as the select, or
-      whether picking an archived expedition should inject the option. Add visible feedback when the selection can't be
-      applied."
 - [ ] Fix tooltips on wildlife spotter config (create/destroy on maximise/minimise)
-- [ ] transcribe/templateViews/journalTranscribe - section 3 move to container-fluid.
 - [ ] layouts/transcribeTool - Update layout, it's all over the place
 - [ ] Project edit - Auto complete field shows double text with options
-- [ ] Project admin task list, thumb view - Thumbnails are down in a single column, not across the page
-- [ ] Project/staging - add field modal broken, 'Identifier 'bvp' has already been declared'. This occurs on transcribe pages too.
+- [X] Project admin task list, thumb view - Thumbnails are down in a single column, not across the page
+- [X] Project/staging - add field modal broken, 'Identifier 'bvp' has already been declared'. This occurs on transcribe pages too.
 - [ ] Wildlife spotter no longer asking for submit confirmation
     - `digivol-task.gsp` sets `submitRequiresConfirmation` as a default of false, which is overridden by
       `wildlifespotter.js` as true. However, when the transcription is saved, the value is false.
-- [ ] **Unrestricted file upload on four admin endpoints, with an attacker-controlled saved filename.** Found
-  2026-09-28 while deriving `accept` attributes. Security, not styling — does not belong in Phase 8.
-    - `FileUploadService.uploadFile(File, MultipartFile)` (57-61) names the stored file `f.originalFilename`
-      **verbatim** — no sanitisation, no extension allow-list, no path-segment stripping. Reached from
-      `FrontPageController` 104 (hero image) and 135 (`addLogoImage`, via `uploadImages`), and
-      `LandingPageAdminController` 148 (hero image), all through the two-argument `uploadImage`. The three-argument
-      overload (47-55) is safe by comparison because each caller supplies a `renameFile` closure that builds the
-      name from a content hash.
-    - None of those four endpoints checks `getContentType()`, and neither does
-      `PicklistController.uploadCsvFile` (43) or `TemplateController.importFieldsFromCSV` (508). The six
-      controllers that *do* check (`NewsItem`, `Tutorials`, `Task` ×2, `Project` ×2, `InstitutionAdmin`,
-      `AchievementDescription`, `Ajax` ×2) establish the pattern these are missing.
-    - `FileUploadService.extension(MultipartFile)` (85-91) falls back to the extension of the **user-supplied**
-      `originalFilename`, then to `'jpg'` — so even where the name is rebuilt, the extension can still come from the
-      uploader.
-    - Separate bug in the same method: `uploadImage` 40 guards `mpf.name.length() > 255`, but `name` is the *form
-      field* name, not the filename. The 255-character limit it is trying to enforce never applies to
-      `originalFilename`.
-    - Prompt: "Decide the fix shape: give the two-argument `uploadFile` the same hash-based rename the
-      three-argument overload gets, or sanitise `originalFilename` at the service boundary. Then add
-      `getContentType()` allow-lists to the six unguarded actions, matching the existing six that have them. Treat
-      `accept` attributes as unrelated — they are a picker convenience and are trivially bypassed."
 - [ ] Template/manageFields - Move to any position is 1 index out (enter 3, it moves to 2).
-- [ ] `user/edit.gsp` 81 — the "User Id" field renders `<g:textField name="transcribedCount" …>`, a copy-paste
+- [X] `user/edit.gsp` 81 — the "User Id" field renders `<g:textField name="transcribedCount" …>`, a copy-paste
   duplicate of the field three rows above. Its `<label for="userId">` therefore points at nothing, and the page emits
   two controls with `id="transcribedCount"`. It is `disabled`, so nothing is submitted and no data is corrupted, but
   the label is unclickable and the duplicate id is invalid HTML. Found 2026-09-28 during the `is-invalid` migration.
-- [ ] `LandingPageAdminController.save()` 106-118 chains to `create`/`edit` with model key **`landingPage`**, but
-  `landingPageAdmin/_generalForm.gsp` reads **`landingPageInstance`** — and reads it without safe navigation
-  (`landingPageInstance.title`, line 8). On a validation failure the bean is therefore null and the form should throw
-  rather than re-render with errors. Found 2026-09-28 while migrating that form to `is-invalid`; the new field-level
-  feedback on that page cannot work until this is fixed, since the bean never reaches the view.
-    - Prompt: "Confirm by submitting the landing-page form with a blank required field, then align the model key.
-      Check `saveProjectLabels()` 65-69 for the same mismatch."
 - [ ] The form-level error summaries now duplicate the new field-level messages. Every one of the 10 migrated views
   also renders `<g:renderErrors as="list">` or a `<g:eachError>` block at the top of the form, so a single validation
   failure prints its message twice — once in the summary, once under the field. Left in place deliberately: the
@@ -1218,9 +1218,6 @@ parallel. Ships this release.
     narrow it to `bean.errors.globalErrors` only. If narrowing, note `<g:renderErrors>` and `<g:eachError>` both
     iterate *all* errors and neither can filter to global-only, so this needs either a new tag or an inline
     `<g:if test="${bean.errors.globalErrorCount}">`."
-- [ ] `admin/manageUserRoles.gsp` The institution or expedition is required for a role but the form toggles between
-  selects depending on the radio buttons. Fix so that the toggle action switches the required between the selected
-  select.
 
 ---
 
@@ -1266,7 +1263,7 @@ parallel. Ships this release.
   currently line ~215) after confirming no runtime transcribe dependency remains.
   - Prompt: "Verify `transcribeValidation` and any remaining transcribe JS selectors do not depend on
     `validate[required]`, then remove the class emission and update/extend tests."
-- [ ] `achievements/awards.gsp` Table is too large, add pagination and move the grant user form to the top. A search box wouldn't go astray either.
+- [X] `achievements/awards.gsp` Table is too large, add pagination and move the grant user form to the top. A search box wouldn't go astray either.
 - [ ] Migrate current messages (`flash.message`) to newer overlay message system (see `newsItem/edit.gsp`)
 
 ---
