@@ -14,7 +14,7 @@
         <g:textField tabindex="${tabindex}" name="${field.fieldType}.minValue" class="form-control rangeMinValue" value=""
                      placeholder="From"/>
     </div>
-    <span class="col-md-1 text-muted" style="text-align: center">-</span>
+    <span class="col-md-1 text-muted text-center mt-2">-</span>
     <div class="col-md-3">
         <g:textField tabindex="${tabindex}" name="${field.fieldType}.maxValue" class="form-control rangeMaxValue" value=""
                      placeholder="To"/>

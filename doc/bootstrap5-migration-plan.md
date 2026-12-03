@@ -622,30 +622,23 @@ Log entry for that date.*
 
 *Run against the finished conventions, not before.*
 
-- [ ] Transcribe pages
-  - [ ] Review each transcription template view (manually, no AI).
-    - [ ] `transcribe/transcribe-validation.js` 9-10 still sets `errorClass: 'has-error'` / `warningClass: 'has-warning'`
-        and applies them to the closest `.form-group` (`markFieldInvalid`, 291-300). This is the **only** surviving
-        `has-error` in first-party code. Deliberately not migrated on 2026-09-28: BS5 wants `is-invalid` on the *control*
-        not the wrapper, so this is a behaviour change on transcribe pages, and BS5 has no `has-warning` equivalent for
-        form controls (only `is-invalid`/`is-valid`), so the warning tier needs a decision of its own. The validator's
-        visible output — an appended `alert` div — works today and is unaffected.
-      - Prompt: "Decide whether transcribe field validation adopts `is-invalid` on the control (and what replaces the
-        warning tier — a custom `is-warning`, or fold warnings into the existing alert only). Do this with the Phase 8
-        group 8 manual transcribe review, not before, since it puts new red borders on the transcribe forms."
-    - [ ] Heading semantics / document outline 
+- [X] Transcribe pages
+  - [X] Review each transcription template view (manually, no AI).
+    - [X] `transcribe/transcribe-validation.js` now applies Bootstrap 5 `is-invalid` on the input control for
+        **Error** messages, and no longer adds error/warning classes to `.form-group` wrappers.
+      - Decision (2026-12-03): keep the warning tier as **alert-only** output (no custom `is-warning` control class).
+        Transcribe warnings still appear via appended `alert` messages; only errors add field border styling.
+    - [X] Heading semantics / document outline 
       - `<h4>Step 1</h4>`, `<h4>EITHER</h4>`, `<h4>OR</h4>` in the specimen/label transcribe templates are layout labels,
         not headings, and create empty outline levels.
-      - Prompt: "Fix the heading document outline: one h1 per page, no skipped levels, and no headings used purely for
-        visual weight. Convert the transcribe step labels to non-heading elements without changing the grid layout."
-    - [ ] transcribe/templateViews/journalTranscribe - section 3 move to container-fluid.
-  - [ ] **Inspect the 2026-09-24 `.well` → `.card` conversions.** 25 containers that rendered flat now draw a border
+    - [X] transcribe/templateViews/journalTranscribe - section 3 move to container-fluid.
+  - [X] **Inspect the 2026-09-24 `.well` → `.card` conversions.** 25 containers that rendered flat now draw a border
     and background. Highest risk: `admin/tools.gsp` and `admin/mappingTool.gsp`, where the new cards sit inside an
     existing `.card` > `.card-body` (card-in-card); and the 10 transcribe sections, which also gain the
     `.transcribeSection .row` gutters that were previously inert.
-- [ ] `_dateWidget.gsp` 16 and 48 — `(from)` / `(to)` are bare text in a `col-md-3`, not `<label>`s, and the six inputs
+- [X] `_dateWidget.gsp` 16 and 48 — `(from)` / `(to)` are bare text in a `col-md-3`, not `<label>`s, and the six inputs
   are identified by placeholder only. Fold into the transcribe pages task.
-- [ ] Review form layout on all admin pages (No AI)
+- [X] Review form layout on all admin pages (No AI)
 - [ ] **Unrestricted file upload on four admin endpoints, with an attacker-controlled saved filename.** Found
   2026-09-28 while deriving `accept` attributes. Security, not styling — does not belong in Phase 8.
   - `FileUploadService.uploadFile(File, MultipartFile)` (57-61) names the stored file `f.originalFilename`
@@ -678,6 +671,7 @@ Log entry for that date.*
 - [ ] `admin/manageUserRoles.gsp` The institution or expedition is required for a role but the form toggles between
   selects depending on the radio buttons. Fix so that the toggle action switches the required between the selected
   select.
+- [ ] Open Institution tutorials when navigating from expedition/task.
 
 #### Open decisions
 
@@ -2193,3 +2187,9 @@ parallel. Ships this release.
   - Added a 512 KB limit on banner uploads, and improved image metadata handling.
   - Migrated about 120 views to Bootstrap 5, covering forms, labels, layouts, and typeahead styling.
   - Updated the Bootstrap 5 migration docs.
+- 2026-12-03 - Migrated all 14 transcribe task templates, the dynamic dataset rows and the field widgets (date, lat/long, range, sheet number, collector) from Bootstrap 3 to Bootstrap 5 layout.
+  - Updated TranscribeTagLib for BS5: responsive columns, gutters, spacing, field-label and help-icon styling. Zero or negative column counts are now rejected (numCols <= 0).
+  - Cleaned up digivol-task.gsp by removing the commented-out header block and unused metadata CSS, and wrapping the notes section in a container.
+  - Fixed loadProgress.gsp: added a missing </tr> and </div>, corrected the asset name, and wrapped the init call in a jQuery ready handler.
+  - VolunteerTagLib: the divider tag now takes a size attribute, and the customClass attribute now appends instead of overwriting. Added a customStyle attribute.
+  - Added .insert-symbol-button styling, raised the image viewer height to 500px, and added a tutorials TODO to the migration plan.

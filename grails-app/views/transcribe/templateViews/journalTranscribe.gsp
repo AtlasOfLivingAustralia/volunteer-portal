@@ -7,22 +7,24 @@
 <content tag="templateView">
 <div class="container-fluid">
 
-    <span id="journalPageButtons">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
-                title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-            <i class="fa fa-arrow-left"></i> Show previous journal page
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
-                title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-            Show next journal page <i class="fa fa-arrow-right"></i>
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
-                title="Rotate the page 180 degrees">
-            Rotate <i class="fa fa-rotate-right"></i>
-        </button>
-    </span>
+    <div class="mb-3" id="journalPageButtons">
+        <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
+                    title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
+                <i class="fa fa-arrow-left"></i> Show previous journal page
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
+                    title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
+                Show next journal page <i class="fa fa-arrow-right"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
+                    title="Rotate the page 180 degrees">
+                Rotate <i class="fa fa-rotate-right"></i>
+            </button>
+        </div>
+    </div>
 
-    <div class="card">
+    <div class="card mb-3">
         <div class="card-body">
             <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
                 <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
@@ -47,7 +49,7 @@
 
 
 
-    <div class="card transcribeSection">
+    <div class="card mb-3 transcribeSection">
         <div class="card-body">
             <div class="row transcribeSectionHeader">
                 <div class="col-md-12">
@@ -69,7 +71,7 @@
         </div>
     </div>
 
-    <div class="card transcribeSection">
+    <div class="card mb-3 transcribeSection">
         <div class="card-body">
             <div class="row transcribeSectionHeader">
                 <div class="col-md-12">

@@ -54,7 +54,7 @@
                                     </div>
                                 </div>
                                 <div id="classification-status-animals-selected" style="display: none;"></div>
-                                <div class="text-end">
+                                <div class="text-end mt-3">
                                     <g:if test="${!validator}">
                                         <button type="button" id="btnSave"
                                                 class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.short.label', default: 'Submit')}</button>
@@ -83,7 +83,7 @@
                                                 </div>
                                                 <g:each var="cat" in="${wsParams?.categories}" status="i">
                                                     <div class="dropdown category-filter">
-                                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" id="categoryDropdownMenu${i}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name}</button>
+                                                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="categoryDropdownMenu${i}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name}</button>
                                                         <ul class="dropdown-menu" aria-labelledby="categoryDropdownMenu${i}">
                                                             <g:each var="entry" in="${cat.entries}" status="j">
                                                                 <li>
@@ -101,9 +101,9 @@
 
                                                     </div>
                                                 </g:each>
-                                                <a role="button" tabindex="-1" class="btn btn-sm btn-secondary" id="clear-filter">Clear filter</a>
+                                                <a role="button" tabindex="-1" class="btn btn-secondary" id="clear-filter">Clear filter</a>
                                             </div>
-                                            <div id="ct-animals-no-filter">
+                                            <div id="ct-animals-no-filter" class="mt-3">
                                                 <p>Researchers are interested in the animals listed below.  If you spot
                                                 an animal not on this list - choose the most appropriate of the general
                                                 groups below.</p>
@@ -238,75 +238,95 @@
         </div>
 
         <script id="status-detail-list-template" type="text/x-mustache-template">
-            <table class="table table-sm">
-                <tr style="border-top: 0;">
-                    <th class="col-md-6" style="border-top: 0;">Species Name</th>
-                <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
-                    <th class="col-md-4" style="border-top: 0;" colspan="2">Animal Count</th>
-                </g:if>
-                    <th class="col-md-2 text-end" style="border-top: 0;">Actions</th>
-                </tr>
+            <div class="list-group status_detail_list">
+                <div class="list-group-item border-0 px-0 pt-0 pb-2 bg-transparent">
+                    <div class="row g-2 fw-semibold">
+                        <div class="col-sm-12 d-md-none">Species Selected</div>
+                        <div class="col-md-8 col-xl-6 d-sm-none d-md-block">Species Name</div>
+                    <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
+                        <div class="col-md-2 col-xl-3 text-md-center d-sm-none d-md-block">Animal Count</div>
+                        <div class="col-md-2 col-xl-3 text-md-end d-sm-none d-md-block">Actions</div>
+                    </g:if>
+                    <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                        <div class="col-md-4 text-md-end d-sm-none d-md-block">Actions</div>
+                    </g:if>
+                    </div>
+                </div>
                 {{#selectedAnimals}}
-                <tr data-item-index="{{index}}">
-                    <td class="classificationRow col-md-6" style="border-top: 0;">
-                        <div class="row lh-xl">
+                <div class="list-group-item px-0 border-start-0 border-end-0 mt-1" data-item-index="{{index}}">
+                    <div class="row g-2 align-items-start">
+                        <div class="col-12 col-lg-8 col-md-6 col-xl-6 classificationRow">
                             <div class="animalName">{{name}}</div>
                             <div class="classificationComments">{{comment}}</div>
+                            <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                                <input type="hidden" name="numAnimals" data-validate-type="speciesOnly" data-default="{{curval}}" value="{{curval}}">
+                            </g:if>
                         </div>
-                        <div class="row editClassificationComments" style="display: none;">
-                            <div class="col-12 mt-2">
-                                <label for="{{index}}-comment" class="visually-hidden">Comment on the {{name}} you found</label>
-                                <textarea id="{{index}}-comment" class="form-control p-1" rows="2">{{comment}}</textarea>
-                                <button type="button" aria-expanded="false" class="btn btn-secondary saveCommentButton float-start mt-2" tabindex="-1" style="display:none;">Save</button>
+                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
+                        <div class="col-12 col-sm-6 col-md-2 col-xl-3">
+                            <label for="numAnimals" class="form-label visually-hidden">Number of Animals</label>
+                            <div class="input-group input-group-sm animalNum">
+                                <button type="button" class="btn btn-outline-secondary animalCount animalCountMinus" title="Decrease count by 1" tabindex="-1">
+                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Decrease count by 1</span>
+                                </button>
+                                <input type="number"
+                                       name="numAnimals"
+                                       id="numAnimals"
+                                       min="0" max="100"
+                                       data-default="{{curval}}"
+                                       data-validate-type="speciesWithCount"
+                                       value="{{curval}}"
+                                       class="form-control numAnimals text-center"
+                                       tabindex="-1"/>
+                                <button type="button" class="btn btn-outline-secondary animalCount animalCountPlus" title="Increase count by 1" tabindex="-1">
+                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Increase count by 1</span>
+                                </button>
                             </div>
                         </div>
-                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
-                            <input type="hidden" name="numAnimals" data-validate-type="speciesOnly" data-default="{{curval}}" value="{{curval}}">
+                        <div class="col-12 col-sm-6 col-md-2 col-xl-3 text-md-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button"
+                                        class="btn btn-light btn-sm border editCommentButton"
+                                        title="Add a comment">
+                                    <i class="fa fa-commenting" tabindex="-1"></i>
+                                    <span class="visually-hidden">Add a comment</span>
+                                </button>
+                                <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
+                                    <i aria-hidden="true" class="fa fa-times"></i>
+                                    <span class="visually-hidden">Delete selection</span>
+                                </button>
+                            </div>
+                        </div>
                         </g:if>
-                    </td>
-                    <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
-                    <td class="col-md-2" style="border-top: 0;">
-                        <span class="animalNum" style="padding-top: 5px; padding-right: 10px;">
-                            <input type="number"
-                                   name="numAnimals"
-                                   min="0" max="100"
-                                   data-default="{{curval}}"
-                                   data-validate-type="speciesWithCount"
-                                   value="{{curval}}"
-                                   class="form-control numAnimals"
-                                   tabindex="-1"/>
-                        </span>
-                    </td>
-                    <td class="col-md-2" style="border-top: 0;">
-                        <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="btn btn-outline-secondary btn-sm animalCount animalCountPlus" title="Increase count by 1" tabindex="-1">
-                                <i class="fa fa-plus" aria-hidden="true"></i>
-                                <span class="visually-hidden">Increase count by 1</span>
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm animalCount animalCountMinus" title="Decrease count by 1" tabindex="-1">
-                                <i class="fa fa-minus" aria-hidden="true"></i>
-                                <span class="visually-hidden">Decrease count by 1</span>
-                            </button>
+                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                        <div class="col-12 col-md-4 text-md-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button"
+                                        class="btn btn-light btn-sm border editCommentButton"
+                                        title="Add a comment">
+                                    <i class="fa fa-commenting" tabindex="-1"></i>
+                                    <span class="visually-hidden">Add a comment</span>
+                                </button>
+                                <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
+                                    <i aria-hidden="true" class="fa fa-times"></i>
+                                    <span class="visually-hidden">Delete selection</span>
+                                </button>
+                            </div>
                         </div>
-                    </td>
-                    </g:if>
-                    <td class="col-md-2 text-end" style="border-top: 0;">
-                        <div class="btn-group btn-group-sm" role="group">
-                            <button type="button"
-                                    class="btn btn-light btn-sm border editCommentButton"
-                                    title="Add a comment">
-                                <i class="fa fa-commenting" tabindex="-1"></i>
-                                <span class="visually-hidden">Add a comment</span>
-                            </button>
-                            <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
-                                <i aria-hidden="true" class="fa fa-times"></i>
-                                <span class="visually-hidden">Delete selection</span>
-                            </button>
+                        </g:if>
+                        <div class="col-12 editClassificationComments" style="display: none;">
+                            <label for="{{index}}-comment" class="visually-hidden">Comment on the {{name}} you found</label>
+                            <div class="d-flex gap-2 align-items-start mt-2">
+                                <textarea id="{{index}}-comment" class="form-control p-1" rows="2">{{comment}}</textarea>
+                                <button type="button" aria-expanded="false" class="btn btn-secondary saveCommentButton flex-shrink-0" tabindex="-1" style="display:none;">Save</button>
+                            </div>
                         </div>
-                    </td>
-                </tr>
+                    </div>
+                </div>
                 {{/selectedAnimals}}
-            </table>
+            </div>
         </script>
 
         <script id="input-template" type="text/x-mustache-template">

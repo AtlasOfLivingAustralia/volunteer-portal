@@ -1,5 +1,5 @@
 <div class="latLongWidget ${cssClass}" targetField="${field.fieldType}">
-    <div class="row">
+    <div class="row mb-2">
         <div class="col-md-12">
             <g:select tabindex="${tabindex}" class="form-select latLongFormatSelector" optionKey="value"
                       optionValue="label" name="${field.fieldType}.format" value=""

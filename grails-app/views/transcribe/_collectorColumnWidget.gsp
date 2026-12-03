@@ -1,6 +1,6 @@
 <div class="collectorColumnWidget form-group ${cssClass}" fieldType="${field.fieldType}">%{-- col-md-12 --}%
 
-    <div class="row">
+    <div class="row mb-2">
         <div class="col-md-12">
             <g:textField tabindex="${tabindex}" name="recordValues.0.${field.fieldType}"
                          class="form-control autocomplete ${field.fieldType.toString()}"
@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row mb-2">
         <div class="col-md-12">
             <g:textField tabindex="${tabindex}" name="recordValues.1.${field.fieldType}"
                          class="form-control autocomplete ${field.fieldType.toString()}"
@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row mb-2">
         <div class="col-md-12">
             <g:textField tabindex="${tabindex}" name="recordValues.2.${field.fieldType}"
                          class="form-control autocomplete ${field.fieldType.toString()}"
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row mb-2">
         <div class="col-md-12">
             <g:textField tabindex="${tabindex}" name="recordValues.3.${field.fieldType}"
                          class="form-control autocomplete ${field.fieldType.toString()}"

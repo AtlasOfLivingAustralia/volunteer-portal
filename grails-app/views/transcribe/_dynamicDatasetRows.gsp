@@ -10,28 +10,13 @@
                value="${recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: 0}"/>
 <g:set var="numItems"
        value="${(recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: "0").toInteger()}"/>
+<g:set var="picklistServiceBean" value="${grailsApplication?.mainContext?.getBean('picklistService')}"/>
 <g:if test="${fieldList}">
     <div id="observationFields" entriesFieldId="recordValues.0.${entriesField?.fieldType}">
     </div>
-    <button type="button" class="btn btn-sm btn-primary" id="btnAddRow">
+    <button type="button" class="btn btn-sm btn-primary mt-2" id="btnAddRow">
         <i class="fa fa-plus"></i>&nbsp;Add&nbsp;Row</button>
 </g:if>
-
-<style type="text/css">
-
-#btnAddRow {
-    margin-top: 10px;
-}
-
-
-#observationFields hr {
-    margin: 3px;
-    border-top-color: #d3d3d3;
-}
-
-.form-control.latlon { width: 4em; }
-
-</style>
 
 <asset:script>
     let entries = [
@@ -42,11 +27,14 @@
             <g:set var="fieldName" value="${field.fieldType.name()}"/>
             <g:set var="fieldValue" value="${recordValues?.get(i)?.get(field.fieldType.name())?.encodeAsHTML()?.replaceAll('\\\'', '&#39;')?.replaceAll('\\\\', '\\\\\\\\')}"/>
             <g:set var="helpMarkup"><g:if test="${field.helpText}"><cl:helpText placement="${fieldIndex == 0 ? 'left' : 'auto'}">${field.helpText}</cl:helpText></g:if></g:set>
+            <g:set var="picklistOptions"
+                   value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project)?.collect { it.value } ?: []) : []}"/>
             {
                 "name": "${fieldName.encodeAsJavaScript()}",
                 "label": "${fieldLabel.encodeAsJavaScript()}",
                 "fieldType": "${field.type?.toString()?.encodeAsJavaScript()}",
                 "helpHtml": "${helpMarkup.toString().trim().encodeAsJavaScript()}",
+                "options": [<g:each in="${picklistOptions}" var="option" status="optionIndex">"${option?.encodeAsJavaScript()}"<g:if test="${optionIndex < picklistOptions.size() - 1}">,</g:if></g:each>],
                 "value": "${fieldValue.encodeAsJavaScript()}"
             }<g:if test="${fieldIndex < fieldList.size() - 1}">,</g:if>
         </g:each>
@@ -75,63 +63,178 @@
         return bvp.round((Math.abs(dec) * 3600) % 60, 5);
     }
 
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeToken(value) {
+        return String(value == null ? '' : value).replace(/[^a-zA-Z0-9_-]/g, '-');
+    }
+
+    function controlId(name, entryIndex, fieldIndex, optionIndex) {
+        let id = name + '-' + entryIndex + '-' + fieldIndex;
+        if (optionIndex != null) {
+            id += '-' + optionIndex;
+        }
+        return id;
+    }
+
+    function getFieldColumnClass(fieldType) {
+        switch (fieldType) {
+            case 'textarea':
+                return 'col-12 col-lg-6';
+            case 'radio':
+                return 'col-12 col-md-6 col-lg-4';
+            case 'latLong':
+                return 'col-12 col-md-6 col-lg-4';
+            case 'text':
+            case 'number':
+            case 'date':
+            case 'select':
+            default:
+                return 'col-12 col-sm-6 col-md-4 col-lg-3';
+        }
+    }
+
+    function renderHelpButton(helpHtml, suffix) {
+        if (!helpHtml) {
+            return '';
+        }
+        const doc = new DOMParser().parseFromString(helpHtml, 'text/html');
+        const trigger = doc.querySelector('.fieldHelp');
+        if (!trigger) {
+            return '';
+        }
+        const title = trigger.getAttribute('title') || '';
+        const placement = trigger.getAttribute('placement') || 'auto';
+        const customClass = trigger.getAttribute('customClass') || '';
+        return '<button type="button" id="help-' + suffix + '" class="fieldHelp btn btn-link btn-sm p-0 align-baseline text-secondary ms-1" data-bs-toggle="tooltip" title="' + escapeHtml(title) + '"' +
+            ' placement="' + escapeHtml(placement) + '"' +
+            (customClass ? ' customClass="' + escapeHtml(customClass) + '"' : '') +
+            ' aria-label="Field help for this field"><span class="help-container"><i class="fa fa-question"></i></span></button>';
+    }
+
+    function shouldUseInlineRadio(options) {
+        if (!options || options.length === 0 || options.length > 3) {
+            return false;
+        }
+        return options.every(function(option) {
+            return String(option || '').length <= 20;
+        });
+    }
+
+    function renderTextLikeInput(e, name, inputId, type) {
+        return '<input type="' + type + '" name="' + name + '" value="' + escapeHtml(e.value) + '" id="' + inputId + '" class="' + escapeHtml(e.name) + ' form-control form-control-sm"/>';
+    }
+
+    function renderRadioField(e, name, entryIndex, fieldIndex) {
+        const options = e.options || [];
+        const inline = shouldUseInlineRadio(options);
+        let html = inline ? '<div class="d-flex flex-wrap gap-3 pt-1">' : '<div class="pt-1">';
+        for (let optionIndex = 0; optionIndex < options.length; optionIndex++) {
+            const option = options[optionIndex];
+            const optionId = controlId(name, entryIndex, fieldIndex, optionIndex);
+            const escapedOption = escapeHtml(option);
+            html += '<div class="form-check' + (inline ? ' form-check-inline mb-0' : '') + '">';
+            html += '<input class="form-check-input" type="radio" name="' + name + '" id="' + optionId + '" value="' + escapedOption + '"';
+            if (String(e.value) === String(option)) {
+                html += ' checked';
+            }
+            html += '>';
+            html += '<label class="form-check-label" for="' + optionId + '">' + escapedOption + '</label>';
+            html += '</div>';
+        }
+        html += '</div>';
+        return html;
+    }
+
+    function renderFieldControl(e, name, entryIndex, fieldIndex) {
+        const inputId = controlId(name, entryIndex, fieldIndex);
+        if (e.fieldType === 'textarea') {
+            return '<textarea name="' + name + '" rows="3" id="' + inputId + '" class="' + escapeHtml(e.name) + ' form-control form-control-sm">' + escapeHtml(e.value) + '</textarea>';
+        }
+        if (e.fieldType === 'select') {
+            let html = '<select name="' + name + '" id="' + inputId + '" class="' + escapeHtml(e.name) + ' form-select form-select-sm">';
+            html += '<option value=""></option>';
+            const options = e.options || [];
+            for (let optionIndex = 0; optionIndex < options.length; optionIndex++) {
+                const option = options[optionIndex];
+                const escapedOption = escapeHtml(option);
+                html += '<option value="' + escapedOption + '"';
+                if (String(e.value) === String(option)) {
+                    html += ' selected';
+                }
+                html += '>' + escapedOption + '</option>';
+            }
+            html += '</select>';
+            return html;
+        }
+        if (e.fieldType === 'radio') {
+            return renderRadioField(e, name, entryIndex, fieldIndex);
+        }
+        if (e.fieldType === 'latLong') {
+            const latLongId = name;
+            let html = '<div class="row g-2">';
+            html += '<div class="col-3"><input type="text" id="' + latLongId + '-degrees" name="' + name + '.degrees" placeholder="D" class="' + escapeHtml(e.name) + ' degrees form-control form-control-sm latlon" value="' + escapeHtml(decimalToDegrees(e.value)) + '" data-field="' + name + '" /></div>';
+            html += '<div class="col-3"><input type="text" id="' + latLongId + '-minutes" name="' + name + '.minutes" placeholder="M" class="' + escapeHtml(e.name) + ' minutes form-control form-control-sm latlon" value="' + escapeHtml(decimalToMinutes(e.value)) + '" data-field="' + name + '" /></div>';
+            html += '<div class="col-3"><input type="text" id="' + latLongId + '-seconds" name="' + name + '.seconds" placeholder="S" class="' + escapeHtml(e.name) + ' seconds form-control form-control-sm latlon" value="' + escapeHtml(decimalToSeconds(e.value)) + '" data-field="' + name + '" /></div>';
+
+            let directionFrom;
+            let direction;
+            if ((e.name).match(/lat/i)) {
+                direction = e.value < 0 ? 'S' : 'N';
+                directionFrom = ['N', 'S'];
+            } else {
+                direction = e.value < 0 ? 'W' : 'E';
+                directionFrom = ['E', 'W'];
+            }
+            html += '<div class="col-3"><select class="form-select form-select-sm direction latlon" id="' + latLongId + '-direction" name="' + name + '.direction" data-field="' + name + '">';
+            for (let directionIndex = 0; directionIndex < directionFrom.length; directionIndex++) {
+                html += '<option value="' + directionFrom[directionIndex] + '" ';
+                if (direction === directionFrom[directionIndex]) {
+                    html += 'selected';
+                }
+                html += '>' + directionFrom[directionIndex] + '</option>';
+            }
+            html += '</select></div>';
+            html += '</div><input type="hidden" name="' + name + '" value="' + escapeHtml(e.value) + '" id="' + latLongId + '" />';
+            return html;
+        }
+
+        return renderTextLikeInput(e, name, inputId, 'text');
+    }
+
     function renderEntries() {
         try {
             let htmlStr = "";
             let itemCount = 0;
             for (let entryIndex in entries) {
-                if (entryIndex > 0) {
-                  htmlStr += "<hr/>";
+                htmlStr += '<div class="card mb-3 shadow-sm">';
+                htmlStr += '<div class="card-header py-2 px-3 d-flex justify-content-between align-items-center">';
+                htmlStr += '<span class="fw-semibold small">Record #' + (parseInt(entryIndex) + 1) + '</span>';
+                if (entries.length > 1) {
+                    htmlStr += '<button type="button" class="btn btn-sm btn-outline-danger" data-delete-entry="' + entryIndex + '"><span class="fa fa-remove"></span> Remove</button>';
                 }
-                htmlStr += '<div class="d-flex flex-wrap align-items-center gap-2">';
-                let fieldCount = 0;
+                htmlStr += '</div>';
+                htmlStr += '<div class="card-body p-3"><div class="row g-3 align-items-start">';
                 for (let fieldIndex in entries[entryIndex]) {
                     let e = entries[entryIndex][fieldIndex];
                     let name = "recordValues." + entryIndex + "." + e.name;
-                    if (fieldIndex === 0) {
-                        htmlStr += '<strong>' + (parseInt(entryIndex) + 1) + '.</strong>&nbsp;';
-                    }
-
-                    htmlStr += '<div class="form-group">';
-                    htmlStr += '<label for="' + name + '">' + e.label;
-                    htmlStr += e.helpHtml;
-                    htmlStr += '</label> ';
-
-                    if (e.fieldType === 'textarea') {
-                        htmlStr += '<textarea name="' + name + '" rows="2" id="' + name + '" class="' + e.name + ' form-control">' + e.value + '</textarea>';
-                    } else if (e.fieldType === 'latLong') {
-                        htmlStr += '<input type="text" id="'+name+'-degrees" name="'+name+'.degrees" placeholder="D" class="' + e.name + ' degrees form-control latlon" value="' + decimalToDegrees(e.value) + '" data-field="'+name+'" />';
-                        htmlStr += '<input type="text" id="'+name+'-minutes" name="'+name+'.minutes" placeholder="M" class="' + e.name + ' minutes form-control latlon" value="' + decimalToMinutes(e.value) + '" data-field="'+name+'" />';
-                        htmlStr += '<input type="text" id="'+name+'-seconds" name="'+name+'.seconds" placeholder="S" class="' + e.name + ' seconds form-control latlon" value="' + decimalToSeconds(e.value) + '" data-field="'+name+'" />';%{--validationRule="${field.validationRule}"--}%
-                        let directionFrom;
-                        let direction;
-                        if ((e.name).match(/lat/i)) {
-                            direction = e.value < 0 ? 'S' : 'N';
-                            directionFrom = ['N', 'S'];
-                        } else {
-                            direction = e.value < 0 ? 'W' : 'E';
-                            directionFrom = ['E', 'W'];
-                        }
-                        htmlStr += '<select class="form-select direction latlon" id="'+name+'-direction" name="'+name+'.direction" data-field="'+name+'">';
-                        for (let i = 0; i < directionFrom.length; ++i) {
-                            htmlStr += '<option value="'+directionFrom[i]+'" ';
-                            if (direction === directionFrom[i]) {
-                                htmlStr += 'selected';
-                            }
-                            htmlStr += '>'+directionFrom[i]+'</option>';
-                        }
-                        htmlStr += '</select><input type="hidden" name="' + name + '" value="' + e.value + '" id="' + name + '" />';
-                    } else {
-                        htmlStr += '<input type="text" name="' + name + '" value="' + e.value + '" id="' + name + '" class="' + e.name + ' form-control"/>';
-                    }
-
-                    htmlStr += '</div> ';
-                    fieldCount++;
+                    const inputId = controlId(name, entryIndex, fieldIndex);
+                    const helpButton = renderHelpButton(e.helpHtml, sanitizeToken(inputId));
+                    const hasRadioOptions = e.fieldType === 'radio' && e.options && e.options.length > 0;
+                    const labelForId = hasRadioOptions ? controlId(name, entryIndex, fieldIndex, 0) : inputId;
+                    htmlStr += '<div class="' + getFieldColumnClass(e.fieldType) + '">';
+                    htmlStr += '<label for="' + labelForId + '" class="form-label mb-1 small fw-semibold">' + escapeHtml(e.label) + helpButton + '</label>';
+                    htmlStr += renderFieldControl(e, name, entryIndex, fieldIndex);
+                    htmlStr += '</div>';
                 }
-                if (entryIndex > 0) {
-                    htmlStr += '<button role="button" class="btn btn-sm btn-danger" onclick="deleteEntry(' + entryIndex + '); return false;"><span class="fa fa-remove"></span> Delete </button>';
-                }
-                htmlStr += "</div>";
+                htmlStr += '</div></div></div>';
                 itemCount++;
             }
             $("#observationFields").html(htmlStr);
@@ -146,7 +249,14 @@
         for (let entryIndex in entries) {
             for (let fieldIndex in entries[entryIndex]) {
                 let e = entries[entryIndex][fieldIndex];
-                e.value = $('#recordValues\\.' + entryIndex + '\\.' + e.name).val();
+                let fieldId = bvp.escapeIdPart(controlId('recordValues.' + entryIndex + '.' + e.name, entryIndex, fieldIndex));
+                if (e.fieldType === 'radio') {
+                    e.value = $('input[name="recordValues.' + entryIndex + '.' + e.name + '"]:checked').val() || '';
+                } else if (e.fieldType === 'latLong') {
+                    e.value = $('#recordValues\\.' + entryIndex + '\\.' + e.name).val();
+                } else {
+                    e.value = $('#' + fieldId).val();
+                }
             }
         }
     }
@@ -160,11 +270,14 @@
         <g:set var="fieldLabel" value="${field.label ?: field.fieldType.label}"/>
         <g:set var="fieldName" value="${field.fieldType.name()}"/>
         <g:set var="helpMarkup"><g:if test="${field.helpText}"><cl:helpText placement="${fieldIndex == 0 ? 'left' : 'auto'}">${field.helpText}</cl:helpText></g:if></g:set>
+        <g:set var="picklistOptions"
+               value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project)?.collect { it.value } ?: []) : []}"/>
                 {
                     "name": "${fieldName.encodeAsJavaScript()}",
                     "label": "${fieldLabel.encodeAsJavaScript()}",
                     "fieldType": "${field.type?.toString()?.encodeAsJavaScript()}",
                     "helpHtml": "${helpMarkup.toString().trim().encodeAsJavaScript()}",
+                    "options": [<g:each in="${picklistOptions}" var="option" status="optionIndex">"${option?.encodeAsJavaScript()}"<g:if test="${optionIndex < picklistOptions.size() - 1}">,</g:if></g:each>],
                     "value": ""
                 }<g:if test="${fieldIndex < fieldList.size() - 1}">,</g:if>
     </g:each>
@@ -178,7 +291,7 @@
 
     function deleteEntry(index) {
         syncEntries();
-        if (index > 0 && index <= entries.length) {
+        if (entries.length > 1 && index >= 0 && index < entries.length) {
             entries.splice(index, 1);
             renderEntries();
         }
@@ -194,7 +307,7 @@
             }
         });
 
-        $('#observationFields').on('change', '.form-control.latlon', function(e) {
+        $('#observationFields').on('change', '.latlon', function(e) {
             let $this = $(e.target);
             let field = bvp.escapeIdPart($this.data('field'));
             let $field = $('#' + field);
@@ -208,6 +321,11 @@
         $("#btnAddRow").click(function(e) {
             e.preventDefault();
             addEntry();
+        });
+
+        $('#observationFields').on('click', '[data-delete-entry]', function(e) {
+            e.preventDefault();
+            deleteEntry(parseInt($(this).attr('data-delete-entry'), 10));
         });
 
         renderEntries();

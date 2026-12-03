@@ -1,6 +1,6 @@
 <%@ page import="au.org.ala.volunteer.PicklistItem; au.org.ala.volunteer.Picklist" %>
-<div class="row">
-    <div id="mapWidgets">
+<div class="row" id="mapWidgets">
+%{--    <div id="mapWidgets">--}%
         <div id="mapWrapper" class="col-sm-8">
             <div id="mapCanvas"></div>
             <div class="searchHint">
@@ -59,7 +59,7 @@
                 </tbody>
             </table>
         </div>
-    </div>
+%{--    </div>--}%
 </div>
 
 <asset:script type="text/javascript">

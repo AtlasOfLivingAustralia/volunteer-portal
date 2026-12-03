@@ -32,22 +32,6 @@
         background-color: #a9a9a9;
     }
 
-    #taskMetadata ul {
-        margin: 0;
-        padding: 0;
-    }
-
-    #taskMetadata ul li {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
-    #taskMetadata .metaDataLabel {
-        font-weight: bold;
-    }
-
-
     .transcribeSectionBody {
         border-top: 1px solid #d3d3d3;
         padding-top: 10px;
@@ -61,7 +45,6 @@
     .closeSectionLink {
         float: right;
     }
-
 
     /* Mapping tool (popup) */
 
@@ -83,45 +66,7 @@
 <body>
 
 <section id="transcription-template">
-%{--    <div id="page-header" class="row branding-row">--}%
-%{--        <div class="col-sm-5">--}%
 
-
-%{--            <div class="transcription-branding">--}%
-%{--                <img src="<g:transcriptionLogoUrl id="${taskInstance?.project?.institution}"/>" class="img-fluid institution-logo-main float-start">--}%
-%{--                <h1><g:link controller="project" action="show" id="${taskInstance?.project?.id}">${taskInstance?.project?.name}</g:link> ${taskInstance?.externalIdentifier}</h1>--}%
-%{--                <h2>--}%
-%{--                    <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>--}%
-%{--                    <g:if test="${taskInstance?.project?.imageSharingEnabled}"><ul class="list-inline" style="display: inline-block;">--}%
-%{--                        <li style="vertical-align: top;">--}%
-%{--                            <div class="fb-share-button" data-href="${shareUrl}" data-layout="button" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${URLEncoder.encode(shareUrl, 'UTF-8')}&amp;src=sdkpreparse">Share</a></div>--}%
-%{--                        </li>--}%
-%{--                        <li style="vertical-align: top;">--}%
-%{--                            <a href="https://twitter.com/share" class="twitter-share-button">Tweet</a> <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>--}%
-%{--                        </li>--}%
-%{--                    </ul></g:if>--}%
-%{--                </h2>--}%
-%{--            </div>--}%
-
-%{--        </div>--}%
-%{--        <div class="col-sm-7 col-12 transcription-controls">--}%
-
-%{--            <div class="btn-group" role="group" aria-label="Transcription controls">--}%
-%{--                <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextFromProject" data-skip="true" data-container="body"--}%
-%{--                        title="Skip to the next image">Skip</button>--}%
-%{--                <vpf:taskTopicButton task="${taskInstance}" class="btn btn-sm btn-outline-secondary"/>--}%
-%{--                <g:if test="${taskInstance?.project?.tutorialLinks || taskInstance?.project?.tutorials?.size() > 0}">--}%
-%{--                    <g:link class="btn btn-sm btn-outline-secondary" controller="project" action="index" id="${taskInstance?.project?.id}"--}%
-%{--                            target="_blank" params="${[showTutorial: true]}">View Tutorials</g:link>--}%
-%{--                </g:if>--}%
-%{--                <g:else>--}%
-%{--                    <g:link class="btn btn-sm btn-outline-secondary" controller="tutorials" action="groupList" params="${[institution: taskInstance?.project?.institution?.id]}" target="_blank">View Tutorials</g:link>--}%
-%{--                </g:else>--}%
-%{--            </div>--}%
-
-%{--        </div>--}%
-
-%{--    </div>--}%
     <g:hasErrors bean="${taskInstance}">
         <div class="row">
             <div class="col-sm-12">
@@ -143,115 +88,118 @@
 
                 <g:pageProperty name="page.templateView"/>
 
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="card transcribeSection">
-                            <div class="card-body">
-                                <div class="row transcribeSectionHeader">
-                                    <div class="col-sm-12">
-                                        <span class="transcribeSectionHeaderLabel"><g:if
-                                                test="${!template.viewParams.hideSectionNumbers}"><g:sectionNumber />. </g:if>Notes</span> &nbsp; Record any comments here that may assist in validating this task
-                                        <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
+                <div class="container-fluid">
+                    <div class="row mb-3">
+                        <div class="col-sm-12">
+                            <div class="card transcribeSection">
+                                <div class="card-body">
+                                    <div class="row transcribeSectionHeader">
+                                        <div class="col-sm-12">
+                                            <span class="transcribeSectionHeaderLabel"><g:if
+                                                    test="${!template.viewParams.hideSectionNumbers}"><g:sectionNumber />. </g:if>Notes</span>
+                                            <span class="small text-muted"><i class="fa fa-info ms-2 me-1"></i> Record any comments here that may assist in validating this task</span>
+                                            <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div class="transcribeSectionBody">
-                                    <div class="row">
+                                    <div class="transcribeSectionBody">
+                                        <div class="row">
 
-                                        <div class="col-12 col-lg-6">
-                                            <div class="col-12 mt-sm-1 mt-lg-0">
-                                                <label for="recordValues.0.transcriberNotes" class="form-label fw-semibold">${(validator) ? 'Transcriber' : 'Your'} Notes</label>
-                                                <g:textArea name="recordValues.0.transcriberNotes"
-                                                            value="${recordValues?.get(0)?.transcriberNotes}"
-                                                            id="recordValues.0.transcriberNotes" rows="5" cols="40" class="form-control"/>
+                                            <div class="col-12 col-lg-6">
+                                                <div class="col-12 mt-sm-1 mt-lg-0">
+                                                    <label for="recordValues.0.transcriberNotes" class="form-label fw-semibold">${(validator) ? 'Transcriber' : 'Your'} Notes</label>
+                                                    <g:textArea name="recordValues.0.transcriberNotes"
+                                                                value="${recordValues?.get(0)?.transcriberNotes}"
+                                                                id="recordValues.0.transcriberNotes" rows="5" cols="40" class="form-control"/>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 col-lg-6">
+                                                <g:if test="${validator}">
+                                                    <div class="col-12 mt-sm-1 mt-lg-0">
+                                                        <label for="recordValues.0.validatorNotes" class="form-label fw-semibold">Validator Notes</label>
+                                                        <g:textArea name="recordValues.0.validatorNotes"
+                                                                    value="${recordValues?.get(0)?.validatorNotes}"
+                                                                    id="recordValues.0.validatorNotes" rows="5" cols="40"
+                                                                    class="form-control"/>
+                                                    </div>
+                                                </g:if>
                                             </div>
                                         </div>
-
-                                        <div class="col-12 col-lg-6">
-                                            <g:if test="${validator}">
-                                                <div class="col-12 mt-sm-1 mt-lg-0">
-                                                    <label for="recordValues.0.validatorNotes" class="form-label fw-semibold">Validator Notes</label>
-                                                    <g:textArea name="recordValues.0.validatorNotes"
-                                                                value="${recordValues?.get(0)?.validatorNotes}"
-                                                                id="recordValues.0.validatorNotes" rows="5" cols="40"
-                                                                class="form-control"/>
-                                                </div>
-                                            </g:if>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <g:if test="${!isReadonly}">
-                    <g:set var="okCaption" value="It's ok, submit for validation anyway"/>
-                    <g:set var="cancelCaption" value="Cancel submission, and let me fix the marked fields"/>
-                    <g:if test="${validator}">
-                        <g:set var="okCaption" value="It's ok, mark as valid anyway"/>
-                        <g:set var="cancelCaption" value="Cancel validation, and let me fix the marked fields"/>
-                    </g:if>
-                    <div class="row" id="errorMessagesContainer" style="display: none">
-                        <div class="col-sm-12">
-                            <div class="alert alert-danger">
-                                <p class="lead">
-                                    <strong>Warning!</strong>
-                                    There are problems with the field(s) indicated.
-                                    Please correct the fields marked in red before proceeding.
-                                    <br/>
-                                    <button id="btnErrorCancelSubmission" class="btn btn-primary">${cancelCaption}</button>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row" id="warningMessagesContainer" style="display: none">
-                        <div class="col-sm-12">
-                            <div class="alert alert-warning">
-                                <p class="lead">
-                                    <strong>Warning!</strong> There may be some problems with the fields indicated.
-                                If you are confident that the data entered accurately reflects the image, then you may continue to submit the record, otherwise please cancel the submission and correct the marked fields.
-                                </p>
-
-                                <div>
-                                    <button id="btnValidateSubmitInvalid" class="btn btn-sm btn-outline-secondary bvp-submit-button">${okCaption}</button>
-                                    <button id="btnWarningCancelSubmission"
-                                            class="btn btn-sm btn-primary bvp-submit-button">${cancelCaption}</button>
+                    <g:if test="${!isReadonly}">
+                        <g:set var="okCaption" value="It's ok, submit for validation anyway"/>
+                        <g:set var="cancelCaption" value="Cancel submission, and let me fix the marked fields"/>
+                        <g:if test="${validator}">
+                            <g:set var="okCaption" value="It's ok, mark as valid anyway"/>
+                            <g:set var="cancelCaption" value="Cancel validation, and let me fix the marked fields"/>
+                        </g:if>
+                        <div class="row" id="errorMessagesContainer" style="display: none">
+                            <div class="col-sm-12">
+                                <div class="alert alert-danger">
+                                    <p class="lead">
+                                        <strong>Warning!</strong>
+                                        There are problems with the field(s) indicated.
+                                        Please correct the fields marked in red before proceeding.
+                                        <br/>
+                                        <button id="btnErrorCancelSubmission" class="btn btn-primary">${cancelCaption}</button>
+                                    </p>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <g:if test="${!template.viewParams.hideDefaultButtons}">
-                        <div id="submitButtons" class="row">
+
+                        <div class="row" id="warningMessagesContainer" style="display: none">
                             <div class="col-sm-12">
-                                <g:if test="${validator}">
-                                    <button type="button" id="btnValidate" class="btn btn-success bvp-submit-button">
-                                        ${message(code: 'default.button.validate.label', default: 'Submit validation')}
-                                    </button>
-                                    <button type="button" id="btnDontValidate" class="btn btn-outline-secondary bvp-submit-button">
-                                        ${message(code: 'default.button.dont.validate.label', default: 'Save partial validation')}
-                                    </button>
-                                    <button type="button" class="btn btn-outline-secondary bvp-submit-button"
-                                            id="showNextFromProject" data-skip="true">Skip</button>
-                                    <vpf:taskTopicButton task="${taskInstance}" class="btn-outline-secondary"/>
-                                    <g:if test="${validator}">
-                                        <a href="${createLink(controller: "task", action: "projectAdmin", id: taskInstance?.project?.id, params: params.clone())}"/>
-                                    </g:if>
-                                </g:if>
-                                <g:else>
-                                    <button type="button" id="btnSave"
-                                            class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.label', default: 'Submit for validation')}</button>
-                                    <button type="button" id="btnSavePartial"
-                                            class="btn btn-outline-secondary bvp-submit-button">${message(code: 'default.button.save.partial.label', default: 'Save unfinished record')}</button>
-                                    <button type="button" class="btn btn-outline-secondary bvp-submit-button"
-                                            id="showNextFromProject" data-skip="true">Skip</button>
-                                    <vpf:taskTopicButton task="${taskInstance}" class="btn-outline-secondary"/>
-                                </g:else>
+                                <div class="alert alert-warning">
+                                    <p class="lead">
+                                        <strong>Warning!</strong> There may be some problems with the fields indicated.
+                                    If you are confident that the data entered accurately reflects the image, then you may continue to submit the record, otherwise please cancel the submission and correct the marked fields.
+                                    </p>
+
+                                    <div>
+                                        <button id="btnValidateSubmitInvalid" class="btn btn-sm btn-outline-secondary bvp-submit-button">${okCaption}</button>
+                                        <button id="btnWarningCancelSubmission"
+                                                class="btn btn-sm btn-primary bvp-submit-button">${cancelCaption}</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                        <g:if test="${!template.viewParams.hideDefaultButtons}">
+                            <div id="submitButtons" class="row">
+                                <div class="col-sm-12">
+                                    <g:if test="${validator}">
+                                        <button type="button" id="btnValidate" class="btn btn-success bvp-submit-button">
+                                            ${message(code: 'default.button.validate.label', default: 'Submit validation')}
+                                        </button>
+                                        <button type="button" id="btnDontValidate" class="btn btn-secondary bvp-submit-button">
+                                            ${message(code: 'default.button.dont.validate.label', default: 'Save partial validation')}
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger bvp-submit-button"
+                                                id="showNextFromProject" data-skip="true">Skip</button>
+                                        <vpf:taskTopicButton task="${taskInstance}" class="btn-secondary"/>
+                                        <g:if test="${validator}">
+                                            <a href="${createLink(controller: "task", action: "projectAdmin", id: taskInstance?.project?.id, params: params.clone())}"/>
+                                        </g:if>
+                                    </g:if>
+                                    <g:else>
+                                        <button type="button" id="btnSave"
+                                                class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.label', default: 'Submit for validation')}</button>
+                                        <button type="button" id="btnSavePartial"
+                                                class="btn btn-secondary bvp-submit-button">${message(code: 'default.button.save.partial.label', default: 'Save unfinished record')}</button>
+                                        <button type="button" class="btn btn-outline-danger bvp-submit-button"
+                                                id="showNextFromProject" data-skip="true">Skip</button>
+                                        <vpf:taskTopicButton task="${taskInstance}" class="btn-secondary"/>
+                                    </g:else>
+                                </div>
+                            </div>
+                        </g:if>
                     </g:if>
-                </g:if>
+                </div>
 
                 <div class="container-fluid">
                     <div class="row" style="margin-top:10px">
@@ -465,8 +413,8 @@
     function showGeolocationTool() {
         bvp.showModal({
             url: "${createLink(controller: 'transcribe', action: 'geolocationToolFragment')}",
-            size: 'large',
-            //height: 500,
+            size: 'extra-large',
+            height: 800,
             //hideHeader: true,
             title: 'Mapping Tool',
             buttons: {

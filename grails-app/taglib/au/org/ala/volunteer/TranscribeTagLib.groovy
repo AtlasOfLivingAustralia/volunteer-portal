@@ -130,10 +130,10 @@ class TranscribeTagLib {
                 mb.mkp.yieldUnescaped(widgetHtml)
             }
         } else {
-            mb.div(class:rowClass) {
+            mb.div(class:rowClass + " mb-2") {
                 if (!hideLabel) {
-                    div(class:labelClass) {
-                        span(class:"fieldLabel") {
+                    div(class:labelClass + " mt-2") {
+                        span(class:"fieldLabel fw-semibold") {
                             if (field.fieldType != DarwinCoreField.spacer) {
                                 mkp.yield(g.message(code:'record.' + name +'.label', default:label))
                             } else {
@@ -289,7 +289,7 @@ class TranscribeTagLib {
                     value: checked,
                     validationRule: validationRule?.name,
                     tabindex: tabindex,
-                    class: "$cssClass form-check-input"
+                    class: "$cssClass form-check-input mt-2"
                 )
                 break;
             case FieldType.select:
@@ -551,29 +551,25 @@ class TranscribeTagLib {
 
     private void renderFieldsInColumns(int numCols, MarkupBuilder mb, List<TemplateField> fields, Task task, String labelClass, String valueClass, recordValues, attrs) {
         if (fields) {
-
-            if (numCols > 12 || numCols < 0) {
+            if (numCols > 12 || numCols <= 0) {
                 throw new RuntimeException("Invalid number of columns!")
             }
 
             def hidden = fields.findAll { it.type == FieldType.hidden }
-
-            def spanClass = String.format("col-md-%d", (12 / numCols).toInteger());
+            def columnClass = numCols == 1 ? "col-12" : String.format("col-12 col-md-%d", (12 / numCols).toInteger())
 
             fields.removeAll { it.type == FieldType.hidden }
 
             def fieldIndex = 0;
             while (fieldIndex < fields.size()) {
-                mb.div(class:'row') {
+                mb.div(class:'row g-2') {
                     for (int colIndex = 0; colIndex < numCols; ++colIndex) {
-                        mb.div(class:'') {
-                            mb.div(class:spanClass) {
-                                if (fieldIndex < fields.size()) {
-                                    def field = fields[fieldIndex++]
-                                    renderFieldBootstrapImpl(mb, field, task, recordValues, 0, labelClass, valueClass, attrs)
-                                } else {
-                                    mkp.yieldUnescaped("&nbsp;")
-                                }
+                        mb.div(class:columnClass) {
+                            if (fieldIndex < fields.size()) {
+                                def field = fields[fieldIndex++]
+                                renderFieldBootstrapImpl(mb, field, task, recordValues, 0, labelClass, valueClass, attrs)
+                            } else {
+                                mkp.yieldUnescaped("&nbsp;")
                             }
                         }
                     }
@@ -621,11 +617,11 @@ class TranscribeTagLib {
 
         def nextSectionNumberClosure = this.&nextSectionNumber
 
-        mb.div(class:'card card-default transcribeSection') {
+        mb.div(class:'card card-default mb-3 transcribeSection') {
             div(class: 'card-body') {
                 if ((attrs?.renderHeaderTitle == null) || (attrs.renderHeaderTitle == 'true')) {
                     div(class: 'row transcribeSectionHeader') {
-                        div(class: 'col-md-12') {
+                        div(class: 'col-md-12 mb-1') {
                             span(class: 'transcribeSectionHeaderLabel') {
                                 if (nextSectionNumberClosure) {
                                     mkp.yield("${nextSectionNumberClosure()}. ")
@@ -633,13 +629,14 @@ class TranscribeTagLib {
                                 mkp.yield(attrs.title)
                             }
                             if (bodyContent) {
-                                span() {
+                                span(class: 'ms-3') {
                                     mkp.yieldUnescaped(bodyContent)
                                 }
                             }
-                            span() {
+                            span(class: 'small text-muted') {
                                 if (attrs.description) {
-                                    mkp.yieldUnescaped("&nbsp;&ndash;&nbsp;")
+//                                    mkp.yieldUnescaped("&nbsp;&ndash;&nbsp;")
+                                    mkp.yieldUnescaped('<i class="fa fa-info ms-2 me-1" aria-hidden="true"></i>')
                                     mkp.yield(attrs.description)
                                 }
                             }
@@ -702,7 +699,7 @@ class TranscribeTagLib {
     private renderFieldHelp(MarkupBuilder mb, TemplateField field, String placement = 'auto', String customClass = null) {
         if (field && field.helpText) {
             def helpText = markdownService.renderMarkdown(field.helpText)
-            def attributes = [type: 'button', class:'fieldHelp', title:helpText, 'aria-label': 'Field help']
+            def attributes = [type: 'button', class:'fieldHelp', title:helpText, 'aria-label': 'Field help', style: 'margin-top: 0.5rem;']
             if (placement) attributes['placement'] = placement
             if (customClass) attributes['customClass'] = customClass
             mb.button(attributes) {

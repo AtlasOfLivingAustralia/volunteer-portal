@@ -6,7 +6,7 @@
     </head>
     <content tag="templateView">
         <div class="container-fluid">
-            <div class="row">
+            <div class="row mb-3">
                 <div class="col-md-12">
                     <span id="journalPageButtons">
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
@@ -25,7 +25,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row mb-3">
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-body">
@@ -47,7 +47,7 @@
                    value="${TemplateField.findByFieldTypeAndTemplate(DarwinCoreField.sightingCount, template)}"/>
             <g:set var="fieldList"
                    value="${TemplateField.findAllByCategoryAndTemplate(FieldCategory.dataset, template, [sort: 'displayOrder'])}"/>
-            <div class="card transcribeSection">
+            <div class="card transcribeSection mb-3">
                 <div class="card-body">
                     <g:render template="/transcribe/dynamicDatasetRows"
                               model="${[recordValues: recordValues, fieldList: fieldList, entriesField: entriesField]}"/>

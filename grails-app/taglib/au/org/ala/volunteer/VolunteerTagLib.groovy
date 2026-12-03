@@ -385,7 +385,11 @@ class VolunteerTagLib {
             }
 
             if (attrs.customClass) {
-                attributes.customClass = attrs.customClass
+                attributes.class << " " + attrs.customClass
+            }
+
+            if (attrs.customStyle) {
+                attributes.style = attrs.customStyle
             }
 
             if (attrs.html) {
@@ -1770,7 +1774,8 @@ function notify() {
     }
 
     def hr = { attrs, body ->
-        out << "<div class=\"border-bottom border-secondary-subtle border-2 my-3\"></div>"
+        def size = attrs.size ?: "2"
+        out << "<div class=\"border-bottom border-secondary-subtle border-${size} mb-3\"></div>"
     }
 
     def newsItemContentWithLeadText = { attrs, body ->

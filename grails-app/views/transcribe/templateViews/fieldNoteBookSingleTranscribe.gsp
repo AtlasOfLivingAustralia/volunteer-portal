@@ -13,133 +13,133 @@
     </style>
 </head>
 <content tag="templateView">
-<div class="row">
-    <div class="col-md-12">
-        <div class="btn-toolbar" id="journalPageButtons">
-            <div class="btn-group btn-group-sm">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
-                        title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-                    <i class="fa fa-arrow-left"></i> Show previous journal page
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
-                        title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-                    Show next journal page <i class="fa fa-arrow-right"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
-                        title="Rotate the page 180 degrees">
-                    Rotate <i class="fa fa-rotate-right"></i>
-                </button>
-            </div>
+    <div class="container-fluid">
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="btn-toolbar" id="journalPageButtons">
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
+                                title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
+                            <i class="fa fa-arrow-left"></i> Show previous journal page
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
+                                title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
+                            Show next journal page <i class="fa fa-arrow-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
+                                title="Rotate the page 180 degrees">
+                            Rotate <i class="fa fa-rotate-right"></i>
+                        </button>
+                    </div>
 
-            <div class="btn-group btn-group-sm float-end">
-                <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Small sized fonts"
-                        style="font-size: 12px">A</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Medium sized fonts"
-                        style="font-size: 15px">A</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Large sized fonts"
-                        style="font-size: 18px">A</button>
-
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-            <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
-                <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
-                    <g:imageViewer multimedia="${multimedia}"/>
-                </g:if>
-            </g:each>
-            </div>
-        </div>
-    </div>
-</div>
-
-<g:set var="numberOfTextRows" value="12"/>
-
-<g:if test="${taskInstance.project.template?.viewParams?.doublePage == 'true'}">
-    <div class="row">
-        <div id="leftPage" class="col-md-6 page">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <g:set var="allTextField"
-                                   value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
-                            <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Transcribe all text from the left hand page into this box as it appears</span>
-                            <cl:helpText placement="left">
-                                ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
-                            </cl:helpText>
-                            <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px">
-                                <i class="fa fa-expand"></i>
-                            </button>
-                        </div>
-                        <div class="col-md-12">
-                            <g:textArea class="form-control occurrenceRemarks" name="recordValues.0.occurrenceRemarks"
-                                value="${recordValues?.get(0)?.occurrenceRemarks}" id="recordValues.0.occurrenceRemarks"
-                                rows="${numberOfTextRows}" cols="42"/>
-                        </div>
+                    <div class="btn-group btn-group-sm ms-3 float-end">
+                        <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Small sized fonts"
+                                style="font-size: 12px">A</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Medium sized fonts"
+                                style="font-size: 15px">A</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary fontSizeButton" title="Large sized fonts"
+                                style="font-size: 18px">A</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div id="rightPage" class="col-md-6 page">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <g:set var="allTextField"
-                                   value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
-                            <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Transcribe all text from the right hand page into this box as it appears</span>
-                            <cl:helpText placement="left">
-                                ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
-                            </cl:helpText>
-                            <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px">
-                                <i class="fa fa-expand"></i>
-                            </button>
-                        </div>
-
-                        <div class="col-md-12">
-                            <g:textArea class="form-control occurrenceRemarks" name="recordValues.1.occurrenceRemarks"
-                                value="${recordValues?.get(1)?.occurrenceRemarks}" id="recordValues.1.occurrenceRemarks"
-                                rows="${numberOfTextRows}" cols="42"/>
-                        </div>
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                    <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
+                        <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
+                            <g:imageViewer multimedia="${multimedia}"/>
+                        </g:if>
+                    </g:each>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</g:if>
-<g:else>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <g:set var="allTextField"
-                               value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
-                        <div class="col-md-12">
-                            <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span>
-                            <cl:helpText placement="left">
-                                ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
-                            </cl:helpText>
+
+        <g:set var="numberOfTextRows" value="12"/>
+
+        <g:if test="${taskInstance.project.template?.viewParams?.doublePage == 'true'}">
+            <div class="row mb-3">
+                <div id="leftPage" class="col-md-6 page">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <g:set var="allTextField"
+                                           value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
+                                    <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Transcribe all text from the left hand page into this box as it appears</span>
+                                    <cl:helpText placement="left">
+                                        ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
+                                    </cl:helpText>
+                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px">
+                                        <i class="fa fa-expand"></i>
+                                    </button>
+                                </div>
+                                <div class="col-md-12">
+                                    <g:textArea class="form-control occurrenceRemarks" name="recordValues.0.occurrenceRemarks"
+                                        value="${recordValues?.get(0)?.occurrenceRemarks}" id="recordValues.0.occurrenceRemarks"
+                                        rows="${numberOfTextRows}" cols="42"/>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-12">
-                            <g:textArea class="form-control occurrenceRemarks" name="recordValues.0.occurrenceRemarks"
-                                    value="${recordValues?.get(0)?.occurrenceRemarks}" id="recordValues.0.occurrenceRemarks"
-                                    rows="${numberOfTextRows}" cols="42"/>
+                    </div>
+                </div>
+
+                <div id="rightPage" class="col-md-6 page">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <g:set var="allTextField"
+                                           value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
+                                    <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Transcribe all text from the right hand page into this box as it appears</span>
+                                    <cl:helpText placement="left">
+                                        ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
+                                    </cl:helpText>
+                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px">
+                                        <i class="fa fa-expand"></i>
+                                    </button>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <g:textArea class="form-control occurrenceRemarks" name="recordValues.1.occurrenceRemarks"
+                                        value="${recordValues?.get(1)?.occurrenceRemarks}" id="recordValues.1.occurrenceRemarks"
+                                        rows="${numberOfTextRows}" cols="42"/>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </g:if>
+        <g:else>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <g:set var="allTextField"
+                                       value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
+                                <div class="col-md-12">
+                                    <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span>
+                                    <cl:helpText placement="left">
+                                        ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
+                                    </cl:helpText>
+                                </div>
+                                <div class="col-md-12">
+                                    <g:textArea class="form-control occurrenceRemarks" name="recordValues.0.occurrenceRemarks"
+                                            value="${recordValues?.get(0)?.occurrenceRemarks}" id="recordValues.0.occurrenceRemarks"
+                                            rows="${numberOfTextRows}" cols="42"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </g:else>
     </div>
-</g:else>
-
 <asset:script type="text/javascript">
 
     $(document).ready(function () {
@@ -155,7 +155,7 @@
             var otherPage;
 
 
-            if (page.attr("id") == "leftPage") {
+            if (page.attr("id") === "leftPage") {
                 otherPage = $("#rightPage");
             } else {
                 otherPage = $("#leftPage");
