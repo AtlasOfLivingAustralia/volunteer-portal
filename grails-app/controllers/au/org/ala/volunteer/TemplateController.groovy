@@ -567,6 +567,13 @@ class TemplateController {
         if (!f || f.isEmpty()) {
             flash.message = "File missing or invalid. Make sure you select an upload file first!"
         } else {
+            def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
+            if (!allowedMimeTypes.contains(f.getContentType())) {
+                flash.message = "The file must be one of: ${allowedMimeTypes}"
+                redirect(action:'manageFields', params:[id: params.id])
+                return
+            }
+
             def template = Template.get(params.int("id"))
             if (template) {
                 def permissions = templateService.getTemplatePermissions(template)
@@ -717,6 +724,14 @@ class TemplateController {
         }
 
         if (upload) {
+            def allowedMimeTypes = fileType == "audiotranscribe" ?
+                    ['audio/aac', 'audio/wav', 'audio/mpeg', 'audio/x-m4a', 'audio/ogg', 'audio/vnd.dlna.adts'] :
+                    ['image/jpeg', 'image/png']
+            if (!allowedMimeTypes.contains(upload.getContentType())) {
+                render([ error: "The file must be one of: ${allowedMimeTypes}" ] as JSON, status: SC_BAD_REQUEST)
+                return
+            }
+
             def file = fileUploadService.uploadImage(/* directory */ fileType, upload) { MultipartFile f, HashCode h ->
                 h.toString() + "." + fileUploadService.extension(f)
             }

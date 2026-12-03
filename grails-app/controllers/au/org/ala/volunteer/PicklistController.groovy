@@ -41,6 +41,18 @@ class PicklistController {
     def uploadCsvFile() {
         if (userService.isInstitutionAdmin()) {
             def f = request.getFile('picklistFile')
+            if (!f || f.isEmpty()) {
+                flash.message = "File missing or invalid. Make sure you select an upload file first!"
+                redirect(action: "manage", params: [picklistId: params.picklistId])
+                return
+            }
+            def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
+            if (!allowedMimeTypes.contains(f.getContentType())) {
+                flash.message = "The file must be one of: ${allowedMimeTypes}"
+                redirect(action: "manage", params: [picklistId: params.picklistId])
+                return
+            }
+
             //CSVReader csvReader = f.inputStream.toCsvReader(['charset': 'UTF-8'])
             InputStream cleanStream = BOMInputStream.builder()
                     .setInputStream(f.inputStream)

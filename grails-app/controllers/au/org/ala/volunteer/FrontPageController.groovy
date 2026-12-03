@@ -101,7 +101,21 @@ class FrontPageController implements EventPublisher {
 
             } else if (params.containsKey('save-hero')) {
                 try {
-                    def heroImage = fileUploadService.uploadImage('hero', request.getFile('heroImage'))
+                    def heroImageFile = request.getFile('heroImage')
+                    if (!heroImageFile || heroImageFile.empty) {
+                        flash.message = 'Select an image before uploading.'
+                        redirect(action: 'edit')
+                        return
+                    }
+
+                    def allowedMimeTypes = ['image/jpeg', 'image/png']
+                    if (!allowedMimeTypes.contains(heroImageFile.getContentType())) {
+                        flash.message = "Image must be one of: ${allowedMimeTypes}"
+                        redirect(action: 'edit')
+                        return
+                    }
+
+                    def heroImage = fileUploadService.uploadImage('hero', heroImageFile)
                     def frontPage = FrontPage.instance()
 
                     frontPage.heroImage = heroImage.name
@@ -132,6 +146,14 @@ class FrontPageController implements EventPublisher {
         if (userService.isAdmin()) {
             Map<String, List<MultipartFile>> fileMap = request.multiFileMap
             try {
+                def allowedMimeTypes = ['image/jpeg', 'image/png']
+                def invalidImage = fileMap.values().flatten().find { !allowedMimeTypes.contains(it.getContentType()) }
+                if (invalidImage) {
+                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    redirect(action: 'edit')
+                    return
+                }
+
                 def results = fileUploadService.uploadImages('logos', fileMap)
                 results.collectMany { it.error ? [it] : [] }.each { log.error("Couldn't upload ${it.k}", it.error) }
                 def additionalLogos = results.collectMany { it.file ? [it.file.name] : [] }

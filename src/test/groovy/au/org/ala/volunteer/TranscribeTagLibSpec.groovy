@@ -25,7 +25,7 @@ class TranscribeTagLibSpec extends Specification implements TagLibUnitTest<Trans
         ])
 
         then:
-        html.contains('class="country validate[required] form-check-input"')
+        html.contains('class="country validate[required] form-check-input mt-2"')
     }
 
     void "radio widget keeps cssClass for mandatory fields"() {

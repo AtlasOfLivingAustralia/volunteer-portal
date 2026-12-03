@@ -639,7 +639,7 @@ Log entry for that date.*
 - [X] `_dateWidget.gsp` 16 and 48 — `(from)` / `(to)` are bare text in a `col-md-3`, not `<label>`s, and the six inputs
   are identified by placeholder only. Fold into the transcribe pages task.
 - [X] Review form layout on all admin pages (No AI)
-- [ ] **Unrestricted file upload on four admin endpoints, with an attacker-controlled saved filename.** Found
+- [X] **Unrestricted file upload on four admin endpoints, with an attacker-controlled saved filename.** Found
   2026-09-28 while deriving `accept` attributes. Security, not styling — does not belong in Phase 8.
   - `FileUploadService.uploadFile(File, MultipartFile)` (57-61) names the stored file `f.originalFilename`
     **verbatim** — no sanitisation, no extension allow-list, no path-segment stripping. Reached from
@@ -657,10 +657,10 @@ Log entry for that date.*
   - Separate bug in the same method: `uploadImage` 40 guards `mpf.name.length() > 255`, but `name` is the *form
     field* name, not the filename. The 255-character limit it is trying to enforce never applies to
     `originalFilename`.
-  - Prompt: "Decide the fix shape: give the two-argument `uploadFile` the same hash-based rename the
-    three-argument overload gets, or sanitise `originalFilename` at the service boundary. Then add
-    `getContentType()` allow-lists to the six unguarded actions, matching the existing six that have them. Treat
-    `accept` attributes as unrelated — they are a picker convenience and are trivially bypassed."
+  - Completed 2026-12-04: two-argument `uploadFile` now uses hash-based names (same shape as the closure overload),
+    `uploadImage` enforces filename length against `originalFilename`, and content-type allow-lists were added for
+    the previously unguarded upload actions (`FrontPageController` hero/logo, `LandingPageAdminController` hero,
+    `PicklistController.uploadCsvFile`, `TemplateController.importFieldsFromCSV`, and `TemplateController.uploadSpotterFile`).
 - [ ] `LandingPageAdminController.save()` 106-118 chains to `create`/`edit` with model key **`landingPage`**, but
   `landingPageAdmin/_generalForm.gsp` reads **`landingPageInstance`** — and reads it without safe navigation
   (`landingPageInstance.title`, line 8). On a validation failure the bean is therefore null and the form should throw
@@ -2187,9 +2187,32 @@ parallel. Ships this release.
   - Added a 512 KB limit on banner uploads, and improved image metadata handling.
   - Migrated about 120 views to Bootstrap 5, covering forms, labels, layouts, and typeahead styling.
   - Updated the Bootstrap 5 migration docs.
-- 2026-12-03 - Migrated all 14 transcribe task templates, the dynamic dataset rows and the field widgets (date, lat/long, range, sheet number, collector) from Bootstrap 3 to Bootstrap 5 layout.
-  - Updated TranscribeTagLib for BS5: responsive columns, gutters, spacing, field-label and help-icon styling. Zero or negative column counts are now rejected (numCols <= 0).
-  - Cleaned up digivol-task.gsp by removing the commented-out header block and unused metadata CSS, and wrapping the notes section in a container.
-  - Fixed loadProgress.gsp: added a missing </tr> and </div>, corrected the asset name, and wrapped the init call in a jQuery ready handler.
-  - VolunteerTagLib: the divider tag now takes a size attribute, and the customClass attribute now appends instead of overwriting. Added a customStyle attribute.
-  - Added .insert-symbol-button styling, raised the image viewer height to 500px, and added a tutorials TODO to the migration plan.
+- 2026-12-03 - Finished the Bootstrap 5 migration of the transcribe pages. This covers all 14 task templates, the date, lat/long, range, sheet number and collector widgets, and the dynamic dataset rows.
+  - Rewrote the dynamic dataset rows. Select and radio options now come from the project picklist on the server. The JS-rendered markup is HTML-escaped, with responsive columns per field type, field help buttons and inline CSS removed.
+  - Decided how validation works in transcribe-validation.js:
+  - Errors now put is-invalid on the input control instead of has-error on the wrapper.
+  - Warnings stay alert-only.
+  - Date validation messages are now typed as Error.
+  - Legacy has-error and has-warning classes are cleared.
+  - Hidden inputs fall back to a visible sibling.
+  - Made the date widget's "(from)" and "(to)" real <label>s for accessibility.
+  - TranscribeTagLib got responsive columns, gutters and spacing. Zero or negative column counts are now rejected.
+  - VolunteerTagLib: the divider takes a size attribute, customClass appends instead of overwriting, and there is a new customStyle attribute.
+  - Cleaned digivol-task.gsp and fixed loadProgress.gsp. Added .insert-symbol-button and raised the image viewer height to 500px.
+  - Ticked off the transcribe items in the migration plan, added a tutorials TODO and a 2026-12-03 log entry.
+- 2026-12-04 - Fixed the unrestricted file upload issue on the admin endpoints:
+    - The default FileUploadService.uploadFile now saves under a hash-based name, so an attacker-controlled filename (e.g. ../../x) can't be used.
+    - The file extension now comes from the content type, with bin as the fallback, and audio types were added.
+    - The 255-char limit now checks the sanitised original filename.
+  - Added content-type allow-lists, plus empty-file checks, to the upload actions that lacked them:
+    - FrontPage hero and logos
+    - LandingPage hero
+    - Picklist CSV
+    - Template CSV
+    - Template spotter files
+  - Reworked the landing page create.gsp into a BS5 card with an error alert. "Remove Image" now only shows when there's an image to remove.
+  - Tests:
+    - New FileUploadServiceSpec.
+    - Extended the LandingPageAdmin, Picklist and Template controller specs.
+    - Updated TranscribeTagLibSpec for the mt-2 class change.
+  - Ticked off the upload item in doc/bootstrap5-migration-plan.md.

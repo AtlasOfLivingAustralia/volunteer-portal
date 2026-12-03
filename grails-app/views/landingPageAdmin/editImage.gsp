@@ -36,9 +36,10 @@
         <content tag="pageFooter">
             <g:submitButton name="save-hero" class="save-hero btn btn-primary"
                             value="${message(code: 'default.button.upload.label', default: 'Save Hero Image')}"/>
-
-            <g:submitButton name="clear-hero" class="clear-hero btn btn-outline-danger ms-1"
-                            value="${message(code: 'default.button.reset.label', default: 'Remove Image')}"/>
+            <g:if test="${landingPageInstance.landingPageImage}">
+                <g:submitButton name="clear-hero" class="clear-hero btn btn-outline-danger ms-1"
+                                value="${message(code: 'default.button.reset.label', default: 'Remove Image')}"/>
+            </g:if>
         </content>
 
     </g:uploadForm>

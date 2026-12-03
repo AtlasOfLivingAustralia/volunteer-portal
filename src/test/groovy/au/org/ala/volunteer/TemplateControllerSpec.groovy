@@ -3,6 +3,7 @@ package au.org.ala.volunteer
 import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
 import groovy.json.JsonOutput
+import org.springframework.mock.web.MockMultipartFile
 
 //import grails.test.mixin.Mock
 //import grails.test.mixin.TestFor
@@ -217,6 +218,37 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
 
         then:
         response.status == 405
+    }
+
+    def "importFieldsFromCSV rejects disallowed mime types"() {
+        given:
+        def template = new Template(name: 'Upload template').save(failOnError: true)
+        institutionAdmin = true
+        canEdit = true
+        controller.templateFieldService = Mock(TemplateFieldService)
+        params.id = template.id.toString()
+        request.addFile(new MockMultipartFile('uploadFile', 'fields.gif', 'image/gif', 'not-csv'.bytes))
+
+        when:
+        controller.importFieldsFromCSV()
+
+        then:
+        0 * controller.templateFieldService.importFieldsFromCSV(_, _)
+        flash.message == 'The file must be one of: [text/plain, text/csv, application/octet-stream, application/vnd.ms-excel]'
+        response.redirectedUrl?.startsWith('/template/manageFields')
+    }
+
+    def "uploadSpotterFile rejects disallowed mime types for image uploads"() {
+        given:
+        institutionAdmin = true
+        request.addFile(new MockMultipartFile('animal', 'animal.gif', 'image/gif', 'image-bytes'.bytes))
+
+        when:
+        controller.uploadSpotterFile()
+
+        then:
+        response.status == 400
+        response.json.error == 'The file must be one of: [image/jpeg, image/png]'
     }
 
     private void postOrder(Object payload) {
