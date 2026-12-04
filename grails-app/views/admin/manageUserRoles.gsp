@@ -231,13 +231,27 @@ $(function($) {
     const PROJECT_API = "${createLink(controller: 'project', action: 'listProjectsForJson')}";
     const PAGE_PARAMS = ['institution', 'userid', 'q', 'projectId', 'userRoleId'];
 
-    $('.s1').hide();
-    $('.byinst').show();
+    toggleInstitutionProject();
 
     $("input:radio").click(function() {
-        $('.s1').hide();
-        $('.' + $(this).attr("value")).show();
+        toggleInstitutionProject();
     });
+
+    function toggleInstitutionProject() {
+        if ($('#byInstitution').is(':checked')) {
+            $('.s1').hide();
+            $('.byinst').show();
+            // Switch required attribute to the institution select and remove from the project select
+            $('#byinst').attr('required', 'required');
+            $('#byproj').removeAttr('required');
+        } else if ($('#byProject').is(':checked')) {
+            $('.s1').hide();
+            $('.byproj').show();
+            // Switch required attribute to the project select and remove from the institution select
+            $('#byproj').attr('required', 'required');
+            $('#byinst').removeAttr('required');
+        }
+    }
 
     function projectSelectOptions() {
         const base = {

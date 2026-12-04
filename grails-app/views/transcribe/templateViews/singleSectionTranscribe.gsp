@@ -16,37 +16,34 @@
         </div>
 
         <div class="row mb-3">
-            <div class="col-md-9">
-                <table style="width:100%">
-                    <tr>
-                        <td>
-                            <strong>Institution:</strong>
-                            <span class="institutionName">${taskInstance?.project?.featuredOwner}</span>
-                        </td>
-                        <td>
-                            <strong>Project:</strong>
-                            <span class="institutionName">${taskInstance?.project?.name}</span>
-                        </td>
-                        <td>
-                            <strong>Catalog Number:</strong>
-                            <span class="institutionName">${recordValues?.get(0)?.catalogNumber}</span>
-                        </td>
-                        <td>
-                            <strong>Taxa:</strong>
-                            <span class="institutionName">${recordValues?.get(0)?.scientificName}</span>
-                        </td>
-                    </tr>
-                </table>
+            <div class="col-12">
+                <ul class="list-group list-group-flush-sm list-group-horizontal-md">
+                    <li class="list-group-item flex-fill">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Institution:</span>
+                            <span class="ms-2 text-end">${taskInstance?.project?.featuredOwner}</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item flex-fill">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Project:</span>
+                            <span class="ms-2 text-end">${taskInstance?.project?.name}</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item flex-fill">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Catalog Number:</span>
+                            <span class="ms-2 fw-mono text-end">${recordValues?.get(0)?.catalogNumber}</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item flex-fill">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Taxa:</span>
+                            <span class="ms-2 text-end">${recordValues?.get(0)?.scientificName}</span>
+                        </div>
+                    </li>
+                </ul>
             </div>
-
-            <div class="col-md-3">
-                <g:if test="${taskInstance?.project?.tutorialLinks}">
-                    <div class="tutorialLinks" style="text-align: right">
-                        ${raw(taskInstance?.project?.tutorialLinks)}
-                    </div>
-                </g:if>
-            </div>
-
         </div>
 
         <g:set var="columnCount" value="${template.viewParams?.columns ?: 2}"/>

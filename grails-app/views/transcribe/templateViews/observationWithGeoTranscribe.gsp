@@ -104,9 +104,9 @@
         <g:renderFieldCategorySection category="${FieldCategory.location}" task="${taskInstance}"
                                       recordValues="${recordValues}" title="Interpreted Location"
                                       description="Use the mapping tool before attempting to enter values manually">
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnGeolocate">
-                <asset:image src="digivol-map-marker.svg" class="btn-icon-svg" alt=""/> Mapping tool
-            </button>
+%{--            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnGeolocate">--}%
+%{--                <asset:image src="digivol-map-marker.svg" class="btn-icon-svg" alt=""/> Mapping tool--}%
+%{--            </button>--}%
         </g:renderFieldCategorySection>
     </div>
 </content>

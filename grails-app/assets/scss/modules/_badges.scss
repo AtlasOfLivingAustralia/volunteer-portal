@@ -30,12 +30,17 @@
 }
 
 .badge--archived {
-	background-color: $heading-grey;
+	background-color: #ababab;
 }
 
 .badge--inactive {
-	background-color: #f0ad4e;
+	background-color: #ffb137;
 	color: #212529;
+}
+
+.badge--no-tutorial {
+	background-color: #ffffff;
+	color: #ff3333;
 }
 
 .badge--in-progress {
@@ -109,7 +114,7 @@
 }
 
 .badge--yellow {
-	background-color: #f0ad4e;
+	background-color: #e5d512;
 	color: #212529;
 }
 

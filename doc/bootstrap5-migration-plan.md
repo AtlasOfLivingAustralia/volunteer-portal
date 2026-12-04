@@ -661,17 +661,23 @@ Log entry for that date.*
     `uploadImage` enforces filename length against `originalFilename`, and content-type allow-lists were added for
     the previously unguarded upload actions (`FrontPageController` hero/logo, `LandingPageAdminController` hero,
     `PicklistController.uploadCsvFile`, `TemplateController.importFieldsFromCSV`, and `TemplateController.uploadSpotterFile`).
-- [ ] `LandingPageAdminController.save()` 106-118 chains to `create`/`edit` with model key **`landingPage`**, but
+- [X] `LandingPageAdminController.save()` 106-118 chains to `create`/`edit` with model key **`landingPage`**, but
   `landingPageAdmin/_generalForm.gsp` reads **`landingPageInstance`** — and reads it without safe navigation
   (`landingPageInstance.title`, line 8). On a validation failure the bean is therefore null and the form should throw
   rather than re-render with errors. Found 2026-09-28 while migrating that form to `is-invalid`; the new field-level
   feedback on that page cannot work until this is fixed, since the bean never reaches the view.
   - Prompt: "Confirm by submitting the landing-page form with a blank required field, then align the model key.
     Check `saveProjectLabels()` 65-69 for the same mismatch."
-- [ ] `admin/manageUserRoles.gsp` The institution or expedition is required for a role but the form toggles between
+  - Completed 2026-12-04: `save()` and `saveProjectLabels()` now chain with `landingPageInstance`, and
+    `create()`/`edit()` now read `chainModel.landingPageInstance` (with fallback to `chainModel.landingPage`) so
+    validation failures reliably re-render with field errors.
+- [X] `admin/manageUserRoles.gsp` The institution or expedition is required for a role but the form toggles between
   selects depending on the radio buttons. Fix so that the toggle action switches the required between the selected
   select.
-- [ ] Open Institution tutorials when navigating from expedition/task.
+- [X] Open Institution tutorials when navigating from expedition/task.
+  - Completed 2026-12-04: tutorial links from expedition and task navigation now open
+    `tutorials/index` with `institutionId`, and the tutorials page auto-opens the matching institution modal when
+    that query parameter is present.
 
 #### Open decisions
 

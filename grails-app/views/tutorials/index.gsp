@@ -91,6 +91,8 @@
     const BASE_URL = "${baseUrl + "tutorials/"}";
 
     document.addEventListener('DOMContentLoaded', function () {
+        const queryParams = new URLSearchParams(window.location.search);
+        const selectedInstitutionId = queryParams.get('institutionId') || queryParams.get('institution');
         const searchInput = document.getElementById('search-institutions');
         const institutionCards = document.querySelectorAll('.org-card');
         const tutorialsModal = document.getElementById('tutorialsModal');
@@ -197,6 +199,13 @@
             cardsArray.forEach(card => container.appendChild(card.parentElement));
 
         });
+
+        if (selectedInstitutionId) {
+            const selectedInstitutionLink = document.querySelector('a[data-institution-id="' + selectedInstitutionId + '"]');
+            if (selectedInstitutionLink) {
+                selectedInstitutionLink.click();
+            }
+        }
 
     });
 

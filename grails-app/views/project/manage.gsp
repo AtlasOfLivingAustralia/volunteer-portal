@@ -161,8 +161,8 @@
                                     (<cl:sortTableByColumn property="dateCreated" title="${message(code: 'project.dateCreated.label')}" params="${params}" />,
                                     <cl:sortTableByColumn property="numTasks" title="${message(code: 'project.numTasks.label')}" params="${params}" />)</span>
                             </th>
-                            <th scope="col"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
-                            <th scope="col" style="min-width:180px">Progress</th>
+                            <th scope="col" style="max-width:200px;"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
+                            <th scope="col" style="min-width:180px;">Progress</th>
                             <th scope="col" class="text-end"><cl:sortTableByColumn property="sizeInBytes" title="${message(code: 'project.manage.size.label')}" params="${params}" /></th>
                             <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                         </tr>
@@ -185,7 +185,7 @@
                                         <div class="d-flex flex-wrap gap-1">
                                         <g:if test="${projectInstance.project.archived}">
                                             <web:badge badge="archived">
-                                                <i class="bi bi-x-circle me-1"></i>Archived
+                                                <i class="bi bi-file-earmark-zip me-1"></i>Archived
                                             </web:badge>
                                         </g:if>
                                         <g:if test="${projectInstance.project.inactive}">
@@ -193,6 +193,11 @@
                                                 <i class="bi bi-eye-slash me-1"></i>Inactive
                                             </web:badge>
                                         </g:if>
+                                            <g:if test="${projectInstance.project.tutorials.size() == 0}">
+                                                <web:badge badge="no-tutorial" class="border border-danger">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>No Tutorial
+                                                </web:badge>
+                                            </g:if>
                                         </div>
                                     </td>
 

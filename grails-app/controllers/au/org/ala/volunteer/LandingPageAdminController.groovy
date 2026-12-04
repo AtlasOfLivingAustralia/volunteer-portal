@@ -19,7 +19,7 @@ class LandingPageAdminController {
     }
 
     def create() {
-        def landingPageInstance = chainModel?.landingPage as LandingPage ?: new LandingPage()
+        def landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage ?: new LandingPage()
         landingPageInstance.label = new HashSet<Label>()
         landingPageInstance.numberOfContributors = 10
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
@@ -27,8 +27,8 @@ class LandingPageAdminController {
 
     def edit (LandingPage landingPageInstance) {
         if (!landingPageInstance) {
-            if (chainModel?.landingPage) {
-                landingPageInstance = chainModel.landingPage as LandingPage
+            if (chainModel?.landingPageInstance || chainModel?.landingPage) {
+                landingPageInstance = chainModel.landingPageInstance as LandingPage ?: chainModel.landingPage as LandingPage
             } else {
                 def landingPageId = params['id']
                 landingPageInstance = LandingPage.findById(landingPageId)
@@ -68,7 +68,7 @@ class LandingPageAdminController {
         log.debug("landing page: ${landingPageInstance}")
 
         if (landingPageInstance.hasErrors()) {
-            chain action: "edit", model: ['landingPage': landingPageInstance]
+            chain action: "edit", model: ['landingPageInstance': landingPageInstance]
         } else {
             def newLabel = Label.findById(params['tag'])
             log.debug("New label: ${newLabel}")
@@ -108,9 +108,9 @@ class LandingPageAdminController {
     def save(LandingPage landingPageInstance) {
         if (landingPageInstance.hasErrors()) {
             if (!landingPageInstance.id) {
-                chain action: "create", model: ['landingPage': landingPageInstance]
+                chain action: "create", model: ['landingPageInstance': landingPageInstance]
             } else {
-                chain action: "edit", model: ['landingPage': landingPageInstance]
+                chain action: "edit", model: ['landingPageInstance': landingPageInstance]
             }
             return
         } else {

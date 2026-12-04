@@ -44,7 +44,7 @@
             <!-- Tutorials & Forum -->
             <g:if test="${taskInstance}">
             <div class="btn-group btn-group-sm" role="group">
-                <g:link class="btn btn-outline-secondary" controller="tutorials" action="index" params="${[institution: taskInstance?.project?.institution?.id]}" target="_blank">
+                <g:link class="btn btn-outline-secondary" controller="tutorials" action="index" params="${[institutionId: taskInstance?.project?.institution?.id]}" target="_blank">
                     View Tutorials
                 </g:link>
                 <vpf:taskTopicButton task="${taskInstance}" class="btn btn-sm btn-outline-secondary"/>
