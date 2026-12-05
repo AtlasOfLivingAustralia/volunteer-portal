@@ -7,6 +7,42 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     var self = this;
     self.model = _.defaults(viewParams, { animals: [], categories:[]});
 
+    function disposeTooltips() {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+            return;
+        }
+        [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(function (el) {
+            var tooltip = bootstrap.Tooltip.getInstance(el);
+            if (tooltip) {
+                tooltip.dispose();
+            }
+        });
+    }
+
+    function initTooltips() {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+            return;
+        }
+        [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(function (el) {
+            bootstrap.Tooltip.getOrCreateInstance(el);
+        });
+    }
+
+    function refreshTooltips() {
+        disposeTooltips();
+        $timeout(initTooltips, 0, false);
+    }
+
+    function disposeTooltipForEvent(event) {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip || !event || !event.currentTarget) {
+            return;
+        }
+        var tooltip = bootstrap.Tooltip.getInstance(event.currentTarget);
+        if (tooltip) {
+            tooltip.dispose();
+        }
+    }
+
     function initCategoryUiStatus() {
         self.categoryUiStatus = [];
         for (var i = 0; i < self.model.categories.length; ++i) {
@@ -33,11 +69,28 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     self.addCategory = function() {
         self.model.categories.push({name: '', entries: []});
         self.categoryUiStatus.push({minimized: false});
+        refreshTooltips();
     };
 
-    self.removeCategory = function(index) {
+    self.removeCategory = function(index, event) {
+        disposeTooltipForEvent(event);
         self.model.categories.splice(index, 1);
         self.categoryUiStatus.splice(index, 1);
+    };
+
+    self.toggleCategoryMinimized = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = !self.categoryUiStatus[index].minimized;
+    };
+
+    self.minimizeCategory = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = true;
+    };
+
+    self.maximizeCategory = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = false;
     };
 
     self.addEntry = function(c) {
@@ -52,6 +105,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
         ensureAnimalArray();
         self.model.animals.push({vernacularName: '', scientificName: '', description: '', categories: {}, images: [], audio: []});
         self.animalUiStatus.push({minimized: false});
+        refreshTooltips();
 
         $timeout(function () {
             let cards = document.querySelectorAll('[data-animal-card]');
@@ -62,9 +116,25 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
         }, 0, false);
     };
 
-    self.removeAnimal = function($index) {
+    self.removeAnimal = function($index, event) {
+        disposeTooltipForEvent(event);
         self.model.animals.splice($index, 1);
         self.animalUiStatus.splice($index, 1);
+    };
+
+    self.toggleAnimalMinimized = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = !self.animalUiStatus[index].minimized;
+    };
+
+    self.minimizeAnimal = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = true;
+    };
+
+    self.maximizeAnimal = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = false;
     };
 
     self.addBlankImage = function(a) {
@@ -234,6 +304,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     };
 
     self.minimizeAll = function(array) {
+        refreshTooltips();
         for (var i = 0; i < array.length; ++i) {
             array[i].minimized = true;
         }
@@ -546,6 +617,8 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
             }
         }, 0, false);
     };
+
+    $timeout(initTooltips, 0, false);
 }];
 
 wstc.controller('TemplateConfigController', TemplateConfigController);

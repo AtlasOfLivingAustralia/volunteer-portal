@@ -13,7 +13,9 @@ import java.nio.charset.StandardCharsets
 
 class PicklistController {
 
-    static allowedMethods = [upload: "POST", save: "POST", update: "POST", delete: "POST"]
+    static allowedMethods = [upload: "POST", save: "POST", update: "POST", delete: "POST", picklistCsv: "GET"]
+    static final String GLOBAL_COLLECTION_CODE_LABEL = 'Global (no collection code)'
+    static final String COLLECTION_CODE_NO_SELECTION_VALUE = '__SELECT_COLLECTION_CODE__'
 
     def picklistService
     def imagesWebService
@@ -29,10 +31,17 @@ class PicklistController {
 
     def uploadCsvData () {
         if (userService.isInstitutionAdmin()) {
+            String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
+            Picklist picklist = resolvePicklistForUpload(params)
+            if (!picklist) {
+                flash.message = "Picklist is required"
+                redirect(action: "manage", params: [picklistId: params.picklistId, institutionCode: institutionCode ?: ''])
+                return
+            }
             CSVReader csvReader = params.picklist.toCsvReader()
-            picklistService.replaceItems(params.long('picklistId'), csvReader, params.institutionCode?.toString())
-            updatedCsvMessage("${Picklist.get(params.long('picklistId')).name}/${params.institutionCode}")
-            redirect(action: "manage", params: [picklistId: params.picklistId])
+            picklistService.replaceItems(picklist.id as long, csvReader, institutionCode)
+            updatedCsvMessage("${picklist.name}/${institutionCode ?: GLOBAL_COLLECTION_CODE_LABEL}")
+            redirect(action: "loadcsv", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
         } else {
             render(view: '/notPermitted')
         }
@@ -40,16 +49,23 @@ class PicklistController {
 
     def uploadCsvFile() {
         if (userService.isInstitutionAdmin()) {
+            String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
+            Picklist picklist = resolvePicklistForUpload(params)
+            if (!picklist) {
+                flash.message = "Picklist is required"
+                redirect(action: "manage", params: [picklistId: params.picklistId, institutionCode: institutionCode ?: ''])
+                return
+            }
             def f = request.getFile('picklistFile')
             if (!f || f.isEmpty()) {
                 flash.message = "File missing or invalid. Make sure you select an upload file first!"
-                redirect(action: "manage", params: [picklistId: params.picklistId])
+                redirect(action: "manage", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
                 return
             }
             def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
             if (!allowedMimeTypes.contains(f.getContentType())) {
                 flash.message = "The file must be one of: ${allowedMimeTypes}"
-                redirect(action: "manage", params: [picklistId: params.picklistId])
+                redirect(action: "manage", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
                 return
             }
 
@@ -59,9 +75,9 @@ class PicklistController {
                     .setByteOrderMarks(ByteOrderMark.UTF_8) // Explicitly target Excel's UTF-8 BOM
                     .get()
             CSVReader csvReader = new CSVReader(new InputStreamReader(cleanStream, StandardCharsets.UTF_8))
-            picklistService.replaceItems(params.long('picklistId'), csvReader, params.institutionCode?.toString())
-            updatedCsvMessage("${Picklist.get(params.long('picklistId')).name}/${params.institutionCode}")
-            redirect(action: "manage", params: [picklistId: params.picklistId])
+            picklistService.replaceItems(picklist.id as long, csvReader, institutionCode)
+            updatedCsvMessage("${picklist.name}/${institutionCode ?: GLOBAL_COLLECTION_CODE_LABEL}")
+            redirect(action: "loadcsv", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
         } else {
             render(view: '/notPermitted')
         }
@@ -74,12 +90,52 @@ class PicklistController {
 
     def manage () {
         if (userService.isInstitutionAdmin()) {
-            def picklistInstitutionCodes = [""]
-            picklistInstitutionCodes.addAll(picklistService.getInstitutionCodes())
-            [picklistInstanceList: Picklist.list([sort: 'name', order: 'asc']), collectionCodes: picklistInstitutionCodes]
+            String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
+            String selectedInstitutionCode = params.containsKey('institutionCode')
+                    ? (params.institutionCode?.toString() == COLLECTION_CODE_NO_SELECTION_VALUE ? COLLECTION_CODE_NO_SELECTION_VALUE : (institutionCode ?: ''))
+                    : null
+            [picklistInstanceList: findPicklistsByInstitutionCode(institutionCode),
+             collectionCodeOptions: buildCollectionCodeOptions(),
+             collectionCodeNoSelectionValue: COLLECTION_CODE_NO_SELECTION_VALUE,
+             institutionCode: selectedInstitutionCode]
         } else {
             render(view: '/notPermitted')
         }
+    }
+
+    def picklistsForInstitution() {
+        if (!userService.isInstitutionAdmin()) {
+            render(status: 403, text: ([message: "Forbidden"] as JSON).toString(), contentType: 'application/json')
+            return
+        }
+
+        String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
+        def picklists = findPicklistsByInstitutionCode(institutionCode)
+        render([picklists: picklists.collect { [id: it.id, uiLabel: it.uiLabel] }] as JSON)
+    }
+
+    def picklistCsv() {
+        if (!userService.isInstitutionAdmin()) {
+            render(status: 403, text: ([message: "Forbidden"] as JSON).toString(), contentType: 'application/json')
+            return
+        }
+
+        Long picklistId = params.long('picklistId')
+        if (!picklistId) {
+            render([success: false, message: "No picklist supplied"] as JSON)
+            return
+        }
+
+        def picklist = Picklist.get(picklistId)
+        if (!picklist) {
+            render([success: false, message: "Picklist not found"] as JSON)
+            return
+        }
+
+        String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
+        StringWriter sw = new StringWriter()
+        writeItemsCsv(sw, picklist, institutionCode)
+        render([success: true, csvData: sw.toString()] as JSON)
     }
 
     private static writeItemsCsv(Writer writer, Picklist picklist, String institutionCode) {
@@ -221,22 +277,20 @@ class PicklistController {
         }
 
         def picklist = Picklist.get(params.long('picklistId'))
-        String institutionCode = params.institutionCode
+        String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
         def csvdata = ''
         if (picklist) {
             StringWriter sw = new StringWriter()
             writeItemsCsv(sw, picklist, institutionCode)
             csvdata = sw.toString()
         }
-        params.putAll([sort: 'name', order: 'asc'])
-        def picklistInstitutionCodes = [""]
-        picklistInstitutionCodes.addAll(picklistService.getInstitutionCodes())
         render(view: "manage", model: [picklistData: csvdata,
-                                       picklistInstanceList: Picklist.list(params),
+                                       picklistInstanceList: findPicklistsByInstitutionCode(institutionCode),
                                        name: picklist?.name,
                                        id: picklist?.id,
-                                       institutionCode: params.institutionCode,
-                                       collectionCodes: picklistInstitutionCodes])
+                                       institutionCode: institutionCode ?: '',
+                                       collectionCodeOptions: buildCollectionCodeOptions(),
+                                       collectionCodeNoSelectionValue: COLLECTION_CODE_NO_SELECTION_VALUE])
     }
 
     def download () {
@@ -246,15 +300,21 @@ class PicklistController {
         }
 
         def picklist = Picklist.get(params.long('picklistId'))
-        if (picklist) {
-            response.setHeader("Content-disposition", "attachment;filename=" + picklist.name + ".csv")
-            response.setContentType('text/csv;charset=utf-8')
-            OutputStreamWriter writer = new OutputStreamWriter(response.outputStream, StandardCharsets.UTF_8)
-            writer << '\uFEFF' // Write BOM for UTF-8
-            writeItemsCsv(writer, picklist, params.institutionCode as String)
-            writer.flush()
-            writer.close()
+        if (!picklist) {
+            flash.message = message(code: 'default.not.found.message',
+                    args: [message(code: 'picklist.label', default: 'Picklist'), params.picklistId]) as String
+            redirect(action: "manage", params: [picklistId: params.picklistId, institutionCode: params.institutionCode])
+            return
         }
+
+        response.setHeader("Content-disposition", "attachment;filename=" + picklist.name + ".csv")
+        response.setContentType('text/csv;charset=utf-8')
+        OutputStreamWriter writer = new OutputStreamWriter(response.outputStream, StandardCharsets.UTF_8)
+        writer << '\uFEFF' // Write BOM for UTF-8
+        writeItemsCsv(writer, picklist, normalizeInstitutionCodeParam(params.institutionCode?.toString()))
+        writer.flush()
+        writer.close()
+        return
     }
 
     def list () {
@@ -367,6 +427,76 @@ class PicklistController {
         if (!userService.isInstitutionAdmin()) {
             render(view: '/notPermitted')
         }
+    }
+
+    private List<Picklist> findPicklistsByInstitutionCode(String institutionCode) {
+        def criteria = PicklistItem.createCriteria()
+        List<Picklist> picklists = criteria.list {
+            if (institutionCode) {
+                eq('institutionCode', institutionCode)
+            } else {
+                isNull('institutionCode')
+            }
+            projections {
+                distinct('picklist')
+            }
+        } as List<Picklist>
+
+        picklists.sort { Picklist a, Picklist b ->
+            String aName = a?.name ?: ''
+            String bName = b?.name ?: ''
+            int byName = aName <=> bName
+            if (byName != 0) return byName
+            (a?.fieldTypeClassifier ?: '') <=> (b?.fieldTypeClassifier ?: '')
+        }
+    }
+
+    private List<Map<String, String>> buildCollectionCodeOptions() {
+        List<String> codes = (picklistService.getInstitutionCodes() ?: [])
+                .collect { it?.toString()?.trim() }
+                .findAll { it }
+                .unique()
+                .sort()
+
+        List<Map<String, String>> options = [[code: '', label: GLOBAL_COLLECTION_CODE_LABEL]]
+        options.addAll(codes.collect { [code: it, label: it] })
+        options
+    }
+
+    private static String normalizeInstitutionCodeParam(String institutionCode) {
+        if (!institutionCode || institutionCode == COLLECTION_CODE_NO_SELECTION_VALUE) {
+            return null
+        }
+        institutionCode
+    }
+
+    @Transactional
+    private Picklist resolvePicklistForUpload(params) {
+        Long picklistId = params.long('picklistId')
+        if (picklistId) {
+            return Picklist.get(picklistId)
+        }
+
+        String pendingName = params.pendingPicklistName?.toString()?.trim()
+        String pendingClassifier = params.pendingPicklistClassifier?.toString()?.trim()
+        if (pendingClassifier == '') pendingClassifier = null
+        if (!pendingName) {
+            return null
+        }
+
+        if (!DarwinCoreField.values().any { it.name() == pendingName }) {
+            return null
+        }
+
+        Picklist existing = pendingClassifier
+                ? Picklist.findByNameAndFieldTypeClassifier(pendingName, pendingClassifier)
+                : Picklist.findByName(pendingName)
+        if (existing) {
+            return existing
+        }
+
+        Picklist picklist = new Picklist(name: pendingName, fieldTypeClassifier: pendingClassifier)
+        picklist.save(flush: true) ? picklist : null
     }
 
     def ajaxCreateNewCollectionCode() {

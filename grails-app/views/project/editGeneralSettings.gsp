@@ -178,17 +178,15 @@
     });
 
     jQuery(function($) {
-        var baseUrl = "${createLink(controller: 'institution', action: 'index')}";
+        const baseUrl = "${createLink(controller: 'institution', action: 'index')}";
+        const baseBadge = '<web:badge badge="base">{{badge}}</web:badge>';
 
         labelAutocomplete("#label", "${createLink(controller: 'project', action: 'newLabels', id: projectInstance.id)}", '', function(item) {
-            // console.log(item);
-            //var obj = JSON.parse(item);
-            var updateUrl = "${createLink(controller: 'project', action: 'addLabel', id: projectInstance.id)}";
-            //showSpinner();
-            var labelColour = item.category.labelColour === undefined ? 'base' : item.category.labelColour;
+            const updateUrl = "${createLink(controller: 'project', action: 'addLabel', id: projectInstance.id)}";
+            const labelColour = item.category.labelColour === undefined ? 'base' : item.category.labelColour;
             $.ajax(updateUrl, {type: 'POST', data: { labelId: item.id }})
                 .done(function(data) {
-                    $( '<web:badge badge="base"/>' )
+                    $(baseBadge)
                         .removeClass("badge--base")
                         .addClass("badge--" + labelColour  )
                         .attr("title", item.category.name)
@@ -206,7 +204,6 @@
                     $("#label").val("");
                 })
                 .fail(function() { alert("Couldn't add label")});
-                //.always(hideSpinner);
             return null;
         });
 
@@ -223,7 +220,7 @@
                 //.always(hideSpinner);
         }
 
-        $('#labels').on('click', 'span.label i.delete-label', onDeleteClick);
+        $('#labels').on('click', 'span.badge i.delete-label', onDeleteClick);
 
         var shortDescMax = 500;
         $('#count_message').html($('#shortDescription').val().length + ' / ' + shortDescMax );

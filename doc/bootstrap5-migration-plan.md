@@ -1183,26 +1183,24 @@ parallel. Ships this release.
   checkbox branch emitted only a class literal, so `validate[required]` was lost.
   **Completed 2026-09-30** alongside the Phase 8 group 3 radio item in the same `TranscribeTagLib` `switch` edit,
   with focused taglib-spec coverage for checkbox/radio class emission.
-- [ ] Replace JavaScript getLink() local functions and update doSearch() calls to use new bvp.getNewLink().
-- [ ] `picklist/show.gsp` 11 — `location.href = "?q=" + query` with no
+- [X] Replace JavaScript getLink() local functions and update doSearch() calls to use new bvp.getNewLink().
+- [X] `picklist/show.gsp` 11 — `location.href = "?q=" + query` with no
   `encodeURIComponent`. Any `&`, `#` or `+` in the search term corrupts the query string. Every other `doSearch()` in
   the app encodes. Behaviour bug.
-- [ ] `admin/tools.gsp` 68–72 — buttons in a `<g:form>` with no `type="button"`, default to submit.
+- [X] `admin/tools.gsp` 68–72 — buttons in a `<g:form>` with no `type="button"`, default to submit.
 - [X] `frontPage/edit.gsp` — "Find an expedition" doesn't fill in the select. The handler (222–228) calls
   `bvp.selectProjectId()` then
   `$("#projectOfTheDay").val(projectId)`, but the select is populated by
   `<cl:projectSelectGrouped archiveFlag="${false}" inactiveFlag="${false}"/>`
   (49). If the chosen expedition is archived or inactive there is no matching
   `<option>`, so jQuery's `.val()` silently no-ops and the previous value stays.
-- [ ] Fix tooltips on wildlife spotter config (create/destroy on maximise/minimise)
-- [ ] layouts/transcribeTool - Update layout, it's all over the place
-- [ ] Project edit - Auto complete field shows double text with options
+- [X] Fix tooltips on wildlife spotter config (create/destroy on maximise/minimise)
+- [X] layouts/transcribeTool - Update layout, it's all over the place - DEPRECATED
+- [X] Project edit - Auto complete field shows double text with options
 - [X] Project admin task list, thumb view - Thumbnails are down in a single column, not across the page
 - [X] Project/staging - add field modal broken, 'Identifier 'bvp' has already been declared'. This occurs on transcribe pages too.
-- [ ] Wildlife spotter no longer asking for submit confirmation
-    - `digivol-task.gsp` sets `submitRequiresConfirmation` as a default of false, which is overridden by
-      `wildlifespotter.js` as true. However, when the transcription is saved, the value is false.
-- [ ] Template/manageFields - Move to any position is 1 index out (enter 3, it moves to 2).
+- [X] Template/manageFields - Move to any position is 1 index out (enter 3, it moves to 2).
+- [X] Archived projects - Only allow task/showDetails view. Do not allow transcribe/validate once project is archived. 
 - [X] `user/edit.gsp` 81 — the "User Id" field renders `<g:textField name="transcribedCount" …>`, a copy-paste
   duplicate of the field three rows above. Its `<label for="userId">` therefore points at nothing, and the page emits
   two controls with `id="transcribedCount"`. It is `disabled`, so nothing is submitted and no data is corrupted, but
@@ -2222,3 +2220,34 @@ parallel. Ships this release.
     - Extended the LandingPageAdmin, Picklist and Template controller specs.
     - Updated TranscribeTagLibSpec for the mt-2 class change.
   - Ticked off the upload item in doc/bootstrap5-migration-plan.md.
+  - Fixed the landing page validation re-render. Failed saves now chain with the landingPageInstance key, and create() and edit() read it, falling back to the old landingPage key. The same change covers saveProjectLabels().
+  - manageUserRoles.gsp: the institution/project radio toggle now moves the required attribute to whichever select is visible.
+  - Tutorial links from the expedition page and task nav now open tutorials/index?institutionId=…, and the tutorials page auto-opens that institution's modal.
+  - project/manage.gsp: added a "No Tutorial" badge and a new Archived icon.
+  - Adjusted the badge and orange palette colours, and turned off the typeahead hint in label-autocomplete.js.
+  - singleSectionTranscribe.gsp: replaced the table header with a BS5 list-group and removed the tutorialLinks column.
+  - Commented out the "Mapping tool" button in observationWithGeoTranscribe.gsp.
+  - Ticked off the three items in the migration plan.
+- 2026-12-05 - rework picklist manage and archive guards
+  - Picklists
+    - Rebuilt picklist/manage in Bootstrap 5.
+    - The collection-code dropdown now includes a "Global (no collection code)" option and filters the picklist dropdown.
+    - Added inline picklist creation, a "Modified" badge with Revert, and grouped Upload, Download, Sort and Reverse actions.
+    - Three new endpoints: picklistsForInstitution, picklistCsv and ajaxCreatePicklist. The last one checks the field name against DarwinCoreField and rejects duplicates.
+    - download redirects with a message when the picklist is missing.
+    - Extended PicklistControllerSpec.
+  - Archived projects
+    - TranscribeController and ValidateController now redirect archived projects to the project page with a message. This closes the server-side gap I flagged yesterday.
+    - Task lists show "View Data" only, showDetails actions are disabled, and the project page shows "Expedition archived".
+  - Templates
+    - Disabled the cameratrap, specimenLabel and genericLabels views for create, change, clone and project assignment.
+    - Template list now sorts by name.
+    - template/create is now a BS5 card with an error alert.
+    - Fixed the manageFields move-to-position off-by-one.
+    - Wildlife config tooltips are now disposed and re-created on minimise, maximise and remove.
+  - Smaller fixes
+    - task/list uses bvp.getNewLink().
+    - admin/tools buttons got type="button".
+    - Removed double-encoding in the collection event search.
+    - Project label autocomplete shows the category name.
+  - Ticked off about ten items in the migration plan.

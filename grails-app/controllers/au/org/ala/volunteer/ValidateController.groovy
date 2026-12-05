@@ -24,6 +24,12 @@ class ValidateController {
         userService.registerCurrentUser()
 
         if (task) {
+            if (task.project.archived) {
+                log.debug("Project ${task.project.id} is archived. Redirecting to project index page.")
+                flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+                redirect(controller: "project", action: "index", id: task.project.id)
+                return
+            }
 
             if (auditService.isTaskLockedForValidation(task)) {
                 def lastView = auditService.getLastViewForTask(task)
@@ -229,6 +235,13 @@ class ValidateController {
 
         if (!userService.isValidator(project) || !project) {
             render(view: '/notPermitted')
+            return
+        }
+
+        if (project && project.archived) {
+            log.debug("Project ${project.id} is archived. Redirecting to project index page.")
+            flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+            redirect(controller: "project", action: "index", id: project.id)
             return
         }
 

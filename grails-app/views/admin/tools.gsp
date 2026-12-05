@@ -26,6 +26,7 @@
                             <h3>General</h3>
                             <hr/>
                             <a href="${createLink(action: 'mappingTool')}" class="btn btn-sm btn-outline-secondary">Mapping tool</a>
+                            <a href="${createLink(controller: 'picklist', action: 'list')}" class="btn btn-sm btn-outline-secondary">Show all picklists</a>
 %{--                            <a href="${createLink(action: 'migrateProjectsToInstitutions')}"--}%
 %{--                               class="btn btn-sm btn-outline-secondary">Expedition-Institution migration tool</a>--}%
                             <g:link action="updateUsers" class="btn btn-sm btn-outline-secondary">Update users from Auth</g:link>
@@ -70,11 +71,11 @@
 
                                     <div class="form-group">
                                         <div id="set-query" class="col-sm-10">
-                                            <button id="match_all" class="btn btn-sm btn-outline-secondary" data-query="matchAll">Match All</button>
+                                            <button id="match_all" type="button" class="btn btn-sm btn-outline-secondary" data-query="matchAll">Match All</button>
                                             <button id="project_name" class="btn btn-sm btn-outline-secondary"
-                                                    data-query="projectName">Project Name</button>
-                                            <button id="project_id" class="btn btn-sm btn-outline-secondary" data-query="projectId">Project Id</button>
-                                            <button id="task_id" class="btn btn-sm btn-outline-secondary" data-query="taskId">Task Id</button>
+                                                    type="button" data-query="projectName">Project Name</button>
+                                            <button id="project_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="projectId">Project Id</button>
+                                            <button id="task_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="taskId">Task Id</button>
                                         </div>
                                     </div>
 

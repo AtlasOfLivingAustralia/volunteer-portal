@@ -164,8 +164,10 @@
 </div>
 
 <asset:script type="text/javascript">
-    $(document).ready(function () {
+    const BASE_URL = "${createLink(controller: 'task', action: 'list', id: projectInstance.id)}";
+    const PAGE_PARAMS = ['q', 'mode', 'max', 'statusFilter'];
 
+    $(document).ready(function () {
         $("#searchButton").click(function (e) {
             e.preventDefault();
             doSearch();
@@ -179,24 +181,15 @@
         });
 
         $('.statusFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'task', action: 'list', id: projectInstance.id)}?";
-        <g:if test="${params.q}">
-            url += "q=${params.q}&";
-        </g:if>
-        <g:if test="${params.mode}">
-            url += "mode=${params.mode}&max=${params.max}&";
-        </g:if>
-            url += "statusFilter=" + filter;
-
-            window.location = url;
+            const filter = $(this).val();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {statusFilter: filter});
         });
 
 });
 
 function doSearch() {
-var query = $("#projectAdminSearch").val();
-location.href = "?q=" + query;
+    const query = $("#projectAdminSearch").val();
+    window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {q: query});
 }
 </asset:script>
 

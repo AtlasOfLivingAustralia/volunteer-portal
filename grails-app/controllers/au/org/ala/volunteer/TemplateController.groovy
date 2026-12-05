@@ -80,6 +80,12 @@ class TemplateController {
         }
         params.author = userService.currentUserId
         def templateInstance = new Template(params)
+        if (Template.DISABLED_VIEWS.contains(templateInstance.viewName)) {
+            templateInstance.errors.rejectValue("viewName", "default.invalid.label",
+                    "This template view is disabled and cannot be used.")
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
+            return
+        }
         if (templateInstance.save(flush: true)) {
             flash.message = message(code: 'default.created.message',
                     args: [message(code: 'template.label', default: 'Template'), templateInstance.name]) as String
@@ -152,6 +158,12 @@ class TemplateController {
                     render(view: "edit", model: [templateInstance: template])
                     return
                 }
+            }
+
+            if (params.viewName && Template.DISABLED_VIEWS.contains(params.viewName) && params.viewName != template.viewName) {
+                flash.message = "This template view is disabled and cannot be used."
+                redirect(action: "edit", id: template.id)
+                return
             }
 
             // This is to stop an IDE warning about incompatible objects
@@ -332,13 +344,27 @@ class TemplateController {
             }
 
             def fields = TemplateField.findAllByTemplate(template)?.sort { it.displayOrder }
-            if (newOrder >= 0 && newOrder <= fields.size()) {
-                fields.each {
-                    if (it.displayOrder >= newOrder) {
-                        it.displayOrder++
+            if (field.displayOrder != null && newOrder >= 1 && newOrder <= fields.size()) {
+                def currentOrder = field.displayOrder
+
+                if (newOrder < currentOrder) {
+                    fields.each {
+                        if (it.id != field.id && it.displayOrder >= newOrder && it.displayOrder < currentOrder) {
+                            it.displayOrder++
+                            it.save()
+                        }
+                    }
+                } else if (newOrder > currentOrder) {
+                    fields.each {
+                        if (it.id != field.id && it.displayOrder > currentOrder && it.displayOrder <= newOrder) {
+                            it.displayOrder--
+                            it.save()
+                        }
                     }
                 }
+
                 field.displayOrder = newOrder
+                field.save()
                 redirect(action:'cleanUpOrdering', id:template.id)
                 return
             }
@@ -598,6 +624,11 @@ class TemplateController {
         }
 
         def template = Template.get(params.int("templateId"))
+        if (!template || Template.DISABLED_VIEWS.contains(template.viewName)) {
+            flash.message = "Failed to clone template - templates using disabled views cannot be cloned."
+            redirect(action: 'list')
+            return
+        }
         String newName = params.newName
 
         if (newName) {
@@ -630,6 +661,10 @@ class TemplateController {
         }
 
         def template = Template.get(params.int("sourceTemplateId"))
+        if (!template || Template.DISABLED_VIEWS.contains(template.viewName)) {
+            render status: SC_FORBIDDEN
+            return
+        }
         [templateInstance: template]
     }
 

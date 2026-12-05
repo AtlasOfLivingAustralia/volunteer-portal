@@ -9,14 +9,6 @@
         <g:each in="${extraFields}"
                 var="field"><th style="padding: 0.9em;">${field.key?.capitalize().replaceAll(~/([a-z])([A-Z])/, '$1 $2')}</th></g:each>
 
-%{--        <th style="padding: 0.9em;">${message(code: 'task.fullyTranscribedBy.label', default: 'Fully Transcribed By')}</th>--}%
-
-%{--        <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">--}%
-%{--            <g:sortableColumn property="numberOfMatchingTranscriptions" style="padding: 0.9em;"--}%
-%{--                              title="${message(code: 'task.numberOfMatchingTranscriptions.label', default: 'Matching')}"--}%
-%{--                              params="${[q: params.q]}"/>--}%
-%{--        </g:if>--}%
-
     <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">
                 <g:sortableColumn property="numberOfMatchingTranscriptions" style="padding: 0.9em;"
                                   title="${message(code: 'task.transcriber.matching.label', default: 'Transcriber/Matching')}"
@@ -66,17 +58,6 @@
                 <cl:transcriberNames task="${taskInstance}" requiredTranscriptions="${projectInstance.requiredNumberOfTranscriptions}"/>
             </td>
 
-%{--            <g:if test="${projectInstance.requiredNumberOfTranscriptions > 1}">--}%
-%{--                <td style="padding: 0.9em;">--}%
-%{--                    <g:if test="${taskInstance.isFullyTranscribed}">--}%
-%{--                        ${taskInstance.numberOfMatchingTranscriptions}--}%
-%{--                    </g:if>--}%
-%{--                    <g:else>--}%
-%{--                        0--}%
-%{--                    </g:else>--}%
-%{--                </td>--}%
-%{--            </g:if>--}%
-
             <td style="padding: 0.9em;">
                 <g:if test="${taskInstance.fullyValidatedBy}">
                     <g:set var="thisUser" value="${User.findByUserId(taskInstance.fullyValidatedBy)}"/>
@@ -99,31 +80,38 @@
             </td>
 
             <td class="text-end">
-    %{-- Validated/Review --}%
-    <g:if test="${taskInstance.fullyValidatedBy}">
-        <g:if test="${taskInstance.isValid}">
-                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                    <i class="fa fa-eye" title="Review"></i>
-                </a>
-        </g:if>
-        <g:else>
-                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                    <i class="fa fa-check" title="Complete Validation"></i>
-                </a>
-        </g:else>
-    </g:if>
-    %{-- Transcribed --}%
-    <g:elseif test="${taskInstance.isFullyTranscribed}">
-                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                    <i class="fa fa-check" title="Validate"></i>
-                </a>
-    </g:elseif>
-    %{-- Not Transcribed --}%
-    <g:else>
-                <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}">
-                    <i class="fa fa-pencil" title="Transcribe"></i>
-                </a>
-    </g:else>
+                <g:if test="${taskInstance.project.archived}">
+                    <a class="btn btn-sm btn-light border" href="${createLink(controller: 'task', action: 'showDetails', id: taskInstance.id)}">
+                        <i class="fa fa-table" title="View Data"></i>
+                    </a>
+                </g:if>
+                <g:else>
+                    %{-- Validated/Review --}%
+                    <g:if test="${taskInstance.fullyValidatedBy}">
+                        <g:if test="${taskInstance.isValid}">
+                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                                <i class="fa fa-eye" title="Review"></i>
+                            </a>
+                        </g:if>
+                        <g:else>
+                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                                <i class="fa fa-check" title="Complete Validation"></i>
+                            </a>
+                        </g:else>
+                    </g:if>
+                    %{-- Transcribed --}%
+                    <g:elseif test="${taskInstance.isFullyTranscribed}">
+                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
+                            <i class="fa fa-check" title="Validate"></i>
+                        </a>
+                    </g:elseif>
+                    %{-- Not Transcribed --}%
+                    <g:else>
+                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}">
+                            <i class="fa fa-pencil" title="Transcribe"></i>
+                        </a>
+                    </g:else>
+                </g:else>
             </td>
 
         </tr>

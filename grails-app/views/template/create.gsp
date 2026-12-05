@@ -18,48 +18,44 @@
         %>
     </cl:headerContent>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${templateInstance}">
-                        <div class="errors">
-                            <g:renderErrors bean="${templateInstance}" as="list"/>
-                        </div>
-                    </g:hasErrors>
-                    <g:form action="save">
-                        <div class="form-group required">
-                            <label for="name" class="col-md-2 form-label fw-semibold"><g:message code="template.name.label" default="Name"/></label>
-                            <div class="col-md-6">
-                                <g:textField name="name" class="form-control ${hasErrors(bean: templateInstance, field: 'name', 'is-invalid')}" maxlength="200" required="required" value="${templateInstance?.name}"/>
-                                <cl:fieldError bean="${templateInstance}" field="name"/>
-                            </div>
-                        </div>
+    <g:hasErrors bean="${templateInstance}">
+        <g:render template="/common/notificationAlert"
+                  model="[attachedBean: templateInstance, style: 'danger', initiallyVisible: true,
+                          alertTitle: message(code: 'default.not.updated.message', default: 'Template could not be updated', args: [entityName, templateInstance?.name]),
+                          alertDescription: message(code: 'default.alert.description.error',
+                                  default: 'There were errors with saving your Template. Please review the errors below and try again.', args: [entityName])]"/>
+    </g:hasErrors>
 
-                        <div class="form-group">
-                            <label for="viewName" class="col-md-2 form-label fw-semibold"><g:message code="template.viewName.label" default="View Name"/></label>
-                            <div class="col-md-6">
-                                <g:if test="${availableViews}">
-                                    <g:select from="${availableViews}" name="viewName" class="form-select ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}"
-                                              value="${templateInstance?.viewName}"/>
-                                </g:if>
-                                <g:else>
-                                    <g:textField name="viewName" class="form-control ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
-                                </g:else>
-                                <cl:fieldError bean="${templateInstance}" field="viewName"/>
-                            </div>
-                        </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Template Details</h4>
+            <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Template. </p>
+        </div>
+        <g:form action="save">
+            <div class="card-body">
+                <div class="mb-3 form-group required">
+                    <label for="name" class="form-label fw-semibold"><g:message code="template.name.label" default="Name"/></label>
+                    <g:textField name="name" class="form-control ${hasErrors(bean: templateInstance, field: 'name', 'is-invalid')}" maxlength="200" required="required" value="${templateInstance?.name}"/>
+                    <cl:fieldError bean="${templateInstance}" field="name"/>
+                </div>
 
-                        <div class="form-group">
-                            <div class="col-md-offset-2 col-md-10">
-                                <g:submitButton name="create" class="btn btn-primary"
-                                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                            </div>
-                        </div>
-                    </g:form>
+                <div class="mb-3">
+                    <label for="viewName" class="form-label fw-semibold"><g:message code="template.viewName.label" default="View Name"/></label>
+                    <g:if test="${availableViews}">
+                        <g:select from="${availableViews}" name="viewName" class="form-select ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}"
+                                  value="${templateInstance?.viewName}"/>
+                    </g:if>
+                    <g:else>
+                        <g:textField name="viewName" class="form-control ${hasErrors(bean: templateInstance, field: 'viewName', 'is-invalid')}" value="${templateInstance?.viewName}"/>
+                    </g:else>
+                    <cl:fieldError bean="${templateInstance}" field="viewName"/>
                 </div>
             </div>
-        </div>
+            <div class="card-footer bg-light d-flex justify-content-start py-3">
+                <g:submitButton name="create" class="btn btn-primary"
+                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+            </div>
+        </g:form>
     </div>
 </div>
 </body>

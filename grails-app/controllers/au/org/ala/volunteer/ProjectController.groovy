@@ -453,8 +453,13 @@ class ProjectController {
         }
 
         if (params.template) {
-            if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType') as long) : project.projectType),
-                    Template.get(params.long('template') as long).viewName as String)) {
+            Template selectedTemplate = Template.get(params.long('template') as long)
+            if (!selectedTemplate || Template.DISABLED_VIEWS.contains(selectedTemplate.viewName)) {
+                project.errors.rejectValue("template", "project.template.notavailable",
+                        [selectedTemplate?.name ?: ""] as Object[],
+                        "Template is no longer available.")
+            } else if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType') as long) : project.projectType),
+                    selectedTemplate.viewName as String)) {
                 project.errors.rejectValue("template", "project.template.notcompatible",
                         "Template is not compatible with expedition type.")
             }
@@ -825,9 +830,22 @@ class ProjectController {
                 }
 
                 if (params.formType == Project.EDIT_SECTION_GENERAL) {
+                    Template newTemplate = null
                     if (params.template) {
-                        Template newTemplate = Template.get(params.long('template'))
+                        newTemplate = Template.get(params.long('template'))
+                        if (!newTemplate) {
+                            project.errors.rejectValue("template", "project.template.notavailable",
+                                    [""] as Object[],
+                                    "Template is no longer available.")
+                            return false
+                        }
                         if ((project.template.id != newTemplate.id) && newTemplate.isHidden) {
+                            project.errors.rejectValue("template", "project.template.notavailable",
+                                    [newTemplate.name] as Object[],
+                                    "Template is no longer available.")
+                            return false
+                        }
+                        if ((project.template.id != newTemplate.id) && Template.DISABLED_VIEWS.contains(newTemplate.viewName)) {
                             project.errors.rejectValue("template", "project.template.notavailable",
                                     [newTemplate.name] as Object[],
                                     "Template is no longer available.")
@@ -848,7 +866,7 @@ class ProjectController {
 
                     if (params.template) {
                         if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType')) : project.projectType),
-                            Template.get(params.long('template')).viewName)) {
+                            newTemplate.viewName)) {
                             project.errors.rejectValue("template", "project.template.notcompatible",
                                     "Template is not compatible with expedition type.")
                             return false
@@ -1209,7 +1227,8 @@ class ProjectController {
 
         def result = []
         labels.each { Label label ->
-            Map labelInfo = [id: label.id, value: label.value]
+            def displayValue = label.value + (label.category ? " (${label.category.name})" : "")
+            Map labelInfo = [id: label.id, value: displayValue]
             Map labelCategory = [id: label.category.id, name: label.category.name, labelColour: label.category.labelColour]
             labelInfo.put("category", labelCategory)
             result.add(labelInfo)

@@ -149,7 +149,12 @@
 
                                 <td class="text-end" style="white-space: nowrap;">
                                     <div class="btn-group btn-group-sm" role="group" aria-label="Template Actions">
+                            <g:if test="${Template.DISABLED_VIEWS.contains(templateInstance.viewName)}">
+                                        <button class="btn btn-sm btn-light border" alt="Clone" title="Templates using disabled views cannot be cloned" disabled><i class="fa fa-clone"></i></button>
+                            </g:if>
+                            <g:else>
                                         <a class="btn btn-sm btn-light border btnCloneTemplate" alt="Clone" title="Clone Template"><i class="fa fa-clone"></i></a>
+                            </g:else>
                             <g:if test="${templateListItem.canEdit}">
                                         <a class="btn btn-sm btn-light border" alt="Edit" title="Edit"
                                            href="${createLink(controller: 'template', action: 'edit', id: templateInstance.id)}">

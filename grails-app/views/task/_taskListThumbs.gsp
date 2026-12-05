@@ -135,22 +135,27 @@
                         </g:else>
                     </div>
                     <div class="mt-auto">
-                        <g:if test="${taskStatus == 'validated'}">
+                        <g:if test="${taskInstance?.project?.archived}">
                             <a href="${createLink(controller: 'task', action: 'showDetails', id: taskInstance.id)}" class="btn btn-sm btn-outline-secondary w-100 py-1 small fw-medium">View</a>
                         </g:if>
-                        <g:elseif test="${taskStatus == 'in-progress'}">
-                            <g:if test="${taskInstance.numberOfTranscriptions >= projectInstance.thresholdMatchingTranscriptions}">
-                            <a href="${lastView ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-secondary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Validate</a>
-                            </g:if>
-                            <g:else>
-                            <a href="${lastView ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-outline-primary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Resume</a>
-                            </g:else>
-                        </g:elseif>
-                        <g:elseif test="${taskStatus == 'transcribed'}">
-                        <a href="${lastView ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-secondary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Validate</a>
-                        </g:elseif>
                         <g:else>
-                        <a href="${lastView ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-primary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Transcribe</a>
+                            <g:if test="${taskStatus == 'validated'}">
+                                <a href="${createLink(controller: 'task', action: 'showDetails', id: taskInstance.id)}" class="btn btn-sm btn-outline-secondary w-100 py-1 small fw-medium">View</a>
+                            </g:if>
+                            <g:elseif test="${taskStatus == 'in-progress'}">
+                                <g:if test="${taskInstance.numberOfTranscriptions >= projectInstance.thresholdMatchingTranscriptions}">
+                                    <a href="${lastView ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-secondary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Validate</a>
+                                </g:if>
+                                <g:else>
+                                    <a href="${lastView ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-outline-primary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Resume</a>
+                                </g:else>
+                            </g:elseif>
+                            <g:elseif test="${taskStatus == 'transcribed'}">
+                                <a href="${lastView ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-secondary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Validate</a>
+                            </g:elseif>
+                            <g:else>
+                                <a href="${lastView ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}" class="btn btn-sm btn-primary w-100 py-1 small fw-medium ${lastView ? 'disabled' : ''}">Transcribe</a>
+                            </g:else>
                         </g:else>
                     </div>
                 </div>

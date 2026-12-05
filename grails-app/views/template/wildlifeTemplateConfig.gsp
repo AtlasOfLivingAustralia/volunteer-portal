@@ -67,7 +67,7 @@
 
                     <div class="card mt-2" ng-repeat="c in tcc.model.categories">
                         <div class="card-header pointer"
-                             ng-click="tcc.categoryUiStatus[$index].minimized = !tcc.categoryUiStatus[$index].minimized">
+                             ng-click="tcc.toggleCategoryMinimized($index)">
                             <div class="float-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Category options">
                                     <button class="btn btn-sm btn-outline-secondary"
@@ -82,17 +82,17 @@
                                     </button>
                                     <button ng-if="!tcc.categoryUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top"
                                             title="Minimize category"
-                                            ng-click="tcc.categoryUiStatus[$index].minimized = true; $event.stopPropagation();">
+                                            ng-click="tcc.minimizeCategory($index); $event.stopPropagation();">
                                         <i class="fa fa-window-minimize"></i>
                                     </button>
                                     <button ng-if="tcc.categoryUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top"
                                             title="Maximize category"
-                                            ng-click="tcc.categoryUiStatus[$index].minimized = false; $event.stopPropagation();">
+                                            ng-click="tcc.maximizeCategory($index); $event.stopPropagation();">
                                         <i class="fa fa-window-maximize"></i>
                                     </button>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Remove category"
-                                        ng-click="tcc.removeCategory($index); $event.stopPropagation();">
+                                        ng-click="tcc.removeCategory($index, $event); $event.stopPropagation();">
                                     <i class="fa fa-times"></i>
                                 </button>
                             </div>
@@ -202,7 +202,7 @@
                     <div class="border-bottom border-secondary-subtle border-2 my-3"></div>
 
                     <div class="card mt-2" ng-repeat="a in tcc.model.animals" data-animal-card>
-                        <div class="card-header pointer" ng-click="tcc.animalUiStatus[$index].minimized = !tcc.animalUiStatus[$index].minimized">
+                        <div class="card-header pointer" ng-click="tcc.toggleAnimalMinimized($index)">
                             <div class="float-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Animal options">
                                     <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Move animal up"
@@ -213,15 +213,15 @@
                                         <i class="fa fa-arrow-down"></i></button>
                                     <button ng-if="!tcc.animalUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Minimise details"
-                                            ng-click="tcc.animalUiStatus[$index].minimized = true; $event.stopPropagation();">
+                                            ng-click="tcc.minimizeAnimal($index); $event.stopPropagation();">
                                         <i class="fa fa-window-minimize"></i></button>
                                     <button ng-if="tcc.animalUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Maximise details"
-                                            ng-click="tcc.animalUiStatus[$index].minimized = false; $event.stopPropagation();">
+                                            ng-click="tcc.maximizeAnimal($index); $event.stopPropagation();">
                                         <i class="fa fa-window-maximize"></i></button>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Remove animal"
-                                        ng-click="tcc.removeAnimal($index); $event.stopPropagation()">
+                                        ng-click="tcc.removeAnimal($index, $event); $event.stopPropagation()">
                                     <i class="fa fa-times"></i>
                                 </button>
                             </div>

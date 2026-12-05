@@ -79,8 +79,9 @@
                         </div>
                         </g:else>
 
+                        <g:set var="archivedProject" value="${taskInstance?.project?.archived}"/>
                         <div class="col-12 d-flex justify-content-center gap-2 mt-auto pt-1 ps-0 mb-3">
-                            <a class="btn btn-sm btn-outline-secondary"
+                            <a class="btn btn-sm btn-outline-secondary ${archivedProject ? 'disabled' : ''}"
                                href="${createLink(action: 'show', id: taskInstance?.id)}">Transcribe/Validate Task</a>
                         <cl:ifAdmin>
                             <g:if test="${taskInstance?.project.requiredNumberOfTranscriptions > 1}">
@@ -88,9 +89,9 @@
                             <a class="btn btn-sm btn-warning disabled">Reset validated status</a>
                             </g:if>
                             <g:else>
-                            <a class="btn btn-sm btn-warning"
+                            <a class="btn btn-sm btn-warning ${archivedProject ? 'disabled' : ''}"
                                href="${createLink(action: 'resetTranscribedStatus', id: taskInstance?.id)}">Reset transcribed status</a>
-                            <a class="btn btn-sm btn-warning"
+                            <a class="btn btn-sm btn-warning ${archivedProject ? 'disabled' : ''}"
                                href="${createLink(action: 'resetValidatedStatus', id: taskInstance?.id)}">Reset validated status</a>
                             </g:else>
                         </cl:ifAdmin>

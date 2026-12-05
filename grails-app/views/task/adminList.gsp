@@ -131,23 +131,6 @@
                     </div>
                 </div>
             </div>
-
-%{--            <table class="table table-sm">--}%
-%{--                <tr>--}%
-%{--                    <th style="text-align: center;"><g:message code="project.stats.total-tasks" default="Total Tasks"/></th>--}%
-%{--                    <th style="text-align: center;"><g:message code="project.stats.transcribed-tasks" default="Transcribed"/></th>--}%
-%{--                    <th style="text-align: center;"><g:message code="project.stats.validated-tasks" default="Validated"/></th>--}%
-%{--                    <th style="text-align: center;"><g:message code="project.stats.tasks-left" default="Tasks Left"/></th>--}%
-%{--                    <th style="text-align: center;"><g:message code="project.stats.disk-usage" default="Total Disk Usage"/></th>--}%
-%{--                </tr>--}%
-%{--                <tr>--}%
-%{--                    <td style="text-align: center;">${taskInstanceTotal}</td>--}%
-%{--                    <td style="text-align: center;">${transcribedCount}</td>--}%
-%{--                    <td style="text-align: center;">${validatedCount}</td>--}%
-%{--                    <td style="text-align: center;">${taskInstanceTotal - transcribedCount}</td>--}%
-%{--                    <td style="text-align: center;"><cl:formatFileSize size="${projectInstance?.sizeInBytes}"/></td>--}%
-%{--                </tr>--}%
-%{--            </table>--}%
         </div>
     </div>
     <div class="card">

@@ -101,10 +101,10 @@
 
         let queryParams = {}
         for (let i = 0; i < 4; i++) {
-            queryParams["collector" + i] = encodeURIComponent($('#search_collector_' + i).val());
+            queryParams["collector" + i] = $('#search_collector_' + i).val();
         }
-        queryParams['eventDate'] = encodeURIComponent($('#search_event_date').val());
-        queryParams['search_locality'] = encodeURIComponent($('#search_locality').val());
+        queryParams['eventDate'] = $('#search_event_date').val();
+        queryParams['search_locality'] = $('#search_locality').val();
         queryParams['expandedSearch'] = $('#expandedSearch').is(':checked');
 
         const taskUrl = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, queryParams);

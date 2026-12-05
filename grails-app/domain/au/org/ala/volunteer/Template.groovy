@@ -34,7 +34,7 @@ class Template implements Serializable {
         isHidden defaultValue: 'false'
     }
 
-    public static final List<String> DISABLED_VIEWS = ['audioTranscribe']
+    public static final List<String> DISABLED_VIEWS = ['audioTranscribe', 'cameratrapTranscribe', 'specimenLabelTranscribe', 'genericLabelsTranscribe']
 
     String toString() {
         //return "Template: ${name}, [view: ${viewName}, isGlobal: ${isGlobal}, isHidden: ${isHidden}, Project Count: ${projects.size()}]"
