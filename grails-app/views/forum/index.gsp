@@ -119,7 +119,7 @@
                         <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Keyword Filter"></i><span id="searchKeywordBadgeText"></span>
                     </web:badge>
                     <br/>
-                    <web:badge class="bg-secondary me-1">${formatNumber(number: topicCount, format: '###,###')} forum topics found</web:badge>
+                    <web:badge badge="default" class="me-1">${formatNumber(number: topicCount, format: '###,###')} forum topics found</web:badge>
 
                 </p>
             </div>

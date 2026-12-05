@@ -18,7 +18,7 @@
                         <g:link controller="project" action="index" id="${taskInstance.project?.id}" target="_blank">${taskInstance.project?.name}</g:link>
                     </h1>
                     <div class="mt-1">
-                        <web:badge class="bg-secondary-subtle text-white font-monospace small ms-2">
+                        <web:badge class="bg-secondary-subtle text-muted font-monospace small ms-2">
                             <g:transcribeSubheadingLine task="${taskInstance}" recordValues="${recordValues}" sequenceNumber="${sequenceNumber}"/>
                         </web:badge>
                     </div>

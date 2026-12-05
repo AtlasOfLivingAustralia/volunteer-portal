@@ -50,17 +50,17 @@
                 </div>
 
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${taskListCount ?: 0} Tasks found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: taskListCount ?: 0, format: '###,###')} Tasks found</web:badge>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover task-descriptor-table">
-                        <thead>
-                            <tr>
+                    <table class="table table-hover align-middle border-top task-descriptor-table">
+                        <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <g:sortableColumn property="id"
                                                   title="${message(code: 'task.id.label')}"
                                                   params="${params}"/>
@@ -84,7 +84,7 @@
                                 <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${taskList}" status="i" var="taskUpload">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" taskId="${taskUpload.id}">
                                 <td>${taskUpload.id}</td>

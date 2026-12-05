@@ -144,17 +144,17 @@
                     <a href="${createLink(action: 'manage')}" class="btn btn-sm btn-outline-secondary">Reset</a>
                 </div>
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${archiveProjectInstanceListSize ?: 0} Expeditions found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: archiveProjectInstanceListSize ?: 0, format: '###,###')} Expeditions found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-12 table-responsive">
 
-                    <table class="table table-hover align-middle mb-3">
+                    <table class="table table-hover align-middle border-top mb-3">
                         <thead class="table-light">
-                        <tr class="small text-uppercase text-body-secondary">
+                        <tr class="fs-7 text-uppercase text-body-secondary">
                             <th scope="col" style="max-width:550px;">
                                 <cl:sortTableByColumn property="name" title="${message(code: 'project.name.label')}" params="${params}" />
                                 <span class="ms-1 fs-8">
@@ -167,7 +167,7 @@
                             <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                             <g:each in="${archiveProjectInstanceList}" status="i" var="projectInstance">
                                 <tr data-project-id="${projectInstance.project.id}">
                                     <!-- Name + metadata stacked -->

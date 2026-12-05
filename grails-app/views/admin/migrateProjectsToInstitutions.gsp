@@ -26,9 +26,9 @@
         <div class="card-body">
             <a id="migrate-button" class="btn btn-primary" href="javascript:void(0)">Migrate Selected</a>
             <div id="list-institution" class="content scaffold-list table-responsive" role="main">
-                <table class="table table-striped table-hover">
-                    <thead>
-                    <tr>
+                <table class="table table-hover align-middle border-top">
+                    <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-muted border-bottom">
                         <th></th>
                         <g:sortableColumn property="name" title="${message(code: 'project.name.label', default: 'Project Name')}"/>
                         <g:sortableColumn property="featuredOwner"
@@ -36,7 +36,7 @@
                         <th><g:message code="institution.migrate.select" default="New Institution"/></th>
                     </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="fs-7">
                     <g:each in="${projectsWithScores}" status="i" var="project">
                         <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 

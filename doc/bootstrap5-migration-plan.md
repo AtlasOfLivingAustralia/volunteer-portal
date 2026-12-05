@@ -2251,3 +2251,20 @@ parallel. Ships this release.
     - Removed double-encoding in the collection event search.
     - Project label autocomplete shows the category name.
   - Ticked off about ten items in the migration plan.
+- 2026-12-06 - standardise admin list tables and badges
+  - Brought about 30 admin list pages onto one table style: unstriped rows, a light header with small uppercase labels, and smaller body text. This covers achievements, users, roles, institutions, messages, labels, landing pages, leaderboard, news, picklists, reports, settings, tasks, templates, tutorials and validation rules.
+  - Replaced the "N things found." text with a count badge on the list pages.
+  - Replaced status icons with labelled badges:
+    - Active, Inactive and Expired on news items.
+    - Linked and Not Linked on tutorials.
+    - Global and Hidden on templates.
+    - Inactive on institutions.
+    - Enabled and Inactive on landing pages.
+  - Added .badge--expired, .badge--global and .badge--tutorial-linked styles.
+  - Institution messages now list their recipient expeditions in a dropdown instead of a hover tooltip.
+  - Smaller changes:
+    - Monospace column for regexes in validation rules.
+    - Help text on newsItem/create and tutorials/edit.
+    - Entity-name fix in user/listOptOut.
+    - Button and badge tweaks in user/edit, _condensedNav and the forum list.
+  - Views and styling only, with no controller changes.

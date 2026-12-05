@@ -23,9 +23,9 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name" title="${message(code: 'validationRule.name.label', default: 'Rule')}"/>
                             <g:sortableColumn property="regularExpression"
                                               title="${message(code: 'validationRule.regularExpression.label', default: 'Pattern')}"/>
@@ -38,14 +38,14 @@
                             <th/>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${validationRules}" status="i" var="rule">
                             <tr>
                                 <td><g:link action="edit" id="${rule.id}">${rule.name}</g:link></td>
-                                <td>${rule.regularExpression}</td>
+                                <td class="fs-8 fw-mono text-nowrap">${rule.regularExpression}</td>
                                 <td>${rule.testEmptyValues ? 'Yes' : 'No'}</td>
                                 <td>${rule.description}</td>
-                                <td>${rule.message}</td>
+                                <td class="text-muted">${rule.message}</td>
                                 <td class="text-end" style="width: 90px;">
                                     <a href="${createLink(controller: 'validationRule', action: 'delete', id: rule.id)}"
                                        class="btn btn-sm btn-danger delete-button" title="Delete rule '${rule.name}"><i

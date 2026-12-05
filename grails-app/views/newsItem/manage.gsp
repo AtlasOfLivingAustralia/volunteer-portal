@@ -40,21 +40,21 @@
                 </div>
 
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${newsItemCount ?: 0} News Items found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: newsItemCount ?: 0, format: '###,###')} News Items found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover admin-data-table">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top admin-data-table">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="title"
                                               title="${message(code: 'newsItem.title.label')}"
                                               params="${params}"/>
 
-                            <g:sortableColumn property="status"
+                            <g:sortableColumn property="status" class="text-center"
                                               title="${message(code: 'newsItem.status.label')}"
                                               params="${params}"/>
 
@@ -71,7 +71,7 @@
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${newsItemList}" status="i" var="newsItem">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" data-news-item-id="${newsItem.id}">
                                 <td style="vertical-align: middle; width: 45%;">
@@ -81,12 +81,15 @@
                                 </td>
 
                                 <!-- status -->
-                                <td style="vertical-align: middle; text-align: right;">
+                                <td class="text-center">
                                     <g:if test="${!newsItem.isActive}">
-                                        <i class="fa fa-eye-slash newsItem-status" title="Inactive"></i>
+                                        <web:badge badge="inactive" class="me-1">Inactive</web:badge>
                                     </g:if>
+                                    <g:else>
+                                        <web:badge badge="success" class="me-1">Active</web:badge>
+                                    </g:else>
                                     <g:if test="${newsItem.dateExpires < new Date()}">
-                                        <i class="fa fa-calendar-times-o newsItem-status" title="Expired"></i>
+                                        <web:badge badge="expired" class="border border-danger me-1">Expired</web:badge>
                                     </g:if>
                                 </td>
 

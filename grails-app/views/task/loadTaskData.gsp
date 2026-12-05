@@ -53,9 +53,9 @@
                             <a class="btn btn-sm btn-primary"
                                 href="${createLink(action: 'processTaskDataLoad', params: [projectId: projectInstance.id])}">Load Task Data into Expedition</a>
                         </h4>
-                        <table class="table table-striped table-hover">
-                            <thead>
-                            <tr>
+                        <table class="table table-hover align-middle border-top">
+                            <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th style="text-align: left">Task Id</th>
                                 <th style="text-align: left">External Id</th>
                                 <g:each in="${columnNames}" var="columnName">
@@ -63,7 +63,7 @@
                                 </g:each>
                             </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="fs-7">
                             <g:each in="${fieldValues.keySet()}" var="externalId">
                                 <g:set var="valueMap" value="${fieldValues[externalId]}"/>
                                 <g:set var="taskInstance"

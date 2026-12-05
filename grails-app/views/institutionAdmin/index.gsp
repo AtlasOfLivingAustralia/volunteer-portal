@@ -44,7 +44,7 @@
     <div class="card">
         <div class="card-body">
             <cl:ifSiteAdmin>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-5">
                     <g:select class="form-select statusFilter" name="statusFilter" from="${[[key: 'active', value: 'Active Institutions'], [key: 'inactive', value: 'Inactive Institutions']]}"
                               optionKey="key"
@@ -63,10 +63,10 @@
             </cl:ifSiteAdmin>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
                         <cl:ifSiteAdmin>
-                        <tr>
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'institution.name.label', default: 'Name')}"
                                               params="${params}"/>
@@ -83,7 +83,7 @@
                         </tr>
                         </cl:ifSiteAdmin>
                         <cl:ifNotSiteAdmin>
-                            <tr>
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th>${message(code: 'institution.name.label', default: 'Name')}</th>
                                 <th>${message(code: 'institution.contactName.label', default: 'Contact Name')}</th>
                                 <th>${message(code: 'institution.contactEmail.label', default: 'Contact Email')}</th>
@@ -91,13 +91,15 @@
                             </tr>
                         </cl:ifNotSiteAdmin>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${institutionInstanceList}" status="i" var="institutionInstance">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 
                                 <td width="35%"><g:link action="edit"
                                             id="${institutionInstance.id}">${fieldValue(bean: institutionInstance, field: "name")}</g:link>
-                                    <g:if test="${institutionInstance.isInactive}"><i>(inactive)</i></g:if>
+                                    <g:if test="${institutionInstance.isInactive}">
+                                        <web:badge badge="inactive">Inactive</web:badge>
+                                    </g:if>
                                 </td>
 
                                 <td>${fieldValue(bean: institutionInstance, field: "contactName")}</td>

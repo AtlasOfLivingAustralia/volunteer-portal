@@ -83,15 +83,15 @@
                 <g:if test="${recipientList.size() > 0}"><strong>${recipientList.size()}</strong></g:if>
                 recipients:
             </p>
-            <table class="table table-striped table-hover">
-                <thead>
-                <tr>
+            <table class="table table-hover align-middle border-top">
+                <thead class="table-light">
+                <tr class="fs-7 text-uppercase text-muted border-bottom">
                     <th style="width: 50%; padding: 5px;">Recipient</th>
                     <th style="width: 30%; padding: 5px;">Date Sent</th>
                     <th style="width: 20%; padding: 5px;">Status</th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
             <g:each in="${recipientList}" var="recipient" status="idx">
                     <tr>
                         <td style="padding: 5px;">${recipient.recipientUser.displayName} (${recipient.recipientUser.email})</td>

@@ -32,12 +32,8 @@
 <div class="container">
     <div class="card">
         <div class="card-body">
-
-            %{--                    TODO Convert to user search --}%
             <div class="row g-2">
                 <div class="col-md-6">
-
-
                     <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Users" placeholder="Search users..." />
                 </div>
                 <div class="col-md-5">
@@ -53,17 +49,17 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${userInstanceTotal ?: 0} ${entityName}s found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: userInstanceTotal ?: 0, format: '###,###')} ${entityName}s found</web:badge>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="lastName"
                                               title="${message(code: 'user.lastName.label', default: 'Last Name')}"
                                               params="${params}"/>
@@ -87,7 +83,7 @@
                         </tr>
 
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${userInstanceList}" status="i" var="userInstance">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 

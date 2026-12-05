@@ -123,10 +123,6 @@
             </p>
         </div>
         <div class="card-body">
-%{--            <div id="maintain-message">--}%
-
-%{--            </div>--}%
-
             <div class="collapse" id="collapseInformation">
                 <div class="card card-body">
                     <ul>
@@ -168,16 +164,16 @@
                        href="${createLink(controller: 'admin', action: 'manageUserRoles')}">Reset</a>
                 </div>
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-12" style="margin-top: 20px;margin-left: 5px;">
-                    <small>${userRoleTotalCount ?: 0} User roles found.</small>
+                    <web:badge badge="default" class="me-1">${formatNumber(number: userRoleTotalCount ?: 0, format: '###,###')} User roles found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th style="width: 12%; text-wrap: none !important;"><span><g:message code="admin.user.role.name.label" default="Name" /></span></th>
                             <th><span><g:message code="admin.user.role.role.label" default="Role" /></span></th>
                             <th><span><g:message code="admin.user.role.level.label" default="Role Level" /></span></th>
@@ -187,7 +183,7 @@
                             <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${userRoleList}" var="userRole" status="i">
                             <tr id="userRole_${userRole.id}">
 

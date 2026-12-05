@@ -64,14 +64,14 @@
     </div>
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-striped table-hover" id="report-table">
-                <thead>
-                    <tr>
+            <table class="table table-hover align-middle border-top" id="report-table">
+                <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-muted border-bottom">
                         <th>Date Requested</th>
                         <th>Status</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
                 </tbody>
             </table>
         </div>

@@ -37,14 +37,15 @@
             <div class="row">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
                     ${labelCategories?.size() ?: 0} ${entityName}s found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: labelCategories.size() ?: 0, format: '###,###')} ${entityName}s found</web:badge>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                            <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th><g:message code="label.category.name.label" default="Category"/></th>
                                 <th><g:message code="label.category.labelcount.label" default="No. Tags"/></th>
                                 <th><g:message code="label.category.labelcolour.label" default="Tag Colour"/></th>
@@ -53,7 +54,7 @@
                                 <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${labelCategories}" status="i" var="labelCategory">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" categoryId="${labelCategory.id}">
                                 <g:set var="labelColourClass" value="${(!labelCategory.labelColour ? 'base' : labelCategory.labelColour)}"/>

@@ -3,7 +3,7 @@
 <html>
 <head>
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
-    <g:set var="entityName" value="${message(code: 'user.label', default: 'Volunteer')}"/>
+    <g:set var="entityName" value="${message(code: 'user.admin.label', default: 'User')}"/>
     <title><cl:pageTitle title="${g.message(code:"institutionMessage.optout.title", default:"Opt out of Institution Communications")}" /></title>
     <asset:stylesheet src="label-autocomplete"/>
 </head>
@@ -46,12 +46,19 @@
             <h4 class="card-title mb-1 fw-bold text-dark">Users who have opted-out</h4>
         </div>
         <div class="card-body">
-            <div class="row">
+            <div class="row mb-1">
                 <cl:searchBox id="search-user" searchWhat="Ineligible Users" placeholder="Filter users" />
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: userList.size() ?: 0, format: '###,###')} ${entityName}s found</web:badge>
+                </div>
+            </div>
+            <div class="row">
                 <div class="col-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="user.displayName"
                                               title="${message(code: 'user.displayName.label')}"
                                               params="${params}"/>
@@ -63,7 +70,7 @@
                             <th class="text-end">Action</th>
                         </tr>
                         </thead>
-                        <tbody id="user-list">
+                        <tbody class="fs-7" id="user-list">
                         <g:each in="${userList}" status="i" var="userOptOut">
                             <tr class="user">
                                 <td class="align-middle">

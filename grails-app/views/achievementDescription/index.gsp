@@ -23,7 +23,7 @@
 <div class="container" role="main">
     <div class="card">
         <div class="card-body">
-            <div class="row">
+            <div class="row mb-2">
                 <div class="form-group">
                     <label for="filter" class="visually-hidden">Sort by status</label>
                     <select name="filter" id="filter" class="form-select" onchange="window.location.href=this.value">
@@ -32,10 +32,17 @@
                         <option value="${createLink(action: 'index', params: [filter: 'disabled'])}" ${params.filter == 'disabled' ? 'selected' : ''}>Disabled</option>
                     </select>
                 </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: achievementDescriptionInstanceList.size() ?: 0, format: '###,###')} Achievements found</web:badge>
+                </div>
+            </div>
+            <div class="row">
                 <div class="col-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name" mapping="achievementDescription"
                                               title="${message(code: 'achievementDescription.name.label', default: 'Name')}"/>
 
@@ -52,20 +59,20 @@
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${achievementDescriptionInstanceList}" status="i" var="achievementDescriptionInstance">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
                                 <td style="vertical-align: middle;">
-                                    <h3><g:link action="edit"
-                                                id="${achievementDescriptionInstance.id}">${fieldValue(bean: achievementDescriptionInstance, field: "name")}</g:link></h3>
+                                    <h4><g:link action="edit"
+                                                id="${achievementDescriptionInstance.id}">${fieldValue(bean: achievementDescriptionInstance, field: "name")}</g:link></h4>
 
                                     <div>
-                                        <p>${fieldValue(bean: achievementDescriptionInstance, field: "description")}</p>
+                                        <p class="small text-muted">${fieldValue(bean: achievementDescriptionInstance, field: "description")}</p>
                                     </div>
                                 </td>
 
                                 <td class="align-middle text-center enabled-status" style="vertical-align: middle;">
-                                    <web:badge badge="${achievementDescriptionInstance.enabled ? 'success' : 'danger'}">
+                                    <web:badge badge="${achievementDescriptionInstance.enabled ? 'success' : 'inactive'}">
                                         ${achievementDescriptionInstance.enabled ? 'Enabled' : 'Disabled'}
                                     </web:badge>
                                 </td>

@@ -32,9 +32,9 @@
 
 <div class="row">
     <div class="col-md-12">
-        <table class="table table-striped table-hover">
-            <thead>
-            <tr>
+        <table class="table table-hover align-middle border-top">
+            <thead class="table-light">
+            <tr class="fs-7 text-uppercase text-muted border-bottom">
                 <th>
                     <div>&nbsp;</div>
                     Image file
@@ -64,7 +64,7 @@
                 </th>
             </tr>
             </thead>
-            <tbody>
+            <tbody class="fs-7">
             <g:each in="${images}" var="image">
                 <tr>
                     <td>

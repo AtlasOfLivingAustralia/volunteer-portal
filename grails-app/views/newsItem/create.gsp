@@ -58,6 +58,9 @@
                         <g:checkBox name="isActive" id="isActive" class="form-check-input" checked="${initIsActive}"/>
                         <label class="form-check-label" for="isActive">Is Active</label>
                     </div>
+                    <blockquote class="small">
+                        <i class="fa fa-info me-1"></i> Active news items will be visible to all users. The newest active news item will be displayed on the home page.
+                    </blockquote>
                 </div>
 
                 <div class="required mb-3">
@@ -71,6 +74,10 @@
                         </button>
                     </div>
                     <div id="dateExpiresPickerHelp" class="form-text">Format: dd/MM/yyyy</div>
+                    <blockquote class="small">
+                        <i class="fa fa-info me-1"></i> Once a news item expires, it will no longer be visible on the home page,
+                        but will still be accessible via the <strong>DigiVol News</strong> page.
+                    </blockquote>
                 </div>
 
                 <div class="mb-3">

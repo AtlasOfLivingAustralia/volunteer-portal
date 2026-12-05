@@ -56,18 +56,25 @@
             <h4 class="card-title mb-1 fw-bold text-dark">Ineligible Honour Board users</h4>
         </div>
         <div class="card-body">
-            <div class="row">
-                <cl:searchBox id="search-user" searchWhat="Ineligible Users" placeholder="Filter users" />
+            <div class="row mb-2">
+                <cl:searchBox id="search-user" searchWhat="Ineligible Users" placeholder="Filter users"/>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: users.size() ?: 0, format: '###,###')} Users found</web:badge>
+                </div>
+            </div>
+            <div class="row mb-2">
                 <div class="col-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                            <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th>ID</th>
                                 <th>User</th>
                                 <th class="text-end">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="user-list">
+                        <tbody class="fs-7" id="user-list">
                             <g:each in="${users}" var="user">
                                 <tr class="user">
                                     <td>${user.userId}</td>

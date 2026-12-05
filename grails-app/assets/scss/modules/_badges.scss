@@ -38,7 +38,7 @@
 	color: #212529;
 }
 
-.badge--no-tutorial {
+.badge--no-tutorial, .badge--expired {
 	background-color: #ffffff;
 	color: #ff3333;
 }
@@ -47,7 +47,7 @@
 	background-color: $link-color;
 }
 
-.badge--transcribed {
+.badge--transcribed, .badge--global, .badge--tutorial-linked {
 	background-color: $purple-light;
 	color: $purple;
 }

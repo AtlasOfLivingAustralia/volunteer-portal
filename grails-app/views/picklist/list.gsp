@@ -28,15 +28,15 @@
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="id" title="${message(code: 'picklist.id.label', default: 'Id')}"/>
                             <g:sortableColumn property="name" title="${message(code: 'picklist.name.label', default: 'Name')}"/>
                             <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${picklistInstanceList}" var="picklistInstance">
                             <tr>
                                 <td><g:link action="show"

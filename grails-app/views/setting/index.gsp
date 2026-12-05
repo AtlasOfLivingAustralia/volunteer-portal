@@ -35,16 +35,16 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-hover table-striped">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th>Key</th>
                             <th><span class="visually-hidden">Help</span></th>
                             <th style="max-width: 500px;">Value</th>
                             <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${settings}" var="setting">
                             <tr settingKey="${setting.key}">
                                 <td class="text-nowrap fw-mono fs-8">

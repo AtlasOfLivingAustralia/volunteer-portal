@@ -83,11 +83,16 @@
                     <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'admin', action: 'manageInstitutionAdmins')}">Reset</a>
                 </div>
             </div>
+            <div class="row mb-2">
+                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: institutionAdminRoles.size() ?: 0, format: '###,###')} Users found</web:badge>
+                </div>
+            </div>
             <div class="row mt-2">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover" id="institution-admins-table">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top" id="institution-admins-table">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th><span><g:message code="admin.institution-admin.name.label" default="Name" /></span></th>
                             <th><span><g:message code="admin.institution-admin.institution.label" default="Institution" /></span></th>
                             <th><span><g:message code="admin.institution-admin.createdby.label" default="Added By" /></span></th>
@@ -95,7 +100,7 @@
                             <th>Action</th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${institutionAdminRoles}" var="userRole" status="i">
                             <tr id="userRole_${userRole.id}">
 

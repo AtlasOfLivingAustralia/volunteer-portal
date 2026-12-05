@@ -51,9 +51,9 @@
     <div class="row table-responsive">
         <h5 class="mb-3">Awarded Volunteers</h5>
         <cl:searchBox searchWhat="Users" placeholder="Search users" id="searchBox"/>
-        <table class="table table-striped table-hover">
-            <thead>
-            <tr>
+        <table class="table table-hover align-middle border-top">
+            <thead class="table-light">
+            <tr class="fs-7 text-uppercase text-muted border-bottom">
                 <th>User</th>
                 <th>Awarded</th>
                 <th class="text-center">Notified</th>
@@ -61,7 +61,7 @@
                 <th class="text-end"><span class="visually-hidden">Actions</span></th>
             </tr>
             </thead>
-            <tbody>
+            <tbody class="fs-7">
             <g:each in="${achievementDescriptionInstance.awards.sort { it.awarded }}" var="award">
                 <tr data-user-id="${award.user.userId}" data-award-id="${award.id}">
                     <td>${award.user.displayName}</td>

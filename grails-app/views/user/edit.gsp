@@ -156,7 +156,7 @@
                         <g:select name="tag" from="${userLabelList}" optionKey="id" class="form-select"
                                   noSelection="['': '- Select a Tag -']"
                                   optionValue="value" data-live-search="true" id="tag-select"/>
-                        <g:actionSubmit class="save btn btn-outline-secondary" action="addUserLabel"
+                        <g:actionSubmit class="save btn btn-secondary" action="addUserLabel"
                                         value="${message(code: 'default.button.save.label', default: 'Add Tag')}"/>
                     </div>
 

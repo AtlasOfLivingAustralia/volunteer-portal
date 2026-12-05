@@ -114,22 +114,22 @@
             <div class="row">
                 <div class="col-12">
                     <cl:searchBox id="searchBox" searchWhat="${entityNamePlural}" placeholder="Search ${entityNamePlural}..."/>
-                    <web:badge class="small bg-secondary mt-2">${labelCategory.labels?.size() ?: 0} ${entityNamePlural}</web:badge>
+                    <web:badge class="small bg-secondary mt-2 mb-2">${labelCategory.labels?.size() ?: 0} ${entityNamePlural}</web:badge>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover" id="label-list">
-                        <thead>
-                            <tr>
+                    <table class="table table-hover align-middle border-top" id="label-list">
+                        <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th>Tag Name</th>
                                 <th>Last Updated</th>
                                 <th>Created By</th>
                                 <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${labelCategory.labels.sort { a, b -> a.value <=> b.value }}" status="i" var="label">
                             <tr class="label-data">
                                 <td style="vertical-align: middle;" class="label-value col-md-6" data-label-id="${label.id}">

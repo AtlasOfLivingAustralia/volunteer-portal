@@ -45,9 +45,9 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'institution.name.label', default: 'Name')}"
                                               params="${params}"/>
@@ -63,13 +63,12 @@
                             <th/>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${institutionInstanceList}" status="i" var="institutionInstance">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 
                                 <td width="35%"><g:link action="edit"
                                             id="${institutionInstance.id}">${fieldValue(bean: institutionInstance, field: "name")}</g:link>
-                                    <g:if test="${institutionInstance.isInactive}"><i>(inactive)</i></g:if>
                                 </td>
 
                                 <td>${fieldValue(bean: institutionInstance, field: "contactName")}</td>

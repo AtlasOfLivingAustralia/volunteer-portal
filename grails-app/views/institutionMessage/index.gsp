@@ -78,14 +78,14 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                        <small>${messageCount ?: 0} Messages found.</small>
+                        <web:badge badge="default" class="me-1">${formatNumber(number: messageCount ?: 0, format: '###,###')} Messages found</web:badge>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table class="table table-striped table-hover">
-                            <thead>
-                            <tr>
+                        <table class="table table-hover align-middle border-top">
+                            <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <g:sortableColumn property="date_created"
                                                   title="${message(code: 'institutionMessage.dateCreated.label', default: 'Date Created')}"
                                                   params="${params}"/>
@@ -107,7 +107,7 @@
                                 <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="fs-7">
                             <g:each in="${messageList}" status="i" var="iMessage">
                                 <tr class="${(i % 2) == 0 ? 'even' : 'odd'}"
                                     messageId="${iMessage.id}"
@@ -136,14 +136,25 @@
                                         <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
                                     </g:if>
                                     <g:elseif test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
-                                        <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
                                         <g:if test="${iMessage.getRecipientProjectList().size() > 1}">
-                                            <g:set var="projectListOut" value="${iMessage.getRecipientProjectList()*.name.join(',\n')}" />
-                                            <span class="message-recipient" title="${projectListOut}">
-                                                ${iMessage.getRecipientProjectList().size()} Expeditions
-                                            </span>
+                                            <div class="dropdown">
+                                                <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                                <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
+                                                           id="messageRecipientDropdownMenuLink${iMessage.id}"
+                                                           data-bs-toggle="dropdown"
+                                                           type="button"
+                                                           aria-expanded="false">
+                                                    ${iMessage.getRecipientProjectList().size()} Expeditions
+                                                </web:badge>
+                                                <ul class="dropdown-menu" aria-labelledby="messageRecipientDropdownMenuLink${iMessage.id}">
+                                                    <g:each in="${iMessage.getRecipientProjectList()}" var="project">
+                                                        <li><span class="dropdown-item">${project.name}</span></li>
+                                                    </g:each>
+                                                </ul>
+                                            </div>
                                         </g:if>
                                         <g:else>
+                                            <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
                                             <g:set var="project" value="${iMessage.getRecipientProjectList()?.first()}"/>
                                             <span class="message-recipient">${project?.name}</span>
                                         </g:else>

@@ -103,20 +103,20 @@
                        href="${createLink(controller: 'template', action: 'list')}">Reset</a>
                 </div>
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${templateInstanceTotal ?: 0} Templates found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: templateInstanceTotal ?: 0, format: '###,###')} Templates found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover admin-table">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top admin-table">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'template.name.label', default: 'Name')}"
                                               params="${params}"/>
-                            <th>Status</th>
+                            <th class="text-center">Status</th>
                             <g:sortableColumn property="author"
                                               title="${message(code: 'template.author.label', default: 'Author')}"
                                               params="${params}"/>
@@ -126,7 +126,7 @@
                             <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${templateInstanceList}" status="i" var="templateListItem">
                             <g:set var="templateInstance" value="${templateListItem.template}" />
                             <tr class="${(i % 2) == 0 ? 'odd' : 'even'}" templateId="${templateInstance.id}"
@@ -136,12 +136,12 @@
                                     ${fieldValue(bean: templateInstance, field: "name")}&nbsp;
                                     <cl:ifSiteAdmin><span style="color: #bbbbbb">(${templateListItem.projectCount} Projects)</span></cl:ifSiteAdmin>
                                 </td>
-                                <td style="text-align: center"><span>
+                                <td class="text-center"><span>
                                 <g:if test="${templateInstance.isGlobal}">
-                                    <i class="fa fa-globe" title="Global Template"></i></span>
+                                    <web:badge badge="global" class="me-1"><i class="fa fa-globe me-1" title="Global Template"></i>Global</web:badge>
                                 </g:if>
                                 <g:if test="${templateInstance.isHidden}">
-                                    <i class="fa fa-eye-slash" title="Hidden; only visible to Site Admins"></i></span>
+                                    <web:badge badge="neutral" class="me-1"><i class="fa fa-eye-slash me-1" title="Hidden; only visible to Site Admins"></i>Hidden</web:badge>
                                 </g:if>
                                 </td>
                                 <td style="white-space: nowrap;">${cl.displayNameForUserId(id: templateInstance.author)}</td>

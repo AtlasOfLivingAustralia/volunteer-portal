@@ -24,12 +24,22 @@
                             <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${institutionMessageInstance.getRecipientUser()?.displayName}</span>
                         </g:if>
                         <g:elseif test="${institutionMessageInstance.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
-                            <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
                             <g:if test="${institutionMessageInstance.getRecipientProjectList().size() > 1}">
-                                <g:set var="projectListOut" value="${institutionMessageInstance.getRecipientProjectList()*.name.join(',\n')}" />
-                                <span class="message-recipient" title="${projectListOut}">
-                                    ${institutionMessageInstance.getRecipientProjectList().size()} Expeditions
-                                </span>
+                                <div class="dropdown">
+                                    <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                    <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
+                                               id="messageRecipientDropdownMenuLink${institutionMessageInstance.id}"
+                                               data-bs-toggle="dropdown"
+                                               type="button"
+                                               aria-expanded="false">
+                                        ${institutionMessageInstance.getRecipientProjectList().size()} Expeditions
+                                    </web:badge>
+                                    <ul class="dropdown-menu" aria-labelledby="messageRecipientDropdownMenuLink${institutionMessageInstance.id}">
+                                        <g:each in="${institutionMessageInstance.getRecipientProjectList()}" var="project">
+                                            <li><span class="dropdown-item">${project.name}</span></li>
+                                        </g:each>
+                                    </ul>
+                                </div>
                             </g:if>
                             <g:else>
                                 <g:set var="project" value="${institutionMessageInstance.getRecipientProjectList()?.first()}"/>

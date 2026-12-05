@@ -26,9 +26,9 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="title" mapping="landingPageTitle"
                                               title="${message(code: 'landingPageAdmin.title', default: 'Title')}"/>
 
@@ -51,25 +51,24 @@
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${landingPageInstanceList}" status="i" var="landingPage">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
                                 <td style="vertical-align: middle;">
                                     <g:link action="edit"
                                                 id="${landingPage.id}">${fieldValue(bean: landingPage, field: "title")}</g:link>
-
-%{--                                    <div>--}%
-%{--                                        <g:if test="${landingPage.bodyCopy}">--}%
-%{--                                            <p><markdown:renderHtml text="${landingPage.bodyCopy}" /></p>--}%
-%{--                                        </g:if>--}%
-%{--                                    </div>--}%
                                 </td>
 
-                                <td style="vertical-align: middle;">${fieldValue(bean: landingPage, field: "enabled")}</td>
+                                <td style="vertical-align: middle;">
+                                    <g:if test="${fieldValue(bean: landingPage, field: "enabled") == 'true'}">
+                                        <web:badge badge="success" class="me-1">Enabled</web:badge>
+                                    </g:if>
+                                    <g:else>
+                                        <web:badge badge="inactive" class="me-1">Inactive</web:badge>
+                                    </g:else>
+                                </td>
 
                                 <td style="vertical-align: middle;">${landingPage.projectType?.label}</td>
-
-%{--                                <td style="vertical-align: middle;">${(landingPage.label)? landingPage.label*.toMap().value.join(", ") : ''}</td>--}%
 
                                 <td style="vertical-align: middle;"><g:formatDate format="${DateConstants.DATE_FORMAT_SHORT_REV}"
                                         date="${landingPage.dateCreated}"/></td>

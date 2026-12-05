@@ -40,9 +40,9 @@
 
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-striped table-hover">
-                <thead>
-                <tr>
+            <table class="table table-hover align-middle border-top">
+                <thead class="table-light">
+                <tr class="fs-7 text-uppercase text-muted border-bottom">
                     <g:sortableColumn property="dateCreated"
                                       title="${message(code: 'report.date.created.label', default: 'Date/Time Requested')}"
                                       params="${params}"/>
@@ -60,7 +60,7 @@
                     </th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
                     <g:each in="${reportList}" status="i" var="reportInstance">
                     <tr>
                         <td>${formatDate(date: reportInstance.report.dateCreated, format: DateConstants.DATE_TIME_FORMAT)}</td>

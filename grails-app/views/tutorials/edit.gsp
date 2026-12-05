@@ -88,6 +88,9 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="tutorialFile">Upload New Tutorial File</label>
                         <input type="file" class="form-control" name="tutorialFile" id="tutorialFile" accept="application/pdf,.pdf"/>
+                        <div class="form-text text-muted">
+                            Upload a new version of the tutorial. This will overwrite the existing version. Only PDF files are accepted.
+                        </div>
                     </div>
 
                     <!-- Read-Only Audit Metadata -->
@@ -139,7 +142,7 @@
         </div>
 
         <div class="card-body">
-            <div class="row">
+            <div class="row" style="max-height: 400px; overflow-y: auto;">
                 <g:if test="${migrate}">
                     <table class="table table-striped" id="project-table">
                         <thead>

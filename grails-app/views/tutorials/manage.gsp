@@ -110,21 +110,21 @@
 
             </div>
             </g:if>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${tutorialListSize ?: 0} Tutorials found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: tutorialListSize ?: 0, format: '###,###')} Tutorials found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'tutorial.name.label')}"
                                               params="${params}"/>
 
-                            <g:sortableColumn property="status"
+                            <g:sortableColumn property="status" class="text-center"
                                               title="${message(code: 'tutorial.status.label')}"
                                               params="${params}"/>
 
@@ -138,11 +138,10 @@
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${tutorialList}" status="i" var="tutorial">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" data-tutorial-id="${tutorial.id}">
                                 <td style="vertical-align: middle; width: 65%;">
-%{--                                    <cl:tutorialLink tutorial="${tutorial}" hideLinkIcon="true">${fieldValue(bean: tutorial, field: "name")}</cl:tutorialLink>--}%
                                     <g:set var="editParams" value="[migrate: params.migrate ?: false]"/>
                                     <cl:ifSiteAdmin>
                                         <g:if test="${params.admin}">
@@ -154,13 +153,16 @@
                                     </g:link>
                                 </td>
 
-                                <td style="vertical-align: middle; text-align: right;">
+                                <td class="text-nowrap">
                                     <g:if test="${!tutorial.isActive}">
-                                        <i class="fa fa-eye-slash tutorial-status" title="Inactive"></i>
+                                        <web:badge badge="inactive" class="me-1">Inactive</web:badge>
                                     </g:if>
                                     <g:if test="${tutorial.projects.size() > 0}">
-                                        <i class="fa fa-file-text tutorial-status" title="Has been linked to an expedition"></i>
+                                        <web:badge badge="tutorial-linked" class="me-1">Linked</web:badge>
                                     </g:if>
+                                    <g:else>
+                                        <web:badge badge="no-tutorial" class="border border-danger me-1">Not Linked</web:badge>
+                                    </g:else>
                                 </td>
 
                                 <td style="vertical-align: middle; white-space: nowrap;"><g:formatDate type="date" style="medium" date="${tutorial.dateCreated}"/></td>
