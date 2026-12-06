@@ -37,7 +37,7 @@
 
 <g:hasErrors bean="${institutionMessageInstance}">
     <g:render template="/common/notificationAlert"
-              model="[attachedBean: institutionMessageInstance, style: 'danger',
+              model="[attachedBean: institutionMessageInstance, style: 'danger', initiallyVisible: true,
                       alertTitle: message(code: 'default.not.updated.message', default: 'Institution Message could not be updated', args: [entityName, institutionMessageInstance?.title]),
                       alertDescription: message(code: 'default.alert.description.error',
                               default: 'There were errors with saving your Institution Message. Please review the errors below and try again.', args: [entityName])]"/>

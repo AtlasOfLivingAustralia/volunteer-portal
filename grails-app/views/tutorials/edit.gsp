@@ -31,7 +31,7 @@
 
 <g:hasErrors bean="${tutorial}">
     <g:render template="/common/notificationAlert"
-              model="[attachedBean: tutorial, style: 'danger',
+              model="[attachedBean: tutorial, style: 'danger', initiallyVisible: true,
                       alertTitle: message(code: 'default.not.updated.message', default: 'Tutorial could not be updated', args: [entityName, tutorial?.name]),
                       alertDescription: message(code: 'default.alert.description.error',
                               default: 'There were errors with saving your Tutorial. Please review the errors below and try again.', args: [entityName])]"/>

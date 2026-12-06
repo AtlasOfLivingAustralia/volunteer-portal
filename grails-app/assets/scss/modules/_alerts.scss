@@ -13,6 +13,13 @@
   gap: 8px;
 }
 
+@media (max-width: 768px) {
+  .domain-alert {
+    min-width: 0;
+    width: calc(100vw - 40px);
+  }
+}
+
 .domain-alert > .alert {
   pointer-events: auto;
 }

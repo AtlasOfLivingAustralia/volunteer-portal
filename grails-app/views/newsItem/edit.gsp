@@ -35,7 +35,7 @@
 
 <g:hasErrors bean="${newsItem}">
     <g:render template="/common/notificationAlert"
-              model="[attachedBean: newsItem, style: 'danger',
+              model="[attachedBean: newsItem, style: 'danger', initiallyVisible: true,
                    alertTitle: message(code: 'default.not.updated.message', default: 'News Item could not be updated', args: [entityName, newsItem?.title]),
                    alertDescription: message(code: 'default.alert.description.error',
                            default: 'There were errors with saving your News Item. Please review the errors below and try again.', args: [entityName])]"/>

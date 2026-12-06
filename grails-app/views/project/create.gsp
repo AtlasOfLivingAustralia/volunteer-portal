@@ -21,7 +21,7 @@
 
 <g:hasErrors bean="${projectInstance}">
     <g:render template="/common/notificationAlert"
-              model="[attachedBean: projectInstance, style: 'danger',
+              model="[attachedBean: projectInstance, style: 'danger', initiallyVisible: true,
                       alertTitle: message(code: 'default.not.updated.message', default: 'Expedition could not be updated', args: [entityName, projectInstance?.name]),
                       alertDescription: message(code: 'default.alert.description.error',
                               default: 'There were errors with saving your Expedition. Please review the errors below and try again.', args: [entityName])]"/>
