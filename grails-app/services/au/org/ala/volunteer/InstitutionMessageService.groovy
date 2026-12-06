@@ -126,7 +126,7 @@ class InstitutionMessageService {
      */
     def deleteRecipients(long messageId) {
         try {
-            MessageRecipient.withNewTransaction {
+            MessageRecipient.withTransaction {
                 InstitutionMessage iMessage = InstitutionMessage.get(messageId)
                 MessageRecipient.findAllByMessage(iMessage)*.delete()
             }
