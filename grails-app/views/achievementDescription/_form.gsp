@@ -20,8 +20,10 @@
     <label class="form-label fw-semibold" for="type">
         <g:message code="achievementDescription.type.label" default="Type"/>
     </label>
-    <g:select name="type" class="form-select" from="${AchievementType?.values()}" keys="${AchievementType.values()*.name()}" required="required"
+    <g:select name="type" class="form-select ${(achievementDescriptionInstance?.errors?.hasFieldErrors('type') || achievementDescriptionInstance?.errors?.hasFieldErrors('aggregationType')) ? 'is-invalid' : ''}" from="${AchievementType?.values()}" keys="${AchievementType.values()*.name()}" required="required"
               value="${achievementDescriptionInstance?.type?.name()}"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="type"/>
+    <cl:fieldError bean="${achievementDescriptionInstance}" field="aggregationType"/>
 </div>
 
 <div class="mb-3 esType">

@@ -19,13 +19,7 @@
     %>
 </cl:headerContent>
 
-<g:hasErrors bean="${institutionInstance}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: institutionInstance, style: 'danger', initiallyVisible: true,
-                      alertTitle: message(code: 'default.not.updated.message', default: 'Institution could not be updated', args: [entityName, institutionInstance?.name]),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving your Institution. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${institutionInstance}"/>
 
 <div id="create-institution" class="container">
 

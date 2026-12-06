@@ -19,20 +19,17 @@ class LandingPageAdminController {
     }
 
     def create() {
-        def landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage ?: new LandingPage()
-        landingPageInstance.label = new HashSet<Label>()
-        landingPageInstance.numberOfContributors = 10
+        def landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage
+        if (!landingPageInstance) {
+            landingPageInstance = new LandingPage(numberOfContributors: 10, label: new HashSet<Label>())
+        }
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
     }
 
     def edit (LandingPage landingPageInstance) {
+        landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage ?: landingPageInstance
         if (!landingPageInstance) {
-            if (chainModel?.landingPageInstance || chainModel?.landingPage) {
-                landingPageInstance = chainModel.landingPageInstance as LandingPage ?: chainModel.landingPage as LandingPage
-            } else {
-                def landingPageId = params['id']
-                landingPageInstance = LandingPage.findById(landingPageId)
-            }
+            landingPageInstance = LandingPage.findById(params['id'])
         }
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
     }
@@ -106,15 +103,13 @@ class LandingPageAdminController {
 
     @Transactional
     def save(LandingPage landingPageInstance) {
-        if (landingPageInstance.hasErrors()) {
+        if (landingPageInstance.hasErrors() || !landingPageInstance.save(flush: true)) {
             if (!landingPageInstance.id) {
                 chain action: "create", model: ['landingPageInstance': landingPageInstance]
             } else {
                 chain action: "edit", model: ['landingPageInstance': landingPageInstance]
             }
             return
-        } else {
-            landingPageInstance.save flush: true
         }
         flash.message = message(code: 'default.updated.message', args: [message(code: 'LandingPageAdmin.label', default: 'Landing Page'), landingPageInstance.title])
         redirect(action: "edit", params: ['id': landingPageInstance.id])

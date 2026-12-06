@@ -15,13 +15,7 @@
     %>
 </cl:headerContent>
 
-<g:hasErrors bean="${landingPageInstance}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: landingPageInstance, style: 'danger', initiallyVisible: true,
-                      alertTitle: message(code: 'default.not.updated.message', default: 'Landing Page could not be updated', args: [entityName, landingPageInstance?.title]),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving your Landing Page. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${landingPageInstance}"/>
 
     <div class="container">
 

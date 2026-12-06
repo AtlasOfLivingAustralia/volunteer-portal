@@ -9,13 +9,7 @@
 
 <body class="admin">
 
-<g:hasErrors bean="${rule}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: rule, style: 'danger',
-                      alertTitle: message(code: 'default.not.updated.message', default: 'ValidationRule could not be updated', args: [entityName, rule?.name]),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving your ValidationRule. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${rule}"/>
 
 <div class="container">
     <cl:headerContent title="${message(code: 'default.edit.label', args: [entityName])} - ${rule.name}" selectedNavItem="bvpadmin">

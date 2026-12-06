@@ -22,13 +22,7 @@
     %>
 </cl:headerContent>
 
-<g:hasErrors bean="${userInstance}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: userInstance, style: 'danger',
-                      alertTitle: message(code: 'default.not.updated.message', default: 'User could not be updated', args: [entityName, userInstance?.displayName]),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving this User. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${userInstance}"/>
 
 <div class="container">
     <g:form method="post">

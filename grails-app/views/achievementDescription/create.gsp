@@ -19,13 +19,7 @@
     %>
 </cl:headerContent>
 
-<g:hasErrors bean="${achievementDescriptionInstance}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: achievementDescriptionInstance, style: 'danger',
-                      alertTitle: message(code: 'default.not.updated.message', default: 'Achievement could not be updated', args: [entityName, achievementDescriptionInstance?.name]),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving your Achievement. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${achievementDescriptionInstance}"/>
 
 <div class="container" role="main">
     <div class="card shadow-sm mb-4">

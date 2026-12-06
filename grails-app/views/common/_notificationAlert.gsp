@@ -8,11 +8,13 @@
         </div>
 
         <!-- Flush List Group inside Alert -->
-        <g:hasErrors bean="${attachedBean}">
-            <ul class="list-group list-group-flush">
-            <al:renderErrors attachedBean="${attachedBean}" style="${style}"/>
-            </ul>
-        </g:hasErrors>
+        <g:if test="${attachedBean}">
+            <g:hasErrors bean="${attachedBean}">
+                <ul class="list-group list-group-flush">
+                <al:renderErrors attachedBean="${attachedBean}" style="${style}"/>
+                </ul>
+            </g:hasErrors>
+        </g:if>
         <g:if test="${alertList}">
             <ul class="list-group list-group-flush">
                 <g:each in="${alertList}" var="item">

@@ -30,18 +30,12 @@ class FrontPageController implements EventPublisher {
             def frontPage = FrontPage.instance();
 
             frontPage.randomProjectOfTheDay = params['randomProjectOfTheDay'] == 'on'
-            frontPage.numberOfContributors = params.int('numberOfContributors') ?: 10
+            bindData(frontPage, params, [include: ['numberOfContributors']])
             frontPage.useGlobalNewsItem = params['useGlobalNewsItem'] == "on"
 
             frontPage.newsTitle = params["newsTitle"]
             frontPage.newsBody = params["newsBody"]
             frontPage.newsCreated = params["newsCreated"]
-
-            if (params["systemMessage"].toString().length() > 255) {
-                flash.message = message(code: 'frontPage.systemMessage.too.large', default: 'Unable to save system message.') as String
-                redirect(action: "edit", params: params)
-                return
-            }
 
             final systemMessageUpdated = frontPage.systemMessage != params["systemMessage"]
             frontPage.systemMessage = params["systemMessage"]
@@ -49,12 +43,6 @@ class FrontPageController implements EventPublisher {
             frontPage.showAchievements = params['showAchievements'] == 'on'
             frontPage.enableTaskComments = params['enableTaskComments'] == 'on'
             frontPage.enableForum = params['enableForum'] == 'on'
-
-            if (params["heroImageAttribution"].toString().length() > 255) {
-                flash.message = message(code: 'frontPage.heroImageAttribution.too.large', default: 'Unable to save system message.') as String
-                redirect(action: "edit", params: params)
-                return
-            }
 
             frontPage.heroImageAttribution = params['heroImageAttribution']
 
@@ -73,6 +61,19 @@ class FrontPageController implements EventPublisher {
                 }
             } else {
                 frontPage.projectOfTheDay = (params['projectOfTheDay'] ? Project.get(Long.parseLong(params['projectOfTheDay'])) : frontPage.projectOfTheDay)
+            }
+
+            frontPage.validate()
+            if (frontPage.systemMessage?.size() > 255) {
+                frontPage.errors.rejectValue('systemMessage', 'frontPage.systemMessage.too.large', 'System message must be 255 characters or fewer.')
+            }
+            if (frontPage.heroImageAttribution?.size() > 255) {
+                frontPage.errors.rejectValue('heroImageAttribution', 'frontPage.heroImageAttribution.too.large', 'Hero image attribution must be 255 characters or fewer.')
+            }
+            if (frontPage.hasErrors()) {
+                transactionStatus.setRollbackOnly()
+                render(view: 'edit', model: [frontPage: frontPage])
+                return
             }
 
             frontPage.save(failOnError: true, flush: true)

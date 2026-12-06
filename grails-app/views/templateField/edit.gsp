@@ -20,13 +20,7 @@
         %>
     </cl:headerContent>
 
-    <g:hasErrors bean="${templateFieldInstance}">
-        <g:render template="/common/notificationAlert"
-                  model="[attachedBean: templateFieldInstance, style: 'danger', initiallyVisible: true,
-                          alertTitle: message(code: 'default.not.updated.message', default: 'Template Field could not be updated', args: [entityName, templateFieldInstance?.fieldType]),
-                          alertDescription: message(code: 'default.alert.description.error',
-                                  default: 'There were errors with saving your Template Field. Please review the errors below and try again.', args: [entityName])]"/>
-    </g:hasErrors>
+    <cl:globalErrors bean="${templateFieldInstance}"/>
 
 <div class="container">
     <div class="card shadow-sm mb-4">

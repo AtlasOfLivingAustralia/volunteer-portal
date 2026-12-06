@@ -106,7 +106,7 @@ class InstitutionAdminController {
         }
 
         if (institution.hasErrors()) {
-            respond institution.errors, view: 'create'
+            respond institution.errors, view: params.entry == 'APPLY' ? 'apply' : 'create'
             return
         }
 
@@ -124,7 +124,10 @@ class InstitutionAdminController {
             institution.createdBy = userService.getCurrentUser()
         }
 
-        institution.save(flush: true)
+        if (!institution.save(flush: true)) {
+            respond institution.errors, view: params.entry == 'APPLY' ? 'apply' : 'create'
+            return
+        }
 
         if (params.entry && params.entry == 'APPLY') {
             // Email notification to admins notifying of application.
@@ -267,7 +270,10 @@ class InstitutionAdminController {
             return
         }
 
-        institution.save flush: true
+        if (!institution.save(flush: true)) {
+            respond institution.errors, view: 'edit'
+            return
+        }
 
         // If setting inactive = true, inactivate all child projects
 

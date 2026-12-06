@@ -27,7 +27,47 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
         controller.userService = userServiceStub
         controller.templateService = Stub(TemplateService) {
             getTemplatePermissions(_) >> { [canEdit: canEdit] }
+            getAvailableTemplateViews() >> ['available']
+            getAvailableTemplateViews(_) >> ['available']
         }
+    }
+
+    def "invalid template creation preserves the view choices"() {
+        given:
+        institutionAdmin = true
+        params.name = ''
+        request.method = 'POST'
+
+        when:
+        controller.save()
+
+        then:
+        view == '/template/create'
+        model.templateInstance.errors.hasFieldErrors('name')
+        model.availableViews == ['available']
+    }
+
+    def "stale template edits retain their model and report a global error"() {
+        given:
+        def template = new Template(name: 'Template').save(failOnError: true)
+        template.version = 2
+        template.projects = [] as Set
+        institutionAdmin = true
+        canEdit = true
+        params.id = template.id
+        params.version = '1'
+        request.method = 'POST'
+
+        when:
+        controller.update()
+
+        then:
+        view == '/template/edit'
+        model.templateInstance.errors.globalErrorCount == 1
+        !model.templateInstance.errors.hasFieldErrors('version')
+        model.availableViews == ['available']
+        model.fields == []
+        model.projectUsageList == [:]
     }
 
     def "Test a user without Admin permission cannot save a template"() {

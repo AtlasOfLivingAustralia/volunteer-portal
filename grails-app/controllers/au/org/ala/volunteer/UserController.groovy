@@ -292,6 +292,10 @@ class UserController {
             return
         }
 
+        return editModel(user)
+    }
+
+    private Map editModel(User user) {
         def roles = userService.getRoleInfoForUser(user)
         def category = LabelCategory.findByName('user')
         def userLabelList = Label.findAllByCategory(category)
@@ -351,10 +355,10 @@ class UserController {
             if (params.version) {
                 def version = params.version.toLong()
                 if (user.version > version) {
-                    user.errors.rejectValue("version", "default.optimistic.locking.failure",
+                    user.errors.reject("default.optimistic.locking.failure",
                             [message(code: 'user.label', default: 'User')] as Object[],
                             "Another user has updated this User while you were editing")
-                    render(view: "edit", model: [userInstance: user])
+                    render(view: "edit", model: editModel(user))
                     return
                 }
             }
@@ -366,7 +370,7 @@ class UserController {
                 redirect(action: "show", id: user.id)
             }
             else {
-                render(view: "edit", model: [userInstance: user])
+                render(view: "edit", model: editModel(user))
             }
         }
         else {

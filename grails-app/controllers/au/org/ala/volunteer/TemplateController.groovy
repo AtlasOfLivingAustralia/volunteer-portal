@@ -93,7 +93,7 @@ class TemplateController {
         } else {
             flash.message = message(code: 'default.not.created.message',
                     args: [message(code: 'template.label', default: 'Template'), templateInstance.name]) as String
-            render(view: "create", model: [templateInstance: templateInstance])
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
         }
     }
 
@@ -115,23 +115,22 @@ class TemplateController {
                 return
             }
 
-            def availableViews = templateService.getAvailableTemplateViews(template.viewName)
-            def projectUsageList = [:]
-            def projectList = template.projects.sort { a, b -> a.institution?.name <=> b.institution?.name }
-            def institutionName = ""
-            def fields = TemplateField.findAllByTemplate(template)?.sort { it.displayOrder }
-
-            for (Project project in projectList) {
-                log.debug("Sorted project list: ${project}")
-
-                if (project.institution?.name != institutionName) {
-                    institutionName = project.institution?.name
-                    projectUsageList[institutionName] = []
-                }
-                projectUsageList[institutionName].add(project)
-            }
-            return [templateInstance: template, availableViews: availableViews, projectUsageList: projectUsageList, fields: fields]
+            return editModel(template)
         }
+    }
+
+    private Map editModel(Template template) {
+        def projectUsageList = [:]
+        def institutionName = ""
+        for (Project project in template.projects.sort { a, b -> a.institution?.name <=> b.institution?.name }) {
+            if (project.institution?.name != institutionName) {
+                institutionName = project.institution?.name
+                projectUsageList[institutionName] = []
+            }
+            projectUsageList[institutionName].add(project)
+        }
+        [templateInstance: template, availableViews: templateService.getAvailableTemplateViews(template.viewName),
+         projectUsageList: projectUsageList, fields: TemplateField.findAllByTemplate(template).sort { it.displayOrder }]
     }
 
     @Transactional
@@ -152,10 +151,10 @@ class TemplateController {
                 def version = params.version.toLong()
                 if (template.version > version) {
                     
-                    template.errors.rejectValue("version", "default.optimistic.locking.failure",
+                    template.errors.reject("default.optimistic.locking.failure",
                             [message(code: 'template.label', default: 'Template')] as Object[],
                             "Another user has updated this Template while you were editing")
-                    render(view: "edit", model: [templateInstance: template])
+                    render(view: "edit", model: editModel(template))
                     return
                 }
             }
@@ -185,7 +184,7 @@ class TemplateController {
                 redirect(action: "edit", id: template.id)
             } else {
                 log.info("Template has errors: ${template.errors}")
-                render(view: "edit", model: [templateInstance: template])
+                render(view: "edit", model: editModel(template))
             }
         } else {
             flash.message = message(code: 'default.not.found.message',

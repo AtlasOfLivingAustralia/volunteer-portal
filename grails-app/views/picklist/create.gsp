@@ -22,16 +22,12 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
-                    <g:hasErrors bean="${picklistInstance}">
-                        <div class="errors">
-                            <g:renderErrors bean="${picklistInstance}" as="list"/>
-                        </div>
-                    </g:hasErrors>
+                    <cl:globalErrors bean="${picklistInstance}"/>
                     <g:form action="save">
                         <div class="form-group">
                             <label class="form-label fw-semibold col-md-2" for="name"><g:message code="picklist.name.label" default="Name"/></label>
                             <div class="col-md-4">
-                                <g:select name="name" class="form-select ${hasErrors(bean: picklistInstance, field: 'name', 'is-invalid')}" from="${DarwinCoreField.values().sort({ it.name() })}"/>
+                                <g:select name="name" class="form-select ${hasErrors(bean: picklistInstance, field: 'name', 'is-invalid')}" from="${DarwinCoreField.values().sort({ it.name() })}" value="${picklistInstance?.name}"/>
                                 <cl:fieldError bean="${picklistInstance}" field="name"/>
                             </div>
                         </div>
@@ -41,7 +37,7 @@
                                     code="picklist.fieldTypeClassifier.label" default="Classifier"/></label>
 
                             <div class="col-md-4">
-                                <g:textField name="fieldTypeClassifier" class="form-control ${hasErrors(bean: picklistInstance, field: 'fieldTypeClassifier', 'is-invalid')}"/>
+                                <g:textField name="fieldTypeClassifier" class="form-control ${hasErrors(bean: picklistInstance, field: 'fieldTypeClassifier', 'is-invalid')}" value="${picklistInstance?.fieldTypeClassifier}"/>
                                 <cl:fieldError bean="${picklistInstance}" field="fieldTypeClassifier"/>
                             </div>
                         </div>

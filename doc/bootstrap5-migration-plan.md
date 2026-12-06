@@ -1205,17 +1205,8 @@ parallel. Ships this release.
   duplicate of the field three rows above. Its `<label for="userId">` therefore points at nothing, and the page emits
   two controls with `id="transcribedCount"`. It is `disabled`, so nothing is submitted and no data is corrupted, but
   the label is unclickable and the duplicate id is invalid HTML. Found 2026-09-28 during the `is-invalid` migration.
-- [ ] The form-level error summaries now duplicate the new field-level messages. Every one of the 10 migrated views
-  also renders `<g:renderErrors as="list">` or a `<g:eachError>` block at the top of the form, so a single validation
-  failure prints its message twice — once in the summary, once under the field. Left in place deliberately: the
-  summary is currently the only thing that surfaces **object-level (global) errors**, which have no field to attach
-  to, so deleting it outright would lose them.
-  - Some of the migrated views have no supporting code in the controller to populate the errors list. This needs to be
-    revisited and fixed.
-  - Prompt: "Decide what the form-level summary becomes now that fields carry their own messages: delete it, or
-    narrow it to `bean.errors.globalErrors` only. If narrowing, note `<g:renderErrors>` and `<g:eachError>` both
-    iterate *all* errors and neither can filter to global-only, so this needs either a new tag or an inline
-    `<g:if test="${bean.errors.globalErrorCount}">`."
+- [X] Narrow the migrated forms' dismissible notification alerts to object-level errors using `<cl:globalErrors>`,
+  leaving field errors beside their controls. Preserve validation errors and form model data on failed saves and stale edits.
 
 ---
 
@@ -2268,3 +2259,15 @@ parallel. Ships this release.
     - Entity-name fix in user/listOptOut.
     - Button and badge tweaks in user/edit, _condensedNav and the forum list.
   - Views and styling only, with no controller changes.
+  - show global errors only and keep form state on failure
+    - Resolved the duplicate error messages on admin forms. The new <cl:globalErrors> tag shows only object-level errors in the alert, HTML-escaped, and field errors now appear only beside their controls. It's applied to about 13 forms.
+    - Made failed saves and stale edits keep their data:
+      - Template, TemplateField and User share an editModel() helper, so re-rendering the edit page keeps its dropdowns and lists.
+      - Optimistic-lock failures now show as global errors.
+      - Institution errors return to the apply, create or edit form.
+      - LandingPageAdmin keeps the chained instance and its errors.
+      - ValidationRule re-renders on failure.
+      - The create-template and create-picklist pages keep what was entered.
+    - FrontPage: the system message and attribution length checks are now field errors on the edit page, and numberOfContributors is bound so 0 is kept.
+    - Tests: three new controller specs (FrontPage, User, ValidationRule) and extra cases in the LandingPageAdmin, Template, TemplateField, InstitutionAdmin and VolunteerTagLib specs. I haven't seen results, since you run them manually.
+    - Ticked off the error-summary item in the migration plan.

@@ -9,6 +9,59 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
 
     def setup() {
         mockDomains(LandingPage)
+        controller.projectTypeService = Stub(ProjectTypeService) {
+            getEnabledProjectTypes() >> []
+        }
+    }
+
+    void "failed save retains validation errors in the chained #action model"() {
+        given:
+        def landingPage = existing ? createLandingPage(null) : new LandingPage(enabled: true)
+        landingPage.shortUrl = 'invalid url'
+        landingPage.validate()
+
+        when:
+        controller.save(landingPage)
+
+        then:
+        flash.chainModel.landingPageInstance.is(landingPage)
+        flash.chainModel.landingPageInstance.errors.hasFieldErrors('shortUrl')
+        response.redirectedUrl.contains("/admin/landingPage/${action}")
+
+        where:
+        existing | action
+        false    | 'create'
+        true     | 'edit'
+    }
+
+    void "create keeps chained values and errors instead of resetting defaults"() {
+        given:
+        def landingPage = new LandingPage(title: 'Pending', enabled: true, numberOfContributors: 5)
+        landingPage.errors.rejectValue('title', 'test.invalid', 'Invalid title')
+        flash.chainModel = [landingPageInstance: landingPage]
+
+        when:
+        def result = controller.create()
+
+        then:
+        result.landingPageInstance.is(landingPage)
+        result.landingPageInstance.numberOfContributors == 5
+        result.landingPageInstance.errors.hasFieldErrors('title')
+    }
+
+    void "edit prefers the chained invalid instance over a freshly bound instance"() {
+        given:
+        def chained = createLandingPage(null)
+        chained.errors.rejectValue('title', 'test.invalid', 'Invalid title')
+        flash.chainModel = [landingPageInstance: chained]
+        def bound = new LandingPage(title: 'Freshly bound')
+
+        when:
+        def result = controller.edit(bound)
+
+        then:
+        result.landingPageInstance.is(chained)
+        result.landingPageInstance.errors.hasFieldErrors('title')
     }
 
     void "uploadImage clears hero image when clear action is submitted"() {
@@ -94,5 +147,3 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         ).save(flush: true, failOnError: true)
     }
 }
-
-

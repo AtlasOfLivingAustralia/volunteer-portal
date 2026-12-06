@@ -9,6 +9,7 @@ class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<Volunt
 
     def setup() {
         mockTagLib(WebUtilTagLib)
+        mockTagLib(AlertTagLib)
     }
 
     /** Minimal stand-in for a domain object: the tag only ever reads `bean.errors`. */
@@ -90,6 +91,49 @@ class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<Volunt
 
         then:
         html == '<div class="invalid-feedback">Must not contain &lt;script&gt;</div>'
+    }
+
+    void "global error summary excludes field errors and escapes global messages"() {
+        given:
+        def thing = thingWithErrors(name: ['Field error'])
+        thing.errors.reject('global.invalid', null, 'Global <error>')
+        thing.errors.reject('global.second', null, 'Another error')
+
+        when:
+        def html = applyTemplate('<cl:globalErrors bean="${bean}"/><cl:fieldError bean="${bean}" field="name"/>', [bean: thing])
+
+        then:
+        html.contains('id="domain-alert-container" class="domain-alert"')
+        html.contains('id="domain-alert" class="alert alert-danger alert-dismissible')
+        html.contains('class="btn-close position-absolute top-0 end-0"')
+        !html.contains('d-none')
+        html.contains('>Global &lt;error&gt;</li>')
+        html.contains('>Another error</li>')
+        html.count('Field error') == 1
+        html.contains('<div class="invalid-feedback">Field error</div>')
+    }
+
+    void "global error summary renders nothing for field-only errors or a null bean"() {
+        expect:
+        applyTemplate('<cl:globalErrors bean="${bean}"/>', [bean: bean]) == ''
+
+        where:
+        bean << [null, thingWithErrors([:]), thingWithErrors(name: ['Field error'])]
+    }
+
+    void "shared notification still renders attached errors and supports a hidden alert"() {
+        given:
+        def thing = thingWithErrors(name: ['Field error'])
+
+        when:
+        def html = applyTemplate(
+                '<g:render template="/common/notificationAlert" model="${[attachedBean: bean, style: \'danger\', initiallyVisible: false]}"/>',
+                [bean: thing])
+
+        then:
+        html.contains('alert-dismissible d-none')
+        html.contains('class="btn-close position-absolute top-0 end-0"')
+        html.contains('>Field error</li>')
     }
 
     void "validation status renders the shared badge and escapes the validator name"() {

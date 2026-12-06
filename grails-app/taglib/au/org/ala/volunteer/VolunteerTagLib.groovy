@@ -70,6 +70,21 @@ class VolunteerTagLib {
         out << '</div>'
     }
 
+    def globalErrors = { attrs ->
+        def errors = attrs.bean?.errors?.globalErrors
+        if (!errors) return
+
+        out << g.render(template: '/common/notificationAlert', model: [
+                style: 'danger',
+                initiallyVisible: true,
+                alertTitle: g.message(code: 'default.error.label', default: 'Error'),
+                alertDescription: g.message(code: 'default.global.errors.description',
+                        default: 'Please review the errors below and try again.'),
+                // Escape before marking raw so the GSP expression codec does not encode the entities twice.
+                alertList: errors.collect { HtmlUtils.htmlEscape(g.message(error: it).toString()).encodeAsRaw() }
+        ])
+    }
+
     def showCurrentUserName = { attrs, body ->
         out << userService.authService.displayName
     }

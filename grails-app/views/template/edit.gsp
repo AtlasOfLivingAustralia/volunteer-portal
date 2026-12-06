@@ -27,13 +27,7 @@
         %>
     </cl:headerContent>
 
-    <g:hasErrors bean="${templateInstance}">
-        <g:render template="/common/notificationAlert"
-                  model="[attachedBean: templateInstance, style: 'danger',
-                          alertTitle: message(code: 'default.not.updated.message', default: 'Template could not be updated', args: [entityName, templateInstance?.name]),
-                          alertDescription: message(code: 'default.alert.description.error',
-                                  default: 'There were errors with saving your Template. Please review the errors below and try again.', args: [entityName])]"/>
-    </g:hasErrors>
+    <cl:globalErrors bean="${templateInstance}"/>
 
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white py-3">

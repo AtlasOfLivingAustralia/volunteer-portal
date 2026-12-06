@@ -1,4 +1,3 @@
-<%@ page import="org.springframework.validation.FieldError" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -28,14 +27,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
-                    <g:hasErrors bean="${institutionInstance}">
-                        <ul class="errors" role="alert">
-                            <g:eachError bean="${institutionInstance}" var="error">
-                                <li <g:if test="${error in FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                        error="${error}"/></li>
-                            </g:eachError>
-                        </ul>
-                    </g:hasErrors>
+                    <cl:globalErrors bean="${institutionInstance}"/>
 
                     <form action="applySave" method="POST">
                         <input type="hidden" name="isApproved" value="false" />

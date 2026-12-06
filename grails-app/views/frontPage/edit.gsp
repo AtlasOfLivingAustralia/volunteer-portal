@@ -9,13 +9,7 @@
 
 <body class="admin">
 
-<g:hasErrors bean="${frontPage}">
-    <g:render template="/common/notificationAlert"
-              model="[attachedBean: frontPage, style: 'danger',
-                      alertTitle: message(code: 'default.not.updated.message', default: 'Front Page could not be updated', args: [entityName, '']),
-                      alertDescription: message(code: 'default.alert.description.error',
-                              default: 'There were errors with saving your Front Page. Please review the errors below and try again.', args: [entityName])]"/>
-</g:hasErrors>
+<cl:globalErrors bean="${frontPage}"/>
 
 
 <div class="container">

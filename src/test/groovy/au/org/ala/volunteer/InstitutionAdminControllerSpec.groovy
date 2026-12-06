@@ -70,9 +70,9 @@ class InstitutionAdminControllerSpec extends Specification implements Controller
             institution.validate()
             controller.save(institution)
 
-        then:"The create view is rendered again with the correct model"
+        then:"The application view is rendered again with the correct model"
             model.institutionInstance!= null
-            view == 'create'
+            view == 'apply'
 
         when:"The save action is executed with a valid instance"
             response.reset()
