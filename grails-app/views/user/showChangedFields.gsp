@@ -3,15 +3,15 @@
 <p><i>Last Modified By: ${recordValues?.entrySet()[0]?.getValue().lastModifiedBy}</i> </p>
 
 <div class="table-responsive">
-    <table class="table table-striped table-hover">
-        <thead>
-            <tr>
+    <table class="table table-hover align-middle border-top">
+        <thead class="table-light">
+            <tr class="fs-7 text-uppercase text-muted border-bottom">
                 <td style="color:#307991"><g:message code='What has changed?' /></td>
                 <td style="color:#307991"><g:message code="Previous Values"/></td>
                 <td style="color:#307991"><g:message code="Recent changes"/></td>
             </tr>
             </thead>
-        <tbody>
+        <tbody class="fs-7">
             <g:each in="${recordValues.entrySet()}" status="i" var="recordValue">
                <g:if test="${(recordValue.getValue()?.oldValue != '') || (recordValue.getValue()?.newValue != '')}">
                     <tr>
@@ -26,4 +26,3 @@
         </tbody>
     </table>
 </div>
-

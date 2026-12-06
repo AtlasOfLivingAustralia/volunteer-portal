@@ -5,28 +5,24 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta name="layout" content="digivol-reporting"/>
     <title><g:message code="admin.project.summary.label" default="Project Summary Report"/></title>
-    <asset:stylesheet src="bootstrap-select.css" />
-    <asset:stylesheet src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" />
 </head>
 
 <body class="admin">
 
 <content tag="pageTitle"><g:message code="admin.project.summary.label" default="Project Summary Report"/></content>
 
-<div class="panel panel-default" style="margin-top: 5px;">
-    <div class="panel-body">
+<div class="card" style="margin-top: 5px;">
+    <div class="card-body">
         <p>This report provides a summary outlook of all projects you have access to. <br/>
             Includes task counts, transcribe and validation counts, expedition type, percentage complete, date started
             and finished, and average transcription time.</p>
     </div>
 </div>
 
-<g:form action="requestProjectSummaryReport" class="form-horizontal" method="POST">
-    <div class="form-group">
-        <div class="col-sm-offset-3 col-sm-8 input-group">
-            <g:actionSubmit class="save btn btn-primary" action="requestProjectSummaryReport"
-                            value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
-        </div>
+<g:form action="requestProjectSummaryReport" method="POST">
+    <div class="mb-3">
+        <g:actionSubmit class="save btn btn-primary" action="requestProjectSummaryReport"
+                        value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
     </div>
 </g:form>
 
@@ -37,14 +33,14 @@
 </div>
 <div class="row">
     <div class="col-md-12 table-responsive">
-        <table class="table table-striped table-hover" id="report-table">
-            <thead>
-            <tr>
+        <table class="table table-hover align-middle border-top" id="report-table">
+            <thead class="table-light">
+            <tr class="fs-7 text-uppercase text-muted border-bottom">
                 <th>Date Requested</th>
                 <th>Status</th>
             </tr>
             </thead>
-            <tbody>
+            <tbody class="fs-7">
             </tbody>
         </table>
     </div>

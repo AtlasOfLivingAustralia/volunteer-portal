@@ -1,0 +1,66 @@
+@media (min-width: $screen-xl) {
+  .position-relative-xl {
+    position: relative !important;
+  }
+
+  .overflow-y-auto-xl {
+    overflow-y: auto !important;
+  }
+
+  .position-static-xl {
+    position: static !important;
+  }
+
+  .position-absolute-xl {
+    position: absolute !important;
+  }
+}
+
+@media (min-width: $screen-xs) {
+  .d-xs-none {
+    display: none !important;
+  }
+
+  .d-xs-block {
+    display: block !important;
+  }
+}
+
+@media (max-width: $screen-md-max) {
+  .order-xs-first {
+    order: -1 !important;
+  }
+
+  .order-xs-last {
+    order: 6 !important;
+  }
+}
+
+.clear-floats {
+  clear: both;
+}
+
+// Card header padding
+
+.card-header {
+  h1, h2, h3, h4, h5, h6 {
+    margin-top: 0.6rem;
+  }
+}
+
+// Scrollable Windows
+
+.window-500 {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.window-400 {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.window-600 {
+  max-height: 600px;
+  overflow-y: auto;
+}

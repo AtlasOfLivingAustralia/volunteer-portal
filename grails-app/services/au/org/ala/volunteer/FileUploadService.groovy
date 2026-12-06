@@ -37,7 +37,8 @@ class FileUploadService {
         def imagesDir = new File(imagesHome, directory)
         if (!imagesDir.exists() && !imagesDir.mkdirs()) throw new IOException("Couldn't create $imagesHome/$directory")
 
-        if (mpf.name.length() > 255) {
+        def originalFilename = FilenameUtils.getName(mpf.originalFilename ?: '')
+        if (originalFilename.length() > 255) {
             throw new IOException("Filename exceeds 255 characters.")
         }
 
@@ -56,7 +57,7 @@ class FileUploadService {
 
     File uploadFile(File directory, MultipartFile file) {
         uploadFile(directory, file) { MultipartFile f, HashCode hash ->
-            f.originalFilename
+            hash.toString() + "." + extension(f)
         }
     }
 
@@ -87,7 +88,7 @@ class FileUploadService {
         if (fromContentType) {
             return fromContentType
         }
-        return FilenameUtils.getExtension(mpf.originalFilename) ?: 'jpg'
+        return 'bin'
     }
 
     def extension(String contentType, String defaultForNoMatch = 'bin') {
@@ -107,6 +108,22 @@ class FileUploadService {
                 break
             case 'image/svg+xml':
                 extension = 'svg'
+                break
+            case 'audio/aac':
+            case 'audio/vnd.dlna.adts':
+                extension = 'aac'
+                break
+            case 'audio/wav':
+                extension = 'wav'
+                break
+            case 'audio/mpeg':
+                extension = 'mp3'
+                break
+            case 'audio/x-m4a':
+                extension = 'm4a'
+                break
+            case 'audio/ogg':
+                extension = 'ogg'
                 break
             default:
                 extension = defaultForNoMatch

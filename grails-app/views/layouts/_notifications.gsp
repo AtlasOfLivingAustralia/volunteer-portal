@@ -8,7 +8,7 @@
         achievmentAwardedMessageType: '${AchievementService.ACHIEVEMENT_AWARDED}',
         achievmentViewedMessageType: '${AchievementService.ACHIEVEMENT_VIEWED}',
         alertType: 'danger',
-        alertIconClass: "fa fa-exclamation-circle",
+        alertIconClass: "bi bi-exclamation-circle-fill",
         achievementType: 'success'
     }, window);
 </asset:script>

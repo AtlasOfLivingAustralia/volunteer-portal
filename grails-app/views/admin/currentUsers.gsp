@@ -20,14 +20,14 @@
     <div class="row">
         <div class="col-sm-12">
 
-            <div data-ng-controller="CurrentUsersCtrl" class="panel panel-default ng-cloak" style="margin-top:1em">
-                <div class="panel-heading">Current User Activity</div>
+            <div data-ng-controller="CurrentUsersCtrl" class="card ng-cloak" style="margin-top:1em">
+                <div class="card-header">Current User Activity</div>
 
-                <div class="panel-body">
+                <div class="card-body">
                     {{activities.length}} Users currently online
                     <small>(Last refreshed {{ lastRefreshed | date:'medium' }})</small>
                 </div>
-                <table class="table table-condensed table-striped table-bordered table-hover">
+                <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                     <tr>
                         <th>User</th>
@@ -53,8 +53,8 @@
         </div>
     </div>
 </div>
-<asset:javascript src="digivol-module" asset-defer="" />
-<asset:javascript src="angular/angular-moment" asset-defer=""/>
+<asset:javascript src="digivol-module.js" asset-defer="" />
+<asset:javascript src="angular/angular-moment.js" asset-defer=""/>
 <asset:script type='text/javascript'>
 
     angular.module('currentUsers', ['digivol', 'angularMoment'])

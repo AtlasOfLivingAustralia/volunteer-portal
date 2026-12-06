@@ -19,8 +19,8 @@
 </cl:headerContent>
 
 <div class="container task-staging">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
                     <div class="alert alert-info">
@@ -49,6 +49,7 @@
             <tr>
                 <td>Estimated time of completion</td>
                 <td><b><span id="estimated_time_end">{{#finishEstimate}}{{finishEstimate}}{{/finishEstimate}}{{^finishEstimate}}Calculating...{{/finishEstimate}}</span></b></td>
+            </tr>
             <tr>
                 <td>Tasks being retried</td>
                 <td><b><span id="error_count">{{retryCount}}</span></b></td>
@@ -62,13 +63,15 @@
         {{^lastRemaining}}
         <g:link controller="project" action="edit" id="${projectInstance.id}">Back to settings</g:link>
         {{/lastRemaining}}
-
+    </div>
 </script>
 
-<asset:javascript src="load-progress" asset-defer="" />
+<asset:javascript src="load-progress.js" asset-defer="" />
 <asset:script  type='text/javascript'>
-    loadProgress({
-        loadProgressUrl: "${createLink(controller: 'ajax', action: 'loadProgress', id: projectInstance.id)}"
+    jQuery(function() {
+        loadProgress({
+            loadProgressUrl: "${createLink(controller: 'ajax', action: 'loadProgress', id: projectInstance.id)}"
+        });
     });
 </asset:script>
 </body>

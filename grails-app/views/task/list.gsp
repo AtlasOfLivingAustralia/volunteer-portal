@@ -1,3 +1,5 @@
+%{-- DEPRECATED --}%
+
 <%@ page import="au.org.ala.volunteer.User; au.org.ala.volunteer.Task" %>
 <html>
 <head>
@@ -20,10 +22,10 @@
 </cl:headerContent>
 
 <div class="container" role="main">
-    <div class="panel panel-default" style="margin-top: 2em;">
-        <div class="panel-body">
+    <div class="card" style="margin-top: 2em;">
+        <div class="card-body">
             <h4>Expedition Statistics</h4>
-            <table class="table table-condensed">
+            <table class="table table-sm">
                 <tr>
                     <th style="text-align: center;"><g:message code="project.stats.total-tasks" default="Total Tasks"/></th>
                     <th style="text-align: center;"><g:message code="project.stats.transcribed-tasks" default="Transcribed"/></th>
@@ -41,39 +43,39 @@
             </table>
         </div>
     </div>
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
                     <div class="input-group">
-                        <input class="form-control" style="height:32px" type="text" name="projectAdminSearch"
+                        <label class="visually-hidden" for="projectAdminSearch">Search tasks</label>
+                        <input class="form-control" type="text" name="projectAdminSearch"
                                id="projectAdminSearch" value="${params.q}"
                                placeholder="Search tasks..."
                                size="60"/>
-                        <span class="input-group-btn">
-                            <button class="btn btn-small btn-primary" id="searchButton">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                        </span>
+                        <button class="btn btn-sm btn-primary" id="searchButton" type="button">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">Search</span>
+                        </button>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <g:select class="form-control statusFilter" name="statusFilter" from="${statusFilterList}"
-                              optionKey="key" optionValue="value" style="height:32px"
+                    <g:select class="form-select statusFilter" name="statusFilter" from="${statusFilterList}"
+                              optionKey="key" optionValue="value"
                               value="${params?.statusFilter}" noSelection="['':'All tasks']" />
 
                 </div>
                 <div class="col-md-2">
-                    <a class="btn btn-default bs3"
+                    <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'task', action: 'projectAdmin', id: projectInstance.id)}">Reset</a>
                 </div>
                 <div class="col-md-2">
-                    <div class="btn-group btn-group-sm pull-right">
-                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-default ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list">
-                            <i class="fa fa-th-list"></i>
+                    <div class="btn-group btn-group-sm float-end">
+                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-sm btn-outline-secondary ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list" aria-label="View task list">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
                         </g:link>
-                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-default ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails">
-                            <i class="fa fa-th"></i>
+                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-sm btn-outline-secondary ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails" aria-label="View task thumbnails">
+                            <i class="bi bi-grid-fill" aria-hidden="true"></i>
                         </g:link>
                     </div>
                 </div>
@@ -86,7 +88,7 @@
 
             <div class="row">
                 <div class="col-md-12">
-                    <table class="table table-condensed table-striped table-hover task-table">
+                    <table class="table table-sm table-striped table-hover task-table">
                         <thead>
                         <tr>
 
@@ -97,16 +99,12 @@
                                               title="${message(code: 'task.externalIdentifier.label', default: 'Image ID')}"
                                               params="${[q: params.q]}"/>
 
-%{--                            <g:each in="${extraFields}"--}%
-%{--                                    var="field"><th>${field.key?.capitalize().replaceAll(~/([a-z])([A-Z])/, '$1 $2')}</th></g:each>--}%
-
                             <th><span class=""><g:message code="transcription.fullyTranscribedBy.label" default="Fully Transcribed By" /></span></th>
 
                             <g:sortableColumn property="isValid" title="${message(code: 'task.isValid.label', default: 'Status')}"
                                               params="${[q: params.q]}" style="text-align: center;"/>
 
                             <th style="text-align: center;">Action</th>
-                            %{--<th>debug</th>--}%
 
                         </tr>
                         </thead>
@@ -118,10 +116,6 @@
                                             id="${taskInstance.id}">${taskInstance.id}</g:link></td>
 
                                 <td>${fieldValue(bean: taskInstance, field: "externalIdentifier")}</td>
-
-%{--                                <g:each in="${extraFields}" var="field"><td>${field.value[i]?.value}</td></g:each>--}%
-
-                            %{--<td>${taskInstance.fullyTranscribedBy?.replaceAll(/@.*/, "...")}</td>--}%
 
                                 <td>
                                     <g:set var="transcribers" value="${taskInstance.transcriptions*.fullyTranscribedBy}" />
@@ -145,12 +139,14 @@
 
                                 <td style="text-align: center;">
                                     <g:if test="${taskInstance.isFullyTranscribed}">
-                                        <g:link class="btn btn-sm btn-info" controller="task" action="show"
-                                                id="${taskInstance.id}">View</g:link>
+                                        <g:link class="btn btn-sm btn-outline-secondary" controller="task" action="show"
+                                                id="${taskInstance.id}" aria-label="View task"><i class="bi bi-eye-fill" aria-hidden="true"></i></g:link>
                                     </g:if>
                                     <g:else>
-                                        <button class="btn btn-sm btn-default"
-                                                onclick="location.href = '${createLink(controller:'transcribe', action:'task', id:taskInstance.id)}'">Transcribe</button>
+                                        <button class="btn btn-sm btn-outline-secondary" type="button"
+                                                onclick="location.href = '${createLink(controller:'transcribe', action:'task', id:taskInstance.id)}'" aria-label="Transcribe task">
+                                            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                                        </button>
                                     </g:else>
                                 </td>
 
@@ -159,9 +155,8 @@
                         </tbody>
                     </table>
 
-                    <div class="pagination">
-                        <g:paginate total="${taskInstanceTotal}" id="${params?.id}" params="${[q: params.q]}"/>
-                    </div>
+                    <cl:paginate total="${taskInstanceTotal}" id="${params?.id}" params="${[q: params.q]}"/>
+
                 </div>
             </div>
         </div>
@@ -169,8 +164,10 @@
 </div>
 
 <asset:script type="text/javascript">
-    $(document).ready(function () {
+    const BASE_URL = "${createLink(controller: 'task', action: 'list', id: projectInstance.id)}";
+    const PAGE_PARAMS = ['q', 'mode', 'max', 'statusFilter'];
 
+    $(document).ready(function () {
         $("#searchButton").click(function (e) {
             e.preventDefault();
             doSearch();
@@ -184,24 +181,15 @@
         });
 
         $('.statusFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'task', action: 'list', id: projectInstance.id)}?";
-        <g:if test="${params.q}">
-            url += "q=${params.q}&";
-        </g:if>
-        <g:if test="${params.mode}">
-            url += "mode=${params.mode}&max=${params.max}&";
-        </g:if>
-            url += "statusFilter=" + filter;
-
-            window.location = url;
+            const filter = $(this).val();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {statusFilter: filter});
         });
 
 });
 
 function doSearch() {
-var query = $("#projectAdminSearch").val();
-location.href = "?q=" + query;
+    const query = $("#projectAdminSearch").val();
+    window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {q: query});
 }
 </asset:script>
 

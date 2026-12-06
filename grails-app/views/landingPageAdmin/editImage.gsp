@@ -11,52 +11,58 @@
 
 <content tag="pageTitle">Upload Image</content>
 
-<div class="text-center">
+<div class="row">
 
-    <g:uploadForm controller="landingPageAdmin" action="uploadImage" method="post">
+    <g:uploadForm controller="landingPageAdmin" action="uploadImage" name="uploadImageForm" method="post">
         <g:hiddenField name="id" value="${landingPageInstance.id}" />
+        <g:hiddenField name="actionParam" value="save-hero" />
 
-        <div>
+        <div class="mb-3 text-center">
             <g:if test="${landingPageInstance.landingPageImage}">
                 <div class="thumbnail display-inline-block">
-                    <img class="img-responsive"
+                    <img class="img-fluid"
                          src="${grailsApplication.config.getProperty('server.url', String)}/${grailsApplication.config.getProperty('images.urlPrefix', String)}/landingPage/${landingPageInstance.landingPageImage}"/>
                 </div>
-                <div>
-                    ${landingPageInstance.landingPageImage}
+                <div class="text-muted small">
+                    Image Attribution: ${landingPageInstance.imageAttribution ? landingPageInstance.imageAttribution : 'None - please add attribution text if required.'}
                 </div>
             </g:if>
-
-            <br>
-
-            <div class="file btn btn-info btn-file">
-                Select File
-                <input id="heroImage" name="heroImage" type="file" />
-            </div>
-
-            <div class="display-inline-block">
-                <g:submitButton name="clear-hero" class="clear-hero btn btn-default"
-                                value="${message(code: 'default.button.reset.label', default: 'Reset')}"/>
-            </div>
         </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="heroImage">Upload Hero Image</label>
+            <input id="heroImage" class="form-control" name="heroImage" type="file" accept="image/jpeg,image/png"/>
+        </div>
+
+        <content tag="pageFooter">
+            <g:submitButton name="save-hero" class="save-hero btn btn-primary"
+                            value="${message(code: 'default.button.upload.label', default: 'Save Hero Image')}"/>
+            <g:if test="${landingPageInstance.landingPageImage}">
+                <g:submitButton name="clear-hero" class="clear-hero btn btn-outline-danger ms-1"
+                                value="${message(code: 'default.button.reset.label', default: 'Remove Image')}"/>
+            </g:if>
+        </content>
 
     </g:uploadForm>
 
 </div>
+<asset:script defer="true">
 
-</body>
+    document.addEventListener('DOMContentLoaded', function () {
+        const uploadForm = document.uploadImageForm;
+        const saveButton = document.querySelector('#save-hero');
+        const clearButton = document.querySelector('#clear-hero');
 
-<asset:javascript src="bootstrap-file-input" asset-defer=""/>
-<asset:script type="text/javascript" asset-defer="">
+        saveButton.addEventListener('click', function () {
+            uploadForm.actionParam.value = 'save-hero';
+            uploadForm.submit();
+        });
 
-    $(function() {
-        $('#heroImage').change(function(e){
-            // submit the forms after the file is selected
-            e.target.form.submit();
+        clearButton.addEventListener('click', function () {
+            uploadForm.actionParam.value = 'clear-hero';
+            uploadForm.submit();
         });
     });
 
 </asset:script>
-
 </body>
 </html>

@@ -4,47 +4,10 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta name="layout" content="digivol-reporting"/>
     <title><g:message code="admin.user.report.label" default="User Reporting"/></title>
-    <asset:stylesheet src="bootstrap-select.css" />
-    <asset:stylesheet src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" />
+
+    <asset:stylesheet src="bootstrap-datepicker"/>
     <style>
-    .label-button {
-        cursor: pointer;
-        font-size: 1.2em;
-    }
 
-    .today, .active {
-        font-weight: bold;
-    }
-
-    .prev, .next, .day, .month, .year, .today, .datepicker-switch {
-        cursor: pointer;
-    }
-
-    .loader {
-        border: 4px solid #e0e0e0; /* Light grey */
-        border-top: 4px solid #000000;
-        border-radius: 50%;
-        width: 2.475rem;
-        height: 2.475rem;
-        animation: spin 1s linear infinite;
-        }
-
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-
-    .float-right {
-        position: absolute;
-        z-index: 2;
-        display: block;
-        /*line-height: 2.375rem;*/
-        text-align: center;
-        pointer-events: none;
-        color: #aaa;
-        right:40px;
-        top: 4px;
-    }
     </style>
 </head>
 
@@ -52,8 +15,8 @@
 
     <content tag="pageTitle"><g:message code="admin.user.report.label" default="User Reporting"/></content>
 
-    <div class="panel panel-default" style="margin-top: 5px;">
-        <div class="panel-body">
+    <div class="card" style="margin-top: 5px;">
+        <div class="card-body">
             <p>This report has two flavours: Filtered by tag and all users.</p>
             <p><b>Filtered by tag:</b> This report collates users who are tagged by the selected tag and who
             transcribed tasks between the provided start and end dates.</p>
@@ -62,31 +25,35 @@
         </div>
     </div>
 
-    <g:form action="requestUserReport" class="form-horizontal" method="POST">
-        <div class="form-group">
-            <label for="dateSelect" class="col-md-3 control-label">Date Range*</label>
-            <div class="col-md-8 input-daterange input-group" id="datepicker">
-                <input type="text" class="input-sm col-sm-3 form-control" value="${defaultStartDate}" name="dateStart" />
-                <span class="input-group-addon">to</span>
-                <input type="text" class="input-sm col-sm-3 form-control" value="${defaultEndDate}" name="dateEnd" />
+    <g:form action="requestUserReport" method="POST">
+        <div class="mb-3 form-group required">
+            <label for="dateStart" class="form-label fw-semibold">Date Range</label>
+            <div class="col-12">
+                <div class="input-daterange input-group" id="datepicker">
+                    <label class="visually-hidden" for="dateStart">Start Date</label>
+                    <input type="text" class="form-control" value="${defaultStartDate}" id="dateStart" name="dateStart" required="required" />
+                    <span class="input-group-text">to</span>
+                    <label class="visually-hidden" for="dateEnd">End Date</label>
+                    <input type="text" class="form-control" value="${defaultEndDate}" id="dateEnd" name="dateEnd" required="required" />
+                </div>
             </div>
         </div>
-        <div class="form-group">
-            <label for="labelFilter" class="col-md-3 control-label">Filter by User Tag</label>
-            <div class="col-md-8 input-group">
-                <g:select name="labelFilter"
-                          from="${userLabelList}"
-                          optionKey="id"
-                          class="input-sm form-control col-md-9"
-                          optionValue="value"
-                          noSelection="['':'- Filter by Tag -']"/>
+        <div class="mb-3">
+            <label for="labelFilter" class="form-label fw-semibold">Filter by User Tag</label>
+            <div class="col-12">
+                <div class="input-group">
+                    <g:select name="labelFilter"
+                              from="${userLabelList}"
+                              optionKey="id"
+                              class="form-select"
+                              optionValue="value"
+                              noSelection="['':'- Filter by Tag -']"/>
+                </div>
             </div>
         </div>
-        <div class="form-group">
-            <div class="col-sm-offset-3 col-sm-8 input-group">
-                <g:actionSubmit class="save btn btn-primary" action="requestUserReport"
-                                value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
-            </div>
+        <div class="mb-3">
+            <g:actionSubmit class="save btn btn-primary" action="requestUserReport"
+                            value="${message(code: 'admin.report.button.label', default: 'Generate Report')}"/>
         </div>
     </g:form>
 
@@ -97,20 +64,20 @@
     </div>
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-striped table-hover" id="report-table">
-                <thead>
-                    <tr>
+            <table class="table table-hover align-middle border-top" id="report-table">
+                <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-muted border-bottom">
                         <th>Date Requested</th>
                         <th>Status</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
                 </tbody>
             </table>
         </div>
     </div>
 
-<asset:script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js" asset-defer=""/>
+<asset:javascript src="bootstrap-datepicker" asset-defer=""/>
 <asset:script type="text/javascript" asset-defer="">
 $(function () {
     $('.input-daterange').datepicker({

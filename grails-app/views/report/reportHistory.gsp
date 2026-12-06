@@ -5,7 +5,6 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta name="layout" content="digivol-reporting"/>
     <title><g:message code="admin.user.report.label" default="User Reporting"/></title>
-    <asset:stylesheet src="bootstrap-select.css" />
 
 </head>
 
@@ -14,21 +13,21 @@
 
     <div class="row">
     <cl:ifSiteAdmin>
-        <div class="col-md-3">
-            <g:select class=" form-control statusFilter" name="statusFilter" from="${[[key: 'all', value: 'All Reports'], [key: 'active', value: 'Available Reports'], [key: 'archived', value: 'Archived Reports']]}"
+        <div class="col-md-5">
+            <g:select class=" form-select statusFilter" name="statusFilter" from="${[[key: 'all', value: 'All Reports'], [key: 'active', value: 'Available Reports'], [key: 'archived', value: 'Archived Reports']]}"
                       optionKey="key"
                       optionValue="value"
                       value="${params?.statusFilter}"
                       noSelection="['':'- Filter by Status -']" />
         </div>
     </cl:ifSiteAdmin>
-        <div class="col-md-3">
-            <g:select class="form-control reportFilter" name="reportFilter" from="${reportFilterList}"
+        <div class="col-md-5">
+            <g:select class="form-select reportFilter" name="reportFilter" from="${reportFilterList}"
                       value="${params?.reportFilter}"
                       noSelection="['':'- Filter by Report -']" />
         </div>
-        <div class="col-md-3">
-            <a class="btn btn-default bs3"
+        <div class="col-md-2">
+            <a class="btn btn-sm btn-outline-secondary"
                href="${createLink(controller: 'report', action: 'reportHistory')}">Reset</a>
         </div>
     </div>
@@ -41,9 +40,9 @@
 
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-striped table-hover">
-                <thead>
-                <tr>
+            <table class="table table-hover align-middle border-top">
+                <thead class="table-light">
+                <tr class="fs-7 text-uppercase text-muted border-bottom">
                     <g:sortableColumn property="dateCreated"
                                       title="${message(code: 'report.date.created.label', default: 'Date/Time Requested')}"
                                       params="${params}"/>
@@ -61,7 +60,7 @@
                     </th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
                     <g:each in="${reportList}" status="i" var="reportInstance">
                     <tr>
                         <td>${formatDate(date: reportInstance.report.dateCreated, format: DateConstants.DATE_TIME_FORMAT)}</td>
@@ -79,11 +78,9 @@
                     </g:each>
                 </tbody>
             </table>
-            <g:if test="${reportCount > 25}">
-            <div class="pagination">
-                <g:paginate total="${institutionInstanceCount ?: 0}" params="${params}"/>
-            </div>
-            </g:if>
+        <g:if test="${reportCount > 25}">
+            <cl:paginate total="${institutionInstanceCount ?: 0}" params="${params}"/>
+        </g:if>
         </div>
     </div>
 <asset:script type="text/javascript">

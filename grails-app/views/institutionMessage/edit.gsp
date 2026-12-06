@@ -1,4 +1,4 @@
-<%@ page import="au.org.ala.volunteer.MessageAudit; org.springframework.validation.FieldError" %>
+<%@ page import="au.org.ala.volunteer.DateConstants; au.org.ala.volunteer.MessageAudit; org.springframework.validation.FieldError" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,8 +6,11 @@
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
     <g:set var="entityName" value="${message(code: 'institutionMessage.default.label', default: 'Institution Message')}"/>
     <title><cl:pageTitle title="${g.message(code: "default.edit.label", args: [entityName], default:"Edit Institution Message")}" /></title>
-    <asset:stylesheet src="bootstrap-select.css" asset-defer="" />
-    <asset:javascript src="bootstrap-select.js" asset-defer="" />
+    <asset:javascript src="bvp-select.js" asset-defer="" />
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
+
     <g:set var="disableEdit" value="${institutionMessageInstance.approved}"/>
 
     <style type="text/css">
@@ -31,63 +34,64 @@
         ]
     %>
 </cl:headerContent>
+
+<g:hasErrors bean="${institutionMessageInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: institutionMessageInstance, style: 'danger', initiallyVisible: true,
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Institution Message could not be updated', args: [entityName, institutionMessageInstance?.title]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Institution Message. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
 <div id="create-institution" class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${institutionMessageInstance}">
-                        <ul class="errors" role="alert">
-                            <g:eachError bean="${institutionMessageInstance}" var="error">
-                                <li <g:if test="${error in FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                        error="${error}"/></li>
-                            </g:eachError>
-                        </ul>
-                    </g:hasErrors>
-
-                    <g:form action="update" class="form-horizontal">
-                        <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
-                        <g:if test="${institutionMessageInstance.dateSent}">
-                            <g:render template="review"/>
-                        </g:if>
-                        <g:else>
-                            <g:render template="form"/>
-                        </g:else>
-
-                        <g:if test="${!disableEdit}">
-                        <div class="form-group">
-                            <div class="col-md-offset-3 col-md-9">
-                                <g:submitButton name="update" class="save btn btn-primary"
-                                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                                <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
-                                                value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
-                            </div>
-                        </div>
-                        </g:if>
-                    </g:form>
-                </div>
-            </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+            <p class="card-subtitle text-muted small mb-0">
+                ${institutionMessageInstance.dateSent ? 'Review the following message details.' : 'Edit the following details for your message.'}
+            </p>
         </div>
+        <g:form action="update">
+            <div class="card-body">
+                    <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
+                <g:if test="${institutionMessageInstance.dateSent}">
+                    <g:render template="review"/>
+                </g:if>
+                <g:else>
+                    <g:render template="form"/>
+                </g:else>
+
+
+            </div>
+            <g:if test="${!disableEdit}">
+                <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                    <g:submitButton name="update" class="save btn btn-primary"
+                                    value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+                    <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
+                                    value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
+                </div>
+            </g:if>
+        </g:form>
     </div>
 
 <g:if test="${institutionMessageInstance.approved}">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <h4>Recipients</h4>
             <p>
                 This message was sent to the following
                 <g:if test="${recipientList.size() > 0}"><strong>${recipientList.size()}</strong></g:if>
                 recipients:
             </p>
-            <table class="table table-striped table-hover">
-                <thead>
-                <tr>
+            <table class="table table-hover align-middle border-top">
+                <thead class="table-light">
+                <tr class="fs-7 text-uppercase text-muted border-bottom">
                     <th style="width: 50%; padding: 5px;">Recipient</th>
                     <th style="width: 30%; padding: 5px;">Date Sent</th>
                     <th style="width: 20%; padding: 5px;">Status</th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-7">
             <g:each in="${recipientList}" var="recipient" status="idx">
                     <tr>
                         <td style="padding: 5px;">${recipient.recipientUser.displayName} (${recipient.recipientUser.email})</td>
@@ -112,131 +116,32 @@
 </g:if>
 </div>
 
+<asset:javascript src="institution-message-recipient.js" asset-defer="" />
 <asset:script type="text/javascript">
-    $(document).ready(function() {
-    <g:if test="${!institutionMessageInstance.approved}">
-        function initRecipient() {
-            const recipientType = "${institutionMessageInstance.getRecipientType()}";
-            $('#recipient').prop('disabled', false);
-            // console.log("Init recipient");
-            getRecipientData(recipientType);
-            $('#recipient').selectpicker();
-        }
-
-        initRecipient();
-
-        $('.recipient-type').change(function() {
-            // console.log("recipient type change");
-            $('#recipient').prop('disabled', false);
-            getRecipientData(this.value);
-        });
-
-        function getRecipientData(recipientType) {
-            $('.loading-recipient').removeClass('hidden');
-            if (recipientType === 'user') {
-                getUserList();
-            } else if (recipientType === 'project') {
-                getProjectList();
-            } else {
-                updateRecipient(recipientType, null);
+$(document).ready(function () {
+<g:if test="${!institutionMessageInstance.approved}">
+    InstitutionMessageRecipient.init({
+        recipientSelector:      "#recipient",
+        recipientContainerSelector: "#recipient-container",
+        recipientTypeSelector:  ".recipient-type",
+        institutionSelector:    ".institution",
+        loadingSelector:        ".loading-recipient",
+        initialRecipientType:   "${institutionMessageInstance.getRecipientType()}",
+        selectedUserId:         ${(institutionMessageInstance?.getRecipientUser()?.id ?: 0)},
+        selectedProjectIds:     "${(institutionMessageInstance?.getRecipientProjectList()) ? institutionMessageInstance.getRecipientProjectList()*.id.join(',') : ''}".split(',').map(function (v) { return v.trim(); }).filter(function (v) { return v && v !== "0"; }),
+        includeOptOut: false,
+        isApproved: ${institutionMessageInstance.approved ? 'true' : 'false'},
+        urls: {
+            users: function () {
+                return "${createLink(controller: 'institutionAdmin', action: 'getUsersForInstitution', id: institutionMessageInstance?.institution?.id)}";
+            },
+            projects: function () {
+                return "${createLink(controller: 'institutionAdmin', action: 'getActiveProjectsForInstitution', id: institutionMessageInstance?.institution?.id)}";
             }
         }
-
-        function updateRecipient(type, data) {
-            // console.log("Update recipient field");
-            let selectList = "";
-
-            if (type === 'user') {
-                // build user select
-                const selectedValue = ${(institutionMessageInstance?.getRecipientUser()?.id ?: 0)};
-                $.each(data, function(idx, u) {
-                    let selectedAttr = "";
-                    if (u.id === selectedValue) selectedAttr = " selected='selected'";
-
-                    selectList += "<option value='" + u.id + "'" + selectedAttr + ">" + u.lastName + ", " + u.firstName + "</option>";
-                });
-
-                $('#recipient').selectpicker('destroy');
-                $('#recipient').empty()
-                    .removeAttr("multiple")
-                    .removeAttr("data-selected-text-format")
-                    .removeAttr("data-count-selected-text")
-                    .append(selectList);
-
-            <g:if test="${institutionMessageInstance.approved}">
-                $('#recipient').attr("disabled", true);
-            </g:if>
-
-                $('#recipient').selectpicker();
-
-            } else if (type === 'project') {
-                // build project select
-                const selectedValues = "${(institutionMessageInstance?.getRecipientProjectList()) ? institutionMessageInstance.getRecipientProjectList()*.id.join(",") : ""}";
-                // console.log("Selected Value: " + selectedValues);
-                $.each(data, function(idx, p) {
-                    selectList += "<option value='" + p.id + "'>" + p.name + "</option>";
-                });
-
-                $('#recipient').selectpicker('destroy');
-                $('#recipient').empty()
-                    .attr("multiple", "true")
-                    .append(selectList);
-
-                // Set selected attributes
-                $.each(selectedValues.split(","), function(idx, e) {
-                     $("#recipient option[value='" + e + "']").prop("selected", true);
-                });
-
-            <g:if test="${institutionMessageInstance.approved}">
-                $('#recipient').attr("disabled", true);
-            </g:if>
-
-                $('#recipient').selectpicker({
-                    selectedTextFormat: 'count > 1',
-                    countSelectedText: "{0} expeditions selected"
-                });
-
-            } else {
-                $('#recipient').selectpicker('destroy');
-                $('#recipient').empty()
-                    .removeAttr("multiple")
-                    .removeAttr("data-selected-text-format")
-                    .removeAttr("data-count-selected-text")
-                    .append("<option>- Institution; no recipient required -</option>");
-                $('#recipient').attr("disabled", true);
-                $('#recipient').selectpicker();
-            }
-
-            $('#recipient').selectpicker('refresh');
-            $('.loading-recipient').addClass('hidden');
-        }
-
-        function getUserList() {
-            // console.log("Get user List");
-            const url = "${createLink(controller: 'institutionAdmin', action: 'getUsersForInstitution', id: institutionMessageInstance?.institution?.id)}";
-            $.get({
-                url: url,
-                dataType: 'json'
-            }).done(function(data) {
-                //console.log(data)
-                updateRecipient('user', data);
-            });
-        }
-
-        function getProjectList() {
-            // console.log("Get project List");
-            const url = "${createLink(controller: 'institutionAdmin', action: 'getActiveProjectsForInstitution', id: institutionMessageInstance?.institution?.id)}";
-            $.get({
-                url: url,
-                dataType: 'json'
-            }).done(function(data) {
-                //console.log(data)
-                updateRecipient('project', data);
-            });
-        }
-    </g:if>
     });
-
+</g:if>
+});
 </asset:script>
 
 </body>

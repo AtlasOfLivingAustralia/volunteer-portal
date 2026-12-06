@@ -17,7 +17,7 @@
 
     <g:if test="${isValidator}">
         <div class="text-center">
-            Task identifier: <div class="label label-default">${taskInstance.externalIdentifier}</div>
+            Task identifier: <web:badge badge="neutral" element="div">${taskInstance.externalIdentifier}</web:badge>
             <br/>
             <small>
                 Copy and paste this into the search box to easily find the task in the admin list.
@@ -28,8 +28,8 @@
 
     <div class="text-center">
         <g:set var="buttonCaption" value="${isValidator ? 'Save partial validation' : 'Save task'}"/>
-        <button type="button" id="btnDefaultSaveTask" class="btn btn-primary">${buttonCaption}</button>
-        <button type="button" id="btnIdleCancelModal" class="btn btn-default">Continue working</button>
+        <button type="button" id="btnDefaultSaveTask" class="btn btn-sm btn-primary">${buttonCaption}</button>
+        <button type="button" id="btnIdleCancelModal" class="btn btn-sm btn-outline-secondary">Continue working</button>
     </div>
     <br/>
 

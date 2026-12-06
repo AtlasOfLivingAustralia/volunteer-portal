@@ -8,28 +8,12 @@
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
     <title><g:message code="admin.user.role.label" default="Administration - User Roles"/></title>
     <asset:stylesheet src="label-autocomplete"/>
-    <asset:stylesheet src="bootstrap-select.css" asset-defer="" />
-    <style type="text/css">
+    <style>
         table {
             font-size: 0.9em;
         }
     </style>
-    <asset:javascript src="bootstrap-select.js" asset-defer="" />
-    <asset:script type="text/javascript">
-
-        $(document).ready(function () {
-            $('.s1').hide();
-            $('.byinst').show();
-
-            $("input:radio").click(function() {
-                $('.s1').hide();
-                $('.' + $(this).attr("value")).show();
-            });
-
-            $('#byproj').selectpicker();
-        });
-
-    </asset:script>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
 </head>
 
 <body class="admin">
@@ -41,18 +25,24 @@
 %>
 </cl:headerContent>
 
+<g:render template="/common/notificationAlert"
+          model="[style: 'danger', initiallyVisible: false,
+                  alertTitle: message(code: 'default.success.label', default: 'Success'),
+                  alertDescription: 'Status message']"/>
+
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h3>Add new User Role</h3>
-            <p>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Add new User Role</h4>
+            <p class="card-subtitle text-muted small mb-0 mt-2">
                 This tool is to maintain users and specific roles within your institutions or expeditions as validators or forum moderators.<br>
                 This section is for adding new users to roles.
-                <a data-toggle="collapse" href="#collapseInstructions" aria-expanded="false"
-                   aria-controls="collapseInstructions">Click here for instructions</a>.
+                <a data-bs-toggle="collapse" href="#collapseInstructions" aria-expanded="false" aria-controls="collapseInstructions">Click here for instructions</a>.
             </p>
+        </div>
+        <div class="card-body">
             <div class="collapse" id="collapseInstructions">
-                <div class="panel panel-default panel-body">
+                <div class="card card-body">
                     <p>
                         To add a user to a new role:
                     </p>
@@ -74,72 +64,67 @@
                 </div>
             </div>
             <g:form controller="admin" action="addUserRole" method="POST">
-            <div class="form-group">
-                <div class="form-row">
-                    <div class="form-group col-md-2">
-                        <label for="userRole_role">Role Type</label>
+
+                <div class="row g-3">
+                    <div class="col-md-6 form-group required">
+                        <label for="user" class="form-label fw-semibold">User's Name</label>
+                        <input class="form-control" id="user" type="text" placeholder="Enter user's name" value="${displayName}" required="required" autocomplete="off"/>
+                        <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
+                        <input id="userId" name="userId" type="hidden" value="${userId}"/>
+                    </div>
+                    <div class="col-md-6 form-group required">
+                        <label class="form-label fw-semibold" for="userRole_role">Role Type</label>
                         <g:select name="userRole_role" from="${Role.findAllByNameInList([BVPRole.VALIDATOR, BVPRole.FORUM_MODERATOR])}"
-                                  optionKey="id" class="selectpicker form-control" required="true" optionValue="name"
+                                  optionKey="id" class="form-select" required="required" optionValue="name"
                                   noSelection="['':'- Select a Role -']" />
                     </div>
-                    <div class="form-group col-md-2" style="white-space: nowrap;">
-                        <label>Role Level</label>
-                        <div style="margin-top: 5px;">
-                            <label for="byInstitution">
-                                <input name="opt" id="byInstitution" type="radio" value="byinst" checked="checked" />
-                                Institution</label>
-
-                            <label for="byProject">
-                                <input name="opt" id="byProject" type="radio" value="byproj"/>
-                                Expedition</label>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" name="opt" id="byInstitution" type="radio" value="byinst" checked="checked" />
+                            <label class="form-check-label" for="byInstitution">Institution</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" name="opt" id="byProject" type="radio" value="byproj" />
+                            <label class="form-check-label" for="byProject">Expedition</label>
                         </div>
                     </div>
-                    <div class="form-group col-md-5">
-                        <label>Institution/Expedition</label>
+                    <div class="col-12 form-group required">
                         <div class="s1 byinst">
-                            <g:select class="form-control" name="institution" from="${institutionList}"
+                            <label for="institution" class="form-label fw-semibold">Institution</label>
+                            <g:select class="form-select" name="institution" from="${institutionList}"
                                       optionKey="id" id="byinst" data-live-search="true"
                                       value="${params?.institution}" noSelection="['':'- Select an Institution -']"/>
                         </div>
                         <div class="s1 byproj">
+                            <label for="project" class="form-label fw-semibold">Expedition</label>
                             <g:select name="project" from="${projectList}" id="byproj"
-                                      optionKey="id" class="form-control selectpicker"
+                                      optionKey="id"
                                       optionValue="featuredLabel" data-live-search="true"
                                       noSelection="${['': '- Select an Expedition -']}" />
                         </div>
                     </div>
-                    <div class="form-group col-md-3">
-                        <label>User's Name</label>
-                        <input class="form-control" id="user" type="text" placeholder="Enter user's name" value="${displayName}" required autocomplete="off"/>
-                        <i id="ajax-spinner" class="fa fa-cog fa-spin hidden"></i>
-                        <input id="userId" name="userId" type="hidden" value="${userId}"/>
+                    <div class="col-12">
+                        <input type="submit" class="save btn btn-sm btn-primary" id="addButton"
+                                   value="${message(code: 'default.button.add.label', default: 'Add Role to user')}"/>
+
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group col-md-12">
-                        <input type="submit" class="save btn btn-primary" id="addButton"
-                               value="${message(code: 'default.button.add.label', default: 'Save')}"/>
-                    </div>
-                </div>
-            </div>
             </g:form>
         </div>
     </div>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div id="maintain-message">
-
-            </div>
-            <h3>Maintain User Roles</h3>
-            <p>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Maintain User Roles</h4>
+            <p class="card-subtitle text-muted small mb-0 mt-2">
                 This section allows Institution Administrators to manage the existing user roles within their institutions
                 and expeditions. You can filter the roles by institution, expedition and/or by user.<br />
-                <a data-toggle="collapse" href="#collapseInformation" aria-expanded="false"
-                   aria-controls="collapseInformation">Click here for more information</a>.
+                <a data-bs-toggle="collapse" href="#collapseInformation" aria-expanded="false" aria-controls="collapseInformation">Click here for more information</a>.
             </p>
+        </div>
+        <div class="card-body">
             <div class="collapse" id="collapseInformation">
-                <div class="panel panel-default panel-body">
+                <div class="card card-body">
                     <ul>
                         <li><b>Filter by institution:</b> Select the institution to filter the roles by that institution.</li>
                         <li><b>Filter by expedition:</b> Type in a search term to search all expedition names within your
@@ -154,46 +139,51 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-4">
-                    <g:select class="form-control" name="institution" id="institution" from="${institutionList}"
+            <div class="row g-2">
+                <div class="col-12">
+                    <g:select class="form-select" name="institution" id="institution" from="${institutionList}"
                               optionKey="id"
                               value="${params?.institution}" noSelection="['':'- Filter by Institution -']" />
                 </div>
-                <div class="col-md-3">
-                    <input type="text" id="searchbox" class="form-control" value="${params.q}" placeholder="Filter by Expedition..."/>
+                <div class="col-md-5">
+                    <label class="visually-hidden" for="searchbox">Filter by expedition</label>
+                    <g:set var="displayProjectFilter" value="${params.q ? URLDecoder.decode(params.q as String, "UTF-8") : ''}"/>
+                    <input type="text" id="searchbox" class="form-control" value="${displayProjectFilter}" placeholder="Filter by Expedition..." autocomplete="off"/>
+                    <input type="hidden" id="filter-expeditionId" name="filterExpeditionId" value="${params.expeditionId}"/>
+                    <i id="ajax-filter-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-5">
                     <input type="text" id="user-searchbox" class="form-control" value="${displayUserFilter}" placeholder="Filter by User..." autocomplete="off"/>
+                    <label class="visually-hidden" for="user-searchbox">Filter by User</label>
                     <input id="filter-userId" name="filterUserId" type="hidden" value="${filterUserId}"/>
-                    <i id="ajax-filter-spinner" class="fa fa-cog fa-spin hidden"></i>
+                    <i id="ajax-filter-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                 </div>
-                <div class="col-md-2">
-                    <button type="button" class="btn btn-default bs3" id="apply-filter">Apply</button>
-                    <a class="btn btn-default bs3"
+                <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-sm btn-secondary" id="apply-filter">Apply</button>
+                    <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'admin', action: 'manageUserRoles')}">Reset</a>
                 </div>
             </div>
-            <div class="row">
-                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    <small>${userRoleTotalCount ?: 0} User roles found.</small>
+            <div class="row mb-2">
+                <div class="col-12" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: userRoleTotalCount ?: 0, format: '###,###')} User roles found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th style="width: 12%; text-wrap: none !important;"><span><g:message code="admin.user.role.name.label" default="Name" /></span></th>
                             <th><span><g:message code="admin.user.role.role.label" default="Role" /></span></th>
                             <th><span><g:message code="admin.user.role.level.label" default="Role Level" /></span></th>
                             <th style="width: 45%;"><span><g:message code="admin.user.role.level.name.label" default="Institution/Expedition" /></span></th>
                             <th style="width: 12%; text-wrap: none !important;"><span><g:message code="admin.user.role.createdby.label" default="Added By" /></span></th>
                             <th style="width: 12%; text-wrap: none !important;"><span><g:message code="admin.user.role.dateadded.label" default="Date Added" /></span></th>
-                            <th>Action</th>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${userRoleList}" var="userRole" status="i">
                             <tr id="userRole_${userRole.id}">
 
@@ -211,9 +201,9 @@
                                 <td style="white-space: nowrap;">${userRole.createdBy?.displayName}</td>
                                 <td style="white-space: nowrap;"><g:formatDate format="yyyy-MM-dd HH:mm" date="${userRole.dateCreated}"/></td>
                                 <td>
-                                    <button class="btn btn-danger deleteRole"
-                                            userRoleId="${userRole.id}">
-                                        <i class="fa fa-times" title="Delete Role from User"></i>
+                                    <button class="btn btn-sm btn-danger deleteRole"
+                                            userRoleId="${userRole.id}" aria-label="Delete Role from User">
+                                        <i class="bi bi-x-lg" title="Delete Role from User" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>
@@ -221,32 +211,72 @@
                         </tbody>
                     </table>
 
-                    <div class="pagination">
-                        <g:paginate total="${userRoleTotalCount ?: 0}" action="manageUserRoles" params="${params}"/>
-                    </div>
+                    <cl:paginate total="${userRoleTotalCount ?: 0}" action="manageUserRoles" params="${params}"/>
                 </div>
             </div>
         </div>
     </div>
 </div>
-</body>
 
+<asset:javascript src="bvp-select.js" asset-defer="" />
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
 <asset:javascript src="label-autocomplete" asset-defer=""/>
-<asset:script type="text/javascript">
+<asset:script type="text/javascript"  asset-defer="">
 $(function($) {
-    var url = "${createLink(controller: 'user', action: 'listUsersForJson')}";
+    const USER_API = "${createLink(controller: 'user', action: 'listUsersForJson')}";
+    const PROJECT_API = "${createLink(controller: 'project', action: 'listProjectsForJson')}";
+    const PAGE_PARAMS = ['institution', 'userid', 'q', 'projectId', 'userRoleId'];
 
-    labelAutocomplete("#user", url, '#ajax-spinner', function(item) {
+    toggleInstitutionProject();
+
+    $("input:radio").click(function() {
+        toggleInstitutionProject();
+    });
+
+    function toggleInstitutionProject() {
+        if ($('#byInstitution').is(':checked')) {
+            $('.s1').hide();
+            $('.byinst').show();
+            // Switch required attribute to the institution select and remove from the project select
+            $('#byinst').attr('required', 'required');
+            $('#byproj').removeAttr('required');
+        } else if ($('#byProject').is(':checked')) {
+            $('.s1').hide();
+            $('.byproj').show();
+            // Switch required attribute to the project select and remove from the institution select
+            $('#byproj').attr('required', 'required');
+            $('#byinst').removeAttr('required');
+        }
+    }
+
+    function projectSelectOptions() {
+        const base = {
+            create: false,
+            persist: false,
+            allowEmptyOption: true,
+            searchField: ['text'],
+            placeholder: 'Select an Expedition...'
+        };
+
+        return base;
+    }
+
+    bvpSelect.init('#byproj', projectSelectOptions());
+
+    labelAutocomplete("#user", USER_API, '#ajax-spinner', function(item) {
         $('#userId').val(item.userId);
         return null;
     }, 'displayName');
 
-    labelAutocomplete("#user-searchbox", url, '#ajax-filter-spinner', function(item) {
+    labelAutocomplete("#user-searchbox", USER_API, '#ajax-filter-spinner', function(item) {
         $('#filter-userId').val(item.id);
-        // console.log(item.id);
-        // console.log($('#filter-userId').val());
         return null;
     }, 'displayName');
+
+    labelAutocomplete("#searchbox", PROJECT_API, '#ajax-filter-spinner', function(item) {
+        $('#filter-expeditionId').val(item.id);
+        return null;
+    }, 'name');
 
     $(".deleteRole").click(function (e) {
         e.preventDefault();
@@ -256,90 +286,49 @@ $(function($) {
         roleUser = $.trim($("span", roleUser).remove().end().html());
         const roleName = $(this).closest('tr').find('.role-name').html().trim();
         let roleLevelName = $(this).closest('tr').find('.role-level-name').find('a').html();
-        // console.log("ID: " + id);
 
         if (id) {
             let confirmMsg = 'Are you sure you wish to delete the '+ roleLevel +' '+ roleName +' role for ' +
                 roleUser + (roleLevelName ? ' and the '+ roleLevel + ' "' + roleLevelName + '"?' : '');
 
-            bootbox.confirm(confirmMsg, function(result) {
-                if (result) {
-                    const params = new URLSearchParams(window.location.search);
-                    let url = "${createLink(controller: 'admin', action: 'deleteUserRole').encodeAsJavaScript()}";
-                    let institution = params.get('institution');
-                    if (institution !== "" && institution !== undefined && institution !== null) {
-                        url += "?institution=" + institution + "&userRoleId=" + id;
-                    } else {
-                        url += "?userRoleId=" + id;
-                    }
-                    // console.log("url: " + url);
-                    window.location = url;
-                }
+            bvp.confirm(confirmMsg, function() {
+                let url = "${createLink(controller: 'admin', action: 'deleteUserRole').encodeAsJavaScript()}";
+                url = bvp.getNewLink(url, window.location.search, PAGE_PARAMS, {userRoleId: id});
+                window.location = url;
             });
         } else {
-            var alert = $('#maintain-message');
-            $('<div class="alert alert-danger" style="margin-top:10px">Unable to delete User Role due to missing ' +
-'                       information. Please contact DigiVol Admins.</div>').insertBefore(alert)
-                .delay(4000).fadeOut();
+            bvp.notification("Unable to delete User Role due to missing information. Please contact DigiVol Admins.", "danger", 4000);
         }
 
     });
 
+
+    const BASE_URL = "${createLink(controller: 'admin', action: 'manageUserRoles')}";
+
     $("#searchbox").keydown(function(e) {
         if (e.keyCode === 13) {
-            doSearch();
+            bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
         }
     });
 
     $("#user-searchbox").keydown(function(e) {
         if (e.keyCode === 13) {
-            doSearch();
+            // doSearch();
+            e.preventDefault();
+            window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {userid: $('#filter-userId').val()});
         }
     });
 
     $('#apply-filter').click(function(e) {
         e.preventDefault();
-        doSearch();
+        const updateParams = {
+            institution: $('#institution').val(),
+            q: encodeURIComponent($('#searchbox').val()),
+            projectId: $('#filter-expeditionId').val(),
+            userid: $('#filter-userId').val()
+        }
+        window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, updateParams);
     });
-
-    function doSearch() {
-        const params = new URLSearchParams(window.location.search);
-        let institutionId = params.get('institution');
-        let userId = params.get('userid');
-        let q = params.get('q');
-
-        // console.log($('#filter-userId').val());
-
-        institutionId = $('#institution').val();
-        q = encodeURIComponent($('#searchbox').val());
-        userId = $('#filter-userId').val();
-        // console.log(userId);
-
-        let hasParams = false;
-        let url = "${createLink(controller: 'admin', action: 'manageUserRoles')}?";
-
-        if (institutionId) {
-            url += "institution=" + institutionId;
-            if (!hasParams) hasParams = true;
-        }
-        if (userId) {
-            if (hasParams) {
-                url += "&";
-            }
-            url += "userid=" + userId;
-            if (!hasParams) hasParams = true;
-        }
-        if (q) {
-            if (hasParams) {
-                url += "&";
-            }
-            url += "q=" + q;
-            if (!hasParams) hasParams = true;
-        }
-
-        //console.log(url);
-        window.location = url;
-    }
 
 });
 </asset:script>

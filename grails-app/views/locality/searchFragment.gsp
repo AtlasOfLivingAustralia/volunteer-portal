@@ -27,24 +27,24 @@
 </style>
 
 <div id="toolContentHeader">
-    <div class="row-fluid">
-        <div class="span2">
-            Locality
+    <div class="row align-items-center g-2">
+        <div class="col-md-2">
+            <label class="form-label fw-semibold mb-0" for="localitySearch">Locality</label>
         </div>
 
-        <div class="span4">
-            <input style="width:100%" type="text" id="localitySearch" value="${verbatimLocality}"/>
+        <div class="col-md-4">
+            <input type="text" class="form-control" id="localitySearch" value="${verbatimLocality}"/>
         </div>
 
-        <div class="span1" style="vertical-align: middle">
-            <a href="#" class="btn btn-default btn-xs fieldHelp"
-               title="If the initial search doesn’t find an existing locality try expanding abbreviations, inserting or removing spaces and commas or simplifying the locality description, eg by deleting the state. Example If &quot;Broome,  WA&quot; doesn’t get a result try &quot;Broome&quot; or &quot;Broome Western Australia&quot;. Only choose an existing location if you think it adequately represents the verbatim locality."><i
-                    class="fa fa-question help-container"></i></a>
+        <div class="col-md-1">
+            <cl:helpText>
+                If the initial search doesn’t find an existing locality try expanding abbreviations, inserting or removing spaces and commas or simplifying the locality description, eg by deleting the state. Example If &quot;Broome,  WA&quot; doesn’t get a result try &quot;Broome&quot; or &quot;Broome Western Australia&quot;. Only choose an existing location if you think it adequately represents the verbatim locality.
+            </cl:helpText>
         </div>
 
-        <div class="span5">
-            <button class="btnSearch btn">Search</button>
-            <button class="btnClose btn">Cancel</button>
+        <div class="col-md-5">
+            <button class="btnSearchLocality btn btn-primary">Search</button>
+            <button class="btnClose btn btn-secondary">Cancel</button>
         </div>
     </div>
 </div>
@@ -62,7 +62,7 @@
         $('#localitySearchResults').html("<div>Searching...</div>")
 
         var searchTerm = $('#localitySearch').val();
-        if (searchTerm == '') {
+        if (searchTerm === '') {
             alert("You must enter some part of the locality to search for!");
             return;
         }
@@ -80,46 +80,33 @@
 
     $(document).ready(function (e) {
 
-        localityMap = new GMaps({
-            div: '#localityMap',
-            lat: -34.397,
-            lng: 150.644,
-            zoom: 10
-        });
+        // localityMap = new GMaps({
+        //     div: '#localityMap',
+        //     lat: -34.397,
+        //     lng: 150.644,
+        //     zoom: 10
+        // });
 
         $('#localitySearch').keydown(function (e) {
-            if (e.keyCode == 13) {
+            if (e.keyCode === 13) {
                 doLocalitySearch();
             }
         });
 
         var searchTerm = $('#localitySearch').val();
-        if (searchTerm != '') {
+        if (searchTerm !== '') {
             doLocalitySearch();
         }
 
         // Context sensitive help popups
-        $("a.fieldHelp").qtip({
-            tip: true,
-            position: {
-                my: 'bottomRight',
-                at: 'topMiddle'
-            },
-            style: {
-                width: 400,
-                classes: 'qtip-bootstrap'
-            }
-        }).bind('click', function (e) {
-            e.preventDefault();
-            return false;
-        });
+        bvp.bindTooltips('#toolContentHeader .fieldHelp');
 
         $(".btnClose").click(function (e) {
             e.preventDefault();
             bvp.hideModal();
         });
 
-        $(".btnSearch").click(function (e) {
+        $(".btnSearchLocality").click(function (e) {
             e.preventDefault();
             doLocalitySearch();
         });

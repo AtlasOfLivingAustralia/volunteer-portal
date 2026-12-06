@@ -1,75 +1,146 @@
 .btn {
-	border: transparent;
-	border-radius: 30px;
-  	&.btn-default {
-	  border: 1px solid $btn-default-border;
-	}
 	&:hover, &:focus, &:active, &:active:focus {
 		box-shadow: none;
-		outline: none;
 	}
-}
-.btn-lg {
-	padding: 10px 40px;
-}
-.a-feature {
-	.btn-primary {
-		&:hover {
-			color: #ccc;
-		}
-		&.btn-complete{
-			background-color: #333;
-		}
-		margin-top: 10px;
 
+	&:focus-visible {
+		outline: 2px solid $btn-primary-bg;
+		outline-offset: 2px;
 	}
-}
-.btn-hollow {
-	border: 1px solid #ddd;
-	color: #ddd;
-	&:hover {
-		color: white;
-		border: 1px solid #ffffff;
-	}
-	&.grey {
-		color: $body-copy;
-		border: 1px solid #dedede;
-		&:hover {
-			border-color: #aaa;
-		}
-	}
-}
-.btn-load {
-	width: 100%;
-	padding: 15px 0;
-}
-.btn-group {
-	&.btn-group-sm {
-	  .btn {
-		border-radius: 30px;
-		padding: 5px 10px;
-	  }
-	}
-	&.btn-group-xs {
-	  .btn {
-		border-radius: 30px;
-		padding: 1px 5px;
-	  }
-	}
-	.btn {
-		padding: 10px 20px;
-	}
-}
-.btn:focus {
-  outline: none;
 }
 
-.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active, .open > .dropdown-toggle.btn-primary {
-	background: #33a6cc;
-}
- 
-.btn-primary:active, .btn-primary.active {
-	background: #007299;
-	box-shadow: none;
+.btn-icon-svg {
+	height: 1.5em;
+	width: auto;
+	vertical-align: -0.425em;
+	padding-right: 0.3rem;
 }
 
+// DigiVol primary. Overrides Bootstrap 5's precompiled .btn-primary, which
+// cannot be configured via Sass variables (bootstrap.css is vendored, not built).
+.btn-primary {
+	background-color: $btn-primary-bg;
+	border-color: $btn-primary-bg;
+
+	&:hover, &:focus {
+		background-color: $btn-primary-hover-bg;
+		border-color: $btn-primary-hover-bg;
+	}
+
+	&:active, &.active, &.show {
+		background-color: $btn-primary-active-bg;
+		border-color: $btn-primary-active-bg;
+		box-shadow: none;
+	}
+
+	&:disabled, &.disabled {
+		background-color: $btn-primary-bg;
+		border-color: $btn-primary-bg;
+	}
+}
+
+.btn-link {
+	color: $btn-primary-bg;
+
+	&:hover, &:focus {
+		color: $btn-primary-hover-bg;
+	}
+
+	&:active, &.active, &.show {
+		color: $btn-primary-hover-bg;
+	}
+
+	&:disabled, &.disabled {
+		color: $btn-primary-bg;
+	}
+}
+
+.btn-outline-primary {
+	color: $btn-primary-bg;
+	border-color: $btn-primary-bg;
+	background-color: transparent;
+
+	&:hover, &:focus {
+		color: #fff;
+		background-color: $btn-primary-bg;
+		border-color: $btn-primary-bg;
+	}
+
+	&:active, &.active, &.show {
+		color: #fff;
+		background-color: $btn-primary-active-bg;
+		border-color: $btn-primary-active-bg;
+		box-shadow: none;
+	}
+
+	&:disabled, &.disabled {
+		color: $btn-primary-bg;
+		background-color: transparent;
+		border-color: $btn-primary-bg;
+	}
+}
+
+.btn-admin-menu {
+	width: 200px;
+}
+
+.btn-circle {
+	width: 30px;
+	height: 30px;
+	text-align: center;
+	padding: 6px 0;
+	font-size: $font-size-xs;
+	line-height: 1.428571429;
+	border-radius: 15px;
+}
+
+.projectActionLinks {
+	margin-top: 20px;
+}
+
+@media (min-width: $screen-md) and (max-width: $screen-xl) {
+	.projectActionLinks .btn {
+		display: block;
+		width: 50%;
+		margin-bottom: 0.2rem;
+	}
+}
+
+@media (min-width: $screen-sm) and (max-width: $screen-md) {
+	.projectActionLinks .btn {
+		display: block;
+		width: 90%;
+		margin-bottom: 0.2rem;
+	}
+}
+
+.bi {
+	width: 1.05em !important;
+	text-align: center;
+}
+
+.icon-fw {
+	width: 1.28571429em !important;
+	text-align: center;
+}
+
+.icon-lg { font-size: 1.33333333em; line-height: 0.75em; vertical-align: -15%; }
+.icon-2x { font-size: 2em; }
+.icon-3x { font-size: 3em; }
+.icon-sm { font-size: 0.875em; }
+.icon-spin { animation: icon-rotate 2s infinite linear; }
+.icon-pulse { animation: icon-rotate 1s infinite steps(8); }
+
+@keyframes icon-rotate {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+
+.insert-symbol-button {
+	min-width: 32px;
+	text-align: center;
+}
+
+.btn-light {
+	color: #6c6c6c !important;
+}

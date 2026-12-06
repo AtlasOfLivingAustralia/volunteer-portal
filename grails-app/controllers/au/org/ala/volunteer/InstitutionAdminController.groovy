@@ -4,6 +4,7 @@ import au.org.ala.volunteer.collectory.CollectoryProviderDto
 import com.google.common.base.Strings
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
+import grails.util.Environment
 import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.multipart.MultipartHttpServletRequest
 import retrofit2.Call
@@ -105,7 +106,7 @@ class InstitutionAdminController {
         }
 
         if (institution.hasErrors()) {
-            respond institution.errors, view: 'create'
+            respond institution.errors, view: params.entry == 'APPLY' ? 'apply' : 'create'
             return
         }
 
@@ -123,7 +124,10 @@ class InstitutionAdminController {
             institution.createdBy = userService.getCurrentUser()
         }
 
-        institution.save(flush: true)
+        if (!institution.save(flush: true)) {
+            respond institution.errors, view: params.entry == 'APPLY' ? 'apply' : 'create'
+            return
+        }
 
         if (params.entry && params.entry == 'APPLY') {
             // Email notification to admins notifying of application.
@@ -193,6 +197,20 @@ class InstitutionAdminController {
         respond institutionInstance
     }
 
+    def logo(Institution institutionInstance) {
+        if (!userService.isSiteAdmin() && !userService.isInstitutionAdmin(institutionInstance)) {
+            log.error("Admin access requested by ${userService.getCurrentUser()}, failed security check, redirecting.")
+            flash.message = "You do not have permission to view this page"
+            render(view: '/notPermitted')
+            return
+        }
+        if (!institutionInstance?.isApproved) {
+            redirect(action: 'edit', id: institutionInstance?.id)
+            return
+        }
+        respond institutionInstance
+    }
+
     @Transactional
     def approve(Institution institution) {
         if (institution == null) {
@@ -252,7 +270,10 @@ class InstitutionAdminController {
             return
         }
 
-        institution.save flush: true
+        if (!institution.save(flush: true)) {
+            respond institution.errors, view: 'edit'
+            return
+        }
 
         // If setting inactive = true, inactivate all child projects
 
@@ -421,7 +442,7 @@ class InstitutionAdminController {
         if (institutionInstance) {
             institutionService.clearLogo(institutionInstance)
         }
-        redirect(action: 'edit', id: institutionInstance.id)
+        redirect(action: 'logo', id: institutionInstance.id)
     }
 
     def clearBannerImage(Institution institutionInstance) {
@@ -504,7 +525,7 @@ class InstitutionAdminController {
                 flash.message = "Form must be multipart file!"
             }
         }
-        redirect(action: 'edit', id: institution.id)
+        redirect(action: imageType == 'logo' ? 'logo' : 'edit', id: institution.id)
     }
 
     /**

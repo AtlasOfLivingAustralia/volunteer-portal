@@ -7,6 +7,11 @@ import com.drew.metadata.Directory
 import com.drew.metadata.Metadata
 import com.drew.metadata.Tag
 import com.drew.metadata.exif.ExifSubIFDDirectory
+import com.drew.metadata.gif.GifHeaderDirectory
+import com.drew.metadata.heif.HeifDirectory
+import com.drew.metadata.jpeg.JpegDirectory
+import com.drew.metadata.png.PngDirectory
+import com.drew.metadata.webp.WebpDirectory
 import groovy.util.logging.Slf4j
 import org.apache.commons.io.FilenameUtils
 import org.imgscalr.Scalr
@@ -19,37 +24,37 @@ import java.text.DecimalFormat
 import static java.lang.Math.round
 
 @Slf4j
-public class ImageUtils {
+class ImageUtils {
 
 
     static {
         ImageIO.useCache = false
     }
 
-    public static Rectangle getThumbBounds(int srcWidth, int srcHeight, int targetWidth, int targetHeight) {
+    static Rectangle getThumbBounds(int srcWidth, int srcHeight, int targetWidth, int targetHeight) {
         while (srcHeight > targetHeight || srcWidth > targetWidth) {
             if (srcHeight > targetHeight) {
-                double ratio = (double) (targetHeight) / (double) srcHeight;
-                srcHeight = targetHeight;
-                srcWidth = (int) ((double) srcWidth * ratio);
+                double ratio = (double) (targetHeight) / (double) srcHeight
+                srcHeight = targetHeight
+                srcWidth = (int) ((double) srcWidth * ratio)
             }
 
             if (srcWidth > targetWidth) {
-                double ratio = (double) (targetWidth) / (double) srcWidth;
-                srcWidth = targetWidth;
-                srcHeight = (int) ((double) srcHeight * ratio);
+                double ratio = (double) (targetWidth) / (double) srcWidth
+                srcWidth = targetWidth
+                srcHeight = (int) ((double) srcHeight * ratio)
             }
         }
 
-        return new Rectangle(0, 0, srcWidth, srcHeight);
+        return new Rectangle(0, 0, srcWidth, srcHeight)
     }
 
-    public static getScaledHeight(int sourceWidth, int sourceHeight, int destWidth) {
-        double ratio = (double) (destWidth) / (double) sourceWidth;
-        return (int) (sourceHeight * ratio);
+    static getScaledHeight(int sourceWidth, int sourceHeight, int destWidth) {
+        double ratio = (double) (destWidth) / (double) sourceWidth
+        return (int) (sourceHeight * ratio)
     }
 
-    public static BufferedImage bytesToImage(Image imageInstance, byte[] bytes) {
+    static BufferedImage bytesToImage(Image imageInstance, byte[] bytes) {
         ByteArrayInputStream bais = null
         try {
 
@@ -68,7 +73,7 @@ public class ImageUtils {
 
     static int IMAGE_BUF_INIT_SIZE = 2 * 1024 * 1024
 
-    public static byte[] imageToBytes(BufferedImage image) {
+    static byte[] imageToBytes(BufferedImage image) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream(IMAGE_BUF_INIT_SIZE)
             ImageIO.write(image, "JPG", baos)
@@ -77,27 +82,27 @@ public class ImageUtils {
         }
     }
 
-    public static BufferedImage scaleWidth(BufferedImage src, int destWidth) {
-        return Scalr.resize(src, Scalr.Method.SPEED, destWidth, Scalr.OP_ANTIALIAS, Scalr.OP_BRIGHTER);
+    static BufferedImage scaleWidth(BufferedImage src, int destWidth) {
+        return Scalr.resize(src, Scalr.Method.SPEED, destWidth, Scalr.OP_ANTIALIAS, Scalr.OP_BRIGHTER)
     }
 
-    public static BufferedImage scale(BufferedImage src, int destWidth, int destHeight) {
-        return Scalr.resize(src, Scalr.Method.ULTRA_QUALITY, Scalr.Mode.FIT_EXACT, destWidth, destHeight, Scalr.OP_ANTIALIAS, Scalr.OP_BRIGHTER);
+    static BufferedImage scale(BufferedImage src, int destWidth, int destHeight) {
+        return Scalr.resize(src, Scalr.Method.ULTRA_QUALITY, Scalr.Mode.FIT_EXACT, destWidth, destHeight, Scalr.OP_ANTIALIAS, Scalr.OP_BRIGHTER)
     }
 
-    public static BufferedImage rotateImage(BufferedImage image, int degrees) {
+    static BufferedImage rotateImage(BufferedImage image, int degrees) {
 
-        Scalr.Rotation rotation = null;
+        Scalr.Rotation rotation = null
         switch (degrees) {
             case 90:
                 rotation = Scalr.Rotation.CW_90
-                break;
+                break
             case 180:
-                rotation = Scalr.Rotation.CW_180;
-                break;
+                rotation = Scalr.Rotation.CW_180
+                break
             case 270:
-                rotation = Scalr.Rotation.CW_270;
-                break;
+                rotation = Scalr.Rotation.CW_270
+                break
         }
 
         if (rotation) {
@@ -114,7 +119,7 @@ public class ImageUtils {
 //        return dest
     }
 
-    public static String formatFileSize(double filesize) {
+    static String formatFileSize(double filesize) {
         def labels = [ ' bytes', 'KB', 'MB', 'GB' ]
         def label = labels.find { ( filesize < 1024 ) ? true : { filesize /= 1024 ; false }() } ?: 'TB'
         return "${new DecimalFormat( '0.#' ).format( filesize )} $label"
@@ -252,10 +257,80 @@ public class ImageUtils {
                 orientation = dir.getInt(ExifIFD0Directory.TAG_ORIENTATION)
             }
         }
-        catch (ImageProcessingException e) {
+        catch (ImageProcessingException ignored) {
             log.info("Unsupported file type encountered when attempting to read image metadata: ${file.name}")
         }
 
         return orientation
+    }
+
+    /**
+     * Gets the metadata for the supplied image file.
+     * @param file the image file to check
+     * @return a map of metadata for the image file or null if none exists.
+     */
+    static Map getImageMetadata(File file) {
+        if (!file.exists()) {
+            return null
+        } else {
+            def imageMetadata = ImageMetadataReader.readMetadata(file)
+            imageMetadata.directories.each { Directory dir ->
+                log.debug("Found directory: ${dir.class.simpleName} -> ${dir.tags.collect { "${it.tagName}=${it.description}" }}")
+            }
+
+            def jpegDir = imageMetadata.getFirstDirectoryOfType(JpegDirectory)
+            def pngDir  = imageMetadata.getFirstDirectoryOfType(PngDirectory)
+            def webpDir = imageMetadata.getFirstDirectoryOfType(WebpDirectory)
+            def gifDir  = imageMetadata.getFirstDirectoryOfType(GifHeaderDirectory)
+            def exifDir = imageMetadata.getFirstDirectoryOfType(ExifIFD0Directory)
+            def subIfd  = imageMetadata.getFirstDirectoryOfType(ExifSubIFDDirectory)
+            def heifDir = imageMetadata.getFirstDirectoryOfType(HeifDirectory)
+
+            Integer width = jpegDir?.getInteger(JpegDirectory.TAG_IMAGE_WIDTH) ?:
+                    pngDir?.getInteger(PngDirectory.TAG_IMAGE_WIDTH) ?:
+                            webpDir?.getInteger(WebpDirectory.TAG_IMAGE_WIDTH) ?:
+                                    heifDir?.getInteger(HeifDirectory.TAG_IMAGE_WIDTH) ?:
+                                            gifDir?.getInteger(GifHeaderDirectory.TAG_IMAGE_WIDTH) ?:
+                                                    subIfd?.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_WIDTH) ?:
+                                                            exifDir?.getInteger(ExifIFD0Directory.TAG_IMAGE_WIDTH)
+
+            Integer height = jpegDir?.getInteger(JpegDirectory.TAG_IMAGE_HEIGHT) ?:
+                    pngDir?.getInteger(PngDirectory.TAG_IMAGE_HEIGHT) ?:
+                            webpDir?.getInteger(WebpDirectory.TAG_IMAGE_HEIGHT) ?:
+                                    heifDir?.getInteger(HeifDirectory.TAG_IMAGE_HEIGHT) ?:
+                                            gifDir?.getInteger(GifHeaderDirectory.TAG_IMAGE_HEIGHT) ?:
+                                                    subIfd?.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_HEIGHT) ?:
+                                                            exifDir?.getInteger(ExifIFD0Directory.TAG_IMAGE_HEIGHT)
+
+            if (!width || !height) {
+                def bufferedImage = ImageIO.read(file)
+                if (bufferedImage) {
+                    width = bufferedImage.width
+                    height = bufferedImage.height
+                }
+            }
+
+            Integer orientation = exifDir?.getInteger(ExifIFD0Directory.TAG_ORIENTATION)
+            if (orientation in [5, 6, 7, 8] && width && height) {
+                (width, height) = [height, width]
+            }
+            def simplifiedRatio = (width && height) ? simplifyRatio(width, height) : null
+
+            return [width           : width,
+                    height          : height,
+                    size            : file.length(),
+                    ratio           : simplifiedRatio,
+                    lastModified    : file.lastModified()]
+        }
+    }
+
+    static Map simplifyRatio(int width, int height) {
+        def gcd = { int a, int b -> b == 0 ? a : gcd(b, a % b) }
+        def divisor = gcd(width, height)
+        return [width: width / divisor, height: height / divisor]
+    }
+
+    static int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b)
     }
 }

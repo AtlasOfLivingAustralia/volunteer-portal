@@ -5,7 +5,7 @@
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
     <g:set var="entityName" value="${message(code: 'institutionMessage.default.label', default: 'Message')}"/>
     <title><cl:pageTitle title="${g.message(code:"institutionMessage.list.label", default:"Institution Messages")}" /></title>
-    <style type="text/css">
+    <style>
         table {
             font-size: 0.9em;
         }
@@ -21,31 +21,31 @@
         %>
 
         <cl:ifSiteAdmin>
-            <div class="btn-group">
-                <a class="btn btn-success dropdown-toggle" data-toggle="dropdown" href="#">
-                    <i class="fa fa-cog"></i> Tools
-                    <span class="caret"></span>
+            <div class="dropdown">
+                <a class="btn btn-secondary dropdown-toggle" id="institutionMessageDropdownMenuButton" data-bs-toggle="dropdown" href="#">
+                    <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
                 </a>
-                <ul class="dropdown-menu">
+                <ul class="dropdown-menu" aria-labelledby="institutionMessageDropdownMenuButton">
                     <li>
-                        <a href="${createLink(action: "create", params: params)}"><i class="fa fa-plus"></i>&nbsp;Create ${entityName}</a>
+                        <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}</a>
                     </li>
-                    <li class="divider"></li>
+                    <li class="dropdown-divider"></li>
                     <li>
-                        <a href="${createLink(action: "approve")}"><i class="fa fa-inbox"></i>&nbsp;Approve ${entityName}</a>
+                        <a href="${createLink(action: "approve")}" class="dropdown-item"><i class="bi bi-inbox-fill" aria-hidden="true"></i>&nbsp;Approve ${entityName}</a>
                     </li>
                 </ul>
             </div>
         </cl:ifSiteAdmin>
         <cl:ifNotSiteAdmin>
-            <a class="btn btn-success" href="${createLink(action: "create", params: params)}"><i
-                    class="icon-plus icon-white"></i>&nbsp;Create ${entityName}</a>
+            <a class="btn btn-primary" href="${createLink(action: "create", params: params)}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}
+            </a>
         </cl:ifNotSiteAdmin>
     </cl:headerContent>
 
     <div class="container" role="main">
-        <div class="panel panel-default">
-            <div class="panel-body">
+        <div class="card">
+            <div class="card-body">
                 <p>
                     Welcome to the DigiVol Institution messaging system. This system allows institutions to contact individual
                     volunteers directly, via email, through DigiVol. Institutions can contact individuals, or a group of individuals
@@ -67,25 +67,25 @@
                 </p>
             </div>
         </div>
-        <div class="panel panel-default">
-            <div class="panel-body">
+        <div class="card">
+            <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
-                        <g:select class="form-control institutitonFilter" name="institution" from="${institutionList}"
+                    <div class="col-12">
+                        <g:select class="form-select institutitonFilter" name="institution" from="${institutionList}"
                                   optionKey="id"
                                   value="${params?.institution}" noSelection="['':'- Filter by Institution -']" />
                     </div>
                 </div>
-                <div class="row">
+                <div class="row mb-2">
                     <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                        <small>${messageCount ?: 0} Messages found.</small>
+                        <web:badge badge="default" class="me-1">${formatNumber(number: messageCount ?: 0, format: '###,###')} Messages found</web:badge>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table class="table table-striped table-hover">
-                            <thead>
-                            <tr>
+                        <table class="table table-hover align-middle border-top">
+                            <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <g:sortableColumn property="date_created"
                                                   title="${message(code: 'institutionMessage.dateCreated.label', default: 'Date Created')}"
                                                   params="${params}"/>
@@ -104,10 +104,10 @@
                                                   title="${message(code: 'institutionMessage.status.label', default: 'Status')}"
                                                   params="${params}"/>
 
-                                <th>Action</th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="fs-7">
                             <g:each in="${messageList}" status="i" var="iMessage">
                                 <tr class="${(i % 2) == 0 ? 'even' : 'odd'}"
                                     messageId="${iMessage.id}"
@@ -118,64 +118,81 @@
                                     </td>
                                     <td class="message-subject"
                                         style="vertical-align: middle; text-wrap: none; width: 30%">
-                                        ${iMessage.subject}
+                                        <g:if test="${!iMessage.approved}">
+                                            <a title="Edit<cl:ifSiteAdmin>/Approve</cl:ifSiteAdmin> Message"
+                                               href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}">${iMessage.subject}</a>
+                                        </g:if>
+                                        <g:else>
+                                            <a title="View Message Details"
+                                               href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}">${iMessage.subject}</a>
+                                        </g:else>
                                     </td>
                                     <td style="vertical-align: middle; text-wrap: none">${iMessage.createdBy.displayName.capitalize()}</td>
                                     <td style="vertical-align: middle;">
                                     <g:if test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_USER}">
-                                        <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
+                                        <i class="bi bi-person-fill"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
                                     </g:if>
                                     <g:elseif test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
-                                        <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
                                         <g:if test="${iMessage.getRecipientProjectList().size() > 1}">
-                                            <g:set var="projectListOut" value="${iMessage.getRecipientProjectList()*.name.join(',\n')}" />
-                                            <span class="message-recipient" title="${projectListOut}">
-                                                ${iMessage.getRecipientProjectList().size()} Expeditions
-                                            </span>
+                                            <div class="dropdown">
+                                                <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
+                                                <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
+                                                           id="messageRecipientDropdownMenuLink${iMessage.id}"
+                                                           data-bs-toggle="dropdown"
+                                                           type="button"
+                                                           aria-expanded="false">
+                                                    ${iMessage.getRecipientProjectList().size()} Expeditions
+                                                </web:badge>
+                                                <ul class="dropdown-menu" aria-labelledby="messageRecipientDropdownMenuLink${iMessage.id}">
+                                                    <g:each in="${iMessage.getRecipientProjectList()}" var="project">
+                                                        <li><span class="dropdown-item">${project.name}</span></li>
+                                                    </g:each>
+                                                </ul>
+                                            </div>
                                         </g:if>
                                         <g:else>
+                                            <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                             <g:set var="project" value="${iMessage.getRecipientProjectList()?.first()}"/>
                                             <span class="message-recipient">${project?.name}</span>
                                         </g:else>
                                     </g:elseif>
                                     <g:else>
-                                        <i class="fa fa-building" title="Recipient Type: Institution"></i> Institution
+                                        <i class="bi bi-building-fill" title="Recipient Type: Institution"></i> Institution
                                     </g:else>
                                     </td>
                                     <td style="text-wrap: none; text-align: center">
                                     <g:if test="${iMessage.approved}">
-                                        <i class="fa fa-check"
-                                           title="Approved/Sent: ${new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z").format(iMessage.dateSent)} (by ${iMessage.approvedBy.displayName})"></i>
+                                        <web:badge badge="success">
+                                            <i class="bi bi-check-lg"
+                                               title="Approved/Sent: ${new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z").format(iMessage.dateSent)} (by ${iMessage.approvedBy.displayName})"></i>
+                                            Sent
+                                        </web:badge>
                                     </g:if>
                                     <g:else>
-                                        <i class="fa fa-clock-o" title="Not Approved"></i>
+                                        <web:badge badge="warning">
+                                            <i class="bi bi-clock" title="Pending approval"></i>
+                                            Pending
+                                        </web:badge>
                                     </g:else>
                                     </td>
-                                    <td style="text-wrap: none">
-                                        <a class="btn btn-xs btn-default" title="Resend Message"
-                                           href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}"><i class="fa fa-share"></i></a>
-                                    <g:if test="${!iMessage.approved}">
-                                        <a class="btn btn-xs btn-default" title="Edit<cl:ifSiteAdmin>/Approve</cl:ifSiteAdmin> Message"
-                                            href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}"><i class="fa fa-edit"></i></a>
-                                    </g:if>
-                                    <g:else>
-                                        <a class="btn btn-xs btn-default" title="View Message Details"
-                                           href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}"><i class="fa fa-list-alt"></i></a>
-                                    </g:else>
-                                <cl:ifSiteAdmin>
-                                    <g:if test="${!iMessage.approved}">
-                                        <a class="btn btn-xs btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
-                                    </g:if>
-                                </cl:ifSiteAdmin>
+                                    <td class="text-end text-nowrap">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Message Actions">
+                                            <a class="btn btn-sm btn-light border" title="Resend Message"
+                                               href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}" aria-label="Resend Message"><i class="bi bi-send-fill" aria-hidden="true"></i></a>
+
+                                    <cl:ifSiteAdmin>
+                                        <g:if test="${!iMessage.approved}">
+                                            <a class="btn btn-sm btn-danger delete-message" title="Delete Message" aria-label="Delete Message"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+                                        </g:if>
+                                    </cl:ifSiteAdmin>
+                                        </div>
                                     </td>
                                 </tr>
                             </g:each>
                             </tbody>
                         </table>
 
-                        <div class="pagination">
-                            <g:paginate total="${messageCount ?: 0}" action="index" params="${params}"/>
-                        </div>
+                        <cl:paginate total="${messageCount ?: 0}" action="index" params="${params}"/>
                     </div>
                 </div>
             </div>
@@ -217,8 +234,8 @@
                 }
                 confirmMsg += "?";
 
-                bootbox.confirm(confirmMsg, function(result) {
-                    if (result) window.location = "${createLink(controller: 'institutionMessage', action: 'delete')}/" + messageId;
+                bvp.confirm(confirmMsg, function() {
+                    window.location = "${createLink(controller: 'institutionMessage', action: 'delete')}/" + messageId;
                 });
             } else {
                 console.log("Missing info: mId: [" + messageId + "], recipientType: [" + recipientType +

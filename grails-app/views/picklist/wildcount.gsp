@@ -32,47 +32,49 @@
     %>
 </cl:headerContent>
 
-<div class="row">
-    <div class="span12">
-        <div class="well well-small">
-            <h1>Image Search</h1>
-            <input type="text" id="q" name="q" class="input-block-level"><button type="button" class="btn btn-primary"
-                                                                                 id="search">Search</button>
+<div class="card">
+    <div class="card-body">
+        <h1>Image Search</h1>
+        <label class="visually-hidden" for="q">Search images</label>
+        <div class="input-group">
+            <input type="text" id="q" name="q" class="form-control">
+            <button type="button" class="btn btn-sm btn-primary" id="search">Search</button>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="span12">
-        <div class="well well-small">
-            <p><strong>Upload CSV</strong></p>
-            <g:if test="${flash.message}">
-                <div class="alert">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
-                    ${flash.message}
-                </div>
-            </g:if>
-            <div><input type="file" id="csv-input"></div>
-
-            <div id="upload-div"><button type="button" class="btn btn-primary" id="upload">Do it</button></div>
-
-            <div id="progress-div" class="hidden">
-                <div class="progress progress-striped active">
-                    <div class="bar" style="width: 0;"></div>
-                </div>
+<div class="card">
+    <div class="card-body">
+        <p><strong>Upload CSV</strong></p>
+        <g:if test="${flash.message}">
+            <div class="alert alert-info">
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                ${flash.message}
             </div>
-            <g:form name="upload-form" action="loadWildcount" id="${picklistInstance.id}">
-                <g:hiddenField name="instCode" value="${institutionCode}"/>
-                <g:hiddenField name="csv"/>
-            </g:form>
+        </g:if>
+        <div>
+            <label class="form-label fw-semibold" for="csv-input">CSV file</label>
+            <input type="file" class="form-control" id="csv-input" accept=".csv,text/csv">
         </div>
+
+        <div id="upload-div"><button type="button" class="btn btn-primary" id="upload">Do it</button></div>
+
+        <div id="progress-div" class="d-none">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                     style="width: 0;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="CSV upload progress"></div>
+            </div>
+        </div>
+        <g:form name="upload-form" action="loadWildcount" id="${picklistInstance.id}">
+            <g:hiddenField name="instCode" value="${institutionCode}"/>
+            <g:hiddenField name="csv"/>
+        </g:form>
     </div>
 </div>
 </div>
 <div class="container-fluid">
-    <div class="row-fluid">
-        <div class="span12">
-            <table class="table table-condensed table-bordered">
+    <table class="table table-sm table-bordered">
                 <thead>
                 <tr>
                     <th style="width: 300px;">Value</th>
@@ -92,7 +94,7 @@
                             <input type="text" id="key-${i}" name="key-${i}" value="${item.value}">
                         </td>
                         <td>
-                            <g:checkBox name="reference-${i}" checked="${obj.reference}"/>
+                            <g:checkBox name="reference-${i}" class="form-check-input" checked="${obj.reference}"/>
                         </td>
                         <td>
                             <g:each in="${obj.nightImages}" var="img">
@@ -107,23 +109,21 @@
                             <g:hiddenField name="dayImages-${i}" value="${obj.dayImages}"/>
                         </td>
                         <td>
-                            <g:textField name="tags-${i}" class="input-medium" value="${obj.tags}"/>
+                            <g:textField name="tags-${i}" class="form-control" value="${obj.tags}"/>
                         </td>
                         <td>
-                            <g:textField name="similarSpecies-${i}" class="input-medium" value="${obj.similarSpecies}"/>
+                            <g:textField name="similarSpecies-${i}" class="form-control" value="${obj.similarSpecies}"/>
                         </td>
                         <td>
                             <div class="btn-group">
-                                <button type="button" class="btn btn-mini"><i class="fa fa-arrow-up"></i></button>
-                                <button type="button" class="btn btn-mini"><i class="fa fa-arrow-down"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Move up"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Move down"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
                             </div>
                         </td>
                     </tr>
                 </g:each>
                 </tbody>
             </table>
-        </div>
-    </div>
     <asset:javascript src="underscore" asset-defer=""/>
     <asset:script>
         jQuery(function ($) {
@@ -132,19 +132,19 @@
 
             reader.onprogress = function (e) {
                 var percentage = Math.round((e.loaded * 100) / e.total);
-                $('#progress-div .bar').css('width', percentage + '%');
+                $('#progress-div .progress-bar').css('width', percentage + '%').attr('aria-valuenow', percentage);
             };
 
             reader.onload = function (e) {
                 var text = reader.result;
-                $('#progress-div .bar').css('width', '100%');
+                $('#progress-div .progress-bar').css('width', '100%').attr('aria-valuenow', 100);
                 $('#csv').val(text);
                 $('#upload-form').submit();
             };
 
             $('#upload').click(function (e) {
 
-                $('#progress-div,#upload-div').toggleClass('hidden');
+                $('#progress-div,#upload-div').toggleClass('d-none');
 
                 var files = $('#csv-input')[0].files;
 

@@ -6,22 +6,24 @@
     <g:set var="entityName" value="${message(code: 'picklist.label', default: 'Picklist')}"/>
     <title><g:message code="default.show.label" args="[entityName]"/></title>
     <asset:script type="text/javascript">
-        function doSearch() {
-            var query = $("#searchbox").val();
-            location.href = "?q=" + query;
-        }
+        const BASE_URL = "${createLink(controller: 'picklist', action: 'show', id: picklistInstance.id)}";
+        const PAGE_PARAMS = ["q", "sort", "order", "max", "offset"];
 
         $(document).ready(function () {
 
             $("#searchbox").keypress(function (e) {
-                if (e.keyCode == 13) {
+                if (e.keyCode === 13) {
                     e.preventDefault();
-                    doSearch();
+                    // doSearch();
+                    bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
                 }
             });
 
-            $("#searchbox").focus();
-
+            $("#btnSearch").click(function (e) {
+                e.preventDefault();
+                // doSearch();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+            });
         }); // end .ready()
     </asset:script>
 
@@ -39,22 +41,20 @@
         %>
     </cl:headerContent>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
-                    <div class="custom-search-input body">
-                        <div class="input-group">
-                            <input type="text" id="searchbox" value="${params.q}" name="searchbox" class="form-control input-lg" placeholder="Search by Value" />
-                            <span class="input-group-btn">
-                                <button class="btn btn-info btn-lg" type="button" onclick="doSearch();">
-                                    <i class="glyphicon glyphicon-search"></i>
-                                </button>
-                            </span>
-                        </div>
+                    <label class="visually-hidden" for="searchbox">Search picklists</label>
+                    <div class="input-group">
+                        <input type="search" id="searchbox" class="form-control" value="${params.q}" placeholder="Search picklists..."/>
+                        <button id="btnSearch" class="btn btn-sm btn-primary" type="button">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">Search</span>
+                        </button>
                     </div>
 
-                    <table class="table table-condensed table-striped">
+                    <table class="table table-sm table-striped">
                         <thead>
                         <tr>
                             <g:sortableColumn property="id" title="${message(code: 'picklistItem.id.label', default: 'Id')}"/>
@@ -77,9 +77,8 @@
                         </tbody>
                     </table>
 
-                    <div class="pagination">
-                        <g:paginate total="${picklistItemInstanceTotal}" id="${picklistInstance.id}"/>
-                    </div>
+                    <cl:paginate total="${picklistItemInstanceTotal}" id="${picklistInstance.id}"/>
+
                 </div>
             </div>
         </div>

@@ -4,6 +4,8 @@ import com.google.common.base.Strings
 import com.google.common.hash.HashCode
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
+import groovy.json.JsonException
+import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.multipart.MultipartFile
@@ -12,7 +14,7 @@ import static javax.servlet.http.HttpServletResponse.*
 
 class TemplateController {
 
-    static allowedMethods = [save: "POST", update: "POST", cloneTemplate: "POST", addField: "POST"]
+    static allowedMethods = [save: "POST", update: "POST", cloneTemplate: "POST", addField: "POST", reorderFields: "POST"]
 
     def userService
     def templateFieldService
@@ -78,6 +80,12 @@ class TemplateController {
         }
         params.author = userService.currentUserId
         def templateInstance = new Template(params)
+        if (Template.DISABLED_VIEWS.contains(templateInstance.viewName)) {
+            templateInstance.errors.rejectValue("viewName", "default.invalid.label",
+                    "This template view is disabled and cannot be used.")
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
+            return
+        }
         if (templateInstance.save(flush: true)) {
             flash.message = message(code: 'default.created.message',
                     args: [message(code: 'template.label', default: 'Template'), templateInstance.name]) as String
@@ -85,7 +93,7 @@ class TemplateController {
         } else {
             flash.message = message(code: 'default.not.created.message',
                     args: [message(code: 'template.label', default: 'Template'), templateInstance.name]) as String
-            render(view: "create", model: [templateInstance: templateInstance])
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
         }
     }
 
@@ -107,22 +115,22 @@ class TemplateController {
                 return
             }
 
-            def availableViews = templateService.getAvailableTemplateViews(template.viewName)
-            def projectUsageList = [:]
-            def projectList = template.projects.sort { a, b -> a.institution?.name <=> b.institution?.name }
-            def institutionName = ""
-
-            for (Project project in projectList) {
-                log.debug("Sorted project list: ${project}")
-
-                if (project.institution?.name != institutionName) {
-                    institutionName = project.institution?.name
-                    projectUsageList[institutionName] = []
-                }
-                projectUsageList[institutionName].add(project)
-            }
-            return [templateInstance: template, availableViews: availableViews, projectUsageList: projectUsageList]
+            return editModel(template)
         }
+    }
+
+    private Map editModel(Template template) {
+        def projectUsageList = [:]
+        def institutionName = ""
+        for (Project project in template.projects.sort { a, b -> a.institution?.name <=> b.institution?.name }) {
+            if (project.institution?.name != institutionName) {
+                institutionName = project.institution?.name
+                projectUsageList[institutionName] = []
+            }
+            projectUsageList[institutionName].add(project)
+        }
+        [templateInstance: template, availableViews: templateService.getAvailableTemplateViews(template.viewName),
+         projectUsageList: projectUsageList, fields: TemplateField.findAllByTemplate(template).sort { it.displayOrder }]
     }
 
     @Transactional
@@ -143,12 +151,18 @@ class TemplateController {
                 def version = params.version.toLong()
                 if (template.version > version) {
                     
-                    template.errors.rejectValue("version", "default.optimistic.locking.failure",
+                    template.errors.reject("default.optimistic.locking.failure",
                             [message(code: 'template.label', default: 'Template')] as Object[],
                             "Another user has updated this Template while you were editing")
-                    render(view: "edit", model: [templateInstance: template])
+                    render(view: "edit", model: editModel(template))
                     return
                 }
+            }
+
+            if (params.viewName && Template.DISABLED_VIEWS.contains(params.viewName) && params.viewName != template.viewName) {
+                flash.message = "This template view is disabled and cannot be used."
+                redirect(action: "edit", id: template.id)
+                return
             }
 
             // This is to stop an IDE warning about incompatible objects
@@ -169,7 +183,8 @@ class TemplateController {
                          args: [message(code: 'template.label', default: 'Template'), template.name]) as String
                 redirect(action: "edit", id: template.id)
             } else {
-                render(view: "edit", model: [templateInstance: template])
+                log.info("Template has errors: ${template.errors}")
+                render(view: "edit", model: editModel(template))
             }
         } else {
             flash.message = message(code: 'default.not.found.message',
@@ -328,19 +343,87 @@ class TemplateController {
             }
 
             def fields = TemplateField.findAllByTemplate(template)?.sort { it.displayOrder }
-            if (newOrder >= 0 && newOrder <= fields.size()) {
-                fields.each {
-                    if (it.displayOrder >= newOrder) {
-                        it.displayOrder++
+            if (field.displayOrder != null && newOrder >= 1 && newOrder <= fields.size()) {
+                def currentOrder = field.displayOrder
+
+                if (newOrder < currentOrder) {
+                    fields.each {
+                        if (it.id != field.id && it.displayOrder >= newOrder && it.displayOrder < currentOrder) {
+                            it.displayOrder++
+                            it.save()
+                        }
+                    }
+                } else if (newOrder > currentOrder) {
+                    fields.each {
+                        if (it.id != field.id && it.displayOrder > currentOrder && it.displayOrder <= newOrder) {
+                            it.displayOrder--
+                            it.save()
+                        }
                     }
                 }
+
                 field.displayOrder = newOrder
+                field.save()
                 redirect(action:'cleanUpOrdering', id:template.id)
                 return
             }
         }
 
         redirect(action:'manageFields', id: field?.template?.id)
+    }
+
+    @Transactional
+    def reorderFields() {
+        response.contentType = 'application/json'
+        if (!userService.isInstitutionAdmin()) {
+            render([message: 'You do not have permission to reorder template fields.'] as JSON, status: SC_FORBIDDEN)
+            return
+        }
+
+        def template = Template.get(params.long('id'))
+        if (!template) {
+            render([message: 'Template not found.'] as JSON, status: SC_NOT_FOUND)
+            return
+        }
+        if (!templateService.getTemplatePermissions(template).canEdit) {
+            render([message: 'You do not have permission to reorder template fields.'] as JSON, status: SC_FORBIDDEN)
+            return
+        }
+
+        def body
+        try {
+            body = new JsonSlurper().parse(request.reader)
+        } catch (JsonException ignored) {
+            render([message: 'Provide a valid JSON list of field IDs.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+        def fieldIds = body instanceof Map ? body.fieldIds : null
+        if (!(fieldIds instanceof List) || !fieldIds.every {
+            it != null && it.toString().isLong() && it.toString().toLong() > 0
+        }) {
+            render([message: 'Provide a valid list of field IDs.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+        List<Long> orderedIds = fieldIds.collect { it.toString().toLong() }
+        if (orderedIds.toSet().size() != orderedIds.size()) {
+            render([message: 'Field IDs must not be repeated.'] as JSON, status: SC_BAD_REQUEST)
+            return
+        }
+
+        def fields = TemplateField.findAllByTemplate(template)
+        def fieldsById = fields.collectEntries { [(it.id): it] }
+        if (orderedIds.toSet() != fieldsById.keySet()) {
+            render([message: 'The template fields have changed. Refresh the page before reordering.'] as JSON, status: SC_CONFLICT)
+            return
+        }
+
+        orderedIds.eachWithIndex { Long fieldId, int index ->
+            def field = fieldsById[fieldId]
+            field.displayOrder = index + 1
+            field.save(failOnError: true)
+        }
+        TemplateField.withSession { it.flush() }
+        render([fields: orderedIds.collect { [id: it.toString(), displayOrder: fieldsById[it].displayOrder] }] as JSON)
     }
 
     @Transactional
@@ -509,6 +592,13 @@ class TemplateController {
         if (!f || f.isEmpty()) {
             flash.message = "File missing or invalid. Make sure you select an upload file first!"
         } else {
+            def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
+            if (!allowedMimeTypes.contains(f.getContentType())) {
+                flash.message = "The file must be one of: ${allowedMimeTypes}"
+                redirect(action:'manageFields', params:[id: params.id])
+                return
+            }
+
             def template = Template.get(params.int("id"))
             if (template) {
                 def permissions = templateService.getTemplatePermissions(template)
@@ -533,6 +623,11 @@ class TemplateController {
         }
 
         def template = Template.get(params.int("templateId"))
+        if (!template || Template.DISABLED_VIEWS.contains(template.viewName)) {
+            flash.message = "Failed to clone template - templates using disabled views cannot be cloned."
+            redirect(action: 'list')
+            return
+        }
         String newName = params.newName
 
         if (newName) {
@@ -565,6 +660,10 @@ class TemplateController {
         }
 
         def template = Template.get(params.int("sourceTemplateId"))
+        if (!template || Template.DISABLED_VIEWS.contains(template.viewName)) {
+            render status: SC_FORBIDDEN
+            return
+        }
         [templateInstance: template]
     }
 
@@ -659,6 +758,14 @@ class TemplateController {
         }
 
         if (upload) {
+            def allowedMimeTypes = fileType == "audiotranscribe" ?
+                    ['audio/aac', 'audio/wav', 'audio/mpeg', 'audio/x-m4a', 'audio/ogg', 'audio/vnd.dlna.adts'] :
+                    ['image/jpeg', 'image/png']
+            if (!allowedMimeTypes.contains(upload.getContentType())) {
+                render([ error: "The file must be one of: ${allowedMimeTypes}" ] as JSON, status: SC_BAD_REQUEST)
+                return
+            }
+
             def file = fileUploadService.uploadImage(/* directory */ fileType, upload) { MultipartFile f, HashCode h ->
                 h.toString() + "." + fileUploadService.extension(f)
             }

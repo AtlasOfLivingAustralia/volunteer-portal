@@ -10,8 +10,8 @@ import static org.springframework.http.HttpStatus.NO_CONTENT
 class LandingPageAdminController {
 
     def fileUploadService
-    def settingsService
     def projectTypeService
+    def projectService
 
     def index(Integer max) {
         params.max = Math.min(max ?: 10, 100)
@@ -19,20 +19,17 @@ class LandingPageAdminController {
     }
 
     def create() {
-        def landingPageInstance = chainModel?.landingPage ?: new LandingPage()
-        landingPageInstance.label = new HashSet<Label>()
-        landingPageInstance.numberOfContributors = 10
+        def landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage
+        if (!landingPageInstance) {
+            landingPageInstance = new LandingPage(numberOfContributors: 10, label: new HashSet<Label>())
+        }
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
     }
 
     def edit (LandingPage landingPageInstance) {
+        landingPageInstance = chainModel?.landingPageInstance as LandingPage ?: chainModel?.landingPage as LandingPage ?: landingPageInstance
         if (!landingPageInstance) {
-            if (chainModel?.landingPage) {
-                landingPageInstance = chainModel.landingPage
-            } else {
-                def landingPageId = params['id']
-                landingPageInstance = LandingPage.findById(landingPageId)
-            }
+            landingPageInstance = LandingPage.findById(params['id'])
         }
         ['landingPageInstance': landingPageInstance, projectTypes: projectTypeService.getEnabledProjectTypes()]
     }
@@ -42,9 +39,12 @@ class LandingPageAdminController {
     }
 
     def editSelections(LandingPage landingPageInstance) {
-        //final labelCats = Label.withCriteria { projections { distinct 'category' } }
         final labelCats = LabelCategory.list(sort: 'name').collect { it.name }
-        ['landingPageInstance': landingPageInstance, 'labels': Label.listOrderByCategory(), 'labelCats': labelCats]
+
+        ['landingPageInstance'  : landingPageInstance,
+         'labels'               : Label.listOrderByCategory(),
+         'labelCats'            : labelCats,
+         'projectCount'         : projectService.countPublicLandingPageProjects(landingPageInstance)]
     }
 
     def filterLabelCategory () {
@@ -52,7 +52,6 @@ class LandingPageAdminController {
         def list
         def category = params['category'] ?: null
         if (category != 'all') {
-            //list = Label.findAllByCategory(category)
             LabelCategory labelCategory = LabelCategory.findByName(category as String)
             list = Label.findAllByCategory(labelCategory)
         } else {
@@ -66,7 +65,7 @@ class LandingPageAdminController {
         log.debug("landing page: ${landingPageInstance}")
 
         if (landingPageInstance.hasErrors()) {
-            chain action: "edit", model: ['landingPage': landingPageInstance]
+            chain action: "edit", model: ['landingPageInstance': landingPageInstance]
         } else {
             def newLabel = Label.findById(params['tag'])
             log.debug("New label: ${newLabel}")
@@ -104,16 +103,15 @@ class LandingPageAdminController {
 
     @Transactional
     def save(LandingPage landingPageInstance) {
-        if (landingPageInstance.hasErrors()) {
+        if (landingPageInstance.hasErrors() || !landingPageInstance.save(flush: true)) {
             if (!landingPageInstance.id) {
-                chain action: "create", model: ['landingPage': landingPageInstance]
+                chain action: "create", model: ['landingPageInstance': landingPageInstance]
             } else {
-                chain action: "edit", model: ['landingPage': landingPageInstance]
+                chain action: "edit", model: ['landingPageInstance': landingPageInstance]
             }
             return
-        } else {
-            landingPageInstance.save flush: true
         }
+        flash.message = message(code: 'default.updated.message', args: [message(code: 'LandingPageAdmin.label', default: 'Landing Page'), landingPageInstance.title])
         redirect(action: "edit", params: ['id': landingPageInstance.id])
     }
 
@@ -129,7 +127,8 @@ class LandingPageAdminController {
                     label.id != labelIdToRemove.toLong()
                 }
                 landingPage.save(flush: true)
-                render status: NO_CONTENT
+
+                render([projectCount: projectService.countPublicLandingPageProjects(landingPage)] as JSON)
             }
         }
     }
@@ -138,17 +137,32 @@ class LandingPageAdminController {
     def uploadImage() {
         Long landingPageId = params['id'].toLong()
         def landingPage = LandingPage.findById (landingPageId)
-        if (params.containsKey('clear-hero')) {
+        def actionParam = params['actionParam']
+        log.debug("uploadImage actionParam: ${actionParam}, landingPage: ${landingPage}")
+        if (actionParam == 'clear-hero') {
+            log.debug("Clearing hero image for landing page: ${landingPage}")
             landingPage.landingPageImage = null
             landingPage.save(flush: true)
+            flash.message = message(code: 'landingPageAdmin.image.cleared', default: 'Image removed.')
 
-        } else {
+        } else if (actionParam == 'save-hero') {
+            log.debug("Saving hero image for landing page: ${landingPage}")
             def imageFile = request.getFile('heroImage')
-            if (imageFile) {
+            if (imageFile && !imageFile.empty) {
+                def allowedMimeTypes = ['image/jpeg', 'image/png']
+                if (!allowedMimeTypes.contains(imageFile.getContentType())) {
+                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    redirect(action: "editImage", params: ['id': landingPage.id])
+                    return
+                }
+
                 def heroImage = fileUploadService.uploadImage('landingPage', imageFile)
 
                 landingPage.landingPageImage = heroImage.name
                 landingPage.save(flush: true)
+                flash.message = message(code: 'landingPageAdmin.image.uploaded', default: 'Image uploaded.')
+            } else {
+                flash.message = message(code: 'landingPageAdmin.image.noFile', default: 'Select an image before uploading.')
             }
         }
         redirect(action: "editImage", params: ['id': landingPage.id])

@@ -25,7 +25,8 @@ function labelAutocomplete(input, findUrl, ajaxSpinnerSelector, selectedCallback
 
   var $input = $(input);
   $input.typeahead({
-    minLength: 2
+    minLength: 2,
+    hint: false
   }, {
     source: bh,
     async: true,

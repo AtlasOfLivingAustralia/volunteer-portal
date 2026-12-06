@@ -22,13 +22,13 @@
 
 </cl:headerContent>
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <a id="migrate-button" class="btn btn-success" href="javascript:void(0)">Migrate Selected</a>
+    <div class="card">
+        <div class="card-body">
+            <a id="migrate-button" class="btn btn-primary" href="javascript:void(0)">Migrate Selected</a>
             <div id="list-institution" class="content scaffold-list table-responsive" role="main">
-                <table class="table table-striped table-hover">
-                    <thead>
-                    <tr>
+                <table class="table table-hover align-middle border-top">
+                    <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-muted border-bottom">
                         <th></th>
                         <g:sortableColumn property="name" title="${message(code: 'project.name.label', default: 'Project Name')}"/>
                         <g:sortableColumn property="featuredOwner"
@@ -36,7 +36,7 @@
                         <th><g:message code="institution.migrate.select" default="New Institution"/></th>
                     </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="fs-7">
                     <g:each in="${projectsWithScores}" status="i" var="project">
                         <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 
@@ -48,7 +48,7 @@
 
                             <td class="col-md-4">
                                 <form id="select-${project.id}">
-                                    <select name="inst-${project.id}" id="inst-${project.id}" class="form-control">
+                                    <select name="inst-${project.id}" id="inst-${project.id}" class="form-select">
                                         <g:each in="${project.scores}" var="score" status="j">
                                             <option <g:if test="${j == 0}">selected </g:if>value="${score.id}">${score.name}</option>
                                         </g:each>

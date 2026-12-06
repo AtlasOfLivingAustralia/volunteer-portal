@@ -12,56 +12,73 @@
 <content tag="adminButtonBar">
 </content>
 
-<div class="alert alert-warning">
+<div class="alert alert-info">
     For best results and to preserve quality, it is recommend that the expedition image aspect ratio sits anywhere between <strong>3:2</strong> and <strong>4:3</strong> with a minimum of <strong>600px width</strong>.
 </div>
 
-<div class="text-center">
+<div class="mb-3 text-center">
     <div class="thumbnail display-inline-block">
-        <cl:featuredImage project="${projectInstance}" class="img-responsive" style="width: 600px;"/>
+        <cl:featuredImage project="${projectInstance}" class="img-fluid" style="width: 600px;"/>
         <div class="caption">
-            <g:message code="image.attribution.prefix" /> ${projectInstance.featuredImageCopyright}
+            <cl:ifProjectHasFeaturedImage project="${projectInstance}">
+                <g:message code="image.attribution.prefix" /> - ${projectInstance.featuredImageCopyright}
+            </cl:ifProjectHasFeaturedImage>
+            <cl:ifProjectHasNoFeaturedImage project="${projectInstance}">
+                <g:message code="image.placeholder.label" />
+            </cl:ifProjectHasNoFeaturedImage>
         </div>
     </div>
 </div>
+<cl:ifProjectHasFeaturedImage project="${projectInstance}">
+<div class="mb-3">
+    <h5>Featured Image Metadata</h5>
+    <cl:featuredImageMetaData project="${projectInstance}"/>
+</div>
+</cl:ifProjectHasFeaturedImage>
 
-<g:form action="uploadFeaturedImage" controller="project" method="post" enctype="multipart/form-data"
-        class="form-horizontal">
+<g:form name="uploadFeaturedImageForm" action="uploadFeaturedImage" controller="project" method="post" enctype="multipart/form-data">
 
     <g:hiddenField name="id" value="${projectInstance.id}"/>
     <g:hiddenField name="formType" value="${Project.EDIT_SECTION_IMAGE}" />
 
 
-    <div class="form-group">
-        <label class="control-label col-md-3" for="featuredImage">Expedition Image</label>
-
-        <div class="col-md-9">
-            <input type="file" data-filename-placement="inside" name="featuredImage" id="featuredImage"/>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="featuredImage">Upload Image</label>
+        <input type="file" class="form-control" name="featuredImage" id="featuredImage" accept="image/jpeg,image/png"/>
+        <div class="form-text text-muted">
+            Allowed file types: JPEG, PNG. Maximum file size: 512KB (half a MB).
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="control-label col-md-3" for="featuredImageCopyright">Image copyright text</label>
-
-        <div class="col-md-6">
-            <g:textField name="featuredImageCopyright" class="form-control"
-                         value="${projectInstance.featuredImageCopyright}"/>
-        </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="featuredImageCopyright">Image copyright text</label>
+        <g:textField name="featuredImageCopyright" class="form-control" value="${projectInstance.featuredImageCopyright}"/>
+        <cl:ifProjectHasFeaturedImage project="${projectInstance}">
+            <g:if test="${!projectInstance.featuredImageCopyright}">
+                <div class="form-text text-danger">It is highly recommended that you provide image copyright text with your featured image.</div>
+            </g:if>
+        </cl:ifProjectHasFeaturedImage>
     </div>
 
-    <div class="form-group">
-        <div class="col-md-offset-3 col-md-9">
-            <g:submitButton class="btn btn-primary" name="Update"/>
-        </div>
-    </div>
+    <content tag="pageFooter">
+        <g:submitButton class="btn btn-primary" name="Update" onclick="document.uploadFeaturedImageForm.submit();"/>
+        <cl:ifProjectHasFeaturedImage project="${projectInstance}">
+            <a class="btn btn-outline-danger ms-2" id="clearImageSettings" href="${createLink(controller: 'project', action: 'removeFeaturedImage', id: projectInstance.id)}">Remove image</a>
+        </cl:ifProjectHasFeaturedImage>
+    </content>
 
 </g:form>
-<asset:javascript src="bootstrap-file-input" asset-defer=""/>
+
 <asset:script type='text/javascript'>
     $(function () {
 
-        // Initialize input type file
-        $('input[type=file]').bootstrapFileInput();
+        $('#clearImageSettings').on('click', function (e) {
+            e.preventDefault();
+            let self = this;
+            bvp.confirm('The featured image and attribution text will be deleted. Are you sure?', function () {
+                window.location.href = $(self).attr('href');
+            });
+        });
     });
 </asset:script>
 

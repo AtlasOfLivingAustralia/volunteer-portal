@@ -23,79 +23,73 @@
     <![endif]-->
 </head>
 <body class="${pageProperty(name: 'body.class')}" data-ng-app="${pageProperty(name: 'body.data-ng-app')}">
-<nav class="navbar navbar-default navbar-fixed-top">
+<nav id="fixed-digivol-header" class="navbar navbar-expand-xl navbar-light bg-light fixed-top">
     <div class="container">
-        <div class="navbar-header">
-            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar"
-                    aria-expanded="false" aria-controls="navbar">
-                <span class="sr-only">Toggle navigation</span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-            </button>
-            <g:link uri="/" class="navbar-brand"><asset:image src="logoDigivol.png"/></g:link>
-        </div>
+        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation" role="button">
+            <span class="visually-hidden">Toggle navigation</span>
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-        <div id="navbar" class="navbar-collapse collapse">
+        <g:link uri="${grailsApplication.config.getProperty("grails.serverURL", String) ?: '/'}" class="navbar-brand digivol-logo">
+            <asset:image src="logoDigivol.png"/>
+        </g:link>
 
+        <div id="navbar" class="collapse navbar-collapse">
             <div class="custom-search-input">
                 <g:form controller="project" action="list" method="GET" >
-                <div class="input-group">
-                    <g:textField name="q" class="form-control input-lg" placeholder="Search e.g. Bivalve" />
-                    <span class="input-group-btn">
-                        <button class="btn btn-info btn-lg" id="header-search" type="submit">
-                            <i class="glyphicon glyphicon-search"></i>
+                    <div class="input-group">
+                        <g:textField name="q" class="form-control header-search-input" placeholder="Search e.g. Bivalve" />
+                        <button class="btn" id="header-search" type="submit" aria-label="Search">
+                            <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
-                    </span>
-                </div>
+                    </div>
                 </g:form>
             </div>
 
-            <ul class="nav navbar-nav navbar-right main-menu">
-                <li class="${pageProperty(name: 'page.selectedNavItem') == 'bvp' ? 'active' : ''}"><g:link
-                        uri="/">Home</g:link>
+            <ul class="navbar-nav ms-auto main-menu">
+                <li class="nav-item ${pageProperty(name: 'page.selectedNavItem') == 'bvp' ? 'active' : ''}">
+                    <g:link uri="${grailsApplication.config.getProperty("grails.serverURL", String) ?: '/'}" class="nav-link">Home</g:link>
                 </li>
-                <li class="${pageProperty(name: 'page.selectedNavItem') == 'institutions' ? 'active' : ''}"><g:link
-                        controller="institution" action="list">Institutions</g:link></li>
-                <li class="${pageProperty(name: 'page.selectedNavItem') == 'expeditions' ? 'active' : ''}"><g:link
-                        controller="project" action="list">Expeditions</g:link></li>
-               %{-- <li class="${pageProperty(name: 'page.selectedNavItem') == 'wildlife-spotter' ? 'active' : ''}"><g:link
-                        controller="project" action="wildlifespotter">Wildlife Spotter</g:link></li>--}%
+                <li class="nav-item ${pageProperty(name: 'page.selectedNavItem') == 'institutions' ? 'active' : ''}">
+                    <g:link controller="institution" action="list" class="nav-link">Institutions</g:link>
+                </li>
+                <li class="nav-item ${pageProperty(name: 'page.selectedNavItem') == 'expeditions' ? 'active' : ''}">
+                    <g:link controller="project" action="list" class="nav-link">Expeditions</g:link>
+                </li>
                 <cl:showLandingPage />
-
-                <li class="${pageProperty(name: 'page.selectedNavItem') == 'tutorials' ? 'active' : ''}"><g:link
-                        controller="tutorials" action="index">Tutorials</g:link></li>
-                <li class="${pageProperty(name: 'page.selectedNavItem') == 'forum' ? 'active' : ''}"><g:link
-                        controller="forum" action="index">Forum</g:link></li>
-                %{--<li class="${pageProperty(name: 'page.selectedNavItem') == 'contact' ? 'active' : ''}"><g:link--}%
-                        %{--controller="contact" action="index">Contact Us</g:link></li>--}%
+                <li class="nav-item ${pageProperty(name: 'page.selectedNavItem') == 'tutorials' ? 'active' : ''}">
+                    <g:link controller="tutorials" action="index" class="nav-link">Tutorials</g:link>
+                </li>
+                <li class="nav-item ${pageProperty(name: 'page.selectedNavItem') == 'forum' ? 'active' : ''}">
+                    <g:link controller="forum" action="index" class="nav-link">Forum</g:link>
+                </li>
                 <!-- Logged In Starts -->
                 <cl:isNotLoggedIn>
-                    <li>
-                        <cl:loginLink><i class="glyphicon glyphicon-user"></i> Log in</cl:loginLink>
+                    <li class="nav-item">
+                        <cl:loginLink class="nav-link"><i class="bi bi-person-fill menu-icon" aria-hidden="true"></i> Log in</cl:loginLink>
                     </li>
                 </cl:isNotLoggedIn>
                 <cl:isLoggedIn>
-                    <li class="dropdown ${pageProperty(name: 'page.selectedNavItem') == 'userDashboard' ? 'active' : ''}">
-                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                            <span class="glyphicon glyphicon-user"></span>
+                    <li class="nav-item dropdown ${pageProperty(name: 'page.selectedNavItem') == 'userDashboard' ? 'active' : ''}">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" id="profileDropdownMenuLink">
+                            <span class="bi bi-person-fill menu-icon" aria-hidden="true"></span>
                            <!-- My Profile -->
-                            <g:message code="action.myProfile" /> <span class="hidden unread-count label label-danger label-as-badge"></span>
-                            <span class="glyphicon glyphicon-chevron-down"></span>
+                            <g:message code="action.myProfile" />
                         </a>
 
                         <g:render template="/layouts/profileDropDown"/>
                     </li>
                     <cl:ifAdmin>
-                        <li class="${pageProperty(name: 'page.selectedNavItem') == 'bvpadmin' ? 'active' : ''}">
-                            <a href="${g.createLink(controller: 'admin')}"><i class="fa fa-cog fa-lg"></i> Admin</a>
+                        <li class="nav-item flex-nowrap ${pageProperty(name: 'page.selectedNavItem') == 'bvpadmin' ? 'active' : ''}">
+                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="bi bi-gear-fill icon-lg menu-icon" aria-hidden="true"></i> Admin</a>
                         </li>
                     </cl:ifAdmin>
                 </cl:isLoggedIn>
-
-            <!-- Logged In Ends -->
-
+                <!-- Logged In Ends -->
             </ul>
+
+
         </div>
     </div>
 </nav>
@@ -106,9 +100,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <cl:messages/>
-                    %{--<div>--}%
                     <g:pageProperty name="page.page-header"/>
-                    %{--</div>--}%
                 </div>
             </div>
         </div>
@@ -118,11 +110,7 @@
 <g:if test="${g.pageProperty(name: "page.page-title")}">
     <div class="a-feature ${g.pageProperty(name: "page.pageType", default: "simple-header")}">
         <div class="container">
-            %{--<div class="row">--}%
-                %{--<div class="col-sm-10">--}%
                     <g:pageProperty name="page.page-title"/>
-                %{--</div>--}%
-            %{--</div>--}%
         </div>
     </div>
 </g:if>
@@ -131,7 +119,7 @@
 
 <section id="why" class="white">
     <div class="container">
-        <h2 class="heading"><g:message code="layout.whyinvolved.heading" /></h2>
+        <h2 class="eyebrow"><g:message code="layout.whyinvolved.heading" /></h2>
 
         <div class="row">
             <div class="col-sm-4">
@@ -154,7 +142,7 @@
 
 <section id="logos-institutions">
     <div class="container">
-        <h2 class="heading">Institutions using DigiVol</h2>
+        <h2 class="eyebrow">Institutions using DigiVol</h2>
 
         <div class="row">
 
@@ -162,9 +150,6 @@
                 <asset:image src="institutions/logoAustMus@2x.png"/>
                 <asset:image src="institutions/logoCSIRO.svg"/>
                 <cl:insitutionLogos />
-                %{--<asset:image src="institutions/logoMelbourneVictoria@2x.png"/>--}%
-                %{--<asset:image src="institutions/logoVermont@2x.png"/>--}%
-                %{--<asset:image src="institutions/logoSmithsonian@2x.png"/>--}%
             </div>
 
         </div>
@@ -181,10 +166,10 @@
                 <div class="col-sm-12">
                     <span class="footer-brand"><asset:image src="logoDigivolInverted.png"/></span>
 
-                    <div class="social-icons pull-right">
-                        <g:link controller="newsItem" action="index" class="btn-lg" target="_blank" title="DigiVol News"><i class="fa fa-newspaper-o fa-lg"></i></g:link>
-                        <a href="https://www.facebook.com/AMDigiVol/" class="btn-lg" target="_blank" title="DigiVol on Facebook"><i class="fa fa-facebook fa-lg"></i></a>
-                        <a href="https://twitter.com/AMDigiVol" class="btn-lg" target="_blank" title="DigiVol on Twitter/X"><i class="fa fa-twitter fa-lg"></i></a>
+                    <div class="social-icons float-end">
+                        <g:link controller="newsItem" action="index" class="btn-lg" target="_blank" title="DigiVol News" aria-label="DigiVol News"><i class="bi bi-newspaper icon-lg" aria-hidden="true"></i></g:link>
+                        <a href="https://www.facebook.com/AMDigiVol/" class="btn-lg" target="_blank" title="DigiVol on Facebook" aria-label="DigiVol on Facebook"><i class="bi bi-facebook icon-lg" aria-hidden="true"></i></a>
+                        <a href="https://twitter.com/AMDigiVol" class="btn-lg" target="_blank" title="DigiVol on Twitter/X" aria-label="DigiVol on Twitter/X"><i class="bi bi-twitter icon-lg" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </div>
@@ -237,9 +222,7 @@
 </section>
 
 <g:render template="/layouts/associatedBrands" />
-
 <g:render template="/layouts/notifications" />
-
 <g:render template="/layouts/ga" />
 <g:render template="/layouts/fathom" />
 

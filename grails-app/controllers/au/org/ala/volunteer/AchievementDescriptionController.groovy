@@ -2,6 +2,7 @@ package au.org.ala.volunteer
 
 import au.org.ala.web.AlaSecured
 import grails.converters.JSON
+import groovy.util.logging.Slf4j
 import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.multipart.MultipartHttpServletRequest
 
@@ -9,17 +10,32 @@ import static grails.async.Promises.*
 import static org.springframework.http.HttpStatus.*
 import grails.gorm.transactions.Transactional
 
+@Slf4j
 @AlaSecured(value="ROLE_VP_ADMIN", redirectController = "index", redirectAction="notPermitted")
 class AchievementDescriptionController {
 
-    static allowedMethods = [save: "POST", update: "PUT", delete: "DELETE", uploadBadgeImage: "POST", award: "POST", awardAll: "POST", enable: "POST"]
+    static allowedMethods = [save: "POST", update: "PUT", delete: "DELETE", uploadBadgeImage: "POST", award: "POST", awardAll: "POST", enable: "POST", clearImage: "GET"]
 
     def achievementService
     def userService
     
     def index(Integer max) {
-        params.max = Math.min(max ?: 10, 100)
-        respond AchievementDescription.list(params), model: [achievementDescriptionInstanceCount: AchievementDescription.count()]
+        params.max = Math.min(max ?: 25, 100)
+        if (!params.filter) {
+            params.filter = 'all'
+        }
+        if (!params.sort) {
+            params.sort = 'name'
+            params.order = 'asc'
+        }
+        def list = AchievementDescription.createCriteria().list(params) {
+            if (params.filter == 'enabled') {
+                eq('enabled', true)
+            } else if (params.filter == 'disabled') {
+                eq('enabled', false)
+            }
+        }
+        respond list, model: [achievementDescriptionInstanceCount: AchievementDescription.count()]
     }
 
     def show(AchievementDescription achievementDescriptionInstance) {
@@ -52,7 +68,7 @@ class AchievementDescriptionController {
 
         request.withFormat {
             form multipartForm {
-                flash.message = message(code: 'default.created.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.id])
+                flash.message = message(code: 'default.created.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.name])
                 redirect achievementDescriptionInstance
             }
             '*' { respond achievementDescriptionInstance, [status: CREATED] }
@@ -96,11 +112,37 @@ class AchievementDescriptionController {
 
         request.withFormat {
             form multipartForm {
-                flash.message = message(code: 'default.updated.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.id])
+                flash.message = message(code: 'default.updated.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.name])
                 redirect action: 'edit', id: achievementDescriptionInstance.id
             }
             '*' { respond achievementDescriptionInstance, [status: OK] }
         }
+    }
+
+    @Transactional
+    def clearImage() {
+        def id = params.long("id");
+        def achievementDescriptionInstance = id ? AchievementDescription.get(id) : null
+
+        if (!achievementDescriptionInstance) {
+            notFound()
+            return
+        }
+
+        achievementDescriptionInstance.badge = null
+        achievementDescriptionInstance.save(flush: true, failOnError: true)
+        cleanBadges()
+
+//        request.withFormat {
+//            html form multipartForm {
+//                flash.message = message(code: 'achievement.badge.cleared.message', default: 'Badge image cleared', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.id])
+//                redirect action: 'edit', id: achievementDescriptionInstance.id
+//            }
+//            '*' { respond achievementDescriptionInstance, [status: OK] }
+//        }
+
+        flash.message = message(code: 'achievement.badge.cleared.message', default: 'Badge image cleared', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.name])
+        redirect action: 'edit', id: achievementDescriptionInstance.id
     }
 
     @Transactional
@@ -115,7 +157,7 @@ class AchievementDescriptionController {
 
         request.withFormat {
             form multipartForm {
-                flash.message = message(code: 'default.deleted.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.id])
+                flash.message = message(code: 'default.deleted.message', args: [message(code: 'achievementDescription.label', default: 'AchievementDescription'), achievementDescriptionInstance.name])
                 redirect action: "index", method: "GET"
             }
             '*' { render status: NO_CONTENT }
@@ -285,6 +327,7 @@ class AchievementDescriptionController {
     def enable(AchievementDescription achievementDescriptionInstance) {
         def enabledParam = params.boolean('enabled') ?: false
         achievementDescriptionInstance.enabled = enabledParam
+        log.debug("Setting enabled to ${enabledParam} for achievement ${achievementDescriptionInstance.id}")
         achievementDescriptionInstance.save(flush: true)
         render status: NO_CONTENT.value()
     }

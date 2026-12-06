@@ -6,7 +6,7 @@
     This user has no roles currently. Click 'Add role' to create a new role
 </g:if>
 
-<div class="panel">
+<div class="card">
     <table class="table table-hover table-striped sortable">
         <thead>
         <tr>
@@ -25,9 +25,9 @@
                 </td>
                 <td width="50%">
                     ${userRole.project?.featuredLabel}</td>
-                <td witdth="20%">
+                <td width="20%">
                     <button class="btn btn-danger deleteRole" userRoleId="${userRole.id}">
-                        <i class="icon-remove icon-white"></i>&nbsp;Delete
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>&nbsp;Delete
                     </button>
                 </td>
 

@@ -339,7 +339,7 @@ class TemplateService {
                     break
                 case 'author': sort = "author"
                     break
-                default: sort = "t.id"
+                default: sort = "t.name"
                     break
             }
 
@@ -352,7 +352,7 @@ class TemplateService {
 
             query += " order by is_global desc, ${sort} ${params.order}"
         } else {
-            query += " order by is_global desc, t.id asc"
+            query += " order by is_global desc, t.name asc"
         }
         log.debug("Template list query: ${query}")
         log.debug("Offset: ${params.offset as int}, max: ${params.max as int}")

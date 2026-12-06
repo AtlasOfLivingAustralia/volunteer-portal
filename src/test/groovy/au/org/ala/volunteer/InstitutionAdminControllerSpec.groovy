@@ -70,9 +70,9 @@ class InstitutionAdminControllerSpec extends Specification implements Controller
             institution.validate()
             controller.save(institution)
 
-        then:"The create view is rendered again with the correct model"
+        then:"The application view is rendered again with the correct model"
             model.institutionInstance!= null
-            view == 'create'
+            view == 'apply'
 
         when:"The save action is executed with a valid instance"
             response.reset()
@@ -99,6 +99,19 @@ class InstitutionAdminControllerSpec extends Specification implements Controller
             controller.edit(institution)
 
         then:"A model is populated containing the domain instance"
+            model.institutionInstance == institution
+    }
+
+    void "Test that the logo action returns the approved institution"() {
+        given:
+            populateValidParams(params)
+            def institution = new Institution(params)
+            institution.isApproved = true
+
+        when:
+            controller.logo(institution)
+
+        then:
             model.institutionInstance == institution
     }
 

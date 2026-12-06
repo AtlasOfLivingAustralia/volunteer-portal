@@ -8,6 +8,7 @@ import grails.util.Metadata
 import groovy.time.TimeCategory
 import groovy.xml.MarkupBuilder
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.web.util.HtmlUtils
 import java.text.SimpleDateFormat
 import java.util.concurrent.TimeUnit
 
@@ -42,15 +43,57 @@ class VolunteerTagLib {
         out << "$appName | $pageName"
     }
 
-    def showCurrentUserName = {attrs, body ->
+    /**
+     * Renders a Bootstrap 5 invalid-feedback block for one field, or nothing when that field has no errors.
+     *
+     * Must be rendered as a sibling *following* the control carrying `is-invalid`: Bootstrap reveals the block
+     * with `.is-invalid ~ .invalid-feedback` (bootstrap.css 2842), a general sibling selector. Placing it in a
+     * different parent, or before the control, renders it permanently hidden.
+     *
+     * Messages are escaped explicitly rather than with encodeAsHTML(): `grails.views.gsp.codecs.taglib` is `none`
+     * (application.yml 67), so nothing encodes taglib output for us, and a validation message can interpolate the
+     * rejected value - which is user input.
+     *
+     * @attr bean REQUIRED The domain or command object carrying the errors. May be null on an unpopulated form.
+     * @attr field REQUIRED The property name, matching the `field` passed to hasErrors().
+     */
+    def fieldError = { attrs ->
+        String field = attrs.field?.toString()
+        if (!field) return
+
+        def errors = attrs.bean?.errors?.getFieldErrors(field)
+        log.debug("fieldError: bean=${attrs.bean}, field=${field}, errors=${errors}")
+        if (!errors) return
+
+        out << '<div class="invalid-feedback">'
+        out << errors.collect { HtmlUtils.htmlEscape(g.message(error: it).toString()) }.join('<br/>')
+        out << '</div>'
+    }
+
+    def globalErrors = { attrs ->
+        def errors = attrs.bean?.errors?.globalErrors
+        if (!errors) return
+
+        out << g.render(template: '/common/notificationAlert', model: [
+                style: 'danger',
+                initiallyVisible: true,
+                alertTitle: g.message(code: 'default.error.label', default: 'Error'),
+                alertDescription: g.message(code: 'default.global.errors.description',
+                        default: 'Please review the errors below and try again.'),
+                // Escape before marking raw so the GSP expression codec does not encode the entities twice.
+                alertList: errors.collect { HtmlUtils.htmlEscape(g.message(error: it).toString()).encodeAsRaw() }
+        ])
+    }
+
+    def showCurrentUserName = { attrs, body ->
         out << userService.authService.displayName
     }
 
-    def showCurrentUserEmail = {attrs, body ->
+    def showCurrentUserEmail = { attrs, body ->
         out << userService.authService.email
     }
 
-    def urlAppend = {attrs, body ->
+    def urlAppend = { attrs, body ->
         def base = attrs.remove('base')?.toString() ?: ''
         def path = attrs.remove('path')?.toString() ?: ''
         out << (base?.endsWith('/') ? base + path : base + '/' + path)
@@ -68,13 +111,13 @@ class VolunteerTagLib {
         }
     }
 
-   /**
-    * Build navigation links to the custom landing page
-    */
-    def showLandingPage = {attrs, body ->
+    /**
+     * Build navigation links to the custom landing page
+     */
+    def showLandingPage = { attrs, body ->
         def numberOfCustomLinksAtTopPage = grailsApplication.config.getProperty('numberOfCustomLinksAtTopPage', Integer)?.intValue() ?: 1
 
-        List<LandingPage> landingPages = adminService.getCustomLandingPageSettings ()
+        List<LandingPage> landingPages = adminService.getCustomLandingPageSettings()
         def mb = new MarkupBuilder(out)
         def buildLandingPage = {
             landingPages.each {
@@ -82,8 +125,8 @@ class VolunteerTagLib {
                     def shortUrl = it.shortUrl //it.id
                     def title = it.title
 
-                    mb.li(class: '') {
-                        a(href: createLink(mapping: 'landingPage', params: [shortUrl: shortUrl])) {
+                    mb.li(class: "") {
+                        a(href: createLink(mapping: 'landingPage', params: [shortUrl: shortUrl]), class: 'dropdown-item') {
                             mkp.yield(title)
                         }
                     }
@@ -92,15 +135,14 @@ class VolunteerTagLib {
             }
         }
         if (landingPages.size() > numberOfCustomLinksAtTopPage) {
-            mb.li(class: "dropdown") {
-                a([href: "#", class:"dropdown-toggle", 'data-toggle': "dropdown"]) {
-                    span(class: 'glyphicon glyphicon-camera') {
+            mb.li(class: "nav-item dropdown") {
+                a([href: "#", class: "nav-link dropdown-toggle", 'data-bs-toggle': "dropdown", "id": "landingPageDropdownMenuLink"]) {
+                    span(class: 'bi bi-camera-fill', 'aria-hidden': 'true') {
                         mkp.yield("")
                     }
                     mkp.yield(' Camera Traps')
-                    span(class: "glyphicon glyphicon-chevron-down")
                 }
-                mb.ul(class: 'dropdown-menu profile-links') {
+                mb.ul(class: 'dropdown-menu profile-links nav-cameratrap-menu', "aria-labelledby": "landingPageDropdownMenuLink") {
                     buildLandingPage()
                 }
             }
@@ -114,14 +156,14 @@ class VolunteerTagLib {
      * @param project
      *
      */
-    def ifValidator = {attrs, body ->
+    def ifValidator = { attrs, body ->
         Project p = attrs.project as Project
         if (userService.isValidator(p)) {
             out << body()
         }
     }
 
-    def ifNotValidator = {attrs, body ->
+    def ifNotValidator = { attrs, body ->
         Project p = attrs.project as Project
         if (!userService.isValidator(p)) {
             out << body()
@@ -131,7 +173,7 @@ class VolunteerTagLib {
     /**
      * Prints the contents if the user is a Site Admin OR an Institution Admin
      */
-    def ifAdmin = {attrs, body ->
+    def ifAdmin = { attrs, body ->
         if (isAdmin()) {
             out << body()
         }
@@ -140,13 +182,13 @@ class VolunteerTagLib {
     /**
      * Prints the contents if the user is a Site Admin
      */
-    def ifSiteAdmin = {attrs, body ->
+    def ifSiteAdmin = { attrs, body ->
         if (isSiteAdmin()) {
             out << body()
         }
     }
 
-    def ifNotSiteAdmin = {attrs, body ->
+    def ifNotSiteAdmin = { attrs, body ->
         if (!isSiteAdmin()) {
             out << body()
         }
@@ -177,7 +219,7 @@ class VolunteerTagLib {
      * @attr id the HTML ID of the element
      * @attr label the button label
      */
-    def templateEditableButton = {attrs, body ->
+    def templateEditableButton = { attrs, body ->
         def editAllowed = false
         if (isSiteAdmin()) {
             editAllowed = true
@@ -192,14 +234,14 @@ class VolunteerTagLib {
             out << "<button class=\"${attrs.styleClass}\" id=\"${attrs.id}\">${attrs.label}</button>"
         } else {
             out << "<button class=\"${attrs.styleClass}\" style=\\\"pointer-events: auto;\\\" id=\"${attrs.id}\" " +
-                    "title=\"${message(code:'template.edit.button.nopermission', default:'Not allowed')}\" disabled>${attrs.label}</button>"
+                    "title=\"${message(code: 'template.edit.button.nopermission', default: 'Not allowed')}\" disabled>${attrs.label}</button>"
         }
     }
 
     /**
      * @attr project The Project.
      */
-    def hasProjectBackgroundImage = {attrs, body ->
+    def hasProjectBackgroundImage = { attrs, body ->
         String bgImagePath = projectService.getBackgroundImage(attrs.project as Project)
         if (bgImagePath) {
             out << body()
@@ -259,11 +301,9 @@ class VolunteerTagLib {
         def height = attrs.remove("height")
         def alt = attrs.remove("alt")
         def title = attrs.remove("title")
-        def preLoad = "true".equalsIgnoreCase(attrs.remove("preLoad") as String)
 
         out << "<img "
-        if (preLoad) out << "src=\"\" realsrc="
-        else out << "src="
+        out << "src="
         out << featuredImageUrl
         if (cssClass) out << " class=\"${cssClass.encodeAsHTML()}\""
         if (style) out << " style=\"${style.encodeAsHTML()}\""
@@ -273,6 +313,60 @@ class VolunteerTagLib {
         if (alt) out << " alt=\"${alt.encodeAsHTML()}\""
         if (title) out << " title=\"${title.encodeAsHTML()}\""
         out << " />"
+    }
+
+    /**
+     * Gets the metadata for the projects featured image.
+     * @param project the project to search
+     * @return a map of metadata for the image file or null if none exists. Returns null if project is not provided.
+     */
+    def featuredImageMetaData = { attrs, body ->
+        def project = attrs.project as Project
+        def imageMetadata = projectService.getFeaturedImageMetadata(project)
+
+        def mb = new MarkupBuilder(out)
+        mb.div(class: "list-group list-group-flush") {
+            imageMetadata.each { key, value ->
+                div(class: "list-group-item d-flex justify-content-between align-items-start py-2 fs-7") {
+                    span(class: "fw-medium text-dark") {
+                        mkp.yield(key)
+                    }
+                    span(class: "text-muted font-monospace") {
+                        if (key.equalsIgnoreCase("lastModified")) {
+                            def date = new Date(value as Long)
+                            def formattedDate = date.format("yyyy-MM-dd HH:mm:ss") as String
+                            mkp.yield(formattedDate)
+                        } else if (key.equalsIgnoreCase("size")) {
+                            mkp.yieldUnescaped(PrettySize.toPrettySize(BigInteger.valueOf(value as Long)) as String)
+                        } else {
+                            mkp.yield(value)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    def featuredImageFilename = { attrs, body ->
+        def project = attrs.project as Project
+        def imageMetadata = projectService.getFeaturedImageMetadata(project)
+        out << imageMetadata?.filename
+    }
+
+    /**
+     * Renders the body content if the project has a featured image.
+     * @attr project The Project.
+     */
+    def ifProjectHasFeaturedImage = { attrs, body ->
+        if (projectService.hasFeaturedImage(attrs.project as Project)) {
+            out << body()
+        }
+    }
+
+    def ifProjectHasNoFeaturedImage = { attrs, body ->
+        if (!projectService.hasFeaturedImage(attrs.project as Project)) {
+            out << body()
+        }
     }
 
     private boolean isInstitutionAdmin(Institution institution) {
@@ -289,81 +383,47 @@ class VolunteerTagLib {
     }
 
     /**
-     * @attr markdown defaults to true, will invoke the markdown service
-     * @attr tooltipPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     * @atrr tipPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     * @attr targetPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     * @attr width
+     * @attr placement (one of 'top', 'bottom', 'left', 'right', 'auto' (default))
+     * @attr customClass optional custom class to add to the help button
+     * @attr html allows HTML to be displayed in the help text, defaults to true
+     * @attr sanitize allows HTML to be sanitized, defaults to true. If html is true, sanitize will be ignored (set to true)
      */
     def helpText = { attrs, body ->
         def mb = new MarkupBuilder(out)
         def helpText = (body() as String)?.trim()?.replaceAll("[\r\n]", "")
         if (helpText) {
             helpText = markdownService.renderMarkdown(helpText)
-            def attributes = [href:'#', class:"btn btn-default btn-xs fieldHelp", title:helpText, tabindex: "-1"]
-            if (attrs.tooltipPosition) {
-                attributes.tooltipPosition = attrs.tooltipPosition
-            }
-            if (attrs.tipPosition) {
-                attributes.tipPosition = attrs.tipPosition
-            }
-            if (attrs.targetPosition) {
-                attributes.targetPosition = attrs.targetPosition
-            }
 
-            if (attrs.width) {
-                attributes.width = attrs.width
+            def attributes = [type: 'button', class: 'fieldHelp', title: helpText, 'aria-label': 'Field help']
+            if (attrs.placement) {
+                attributes.placement = attrs.placement
             }
 
             if (attrs.customClass) {
-                attributes.customClass = attrs.customClass
+                attributes.class << " " + attrs.customClass
             }
 
-            mb.a(attributes) {
-                span(class:'fa fa-question help-container') {
-                    mkp.yieldUnescaped('')
+            if (attrs.customStyle) {
+                attributes.style = attrs.customStyle
+            }
+
+            if (attrs.html) {
+                attributes.html = attrs.html
+            }
+            if (attrs.sanitize) {
+                if (attrs.html == true) {
+                    log.warn("helpText tag: html is true, so sanitize will be ignored")
+                    attributes.sanitize = true
+                } else {
+                    attributes.sanitize = attrs.sanitize
                 }
             }
-        } else {
-            mb.mkp.yieldUnescaped("&nbsp;")
-        }
-    }
 
-    /**
-     * @attr markdown defaults to true, will invoke the markdown service
-     * @attr tooltipPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     * @atrr tipPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     * @attr targetPosition (one of 'topLeft, 'topMiddle', 'topRight', 'bottomLeft', 'bottomMiddle', 'bottomRight')
-     */
-    def ngHelpText = { attrs, body ->
-        def mb = new MarkupBuilder(out)
-        def helpText = (body() as String)?.trim()?.replaceAll("[\r\n]", "")
-        if (helpText) {
-            helpText = markdownService.renderMarkdown(helpText)
-            def attributes = [href:'javascript:void(0)', class:'btn btn-default btn-xs fieldHelp', qtip:helpText, tabindex: "-1"]
-            if (attrs.tooltipPosition) {
-                attributes.qtipMy = attrs.tooltipPosition
-            }
-            if (attrs.tipPosition) {
-                attributes.qtipAt = attrs.tipPosition
-            }
-            if (attrs.targetPosition) {
-                attributes.targetPosition = attrs.targetPosition
-            }
-
-            if (attrs.classes) {
-                attributes.'qtip-class' = attrs.classes
-            } else {
-                attributes.'qtip-class' = 'qtip-bootstrap'
-            }
-
-            if (attrs.width) {
-                attributes.width = attrs.width
-            }
-
-            mb.a(attributes) {
-                i(class:'fa fa-question help-container') {
-                    mkp.yieldUnescaped('')
+            mb.button(attributes) {
+                span(class: 'help-container') {
+                    i(class: 'bi bi-question-lg', 'aria-hidden': 'true') {
+                        mkp.yieldUnescaped('')
+                    }
                 }
             }
         } else {
@@ -376,82 +436,10 @@ class VolunteerTagLib {
      *
      * @param date
      */
-    def lastUpdated = {attrs ->
+    def lastUpdated = { attrs ->
         if (attrs.date) {
             out << "<p class='lastUpdated'>last updated: ${attrs.date}</p>"
         }
-    }
-
-    // Renders a nav bar as an unordered list
-    /**
-     *
-     */
-    //TODO This is hideous and it should disappear after applying the new skin
-    def navbar = { attrs, body ->
-
-        def selected = null
-
-        if (attrs.containsKey('selected')) {
-            selected = attrs.selected as String
-        }
-
-        def items = [:]
-
-        items << [bvp:[link: createLink(uri: '/'), title: message(code:'default.application.name', default:'DigiVol')]]
-        items << [expeditions: [link: createLink(controller: 'project', action: 'list'), title: 'Expeditions']]
-        def institutionsEnabled = settingsService.getSetting(SettingDefinition.InstitutionsEnabled)
-
-        if (institutionsEnabled) {
-            items << [institutions:[link: createLink(controller: 'institution', action:'list'), title: 'Institutions']]
-        }
-
-        items << [tutorials: [link: createLink(controller: 'tutorials'), title: 'Tutorials']]
-        if (FrontPage.instance().enableForum) {
-            items << [forum:[link: createLink(controller: 'forum'), title: 'Forum']]
-        }
-
-        def dashboardEnabled = settingsService.getSetting(SettingDefinition.EnableMyNotebook)
-        if (dashboardEnabled) {
-            def isLoggedIn = authService.userId != null
-            if (isLoggedIn || userService.currentUser) {
-                items << [userDashboard: [link: createLink(controller:'user', action:'notebook'), title:"My Notebook"]]
-            }
-        }
-
-        items << [contact: [link: createLink(controller: 'contact'), title: 'Contact Us']]
-        items << [getinvolved:[link: createLink(controller: 'getInvolved'), title:"How can I volunteer?"]]
-        items << [aboutbvp: [link: createLink(controller: 'about'), title: "About ${message(code:'default.application.name')}"]]
-        if (isAdmin()) {
-            items << [bvpadmin: [link: createLink(controller: 'admin'), title: "Admin", icon:'icon-cog icon-white']]
-        }
-
-        def mb = new MarkupBuilder(out)
-        mb.div(class:'navbar navbar-static-top', id:"nav-site") {
-            div(class:'navbar-inner') {
-                div(class:'container') {
-                    div(class:'nav-collapse collapse') {
-                        ul(class:'nav') {
-                            for (def key : items.keySet()) {
-                                def item = items[key]
-                                mb.li(class:'nav-' + key + (selected == key ? ' active' : '')) {
-                                    a(href:item.link, id: 'bvpmenuitem-' + key) {
-                                        if (item.icon) {
-                                            i(class: item.icon) {
-                                                mkp.yieldUnescaped("&nbsp;")
-                                            }
-                                            mkp.yieldUnescaped("&nbsp;")
-                                        }
-                                        mkp.yield(item.title)
-                                    }
-                                }
-                            }
-                        }
-
-                    }
-                }
-            }
-        }
-
     }
 
     def messages = { attrs, body ->
@@ -482,30 +470,28 @@ class VolunteerTagLib {
             if (taskInstance.isFullyTranscribed) {
                 taskInstance.transcriptions.each {
                     if (it.dateFullyTranscribed) {
-                        transcribers << [user:userService.detailsForUserId(it.fullyTranscribedBy), dateFullyTranscribed: it.dateFullyTranscribed]
+                        transcribers << [user: userService.detailsForUserId(it.fullyTranscribedBy), dateFullyTranscribed: it.dateFullyTranscribed]
                     }
                 }
             }
-            def mb = new MarkupBuilder(out)
-
             transcribers.each { transcriber ->
-                mb.span(class:"label label-info") {
-                    mkp.yield("Transcribed by ${transcriber.user?.displayName} on ${transcriber.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")}")
+                out << web.badge(badge: 'transcribed') {
+                    HtmlUtils.htmlEscape("Transcribed by ${transcriber.user?.displayName} on ${transcriber.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")}")
                 }
             }
 
             if (validator) {
                 def status = "Not yet validated"
-                def badgeClass = "label"
+                def badgeType = 'neutral'
                 if (!taskInstance.isValid) {
                     status = "Partially validated by ${validator.displayName} on ${taskInstance?.dateFullyValidated?.format("yyyy-MM-dd HH:mm:ss")}"
-                    badgeClass = "label label-warning"
+                    badgeType = 'in-progress'
                 } else if (taskInstance.isValid) {
                     status = "Validated by ${validator.displayName} on ${taskInstance?.dateFullyValidated?.format("yyyy-MM-dd HH:mm:ss")}"
-                    badgeClass = "label label-success"
+                    badgeType = 'validated'
                 }
-                mb.span(class:badgeClass) {
-                    mkp.yield(status)
+                out << web.badge(badge: badgeType) {
+                    HtmlUtils.htmlEscape(status)
                 }
             }
 
@@ -514,21 +500,39 @@ class VolunteerTagLib {
 
     def transcribers = { attrs ->
         def taskInstance = attrs.task as Task
-        taskInstance.attach()
+        def transcriptionList = attrs.transcriptionList ? attrs.transcriptionList as List<Transcription> : []
+        def printEmptyRow = attrs.printEmptyRow ? Boolean.valueOf(attrs.printEmptyRow as String) : false
+        if (taskInstance) {
+            taskInstance.attach()
+            transcriptionList = taskInstance.transcriptions?.sort { it.dateFullyTranscribed }?.reverse() ?: []
+        } else {
+            transcriptionList = transcriptionList?.sort { it.dateFullyTranscribed }?.reverse() ?: []
+        }
+
+        out << "<div class=\"bg-body-tertiary p-2 list-group list-group-flush rounded border small\">"
 
         int transcribedCount = 0
-        taskInstance?.transcriptions?.each { transcription ->
+        transcriptionList.each { transcription ->
             if (transcription.dateFullyTranscribed) {
-                out << "<p>"
-                out << "${transcription.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")} by "
-                out << "${cl.displayNameForUserId(id: transcription.fullyTranscribedBy) ?: '<span class=\"muted\">unknown</span>'}"
-                out << "</p>"
+                out << "<div class=\"list-group-item d-flex justify-content-between py-2 border-light-subtle\">"
+                out << "    <span class=\"fw-medium text-dark\">" +
+                        "<a href=\"#\" class=\"scroll-link\" data-target-transcription=\"transcription-${transcription.fullyTranscribedBy}\">" +
+                        "${cl.displayNameForUserId(id: transcription.fullyTranscribedBy) ?: '<span class=\"muted\">unknown</span>'}</a></span>"
+                out << "    <span class=\"text-muted font-monospace\">${transcription.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")}</span>"
+                out << "</div>"
+//                out << "<div class='list-group-item d-flex justify-content-between align-items-start py-2 fs-7'>"
+//                out << "${transcription.dateFullyTranscribed?.format("yyyy-MM-dd HH:mm:ss")} by "
+//                out << "${cl.displayNameForUserId(id: transcription.fullyTranscribedBy) ?: '<span class=\"muted\">unknown</span>'}"
+//                out << "</div>"
                 transcribedCount++
             }
         }
-        if (transcribedCount == 0) {
+        if (transcribedCount == 0 && printEmptyRow) {
+            out << "<div class='list-group-item d-flex justify-content-between align-items-start py-2 fs-7'>"
             out << "<span class=\"muted\">Not transcribed</span>"
+            out << "</div>"
         }
+        out << "</div>"
     }
 
     /**
@@ -538,7 +542,7 @@ class VolunteerTagLib {
         if (attrs.userId) {
             def user = userService.detailsForUserId(attrs.userId)
             def mb = new MarkupBuilder(out)
-            mb.span(class:'userDisplayName') {
+            mb.span(class: 'userDisplayName') {
                 if (user) {
                     mkp.yield(user.displayName)
                 } else {
@@ -550,11 +554,7 @@ class VolunteerTagLib {
 
     /**
      * @attr title //REQUIRED
-     * @attr selectedNavItem
-     * @attr crumbLabel
-     * @attr hideTitle
-     * @attr hideCrumbs
-     * @attr complexBodyMarkup
+     * @attr selectedNavItem* @attr crumbLabel* @attr hideTitle* @attr hideCrumbs* @attr complexBodyMarkup
      */
     def headerContent = { attrs, body ->
 
@@ -566,7 +566,9 @@ class VolunteerTagLib {
             sitemesh.parameter(name: 'selectedNavItem', value: attrs.selectedNavItem)
         }
 
-        sitemesh.captureContent(tag:'page-header') {
+        final int maxBreadcrumbLabelLength = 42
+
+        sitemesh.captureContent(tag: 'page-header') {
 
             def crumbList = []
             def keyIndex = 1
@@ -581,39 +583,82 @@ class VolunteerTagLib {
             }
 
             if (!attrs.hideCrumbs) {
-                mb.ul(class: 'breadcrumb-list') {
-                    li {
-                        a(href:createLink(uri:'/')) {
-                            mkp.yield(message(code:'default.home.label'))
+                mb.nav('aria-label': 'breadcrumb') {
+                    mb.ul(class: 'breadcrumb-list') {
+                        li {
+                            a(href: createLink(uri: '/')) {
+                                mkp.yield(message(code: 'default.home.label'))
+                            }
                         }
-                    }
-                    if (crumbList) {
-                        for (int i = 0; i < crumbList?.size(); i++) {
-                            def item = crumbList[i]
-                            li {
-                                span(class:'glyphicon glyphicon-menu-right') {
-                                    mkp.yield(' ')
+                        if (crumbList) {
+                            for (int i = 0; i < crumbList?.size(); i++) {
+                                def item = crumbList[i]
+                                li {
+                                    span(class: 'bi bi-chevron-right', 'aria-hidden': 'true') {
+                                        mkp.yield(' ')
+                                    }
+                                    a(href: item.link) {
+                                        String itemLabel = item.label?.toString() ?: ''
+                                        boolean truncateItemLabel = itemLabel.length() > maxBreadcrumbLabelLength
+                                        if (truncateItemLabel) {
+                                            span(class: 'breadcrumb-label is-truncated', title: itemLabel) {
+                                                span(class: 'visually-hidden') {
+                                                    mkp.yield(itemLabel)
+                                                }
+                                                span(class: 'breadcrumb-label-start', 'aria-hidden': 'true') {
+                                                    mkp.yield(itemLabel)
+                                                }
+                                                span(class: 'breadcrumb-label-ellipsis', 'aria-hidden': 'true') {
+                                                    mkp.yield('...')
+                                                }
+                                                span(class: 'breadcrumb-label-end', 'aria-hidden': 'true') {
+                                                    mkp.yield(itemLabel)
+                                                }
+                                            }
+                                        } else {
+                                            span(class: 'breadcrumb-label', title: itemLabel) {
+                                                mkp.yield(itemLabel)
+                                            }
+                                        }
+                                    }
                                 }
-                                a(href: item.link) {
-                                    mkp.yield(item.label)
+                            }
+                        }
+                        li(class: 'active') {
+                            span(class: 'bi bi-chevron-right', 'aria-hidden': 'true') {
+                                mkp.yield(' ')
+                            }
+                            String activeLabel = crumbLabel?.toString() ?: ''
+                            boolean truncateActiveLabel = activeLabel.length() > maxBreadcrumbLabelLength
+                            if (truncateActiveLabel) {
+                                span(class: 'breadcrumb-label is-truncated', title: activeLabel) {
+                                    span(class: 'visually-hidden') {
+                                        mkp.yield(activeLabel)
+                                    }
+                                    span(class: 'breadcrumb-label-start', 'aria-hidden': 'true') {
+                                        mkp.yield(activeLabel)
+                                    }
+                                    span(class: 'breadcrumb-label-ellipsis', 'aria-hidden': 'true') {
+                                        mkp.yield('...')
+                                    }
+                                    span(class: 'breadcrumb-label-end', 'aria-hidden': 'true') {
+                                        mkp.yield(activeLabel)
+                                    }
+                                }
+                            } else {
+                                span(class: 'breadcrumb-label', title: activeLabel) {
+                                    mkp.yield(activeLabel)
                                 }
                             }
                         }
                     }
-                    li(class:'active') {
-                        span(class:'glyphicon glyphicon-menu-right') {
-                            mkp.yield(' ')
-                        }
-                        mkp.yield(crumbLabel)
-                    }
                 }
-
             }
 
 
         }
 
-        sitemesh.captureContent(tag:'page-title') {
+        sitemesh.captureContent(tag: 'page-title') {
             def heading = ""
             if (!attrs.hideTitle) {
                 heading = attrs.title
@@ -622,10 +667,10 @@ class VolunteerTagLib {
             if (attrs.complexBodyMarkup) {
                 mb.mkp.yieldUnescaped(bodyContent)
             } else {
-                mb.div(class:"row") {
-                    div(class:"col-sm-12") {
+                mb.div(class: "row") {
+                    div(class: "col-sm-12") {
                         if (heading) {
-                            mb.h1(class:'bvp-heading') {
+                            mb.h1(class: 'bvp-heading') {
                                 mkp.yield(attrs.title)
                             }
                         }
@@ -639,14 +684,14 @@ class VolunteerTagLib {
     def readStatusIcon = { attrs, body ->
         def unReadList = taskService.getUnreadValidatedTasks(attrs.project, userService.currentUser?.userId)
         if (attrs.taskId in (unReadList)) {
-            out << '<span class="glyphicon glyphicon-envelope"  style="color:#000192"></span>'
+            out << '<span class="bi bi-envelope-fill" style="color:#000192" role="img" aria-label="Unread validated task"></span>'
         } else {
-            out << '<span class="glyphicon glyphicon-ok"></span>'
+            out << '<span class="bi bi-check-lg" role="img" aria-label="No unread validation"></span>'
         }
     }
 
     def spinner = { attrs, body ->
-        out << '<i class="fa fa-cog fa-spin fa-2x"></i>'
+        out << '<i class="bi bi-gear-fill icon-spin icon-2x" aria-hidden="true"></i>'
     }
 
     def sequenceThumbnail = { attrs, body ->
@@ -659,7 +704,7 @@ class VolunteerTagLib {
         }
     }
 
-    def multimediaForSize = {attrs, body ->
+    def multimediaForSize = { attrs, body ->
         def mm = attrs.multimedia as Multimedia
         if (!mm) {
             log.warn("No multimedia provided for multimediaForSize tag")
@@ -678,9 +723,9 @@ class VolunteerTagLib {
             url = g.createLink(
                     mapping: 'taskImage',
                     params: [
-                            multimediaId: mm.id.toString(),
+                            multimediaId      : mm.id.toString(),
                             externalIdentifier: mm.task.externalIdentifier,
-                            size: size
+                            size              : size
                     ]
             )
         } else {
@@ -703,15 +748,15 @@ class VolunteerTagLib {
                 url = g.createLink(
                         mapping: 'taskImage',
                         params: [
-                                multimediaId: mm.id.toString(),
+                                multimediaId      : mm.id.toString(),
                                 externalIdentifier: mm.task.externalIdentifier,
-                                size: 'thumb'
+                                size              : 'thumb'
                         ]
                 )
                 fullUrl = g.createLink(
                         mapping: 'taskImage',
                         params: [
-                                multimediaId: mm.id.toString(),
+                                multimediaId      : mm.id.toString(),
                                 externalIdentifier: mm.task.externalIdentifier
                         ]
                 )
@@ -723,7 +768,7 @@ class VolunteerTagLib {
 
         if (!url) {
             // sample
-            url = resource(file:'/sample-task-thumbnail.jpg')
+            url = resource(file: '/sample-task-thumbnail.jpg')
         }
         if (!fullUrl) {
             fullUrl = resource(file: '/sample-task.jpg')
@@ -731,7 +776,7 @@ class VolunteerTagLib {
 
         if (url) {
             out << "<img src=\"${url}\" data-full-src=\"$fullUrl\"/>"
-            out << "<img class=\"hidden\" src=\"$fullUrl\"/>"
+            out << "<img class=\"d-none\" src=\"$fullUrl\"/>"
         }
         log.debug("multimediaThumbnail: ${sw.stop().elapsed(TimeUnit.SECONDS)}")
     }
@@ -739,14 +784,27 @@ class VolunteerTagLib {
     def taskThumbnail = { attrs, body ->
         Stopwatch sw = Stopwatch.createStarted()
         def task
-        if (attrs.taskId) task = Task.get(attrs.taskId as long)
+        if (attrs.taskId) task = Task.get(attrs.taskId as long) as Task
         else if (attrs.task) task = attrs.task as Task
 
-        def fixedHeight = attrs.fixedHeight
+        def fixedHeight = attrs.fixedHeight ? Boolean.valueOf(attrs.fixedHeight as String) : true
+        def height = attrs.height as Integer
         def withHidden = attrs.withHidden
+        def openFullImage = attrs.openFullImage
+        def noStyles = attrs.noStyles ? Boolean.valueOf(attrs.noStyles as String) : false
+        def customCss = attrs.customCss
 
-        if (fixedHeight == null) fixedHeight = true
+        log.debug("taskThumbnail: fixedHeight=${fixedHeight}, height=${height}, withHidden=${withHidden}, openFullImage=${openFullImage}, noStyles=${noStyles}, customCss=${customCss}")
+
         if (withHidden == null) withHidden = false
+        if (openFullImage == null) openFullImage = false
+        if (height == null) {
+            height = 100
+            fixedHeight = true // override fixedHeight to true if height is not provided
+        }
+        if (customCss) {
+            noStyles = false
+        }
 
         if (task) {
             def url = "", fullUrl = ''
@@ -756,17 +814,19 @@ class VolunteerTagLib {
                     url = g.createLink(
                             mapping: 'taskImage',
                             params: [
-                                    multimediaId: mm.id.toString(),
-                                    externalIdentifier: mm.task.externalIdentifier,
-                                    size: 'thumb'
+                                    multimediaId      : mm.id.toString(),
+                                    externalIdentifier: URLEncoder.encode(mm.task.externalIdentifier, "UTF-8"),
+                                    size              : 'thumb'
                             ]
                     )
                     fullUrl = g.createLink(
                             mapping: 'taskImage',
                             params: [
-                                    multimediaId: mm.id.toString(),
-                                    externalIdentifier: mm.task.externalIdentifier
-                            ]
+                                    multimediaId      : mm.id.toString(),
+                                    externalIdentifier: URLEncoder.encode(mm.task.externalIdentifier, "UTF-8")
+                            ],
+                            // Add server URL to the full image link to ensure it works in emails and other contexts where relative links may not resolve correctly
+                            absolute: true
                     )
                 } else {
                     url = multimediaService.getImageThumbnailUrl(mm)
@@ -774,20 +834,44 @@ class VolunteerTagLib {
                 }
             }
 
-            if (task.project.projectType.name == ProjectType.PROJECT_TYPE_AUDIO) {
-                url = resource(file:'/icons-audio-52.png')
+            def imageExists = true
+            try {
+                // URL encode the fullUrl to handle spaces and special characters
+                //def connection = new URL(URLEncoder.encode(fullUrl, "UTF-8")).openConnection()
+                def connection = new URL(fullUrl).openConnection()
+                connection.setRequestMethod("HEAD")
+                connection.connect()
+                if (connection.responseCode != 200) {
+                    imageExists = false
+                }
+            } catch (Exception e) {
+                log.error("Error checking task image URL: ${e.message}")
+                imageExists = false
             }
 
-            if (!url) {
-                // sample
-                url = resource(file:'/sample-task-thumbnail.jpg')
+            if (task.project.projectType.name == ProjectType.PROJECT_TYPE_AUDIO) {
+                url = resource(file: '/icons-audio-52.png')
             }
-            if (!fullUrl) {
+
+            if (!url || !imageExists) {
+                // sample
+                url = resource(file: '/sample-task-thumbnail.jpg')
+            }
+            if (!fullUrl || !imageExists) {
                 fullUrl = resource(file: '/sample-task.jpg')
             }
 
             if (url && task.project.projectType.name != ProjectType.PROJECT_TYPE_AUDIO) {
-                out << "<img src=\"${url}\" data-full-src=\"$fullUrl\"${fixedHeight ? ' style="height:100px"' : ''} />"
+                String image = "<img src=\"${url}\" data-full-src=\"$fullUrl\" "
+                if (fixedHeight && !noStyles) {
+                    image += "style=\"max-height:${height}px\" "
+                }
+                if (!noStyles) {
+                    image += "class=\"img-thumbnail ${openFullImage ? 'open-full-image' : ''} ${customCss}\" "
+                }
+                image += "data-task-id=${task.id} data-task-name=\"${task.externalIdentifier}\"/>"
+                out << image
+
                 if (withHidden) out << "<img class=\"hidden\" src=\"$fullUrl\"/>"
             } else {
                 out << "<img src=\"${url}\" data-full-src=\"$fullUrl\" />"
@@ -795,12 +879,11 @@ class VolunteerTagLib {
             }
 
         }
-        log.debug("taskThumbnail: ${sw.stop().elapsed(TimeUnit.SECONDS)}")
+        log.debug("taskThumbnail: ${sw.stop().elapsed(TimeUnit.SECONDS)}s")
     }
 
     /**
-     * @attr startTime
-     * @attr endTime
+     * @attr startTime* @attr endTime
      */
     def timeAgo = { attrs, body ->
         def s = attrs.startTime as Date
@@ -815,9 +898,7 @@ class VolunteerTagLib {
     }
 
     /**
-     * @attr active
-     * @attr title
-     * @attr href
+     * @attr active* @attr title* @attr href
      */
     def settingsMenuItem = { attrs, body ->
         def active = attrs.active
@@ -825,12 +906,12 @@ class VolunteerTagLib {
             active = attrs.title
         }
         def target = attrs.target
-        def current = pageProperty(name:'page.pageTitle')?.toString()
+        def current = pageProperty(name: 'page.pageTitle')?.toString()
 
         def mb = new MarkupBuilder(out)
         mb.li(class: "list-group-item ${active == current ? 'active' : ''}") {
-            a(href:attrs.href, target: "${target ?: ''}") {
-                i(class:'fa fa-chevron-right') { mkp.yieldUnescaped('&nbsp;')}
+            a(href: attrs.href, target: "${target ?: ''}") {
+                i(class: 'bi bi-chevron-right', 'aria-hidden': 'true') { mkp.yieldUnescaped('&nbsp;') }
                 mkp.yield(attrs.title)
             }
         }
@@ -879,12 +960,12 @@ class VolunteerTagLib {
         out << "/>"
     }
 
-    def wsPlaceholderImage = {attrs, body ->
+    def wsPlaceholderImage = { attrs, body ->
         log.debug("No image, using placeholder image")
         def title = attrs.remove('title')
         def alt = attrs.remove('alt')
         def cssClass = attrs.remove('class')
-        String imageUrl = resource(file:'/ws-placeholder-150.png')
+        String imageUrl = resource(file: '/ws-placeholder-150.png')
         out << "<img src=${imageUrl}"
 
         if (cssClass) {
@@ -937,15 +1018,15 @@ class VolunteerTagLib {
                 url = g.createLink(controller: 'image', action: 'size', mapping: 'imageSizeQuery', params: params)
             } else {
                 log.debug("No image, using placeholder image")
-                url = resource(file:'/ws-placeholder-150.png')
+                url = resource(file: '/ws-placeholder-150.png')
             }
 
         } else {
             log.debug("No image, using placeholder image")
-            url = resource(file:'/ws-placeholder-150.png')
+            url = resource(file: '/ws-placeholder-150.png')
         }
 
-        out << (template ? url.replace('%7B', '{').replace('%7D','}') : url)
+        out << (template ? url.replace('%7B', '{').replace('%7D', '}') : url)
     }
 
     def audioUrl = { attrs, body ->
@@ -954,7 +1035,7 @@ class VolunteerTagLib {
         def format = attrs.remove('format') ?: 'wav'
         def template = attrs.remove('template')?.toBoolean()
         String url = g.createLink(controller: 'image', action: 'audioFile', params: [prefix: prefix, name: name, format: format])
-        out << (template ? url.replace('%7B', '{').replace('%7D','}') : url)
+        out << (template ? url.replace('%7B', '{').replace('%7D', '}') : url)
     }
 
     /**
@@ -1027,9 +1108,19 @@ class VolunteerTagLib {
         }
     }
 
+    def ifAchievementHasNoBadge = { attrs, body ->
+        def achievementDescription = attrs.achievementDescription as AchievementDescription
+        if (!achievementDescription) {
+            def id = (attrs.achievementDescription ?: attrs.id) as Long
+            achievementDescription = AchievementDescription.get(id)
+        }
+        if (!achievementService.hasBadgeImage(achievementDescription)) {
+            out << body()
+        }
+    }
+
     /**
-     * @attr email
-     * @atte name
+     * @attr email* @atte name
      */
     def contactLink = { attrs, body ->
         def name = attrs.name ?: attrs.email
@@ -1121,6 +1212,55 @@ class VolunteerTagLib {
         }
     }
 
+    def activityLog = { attrs, body ->
+        def viewedTasks = attrs.viewedTasks ? attrs.viewedTasks as List<ViewedTask> : []
+        def task = null
+        if (viewedTasks) {
+            task = Task.get(viewedTasks.first().taskId)
+        }
+        def transcriptions = attrs.transcriptions ? attrs.transcriptions as List<Transcription> : []
+        def viewedTasksMatched = []
+        if (transcriptions.size() > 0) {
+            // Iterate through a descending sorted list of viewed tasks and find the matching transcription for each viewed task. If a match is found, add it to the matched list.
+            new ArrayList<ViewedTask>(viewedTasks).sort { a, b -> b.lastUpdated <=> a.lastUpdated }.each { view ->
+                if (transcriptions.find { it.task.id == view.task.id && it.fullyTranscribedBy == view.userId && isDateWithinTwoHours(it.dateFullyTranscribed, view.lastUpdated) }) {
+                    // If the list already has a matched transcription against a user/viewed task, don't add it again. A user can view a task multiple times.
+                    // We want to add it on the later view, so we only add it if it doesn't already exist in the list.
+
+                    if (!viewedTasksMatched.find { it.userId == view.userId && it.task.id == view.task.id }) {
+                        viewedTasksMatched << view
+                    }
+                }
+            }
+        } else {
+            viewedTasksMatched = viewedTasks
+        }
+
+        out << "<div class=\"bg-body-tertiary p-2 list-group list-group-flush rounded border small\">"
+        viewedTasks.sort { it.lastUpdated }.each { view ->
+            out << "    <div class=\"list-group-item d-flex justify-content-between py-2 border-light-subtle\">"
+            out << "        <span class=\"fw-medium text-dark\">${cl.userDisplayString(id: view.userId)}</span>"
+            // If transcriptions exist, search the transcription list for the transcription that matches the viewed task and display a transcription badge.
+            if (viewedTasksMatched.find { it.userId == view.userId && it.id == view.id }) {
+                out << web.badge(badge: 'transcribed', class: 'ms-auto me-2') { 'Transcribed' }
+            } else if (view.userId == task?.fullyValidatedBy && task?.isValid) {
+                out << web.badge(badge: 'validated', class: 'ms-auto me-2') { 'Validated' }
+            }
+            out << "        <span class=\"text-muted font-monospace\">${view.lastUpdated?.format("yyyy-MM-dd HH:mm:ss")}</span>"
+            out << "    </div>"
+        }
+        out << "</div>"
+    }
+
+    private def isDateWithinTwoHours(Date dateOrigin, Date dateToCheck) {
+        if (!dateOrigin || !dateToCheck) {
+            return false
+        }
+        def twoHoursInMillis = 2 * 60 * 60 * 1000 // 2 hours in milliseconds
+        def timeDifference = Math.abs(dateOrigin.time - dateToCheck.time)
+        return timeDifference <= twoHoursInMillis
+    }
+
 
     /**
      * Output the meta tags (HTML head section) for the build meta data in application.properties
@@ -1146,16 +1286,16 @@ class VolunteerTagLib {
         ]
         def mb = new MarkupBuilder(out)
 
-        mb.meta(name:'grails.env', content: "${Environment.current}")
+        mb.meta(name :'grails.env', content: "${Environment.current}")
         metaList.each {
             def content = g.meta(name: 'info.' + it)
             if (content) {
-                mb.meta(name:it, content: content)
+                mb.meta(name :it, content: content)
             } else {
                 log.debug("info.$it not found in meta info")
             }
         }
-        mb.meta(name:'java.version', content: "${System.getProperty('java.version')}")
+        mb.meta(name :'java.version', content: "${System.getProperty('java.version')}")
     }
 
     /**
@@ -1236,7 +1376,7 @@ class VolunteerTagLib {
         def trackers = grailsApplication.config.getProperty('digivol.trackers', List) ?: []
         switch (trackers) {
             case String:
-                trackers = ((String)trackers).split(',')*.trim()
+                trackers = ((String )trackers).split(',')*.trim()
         }
         out << gson.toJson(trackers)
     }
@@ -1255,8 +1395,8 @@ class VolunteerTagLib {
         Project project = attrs.project
         User user = project.createdBy
 
-        if(user){
-            String date = g.formatDate(date:project.dateCreated, format: "dd MMMM, yyyy")
+        if (user){
+            String date = g.formatDate(date :project.dateCreated, format: "dd MMMM, yyyy")
             out << "<small>Created by <a href=\"${createLink(controller: 'user', action: 'show',)}/${user?.id}\">${user?.displayName}</a> on ${date}.</small>"
         }
     }
@@ -1279,7 +1419,7 @@ class VolunteerTagLib {
     def googleMapsScript = { attrs, body ->
         if ( attrs.containsKey('if') && !attrs.remove('if') ) return
         def url = "https://maps.googleapis.com/maps/api/js"
-        def opts = [:]
+        def opts = [loading: 'async', v: 'weekly']
         def callback = attrs.remove('callback')
         if (callback) {
             opts['callback'] = callback
@@ -1294,7 +1434,8 @@ class VolunteerTagLib {
             url += "?" + opts.collect { "${URLEncoder.encode(it.key, 'UTF-8')}=${URLEncoder.encode(it.value, 'UTF-8')}" }.join("&")
         }
         asset.script(type: 'text/javascript', src: url, async: true, defer: true)
-        asset.script(type: 'text/javascript') {'''
+        asset.script(type: 'text/javascript')
+            {'''
 var gmapsReady = false;
 function onGmapsReady() {
     gmapsReady = true;
@@ -1318,7 +1459,7 @@ function notify() {
 
     def loginLink = { attrs, body ->
         def mb = new MarkupBuilder(out)
-        mb.a([href: createLoginLink(attrs,body)] + attrs) {
+        mb.a([href: createLoginLink(attrs, body)] + attrs) {
             mkp.yieldUnescaped(body())
         }
     }
@@ -1351,12 +1492,31 @@ function notify() {
             def mb = new MarkupBuilder(out)
             def transcribeUsers = transcribers ? User.findAllByUserIdInList(transcribers.toList()) : []
             if (transcribeUsers.size() > 1) {
-                mb.p {
-                    transcribeUsers.eachWithIndex { user, idx ->
-                        mkp.yieldUnescaped(g.link(controller: 'user', action: 'show', id: user.id) {
-                            cl.userDetails(id: user.userId, displayName: true)
-                        })
-                        if (idx + 1 < transcribeUsers.size()) mkp.yieldUnescaped('<br />')
+                mb.div(class: 'dropdown') {
+                    mkp.yieldUnescaped(web.badge(element: 'button', class: "bg-light text-dark border dropdown-toggle text-decoration-none",
+                            "type": "button",
+                            "data-bs-toggle": "dropdown",
+                            "aria-expanded": "false") {
+                        String label = "${transcribeUsers.size()} Transcribers"
+                        if (taskInstance.isFullyTranscribed) label += " | ${taskInstance.numberOfMatchingTranscriptions} matches"
+                        label
+                    })
+
+                    ul(class: "dropdown-menu dropdown-menu-end shadow-sm p-2", style: "min-width: 220px;") {
+                        li {
+                            mb.h6(class: "dropdown-header text-uppercase fs-7 px-2 pb-1 fw-semibold") {
+                                mkp.yieldUnescaped("All Transcribers")
+                            }
+                        }
+                        transcribeUsers.eachWithIndex { user, idx ->
+                            li {
+                                div(class:  "dropdown-item py-1 small") {
+                                    mkp.yieldUnescaped(g.link(controller: 'user', action: 'show', id: user.id) {
+                                        cl.userDetails(id: user.userId, displayName: true)
+                                    })
+                                }
+                            }
+                        }
                     }
                 }
             } else if (transcribeUsers.size() > 0) {
@@ -1457,17 +1617,29 @@ function notify() {
     /**
      * Builds a link to a given tutorial.
      * @attr tutorial the tutorial to link to
-     * @hideLinkIcon flag to determine when to show an external link icon.
+     * @attr tutorialId the id of the tutorial to link to (if tutorial is not provided)
+     * @attr hideLinkIcon flag to determine when to show an external link icon.
+     * @attr linkOnly if set to true, returns only the URL of the tutorial.
      */
     def tutorialLink = { attrs, body ->
-        Tutorial tutorial = attrs.tutorial as Tutorial
+        Tutorial tutorial = attrs.tutorial as Tutorial ?: null
+        if (!tutorial && attrs.tutorialId) {
+            tutorial = Tutorial.get(attrs.tutorialId as Long)
+        }
+        if (!tutorial) return
+
         def hideLinkIcon = Boolean.parseBoolean(attrs.hideLinkIcon as String)
-        def mb = new MarkupBuilder(out)
-        mb.a([href: tutorialService.getTutorialUrl(tutorial), target: "_blank"]) {
-            if (!hideLinkIcon) {
-                mkp.yieldUnescaped("&nbsp;<span class='fa fa-external-link'></span>&nbsp;")
+        def linkOnly = Boolean.parseBoolean(attrs.linkOnly as String)
+        if (linkOnly) {
+            out << tutorialService.getTutorialUrl(tutorial)
+        } else {
+            def mb = new MarkupBuilder(out)
+            mb.a([href: tutorialService.getTutorialUrl(tutorial), target: "_blank"]) {
+                if (!hideLinkIcon) {
+                    mkp.yieldUnescaped("&nbsp;<span title='Open tutorial in new window' class='bi bi-box-arrow-up-right' aria-hidden='true'></span>&nbsp;")
+                }
+                mkp.yieldUnescaped(body())
             }
-            mkp.yieldUnescaped(body())
         }
     }
 
@@ -1508,4 +1680,222 @@ function notify() {
             out << ")"
         }
     }
+
+    /**
+     * Displays a gravatar image for a user or email address.  If the user has no gravatar, a default image is displayed.
+     * @attr user The user instance to get the gravatar for
+     * @attr email The email address to get the gravatar for (overrides user instance)
+     * @attr size The size of the gravatar image (default 80)
+     * @attr cssClass The CSS class to apply to the image (default 'gravatar-image')
+     * @attr defaultImage The default image to use if the user has no gravatar (default '404')
+     * @attr rating The rating of the gravatar image (default 'g')
+     * @attr addLink If true, adds a link to the gravatar website around the image (default false)
+     */
+    def gravatarImage = { attrs, body ->
+        def user = attrs.user as User
+        def email = attrs.email ?: user?.email
+        def size = attrs.size as Integer ?: 80
+        def cssClass = attrs.cssClass ?: 'gravatar-image'
+        def defaultImage = attrs.defaultImage ?: '404'
+        def rating = attrs.rating ?: 'g'
+        def addLink = attrs.addLink ?: false
+        def gravatarUrl = "https://www.gravatar.com/avatar/${email?.trim()?.toLowerCase()?.encodeAsMD5()}?s=${size}&r=${rating}"
+        if (defaultImage && defaultImage != '404') {
+            gravatarUrl += "&d=${URLEncoder.encode(defaultImage, 'UTF-8')}"
+        } else {
+            gravatarUrl += "&d=404"
+        }
+        def noAvatar = false
+        // Check if the gravatar URL returns a 404, if so, use the default image instead
+        try {
+            def connection = new URL(gravatarUrl).openConnection()
+            connection.setRequestMethod("HEAD")
+            connection.connect()
+            if (connection.responseCode == 404) {
+                noAvatar = true
+            }
+        } catch (Exception e) {
+            log.error("Error checking gravatar URL: ${e.message}")
+            noAvatar = true
+        }
+        if (!noAvatar) {
+            if (addLink) {
+                out << "<a href=\"https://gravatar.com/\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"To customise your avatar, register your email address at gravatar.com...\">"
+            }
+            out << "<img src=\"${gravatarUrl}\" alt=\"Gravatar image\" width=\"${size}\" height=\"${size}\" alt=\"Gravatar Image\" aria-label=\"Gravatar Image\" class=\"${cssClass}\"/>"
+            if (addLink) {
+                out << "</a>"
+            }
+        } else {
+            if (addLink) {
+                out << "<a href=\"https://gravatar.com/\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"To customise your avatar, register your email address at gravatar.com...\">"
+            }
+            def initials = user?.getInitials() ?: 'VU' // VU = Volunteer User
+            // If initials have 2 wide characters, use a smaller font size
+
+            def fontClass = "default-avatar"
+            def paddingClass = "p-2"
+            if (size < 50) {
+                fontClass = "fs-6"
+                paddingClass = "p-1"
+            }
+            if (size < 40) {
+                fontClass = "fs-7"
+                paddingClass = "p-1"
+            }
+
+            out << "<div class=\"${paddingClass} bg-danger rounded text-white me-3\" style=\"container-type: inline-size; width: ${size}px; height: ${size}px; display: grid; place-items: center; font-weight: bold;\">"
+            out << "<span class='${fontClass}'>${user?.getInitials() ?: 'VU'}</span>" // VU = Volunteer User
+            out << "</div>"
+            if (addLink) {
+                out << "</a>"
+            }
+        }
+    }
+
+    /**
+     * Displays a text description of the user's rank percentile based on their rank and total number of users.
+     * @attr rank The user's rank (1-based)
+     * @attr total The total number of users
+     */
+    def rankPercentile = { attrs, body ->
+        def rank = (attrs.rank as String)?.replaceAll(",", "")?.toInteger()
+        def total = (attrs.total as String)?.replaceAll(",", "")?.toInteger()
+        if (rank && total) {
+            def percentile = (1 - ((rank - 1) / total)) * 100
+            // Options: Top 1%, Top 5%, Top 10%, Top 25%, Top 50%, blank if lower than 50%
+            if (percentile >= 99.5) {
+                out << "Top 0.5% contributor"
+            } else if (percentile >= 99) {
+                out << "Top 1% contributor"
+            } else if (percentile >= 95) {
+                out << "Top 5% contributor"
+            } else if (percentile >= 90) {
+                out << "Top 10% contributor"
+            } else if (percentile >= 75) {
+                out << "Top 25% contributor"
+            } else if (percentile >= 50) {
+                out << "Top 50% contributor"
+            } else {
+                out << ""
+            }
+        } else {
+            out << "N/A"
+        }
+    }
+
+    def returnToTopButton = { attrs, body ->
+        out << "<button class=\"btn btn-sm btn-outline-secondary float-end\" onclick=\"window.scrollTo({ top: 0, behavior: 'smooth' });\"><i class=\"bi bi-arrow-up\" aria-hidden=\"true\"></i> Return to top</button>"
+    }
+
+    def hr = { attrs, body ->
+        def size = attrs.size ?: "2"
+        out << "<div class=\"border-bottom border-secondary-subtle border-${size} mb-3\"></div>"
+    }
+
+    def newsItemContentWithLeadText = { attrs, body ->
+        def newsItemId = attrs.newsItemId as long
+        def newsItem = NewsItem.get(newsItemId)
+        def cssClass = attrs.remove('class')
+        def leadTextOnly = Boolean.valueOf(attrs.remove('leadTextOnly') as String) ?: false
+        if (newsItem) {
+            // Find the first 2 paragraphs of the content to use as lead text, check for <p> tags and if not found, use the first 2 paragraphs separated by double newlines.
+            def leadText = ""
+            def remainingText = ""
+            if (newsItem.content.contains("<p>")) {
+                def paragraphs = newsItem.content.split("</p>")
+                leadText = paragraphs.take(2).join("</p>")
+                remainingText = paragraphs.drop(2).join("</p>")
+            } else {
+                leadText = newsItem.content.split("\n\n").take(2).join("\n\n")
+                remainingText = newsItem.content.split("\n\n").drop(2).join("\n\n")
+            }
+            out << "<div class=\"lead text-body ${cssClass}\">${leadText}</div>"
+            if (!leadTextOnly) {
+                out << "${remainingText}"
+            }
+        } else {
+            out << "<p class=\"text-muted\">News item not found.</p>"
+        }
+    }
+
+    def previousNewsItem = { attrs, body ->
+        def newsItemId = attrs.newsItemId as long
+        def cssClass = attrs.remove('class')
+        def newsItem = NewsItem.get(newsItemId)
+        if (newsItem) {
+            def previousNewsItem = NewsItem.createCriteria().get {
+                lt('dateCreated', newsItem.dateCreated)
+                order('dateCreated', 'desc')
+                maxResults(1)
+            }
+            if (previousNewsItem) {
+                out << "<a href=\"${createLink(controller: 'newsItem', action: 'show', id: previousNewsItem.id)}\" class=\"${cssClass}\">${body()}</a>"
+            } else {
+                out << "<a href=\"${createLink(controller: 'newsItem', action: 'index')}\" class=\"${cssClass}\">${body()}</a>"
+            }
+        } else {
+            out << "<a href=\"${createLink(controller: 'newsItem', action: 'index')}\" class=\"${cssClass}\">${body()}</a>"
+        }
+    }
+
+    def nextNewsItem = { attrs, body ->
+        def newsItemId = attrs.newsItemId as long
+        def cssClass = attrs.remove('class')
+        def newsItem = NewsItem.get(newsItemId)
+        if (newsItem) {
+            def nextNewsItem = NewsItem.createCriteria().get {
+                gt('dateCreated', newsItem.dateCreated)
+                order('dateCreated', 'asc')
+                maxResults(1)
+            }
+            if (nextNewsItem) {
+                out << "<a href=\"${createLink(controller: 'newsItem', action: 'show', id: nextNewsItem.id)}\" class=\"${cssClass}\">${body()}</a>"
+            } else {
+                out << "<a href=\"${createLink(controller: 'newsItem', action: 'index')}\" class=\"${cssClass}\">${body()}</a>"
+            }
+        } else {
+            out << "<a href=\"${createLink(controller: 'newsItem', action: 'index')}\" class=\"${cssClass}\">${body()}</a>"
+        }
+    }
+
+    def searchBox = { attrs, body ->
+        def mb = new MarkupBuilder(out)
+        def id = attrs.id ?: "searchBox"
+        def searchWhat = attrs.searchWhat ?: ""
+        def placeholder = attrs.placeholder ?: "Search " + searchWhat
+        def formGroupClasses = attrs.formGroupClasses ?: "input-group float-start"
+        def value = attrs.value ?: ""
+        mb.div(class: formGroupClasses) {
+            span(class: "input-group-text bg-white border-end-0 text-muted") {
+                mkp.yieldUnescaped("<i class=\"bi bi-search\" aria-hidden=\"true\"></i>")
+            }
+            label(class: "visually-hidden", for: id) {
+                mkp.yieldUnescaped("Search " + searchWhat)
+            }
+            input(type: "text", class: "form-control border-start-0", id: id, name: id, placeholder: placeholder, value: value)
+        }
+
+    }
+
+    /**
+     * Renders a sortable table column header without the surrounding <th> tags.  This is useful for when you want to use the g.sortableColumn tag but don't want the <th> tags to be rendered.
+     * @attr property REQUIRED The property to sort by
+     * @attr title REQUIRED The title of the column
+     * @attr params The params to pass to the g.sortableColumn tag
+     */
+    def sortTableByColumn = { attrs ->
+        def sortColumn = g.sortableColumn(property: attrs.property, title: attrs.title, params: attrs.params)
+        // Move the th css classes to a span tag so that the column can be styled without the th tag
+        sortColumn = sortColumn.replaceAll(/<th([^>]*)>/, '<span$1>')
+        sortColumn = sortColumn.replaceAll(/<\/th>/, '</span>')
+        // Add the class 'ms-2' to the span tag's existing classes so that the sort icon is aligned with the column title
+        sortColumn = sortColumn.replaceAll(/class="([^"]*)"/) { fullMatch, existingClasses ->
+            def newClasses = existingClasses + " ms-2"
+            return "class=\"${newClasses}\""
+        }
+
+        out << sortColumn
+    }
+
 }

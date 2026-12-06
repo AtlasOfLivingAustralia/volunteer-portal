@@ -5,10 +5,14 @@ import com.google.common.base.Strings
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
 import grails.web.servlet.mvc.GrailsParameterMap
+import com.google.common.base.Stopwatch
+import org.hibernate.sql.JoinType
 import org.jooq.DSLContext
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.multipart.MultipartHttpServletRequest
+
+import java.util.concurrent.TimeUnit
 
 import static au.org.ala.volunteer.jooq.tables.TaskDescriptor.TASK_DESCRIPTOR
 import static java.util.concurrent.TimeUnit.MILLISECONDS
@@ -24,7 +28,6 @@ class ProjectController {
                       'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
                       'Twenty']
 
-    static final LABEL_COLOURS = ["label-success", "label-warning", "label-danger", "label-info", "label-primary", "label-default"]
     public static final int MAX_BACKGROUND_SIZE = 512 * 1024
 
     def taskService
@@ -33,6 +36,7 @@ class ProjectController {
     def exportService
     def projectService
     def picklistService
+    def stagingService
     def projectStagingService
     def authService
     def groovyPageRenderer
@@ -290,6 +294,7 @@ class ProjectController {
     }
 
     def list() {
+        log.debug("project/list params: ${params}")
         params.max = Math.min(params.max ? params.int('max') : 24, 1000)
         params.sort = params.sort ?: session.expeditionSort ? session.expeditionSort : 'completed'
 
@@ -306,7 +311,8 @@ class ProjectController {
                 statusFilter: params.statusFilter,
                 activeFilter: params.activeFilter,
                 offset: params.offset,
-                max: params.max
+                max: params.max,
+                tag: params.tag
         ]
         log.debug("Query String: ${queryStringParams}")
 
@@ -447,8 +453,13 @@ class ProjectController {
         }
 
         if (params.template) {
-            if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType') as long) : project.projectType),
-                    Template.get(params.long('template') as long).viewName as String)) {
+            Template selectedTemplate = Template.get(params.long('template') as long)
+            if (!selectedTemplate || Template.DISABLED_VIEWS.contains(selectedTemplate.viewName)) {
+                project.errors.rejectValue("template", "project.template.notavailable",
+                        [selectedTemplate?.name ?: ""] as Object[],
+                        "Template is no longer available.")
+            } else if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType') as long) : project.projectType),
+                    selectedTemplate.viewName as String)) {
                 project.errors.rejectValue("template", "project.template.notcompatible",
                         "Template is not compatible with expedition type.")
             }
@@ -537,7 +548,6 @@ class ProjectController {
                     templates      : editLists?.templates,
                     projectTypes   : projectTypeService.getEnabledProjectTypes(project.projectType),
                     institutionList: editLists?.insts,
-                    labelColourMap : editLists?.catColourMap,
                     sortedLabels   : editLists?.sortedLabels]
         }
     }
@@ -553,10 +563,7 @@ class ProjectController {
             return x == 0 ? a.value <=> b.value : x
         }
 
-        def counter = 0
-        final catColourMap = labelCats?.collectEntries { [(it): LABEL_COLOURS[counter++ % LABEL_COLOURS.size()]] }
-
-        return [insts: insts, labelCats: labelCats, templates: templates, sortedLabels: sortedLabels, catColourMap: catColourMap]
+        return [insts: insts, labelCats: labelCats, templates: templates, sortedLabels: sortedLabels]
     }
 
     def checkTemplateSupportMultiTranscriptions() {
@@ -696,7 +703,16 @@ class ProjectController {
         } else {
             def currentlyLoading = jooqContext.call().fetchExists(TASK_DESCRIPTOR, TASK_DESCRIPTOR.PROJECT_ID.eq(projectId))
             def taskCount = Task.countByProject(project)
-            return [projectInstance: project, taskCount: taskCount, currentlyLoading: currentlyLoading]
+            def hasDataFile = stagingService.projectHasDataFile(project)
+            def dataFileUrl = stagingService.dataFileUrl(project)
+            def profile = projectStagingService.findProjectStagingProfile(project)
+            return [projectInstance: project,
+                    taskCount: taskCount,
+                    currentlyLoading: currentlyLoading,
+                    hasDataFile: hasDataFile,
+                    dataFileUrl: dataFileUrl,
+                    dataFileName: StagingService.DATA_FILE_NAME,
+                    projectStagingProfile: profile]
         }
     }
 
@@ -718,7 +734,6 @@ class ProjectController {
                                                             templates      : editLists?.templates,
                                                             projectTypes   : projectTypeService.getEnabledProjectTypes(project.projectType),
                                                             institutionList: editLists?.insts,
-                                                            labelColourMap : editLists?.catColourMap,
                                                             sortedLabels   : editLists?.sortedLabels])
             } else {
                 redirect(action:'editGeneralSettings', id: project.id)
@@ -815,9 +830,22 @@ class ProjectController {
                 }
 
                 if (params.formType == Project.EDIT_SECTION_GENERAL) {
+                    Template newTemplate = null
                     if (params.template) {
-                        Template newTemplate = Template.get(params.long('template'))
+                        newTemplate = Template.get(params.long('template'))
+                        if (!newTemplate) {
+                            project.errors.rejectValue("template", "project.template.notavailable",
+                                    [""] as Object[],
+                                    "Template is no longer available.")
+                            return false
+                        }
                         if ((project.template.id != newTemplate.id) && newTemplate.isHidden) {
+                            project.errors.rejectValue("template", "project.template.notavailable",
+                                    [newTemplate.name] as Object[],
+                                    "Template is no longer available.")
+                            return false
+                        }
+                        if ((project.template.id != newTemplate.id) && Template.DISABLED_VIEWS.contains(newTemplate.viewName)) {
                             project.errors.rejectValue("template", "project.template.notavailable",
                                     [newTemplate.name] as Object[],
                                     "Template is no longer available.")
@@ -838,7 +866,7 @@ class ProjectController {
 
                     if (params.template) {
                         if (!isValidTemplateView(((params.projectType) ? ProjectType.get(params.long('projectType')) : project.projectType),
-                            Template.get(params.long('template')).viewName)) {
+                            newTemplate.viewName)) {
                             project.errors.rejectValue("template", "project.template.notcompatible",
                                     "Template is not compatible with expedition type.")
                             return false
@@ -955,8 +983,17 @@ class ProjectController {
             
             if (f != null && f.size > 0) {
                 def allowedMimeTypes = ['image/jpeg', 'image/png']
+
                 if (!allowedMimeTypes.contains(f.getContentType())) {
                     flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    render(view: 'editBannerImageSettings', model: [projectInstance:project])
+                    return
+                }
+
+                // disallow images larger than 512KB
+                def MAX_EXPEDITION_SIZE = 512 * 1024
+                if (f.size >= MAX_EXPEDITION_SIZE) {
+                    flash.message = "Image size cannot be bigger than 512 KB (half a MB)"
                     render(view: 'editBannerImageSettings', model: [projectInstance:project])
                     return
                 }
@@ -968,6 +1005,7 @@ class ProjectController {
                     f.transferTo(file)
                     projectService.checkAndResizeExpeditionImage(project)
                 } catch (Exception ex) {
+                    project.attach()
                     flash.message = "Failed to upload image: " + ex.message
                     log.error("Failed to upload image: " + ex.message, ex)
                     render(view: 'editBannerImageSettings', model: [projectInstance:project])
@@ -1096,6 +1134,10 @@ class ProjectController {
                 ilike("shortDescription", "%${q}%")
                 ilike("description", "%${q}%")
             }
+            and {
+                eq('archived', false)
+                eq('inactive', false)
+            }
         }
 
         [projectList: projectList]
@@ -1185,213 +1227,14 @@ class ProjectController {
 
         def result = []
         labels.each { Label label ->
-            Map labelInfo = [id: label.id, value: label.value]
+            def displayValue = label.value + (label.category ? " (${label.category.name})" : "")
+            Map labelInfo = [id: label.id, value: displayValue]
             Map labelCategory = [id: label.category.id, name: label.category.name, labelColour: label.category.labelColour]
             labelInfo.put("category", labelCategory)
             result.add(labelInfo)
         }
 
         render result as JSON
-    }
-
-    /**
-     * Project Creation Wizard.
-     * @deprecated
-     * @param id
-     */
-    def wizard(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render(view: '/notPermitted')
-            return
-        }
-        if (!id) {
-            def stagingId = UUID.randomUUID().toString()
-            projectStagingService.ensureStagingDirectoryExists(stagingId)
-            redirect(action: 'wizard', id: stagingId)
-            return
-        }
-
-        if (!projectStagingService.stagingDirectoryExists(id)) {
-            // this one has probably been cancelled or saved already
-            redirect(action: 'wizard')
-            return
-        }
-
-        def project = new NewProjectDescriptor(stagingId: id)
-
-        def list = Institution.list()
-        def institutions = list.collect { [id: it.id, name: it.name ] }
-        def templates = Template.listOrderByName([:])
-        def projectTypes = ProjectType.listOrderByName([:])
-        def projectImageUrl = projectStagingService.hasProjectImage(project) ? projectStagingService.getProjectImageUrl(project) : null
-        def labels = Label.list()
-        def autosave = projectStagingService.getTempProjectDescriptor(id)
-
-        def c = PicklistItem.createCriteria()
-        def picklistInstitutionCodes = c {
-            isNotNull("institutionCode")
-            projections {
-                distinct("institutionCode")
-            }
-            order('institutionCode')
-        }
-
-        final labelCats = Label.withCriteria { projections { distinct 'category' } }
-        def counter = 0
-        final catColourMap = labelCats.collectEntries { [(it): LABEL_COLOURS[counter++ % LABEL_COLOURS.size()]] }
-
-        [
-                stagingId: id,
-                institutions: institutions,
-                templates: templates,
-                projectTypes: projectTypes,
-                projectImageUrl: projectImageUrl,
-                labels: labels,
-                autosave: autosave,
-                picklists: picklistInstitutionCodes,
-                labelColourMap: catColourMap
-        ]
-    }
-
-    /**
-     * @deprecated
-     * @param id
-     */
-    def wizardAutosave(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-        projectStagingService.saveTempProjectDescriptor(id, request.reader)
-        render status: 204
-    }
-
-    /**
-     * @deprecated
-     * @param id
-     */
-    def wizardImageUpload(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-
-        def project = new NewProjectDescriptor(stagingId: id)
-        def errors = []
-        def errorStatus = SC_BAD_REQUEST
-        def result = ""
-
-        if (request instanceof MultipartHttpServletRequest) {
-            MultipartFile f = ((MultipartHttpServletRequest) request).getFile('image')
-
-            if (f != null && f.size > 0) {
-                final allowedMimeTypes = ['image/jpeg', 'image/png']
-
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    errors << "Image must be one of: ${allowedMimeTypes}"
-                    errorStatus = SC_UNSUPPORTED_MEDIA_TYPE
-                } else {
-                    if (params.type == 'backgroundImageUrl') {
-                        if (f.size > MAX_BACKGROUND_SIZE) {
-                            errors << "Background image must be less than 512KB"
-                            errorStatus = SC_REQUEST_ENTITY_TOO_LARGE
-                        } else {
-                            projectStagingService.uploadProjectBackgroundImage(project, f)
-                            result = projectStagingService.getProjectBackgroundImageUrl(project)
-                        }
-                    } else {
-                        projectStagingService.uploadProjectImage(project, f)
-                        result = projectStagingService.getProjectImageUrl(project)
-                    }
-                }
-            } else {
-                errors << "No file provided?!"
-            }
-        }
-
-        if (errors) {
-            response.status = errorStatus
-            render(errors as JSON)
-        } else {
-            render([imageUrl: !result ? "" : result] as JSON)
-        }
-    }
-
-    /**
-     * @deprecated
-     * @param id
-     */
-    def wizardClearImage(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-
-        def project = new NewProjectDescriptor(stagingId: id)
-        def type = request.getJSON()?.type ?: ''
-        if (type == 'background') {
-            projectStagingService.clearProjectBackgroundImage(project)
-        } else {
-            projectStagingService.clearProjectImage(project)
-        }
-        render status: 204
-    }
-
-    /**
-     * @deprecated
-     * @param name
-     */
-    def wizardProjectNameValidator(String name) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-
-        render([ count: Project.countByName(name) ] as JSON)
-    }
-
-    /**
-     * @deprecated
-     * @param id
-     */
-    def wizardCancel(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-
-        projectStagingService.purgeProject(new NewProjectDescriptor(stagingId: id))
-        redirect(controller:'admin', action:"index")
-    }
-
-    /**
-     * @deprecated
-     * @param id
-     */
-    def wizardCreate(String id) {
-        if (!userService.isInstitutionAdmin()) {
-            render status: 403
-            return
-        }
-
-        try {
-            def body = request.getJSON()
-            body.createdBy = userService.getCurrentUserId()
-            def descriptor = NewProjectDescriptor.fromJson(id, body)
-
-            log.debug("Attempting to create project with descriptor: $descriptor")
-
-            def projectInstance = projectStagingService.createProject(descriptor)
-            if (!projectInstance) {
-                render status: 400
-            } else {
-                response.status = 201
-                def obj = [id: projectInstance.id] as JSON
-                render(obj)
-            }
-        } finally {
-            projectStagingService.purgeProject(new NewProjectDescriptor(stagingId: id))
-        }
     }
 
     def manage() {
@@ -1423,13 +1266,16 @@ class ProjectController {
 
         def statusFilter = (params.statusFilter ?: null)
 
+        def sw = Stopwatch.createStarted()
         def results = getProjectsForManagement(institutionFilter, statusFilter)
+        log.debug("getProjectsForManagement took ${sw.stop().elapsed(MILLISECONDS)} ms")
         def projectList = results.projectList
         def completions = projectService.calculateCompletion(projectList)
         def totalProjects = results.count
         // Drop the sortFields to prevent junking up the querystring.
         params.remove('sortFields')
 
+        sw.reset().start()
         List<ManageProject> projectsWithSize = projectList.collect {
             log.debug("Project: ${it}")
             final counts = completions[it.id as long]
@@ -1443,8 +1289,13 @@ class ProjectController {
                 validated = 0.0
             }
 
-            new ManageProject(project: it, percentTranscribed: transcribed, percentValidated: validated)
+            new ManageProject(project   : it,
+                    projectUsesS3       : projectService.isProjectUsingS3(it),
+                    numTasks            : results.taskCounts != null ? results.taskCounts[it.id] : Task.countByProject(it),
+                    percentTranscribed  : transcribed,
+                    percentValidated    : validated)
         }
+        log.debug("Collecting projectsWithSize took ${sw.stop().elapsed(MILLISECONDS)} ms")
 
         render(view: 'manage', model: ['archiveProjectInstanceList'    : projectsWithSize,
                                        'archiveProjectInstanceListSize': totalProjects,
@@ -1498,7 +1349,15 @@ class ProjectController {
             fetchProjects()
             maxResults(params.int('max'))
             firstResult(params.int('offset') ?: 0)
-            if (params.sortFields) {
+            if (params.sort == 'numTasks') {
+                createAlias('tasks', 'sortTask', JoinType.LEFT_OUTER_JOIN)
+                projections {
+                    groupProperty('id')
+                    count('sortTask.id', 'taskCount')
+                }
+                order('taskCount', params.order as String)
+                order('id', 'asc')
+            } else if (params.sortFields) {
                 params.sortFields.each {
                     order(it as String, params.order as String)
                 }
@@ -1506,6 +1365,13 @@ class ProjectController {
                 order(params.sort as String, params.order as String)
             }
         } as List
+
+        Map taskCounts = null
+        if (params.sort == 'numTasks') {
+            taskCounts = results.collectEntries { [(it[0]): it[1]] }
+            def projectIds = results.collect { it[0] }
+            results = projectIds ? Project.getAll(projectIds) : []
+        }
 
         int resultCount = Project.createCriteria().get() {
             fetchProjects.delegate = delegate
@@ -1515,7 +1381,7 @@ class ProjectController {
             }
         } as int
 
-        return [projectList: results, count: resultCount]
+        return [projectList: results, count: resultCount, taskCounts: taskCounts]
     }
 
     def cloneProjectFragment() {
@@ -1555,132 +1421,6 @@ class ProjectController {
         } else {
             flash.message = message(code: 'project.clone.fail', default: 'Cloning project failed.') as String
             redirect(action: 'manage')
-        }
-    }
-
-    /**
-     * @deprecated
-     * @return
-     */
-    def archiveList() {
-        final sw = Stopwatch.createStarted()
-        if (!userService.isInstitutionAdmin()) {
-            response.sendError(SC_FORBIDDEN, "you don't have permission")
-            return
-        }
-
-        def institutionList
-        if (userService.isSiteAdmin()) {
-            institutionList = Institution.list([sort: 'name', order: 'asc'])
-        } else {
-            institutionList = userService.getAdminInstitutionList()
-        }
-
-        if (!params.sort) {
-            params.sort = 'id'
-            params.order = 'asc'
-        }
-        if (!params.max) {
-            params.max = 20
-        }
-
-        def projects
-        def total
-        Institution institution
-        if (params.institution) {
-            institution = Institution.get(params.long('institution'))
-        }
-
-        if (institution && !Strings.isNullOrEmpty(params.q?.toString())) {
-            if (institution) {
-                projects = Project.findAllByArchivedAndInstitutionAndNameIlike(false, institution, "%${params.q}%", params)
-                total = Project.countByArchivedAndInstitutionAndNameIlike(false, institution, "%${params.q}%")
-            } else {
-                projects = null
-                total = 0
-            }
-        } else if (institution) {
-            if (institution) {
-                projects = Project.findAllByArchivedAndInstitution(false, institution, params)
-                total = Project.countByArchivedAndInstitution(false, institution)
-            } else {
-                projects = null
-                total = 0
-            }
-        } else {
-            // No institution parameter, if Institution Admin, only show projects for their institutions.
-            if (!userService.isSiteAdmin()) {
-                if (!Strings.isNullOrEmpty(params.q?.toString())) {
-                    projects = Project.findAllByArchivedAndNameIlikeAndInstitutionInList(false, "%${params.q}%", institutionList, params)
-                    total = Project.countByArchivedAndNameIlikeAndInstitutionInList(false, "%${params.q}%", institutionList)
-                } else {
-                    projects = Project.findAllByArchivedAndInstitutionInList(false, institutionList, params)
-                    total = Project.countByArchivedAndInstitutionInList(false, institutionList)
-                }
-            } else {
-                if (!Strings.isNullOrEmpty(params.q?.toString())) {
-                    projects = Project.findAllByArchivedAndNameIlike(false, "%${params.q}%", params)
-                    total = Project.countByArchivedAndNameIlike(false, "%${params.q}%")
-                } else {
-                    projects = Project.findAllByArchived(false, params)
-                    total = Project.countByArchived(false)
-                }
-            }
-
-        }
-
-        if (!projects) {
-            projects = []
-        }
-        if (!total) {
-            total = 0
-        }
-        sw.stop()
-        log.debug("archiveList: findAllByArchived = $sw")
-
-        sw.reset().start()
-        def completions = projectService.calculateCompletion(projects)
-        sw.stop()
-        log.debug("archiveList: calculateCompletion = $sw")
-        sw.reset().start()
-
-        List<ManageProject> projectsWithSize = projects.collect {
-            final counts = completions[it.id]
-            def transcribed
-            def validated
-            if (counts) {
-                transcribed = (counts.transcribed / counts.total) * 100.0
-                validated = (counts.validated / counts.total) * 100.0
-            } else {
-                transcribed = 0.0
-                validated = 0.0
-            }
-            new ManageProject(project: it, percentTranscribed: transcribed, percentValidated: validated)
-        }
-
-        respond(projectsWithSize, model: ['archiveProjectInstanceListSize': total,
-                                          'imageStoreStats'               : projectService.imageStoreStats(),
-                                          'institutionList'               : institutionList])
-    }
-
-    /**
-     * @deprecated
-     * @param project
-     * @return
-     */
-    def projectSize(Project project) {
-        if (!userService.isInstitutionAdmin()) {
-            respond status: 403
-        } else {
-            def size
-            if (!project.archived) {
-                def projectSize = projectService.projectSize(project).size as long
-                if (projectSize > 0) size = PrettySize.toPrettySize(BigInteger.valueOf(projectSize))
-                else size = PrettySize.toPrettySize(BigInteger.valueOf(0))
-            } else {
-                size = PrettySize.toPrettySize(BigInteger.valueOf(0))
-            }
-            respond([size: size])
         }
     }
 
@@ -1783,5 +1523,51 @@ class ProjectController {
         } else {
             respond project
         }
+    }
+
+    def listProjectsForJson() {
+        if (!userService.isInstitutionAdmin()) {
+            render status: 403
+            return
+        }
+
+        def term = params.term
+        // decode the term to handle special characters like spaces, etc.
+        if (term) {
+            term = URLDecoder.decode(term, "UTF-8")
+        }
+        def search = "%${term}%"
+
+        def projects = Project.createCriteria().list {
+            or {
+                ilike("name", search)
+                ilike("featuredLabel", search)
+            }
+            maxResults 20
+            order("name", "asc")
+        }
+
+        def projectList = projects.collect { Project p ->
+            [id: p.id, name: p.name, label: p.featuredLabel]
+        }
+
+        render projectList as JSON
+    }
+
+    def removeFeaturedImage(Project project) {
+        if (!projectService.isAdminForProject(project)) {
+            render(view: '/notPermitted')
+            return
+        }
+
+        if (project) {
+            project.featuredImageCopyright = null
+            projectService.deleteFeaturedImage(project)
+            flash.message = "Expedition image removed."
+        } else {
+            flash.message = "Expedition not found."
+        }
+
+        redirect(action: "editBannerImageSettings", id: project?.id)
     }
 }

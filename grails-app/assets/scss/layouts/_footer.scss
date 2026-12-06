@@ -7,8 +7,12 @@ section#footer {
 	    padding: 0;
 	    background-color: $brand-color;
 	    display: inline-block;
+	    line-height: 0;
+	    overflow: hidden;
 	    img {
 	        max-width: 130px;
+	        width: 100%;
+	        display: block;
 	        margin: 0;
 	    }
 	    &:hover {
@@ -23,7 +27,7 @@ section#footer {
 		margin-bottom: 30px;
 	}
 	h3 {
-		font-size: 15px;
+		font-size: $font-size-md;
 		margin: 0 0 10px 0;
 	}
 	ul {
@@ -40,7 +44,6 @@ section#footer {
 	}
 	a:hover {
 		color: #eee;
-		text-decoration: none;
 	}
     a.btn-lg {
     	background-color: #000;

@@ -27,88 +27,81 @@
 }
 </style>
 
-<div class="form-group">
-    <label class="control-label col-md-3" for="institution">
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="institution">
         <g:message code="institution.label" default="Institution"/>
     </label>
-    <div class="col-md-6">
-        <g:select class="form-control institution" name="institution" from="${institutionList}"
-                  optionKey="id" optionValue="name"
-                  disabled="${(disableEdit || institutionMessageInstance?.institution?.id)}"
-                  value="${institutionMessageInstance?.institution?.id}" />
+    <g:select class="form-select institution" name="institution" from="${institutionList}"
+              optionKey="id" optionValue="name"
+              disabled="${(disableEdit || institutionMessageInstance?.institution?.id)}"
+              value="${institutionMessageInstance?.institution?.id}" />
     <g:if test="${(disableEdit || institutionMessageInstance?.institution?.id)}">
         <input type="hidden" name="institution" value="${institutionMessageInstance?.institution?.id}"/>
     </g:if>
-    </div>
 </div>
-<div class="form-group">
-    <label class="control-label col-md-3" for="recipientType">
+
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="recipientType">
         <g:message code="institutionMessage.recipientType.label" default="Recipient Type"/>
     </label>
-    <div class="col-md-6">
-        <g:select class="form-control recipient-type" optionKey="key" optionValue="value"
-                  disabled="${(disableEdit)}"
-                  name="recipientType" from="${recipientTypeList}" value="${recipientType}" />
-    </div>
+    <g:select class="form-select recipient-type" optionKey="key" optionValue="value"
+              disabled="${(disableEdit)}"
+              name="recipientType" from="${recipientTypeList}" value="${recipientType}" />
 </div>
-<div class="form-group">
-    <label class="control-label col-md-3" for="recipient">
+
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="recipient">
         <g:message code="institutionMessage.recipient.label" default="Recipient"/>
     </label>
-    <div class="col-md-6">
-        <div class="clearfix loading-recipient hidden">
-            <div class="loader float-right" role="status">
-                <span class="sr-only">Loading...</span>
-            </div>
+    <div class="clearfix loading-recipient d-none">
+        <div class="loader" role="status">
+            <span class="visually-hidden">Loading...</span>
         </div>
-        <select name="recipient"
-                class="form-control selectpicker"
-                data-live-search="true"
-                title="Select a recipient"
-                id="recipient"></select>
     </div>
+    <span id="recipient-container" class="d-none">
+    <select name="recipient"
+            class="form-select"
+            data-live-search="true"
+            title="Select a recipient"
+            id="recipient"></select>
+    </span>
 </div>
-<div class="form-group">
-    <label class="control-label col-md-3" for="subject">
+
+<div class="mb-3 form-group required">
+    <label class="form-label fw-semibold" for="subject">
         <g:message code="institutionMessage.subject.label" default="Subject"/>
     </label>
-    <div class="col-md-6">
-        <g:textField class="form-control"
-                     name="subject"
-                     disabled="${(disableEdit)}"
-                     required=""
-                     value="${institutionMessageInstance?.subject}"/>
-    </div>
+    <g:textField class="form-control"
+                 name="subject"
+                 disabled="${(disableEdit)}"
+                 required="required"
+                 value="${institutionMessageInstance?.subject}"/>
 </div>
-<div class="form-group">
-    <label for="includeContact" class="control-label col-md-3">
+
+<div class="mb-3 form-check">
+    <g:checkBox name="includeContact"
+                class="form-check-input"
+                id="includeContact"
+                disabled="${(disableEdit)}"
+                checked="${institutionMessageInstance?.includeContact}" />
+    <label for="includeContact" class="form-label fw-semibold">
         <g:message code="institutionMessage.includeContact.label" default="Include Institution Contact" /><br />
         <small id="includeContactHelp" class="form-text text-muted"><g:message code="institutionMessage.includeContact.help" default="Include Contact Details in Message" /></small>
     </label>
-    <div class="col-md-6">
-        <g:checkBox name="includeContact"
-                    class="form-control"
-                    id="includeContact"
-                    style="margin-top: 9px;"
-                    disabled="${(disableEdit)}"
-                    value="${institutionMessageInstance?.includeContact}" />
-    </div>
-</div>
-<div class="form-group">
-    <label class="control-label col-md-3" for="body">
-        <g:message code="institutionMessage.body.label" default="Message Body"/>
-    </label>
-    <div class="col-md-9">
-        <g:if test="${disableEdit}">
-            <div style="margin-top: 0.5em; margin-bottom: 2em;">
-                <%=institutionMessageInstance?.body%>
-            </div>
-        </g:if>
-        <g:else>
-            <g:textArea name="body" rows="10" class="mce form-control" value="${institutionMessageInstance?.body}" />
-        </g:else>
-    </div>
 </div>
 
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="body">
+        <g:message code="institutionMessage.body.label" default="Message Body"/>
+    </label>
+    <g:if test="${disableEdit}">
+        <div style="margin-top: 0.5em; margin-bottom: 2em;">
+            <%=institutionMessageInstance?.body%>
+        </div>
+    </g:if>
+    <g:else>
+        <g:textArea name="body" rows="10" class="mce form-control" value="${institutionMessageInstance?.body}" />
+    </g:else>
+</div>
 
 <asset:javascript src="tinymce-simple" asset-defer=""/>

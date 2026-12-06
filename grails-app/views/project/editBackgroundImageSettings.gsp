@@ -10,10 +10,9 @@
 
 <content tag="pageTitle">Expedition background image</content>
 
-<content tag="adminButtonBar">
-</content>
+<content tag="adminButtonBar"></content>
 
-<div class="alert alert-warning">
+<div class="alert alert-info">
     For best results and to preserve quality, it is recommend that the background image has a <strong>resolution</strong> of at least <strong>2 megapixels</strong> (eg: 1920 x 1080). The system won't accept images bigger than 512KB though.<br/>
     <strong>The darker the image the better!</strong>
 </div>
@@ -21,7 +20,7 @@
 <cl:hasProjectBackgroundImage project="${projectInstance}">
 <div class="text-center">
     <div class="thumbnail display-inline-block">
-        <cl:backgroundImage project="${projectInstance}" class="img-responsive" style="width: 600px;" />
+        <cl:backgroundImage project="${projectInstance}" class="img-fluid" style="width: 600px;" />
     </div>
 </div>
 </cl:hasProjectBackgroundImage>
@@ -31,77 +30,65 @@
     </div>
 </cl:hasNoProjectBackgroundImage>
 
-
-<g:form action="uploadBackgroundImage" controller="project" method="post" enctype="multipart/form-data"
-        class="form-horizontal">
+<g:form action="uploadBackgroundImage" name="uploadBackgroundImageForm" controller="project" method="post" enctype="multipart/form-data">
 
     <g:hiddenField name="id" value="${projectInstance.id}"/>
     <g:hiddenField name="formType" value="${Project.EDIT_SECTION_BG_IMAGE}" />
 
-    <div class="form-group">
-        <label class="control-label col-md-3" for="backgroundImage">Background Image</label>
-
-        <div class="col-md-9">
-            <input type="file" data-filename-placement="inside" name="backgroundImage" id="backgroundImage"/>
-        </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="backgroundImage">Background Image</label>
+        <input type="file" class="form-control" name="backgroundImage" id="backgroundImage" accept="image/jpeg,image/png"/>
     </div>
 
-    <div class="form-group">
-        <label class="control-label col-md-3" for="backgroundImageAttribution">Image attribution text</label>
-
-        <div class="col-md-6">
-            <g:textField name="backgroundImageAttribution" class="form-control"
-                         value="${projectInstance.backgroundImageAttribution}"/>
-        </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="backgroundImageAttribution">Image attribution text</label>
+        <g:textField name="backgroundImageAttribution" class="form-control" value="${projectInstance.backgroundImageAttribution}"/>
+        <cl:hasProjectBackgroundImage project="${projectInstance}">
+            <g:if test="${!projectInstance.backgroundImageAttribution}">
+                <div class="form-text text-danger">It is highly recommended that you provide image attribution text with your background image.</div>
+            </g:if>
+        </cl:hasProjectBackgroundImage>
     </div>
 
-    <div class="form-group">
-        <label class="control-label col-md-3" for="backgroundImageOverlayColour">
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="backgroundImageOverlayColour">Background image overlay colour (rgba)
             <g:message code="project.backgroundImageOverlayColour.label" default="Background image overlay colour (rgba)"/>
-        </label>
-        <div class="col-md-6">
-            <div class="input-group colpick" data-format="rgba">
-                <g:textField name="backgroundImageOverlayColour" class="form-control" value="${projectInstance?.backgroundImageOverlayColour}"/>
-                <span class="input-group-addon"><i></i></span>
-            </div>
-        </div>
-        <div class="col-md-3">
             <cl:helpText>This will be applied over the background image.  Use this if the background image makes the text that overlays it unreadable.  A good starting point is black at half opacity (i.e. `rgba(0,0,0,0.5)`).</cl:helpText>
-            <button role="button" type="button" id="setDefaultOverlay" class="btn btn-default btn-xs">Set to default</button>
+        </label>
+        <div class="input-group colpick" data-format="rgba">
+            <g:textField name="backgroundImageOverlayColour" class="form-control" value="${projectInstance?.backgroundImageOverlayColour}"/>
+            <span class="input-group-text"><i></i></span>
         </div>
+
+        <button role="button" type="button" id="setDefaultOverlay" class="btn btn-secondary btn-sm mt-2">Set to default</button>
     </div>
 
-    <div class="form-group">
-        <div class="col-md-offset-3 col-md-9">
-            <g:submitButton class="btn btn-success" name="Update"/>
-            <a class="btn btn-danger" id="clearImageSettings" href="${createLink(action: 'clearBackgroundImageSettings', id: projectInstance.id)}">Clear</a>
-        </div>
-    </div>
-
+    <content tag="pageFooter">
+        <g:submitButton class="btn btn-primary" name="Update" onclick="document.uploadBackgroundImageForm.submit();"/>
+        <cl:hasProjectBackgroundImage project="${projectInstance}">
+            <a class="btn btn-outline-danger ms-1" id="clearImageSettings" href="${createLink(action: 'clearBackgroundImageSettings', id: projectInstance.id)}">Remove image</a>
+        </cl:hasProjectBackgroundImage>
+    </content>
 </g:form>
-<asset:javascript src="bootstrap-file-input" asset-defer=""/>
-<asset:javascript src="bootbox" asset-defer=""/>
+
 <asset:javascript src="bootstrap-colorpicker" asset-defer=""/>
 <asset:script type='text/javascript'>
     $(function () {
-        // Initialize input type file
-        $('input[type=file]').bootstrapFileInput();
 
-        $('#clearImageSettings').on('click', function(e) {
+        $('#clearImageSettings').on('click', function (e) {
             e.preventDefault();
-            var self = this;
-            bootbox.confirm('The background image and attribution text will be deleted. Are you sure?', function(result) {
-                if (result) {
-                    window.location.href = $(self).attr('href');
-                }
+            let self = this;
+            bvp.confirm('The background image and attribution text will be deleted. Are you sure?', function () {
+                window.location.href = $(self).attr('href');
             });
         });
 
-        $('.colpick').colorpicker();
-        bvp.bindTooltips('.fieldHelp');
-        $('#setDefaultOverlay').click(function() {
+        $('.colpick').colorpicker({component: '.input-group-text'});
+        $('#setDefaultOverlay').click(function () {
             $('#backgroundImageOverlayColour').parent('.colpick').colorpicker('setValue', 'rgba(0,0,0,0.5)');
         });
+
+        bvp.bindTooltips();
     });
 </asset:script>
 

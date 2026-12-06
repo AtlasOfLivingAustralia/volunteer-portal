@@ -18,8 +18,8 @@
 </cl:headerContent>
 
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
 
@@ -27,16 +27,19 @@
                         <h4>Upload a csv data file for field values</h4>
                         <g:if test="${hasDataFile}">
                             A data file has been uploaded for this expedition.
-                            <a class="button"
-                               href="${createLink(action: 'clearTaskDataFile', params: [projectId: projectInstance.id])}">Clear data file</a>
+                            <a class="btn btn-sm btn-danger"
+                               href="${createLink(action: 'clearTaskDataFile', params: [projectId: projectInstance.id])}">Remove data file</a>
                             &nbsp;
-                            <a href="${dataFileUrl}">View data file</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="${dataFileUrl}">View data file</a>
                         </g:if>
                         <g:else>
                             <g:form controller="task" action="uploadTaskDataFile" method="post" enctype="multipart/form-data">
-                                <input type="file" name="dataFile" id="dataFile"  data-filename-placement="inside"/>
+                                <label class="form-label fw-semibold" for="dataFile">Data file</label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" name="dataFile" id="dataFile" accept=".csv,text/csv,text/plain"/>
+                                    <g:submitButton class="btn btn-sm btn-secondary" name="Upload Data File"/>
+                                </div>
                                 <g:hiddenField name="projectId" value="${projectInstance.id}"/>
-                                <g:submitButton class="btn btn-success" name="Upload Data File"/>
                             </g:form>
                         </g:else>
                     </div>
@@ -46,12 +49,13 @@
                     <div id="fieldValuesSection" class="section">
 
                         <h4>
-                            Task Data to load preview <a class="btn btn-primary"
-                                                         href="${createLink(action: 'processTaskDataLoad', params: [projectId: projectInstance.id])}">Load Task Data</a>
+                            Task Data to load preview <br/>
+                            <a class="btn btn-sm btn-primary"
+                                href="${createLink(action: 'processTaskDataLoad', params: [projectId: projectInstance.id])}">Load Task Data into Expedition</a>
                         </h4>
-                        <table class="table table-striped table-hover">
-                            <thead>
-                            <tr>
+                        <table class="table table-hover align-middle border-top">
+                            <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th style="text-align: left">Task Id</th>
                                 <th style="text-align: left">External Id</th>
                                 <g:each in="${columnNames}" var="columnName">
@@ -59,7 +63,7 @@
                                 </g:each>
                             </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="fs-7">
                             <g:each in="${fieldValues.keySet()}" var="externalId">
                                 <g:set var="valueMap" value="${fieldValues[externalId]}"/>
                                 <g:set var="taskInstance"
@@ -89,12 +93,5 @@
         </div>
     </div>
 </div>
-<asset:javascript src="bootstrap-file-input" asset-defer=""/>
-<asset:script>
-    $(function() {
-        // Initialize input type file
-        $('input[type=file]').bootstrapFileInput();
-    });
-</asset:script>
 </body>
 </html>

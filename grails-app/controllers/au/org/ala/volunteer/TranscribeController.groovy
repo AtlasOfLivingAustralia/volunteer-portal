@@ -33,7 +33,6 @@ class TranscribeController {
             flash.message = "Something unexpected happened. Try pressing the back button to return to the previous task and trying again."
             redirect(uri:"/")
         }
-
     }
 
     @Transactional
@@ -52,6 +51,12 @@ class TranscribeController {
         userService.registerCurrentUser()
 
         if (task) {
+            if (task.project.archived) {
+                log.debug("Project ${task.project.id} is archived. Redirecting to project index page.")
+                flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+                redirect(controller: "project", action: "index", id: task.project.id)
+                return
+            }
 
             boolean isLockedByOtherUser = auditService.isTaskLockedForTranscription(task, currentUserId)
             log.debug("Checking if task ${task.id} is currently locked: [${isLockedByOtherUser}]")
@@ -387,6 +392,11 @@ class TranscribeController {
             log.error("Project not found for id: ${params.id}")
             redirect(view: '/index')
             return
+        } else if (project.archived) {
+            log.debug("Project ${project.id} is archived. Redirecting to project index page.")
+            flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+            redirect(controller: "project", action: "index", id: project.id)
+            return
         }
 
         log.debug("Finding next task for user [${currentUser}] from project: [${project.id}], previous task ID: [${params.prevId}], msg: [${params.msg}]")
@@ -430,7 +440,8 @@ class TranscribeController {
                     projectService.emailNotification(project, message, ProjectService.NOTIFICATION_TYPE_COMPLETION)
                 }
             }
-            render(view: 'noTasks', model: [complete: params.complete])
+            log.debug("Rendering no tasks view for project: [${project.id}]")
+            render(view: 'noTasks', model: [complete: params.complete, project: project, user: currentUser])
         }
     }
 

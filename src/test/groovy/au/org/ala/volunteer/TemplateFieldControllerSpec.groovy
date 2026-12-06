@@ -14,12 +14,33 @@ class TemplateFieldControllerSpec extends Specification implements ControllerUni
     boolean admin = false
 
     void setup() {
-        mockDomain(TemplateField)
+        mockDomains(TemplateField, ValidationRule)
         def userServiceStub = Stub(UserService) {
             isAdmin() >> admin
+            isInstitutionAdmin() >> { admin }
         }
 
         controller.userService = userServiceStub
+    }
+
+    def "stale edits retain validation choices and report a global error"() {
+        given:
+        admin = true
+        def field = new TemplateField().save(validate: false, flush: true)
+        field.version = 2
+        new ValidationRule(name: 'Rule').save(failOnError: true)
+        params.id = field.id
+        params.version = '1'
+        request.method = 'POST'
+
+        when:
+        controller.update()
+
+        then:
+        view == '/templateField/edit'
+        model.templateFieldInstance.errors.globalErrorCount == 1
+        !model.templateFieldInstance.errors.hasFieldErrors('version')
+        model.validationRules == ['', 'Rule']
     }
 
     def "Test a user without Admin permission cannot save a template field"() {

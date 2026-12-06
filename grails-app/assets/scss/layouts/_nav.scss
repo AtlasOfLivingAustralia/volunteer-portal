@@ -3,9 +3,29 @@
 	border-top: 3px;
 	border-style: solid;
 	border-bottom: none;
+	border-left: none;
+	border-right: none;
+	padding-top: 0;
+	padding-bottom: 0;
 }
+
+.navbar.navbar-light.bg-light {
+	background-color: white !important;
+}
+
+.condensed-navbar {
+	background-color: transparent !important;
+	border-top-width: 3px;
+	border-top-style: solid;
+	border-bottom: none;
+	border-left: none;
+	border-right: none;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
 .navbar-brand {
-	margin-top: 20px;
+	//margin-top: 20px;
 	margin-left: 0px !important;
 	height: auto;
 	padding: 0;
@@ -17,49 +37,118 @@
 	&:hover {
 		background-color: $brand-color;
 	}
+	margin-right: 0.1rem;
 }
-.navbar-nav>li>a {
-	padding: 25px 15px;
+
+.navbar-brand.digivol-logo img {
+	display: block;
+	width: 100%;
+	height: auto;
 }
-.navbar-default .navbar-nav>.active>a, .navbar-default .navbar-nav>.active>a:focus, .navbar-default .navbar-nav>.active>a:hover {
+
+.nav-cameratrap-menu {
+	font-size: $font-size-sm;
+	padding: 10px !important;
+	width: 300px;
+}
+
+.navbar-nav>li>a.nav-link {
+	padding: 25px 11px !important;
+}
+
+.navbar-nav {
+	order: 1;
+}
+
+.navbar-expand-xl .navbar-nav>.active>a,
+.navbar-expand-xl .navbar-nav>.active>a:focus,
+.navbar-expand-xl .navbar-nav>.active>a:hover {
 	background-color: $background-grey;
 	color: $black;
 }
-.navbar-toggle {
-	border-radius: 40px;
+
+.navbar-toggler {
+	//border-radius: 5px;
 }
+
+.dropdown .bi {
+	margin-right: 0.5rem;
+}
+
+#navbar .dropdown .bi {
+	margin-right: 0.2rem;
+}
+
 .expedition-tab {
-	margin-bottom: -40px;
+	margin-bottom: 0;
 	background-color: transparent !important;
 	color: $body-copy-on-black;
+
+	.container {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	@media (min-width: $screen-lg) {
+		.container {
+			width: 1170px;
+		}
+	}
+
+	.condensed-nav-row {
+		align-items: center;
+	}
+
+	.condensed-nav-back,
+	.condensed-nav-meta {
+		display: flex;
+		align-items: center;
+		min-height: 56px;
+	}
+
+	.condensed-nav-meta {
+		align-items: flex-start;
+		justify-content: flex-start;
+	}
+
 	.transcription-back {
-		margin-top: 8px;
+		margin-top: 0.5rem;
 	}
 }
+
 .digivol-tab {
 	background-color: $black;
 	padding: 10px 15px;
 	border-radius: 0 0 5px 5px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+
 	a {
 		color: #aaa;
 		&:hover, &:focus, &:active {
 			text-decoration: none;
 		}
 	}
+
 	a.tab-brand {
 
 	}
+
 	img {
 		max-width: 65px;
 		margin: -4px 5px 0 5px;
 		padding: 0;
 		background-color: $brand-color;
 	}
+
 	ul.navbar-short {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		float: right;
+		float: none;
+		display: flex;
+		align-items: center;
 		> li {
 			display: inline-block;
 			padding: 0 10px 0 10px;
@@ -69,210 +158,290 @@
 			}
 		}
 	}
-
 }
+
 .navbar-login
 {
-	width: 305px;
+	width: 400px;
 	padding: 15px 20px 20px 20px;
 	padding-bottom: 0px;
 }
+
 .logged-in {
 	list-style: none;
 	a {
 		color: $link-color;
 	}
 }
+
 .navbar-login-session
 {
 	padding-bottom: 10px;
 	padding-top: 0px;
 
 }
+
 ul.profile-links {
 	list-style: none;
 	padding: 0;
 	margin: 0;
 
 	li {
+		font-size: $font-size-sm;
 		a {
 			color: $link-color;
 			display: block;
 			padding: 3px 5px;
+			text-decoration: none;
 		}
 	}
 }
+
+.profile-email {
+	font-size: $font-size-xs;
+	// italtic
+	font-style: italic;
+}
+
+.profile-avatar {
+	border-radius: 4px;
+}
+
 .expedition-landing {
-	.navbar-right {
+	.ms-auto {
 		margin-right: 0;
 		float: right;
 		list-style: none;
 	}
-	.dropdown-menu {
-		left: -190px;
-	}
-}
-
-/* Navbar Search */
-.custom-search-input{
-	padding: 1px;
-	border: solid 1px #E4E4E4;
-	border-radius: 50px;
-	width: 220px;
-	float: right;
-	margin-left: 20px;
-	margin-top: 15px;
-	background-color: white;
-	input[placeholder] {
-		font-size: 15px;
-	}
-	&.body {
-		margin-top: 0;
-		margin-right: 10px;
-	}
-	&.in-modal {
-		float: none;
-		margin: 0 0 20px 0;
-		width: 100%;
-		border-radius: 4px;
-	}
-
-}
-
-.custom-search-input input{
-	border: 0;
-	box-shadow: none;
-	height: 35px;
-	background-color: transparent;
-}
-
-.custom-search-input button{
-	margin: 2px 0 0 0;
-	background: none;
-	box-shadow: none;
-	border: 0;
-	color: #666666;
-	padding: 0 8px 0 10px;
-	border-left: solid 1px #ccc;
-}
-
-.custom-search-input button.btn.btn-info {
-	&:hover, &:focus, &:active {
-		border: 0;
-		box-shadow: none;
-		outline: none;
-		border-left: solid 1px #ccc;
-		background-color: white;
-		color: #666;
-	}
-	&:hover {
-		color: $black;
-	}
-}
-
-.custom-search-input .glyphicon-search{
-	font-size: 16px;
+	//.dropdown-menu {
+	//	left: -190px;
+	//}
 }
 
 .breadcrumb-list {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 
 	li {
-		display: inline-block;
-		.glyphicon {
+		display: inline-flex;
+		align-items: center;
+		max-width: 100%;
+
+		.bi {
 			margin-right: 5px;
-			color: #ddd;
+			margin-left: 5px;
+			color: #ccc;
 		}
 	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		max-width: 100%;
+	}
+
 	li.active {
 		font-weight: 500;
 		color: $black;
 	}
 }
 
-.navbar-fixed-bottom .navbar-collapse, .navbar-fixed-top .navbar-collapse {
-	max-height: 100% !important;
+.breadcrumb-label {
+	display: inline-block;
+	max-width: min(32ch, 65vw);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: middle;
 }
+
+.breadcrumb-label.is-truncated {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.1rem;
+}
+
+.breadcrumb-label.is-truncated .breadcrumb-label-start,
+.breadcrumb-label.is-truncated .breadcrumb-label-end {
+	flex: 1 1 50%;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.breadcrumb-label.is-truncated .breadcrumb-label-end {
+	direction: rtl;
+	text-align: left;
+}
+
+.breadcrumb-label.is-truncated .breadcrumb-label-ellipsis {
+	flex: 0 0 auto;
+}
+
+//.navbar-fixed-bottom .navbar-collapse, .navbar-fixed-top .navbar-collapse {
+//	max-height: 100% !important;
+//}
+
 .nav-tabs li {
 	width: 100%;
 }
-.nav-tabs>li>a {
+
+.nav-tabs>li>button {
 	padding: 15px 30px !important;
 	text-transform: none;
-	font-size: 14px;
+	font-size: $font-size-sm;
 	margin-top: 0;
 	color: #777 !important;
 }
-.nav-tabs {
-	border: none;
-}
-.nav-tabs>li.active>a, .nav-tabs>li.active>a:focus, .nav-tabs>li.active>a:hover, .nav-tabs>li>a {
-	border: none;
+
+.nav-tabs>li.active>a, .nav-tabs>li.active>a:focus, .nav-tabs>li.active>a:hover, .nav-tabs>li>a, .nav-tabs>li>button {
 	color: $black;
 }
+
 .nav-tabs>li.active>a {
 	color: $black !important;
 }
 
-@media (max-width: $screen-lg) {
+/************************************************************
+ * Mobile dimenions
+ ************************************************************/
+@media (max-width: $screen-lg-max) {
+	.condensed-navbar .expedition-tab .container {
+		padding-left: 15px;
+		padding-right: 15px;
+	}
+
+	.condensed-navbar .expedition-tab .condensed-nav-meta {
+		min-height: auto;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	.condensed-navbar .digivol-tab {
+		border-radius: 0;
+	}
+
 	.transcription {
 		.navbar {
 			background-color: transparent;
 		}
 	}
+
 	.navbar-header {
 		float: none;
 	}
+
 	.navbar-brand {
-		margin-top: 12px;
+		//margin-top: 12px;
 		margin-left: 15px !important;
 	}
-	.navbar-toggle {
-		display: block;
+
+	.navbar-toggler {
+		display: block !important;
 	}
+
 	.navbar-collapse {
 		border-top: 1px solid transparent;
 		box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
 	}
-	.navbar-collapse.collapse {
-		display: none!important;
-		.custom-search-input {
-			float: none;
-			width: 100%;
-			margin: 20px 0 0 0;
-		}
-	}
+
 	.navbar-nav {
 		float: none!important;
 		margin: 7.5px -15px;
 	}
+
 	.navbar-nav>li {
 		float: none;
 	}
+
 	.navbar-nav>li>a {
 		padding-top: 10px;
 		padding-bottom: 10px;
 	}
+
 	.navbar-text {
 		float: none;
 		margin: 15px 0;
 	}
-	/* since 3.1.0 */
-	.navbar-collapse.collapse.in {
-		display: block!important;
+
+	.navbar-login {
+		width: 100%;
 	}
+
 	.collapsing {
 		overflow: hidden!important;
 	}
-
 }
+
+@media (min-width: $screen-sm) {
+	.condensed-navbar .expedition-tab .condensed-nav-back,
+	.condensed-navbar .expedition-tab .condensed-nav-meta {
+		align-self: flex-start !important;
+		justify-content: flex-start;
+	}
+}
+
+@media (min-width: $screen-xl) and (max-width: $screen-xl-max) {
+	.menu-icon {
+		display: none;
+	}
+}
+
+@media (max-width: $screen-lg) {
+	.expedition-tab {
+		width: 100%;
+	}
+}
+
+@media (max-width: $screen-lg-max) {
+	.navbar .navbar-collapse.collapse:not(.show) {
+		display: none !important;
+	}
+
+	.navbar .navbar-collapse.collapse.show {
+		display: block !important;
+	}
+
+	nav.navbar {
+		padding: 0.5rem 0;
+	}
+
+	.condensed-navbar {
+		padding: 0 0 !important;
+	}
+
+	.navbar-nav > li > a.nav-link {
+		padding: 10px 11px !important;
+	}
+}
+
+@media (min-width: $screen-xl) {
+	.navbar-expand-xl .navbar-toggler {
+		display: none;
+	}
+}
+
+@media (min-width: $screen-md) and (max-width: $screen-lg-max) {
+	#navbar {
+		flex-wrap: wrap !important;
+	}
+
+	.navbar-nav.ms-auto.main-menu {
+		order: 1 !important;
+	}
+}
+
 @media (min-width: $screen-xs-max) {
 	.nav-tabs li {
 		width: auto;
 	}
+
 	.nav-tabs > li >a {
-		padding: 25px 30px !important;
+		padding: 10px 11px !important;
 	}
 }

@@ -157,7 +157,7 @@
     color: #666;
     background-color: white;
     display: none;
-    z-index: 1;
+    z-index: 100;
     border-radius: 15px;
     text-align: center;
 }
@@ -171,8 +171,8 @@
     height: 39px;
     line-height: 39px;
     border-radius: 20px;
-    top: 5px;
-    left: 25px;
+    top: 15px;
+    left: 15px;
 }
 
 .ws-selected.selected {
@@ -365,12 +365,10 @@
     text-overflow: ellipsis;
 }
 
-.pointer {
-    cursor: pointer;
+.cycler {
+    position:relative;
 }
 
-
-.cycler { position:relative; }
 .cycler img {
     transition: opacity 1.5s ease-in-out;
     position:absolute;
@@ -448,14 +446,14 @@
 
 .ws-full-image-carousel-close {
     position: absolute;
-    right: 25px;
-    top: 5px;
+    right: 15px;
+    top: 15px;
     font-size: 35px;
     font-weight: bolder;
     width: 39px;
     height: 39px;
     display: block;
-    z-index: 5;
+    z-index: 100;
     color: white;
     background-color: #222;
     opacity: 0.5;
@@ -510,8 +508,17 @@
     margin-bottom: 0;
 }
 
-.ct-well .btn:active, .ct-well .btn.active, .ct-well .btn:focus {
+.ct-well .btn:active, .ct-well .btn.active {
     outline: none;
+}
+
+.ct-well .btn:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.ct-well .btn:focus-visible {
+    outline: 2px solid var(--bs-primary, #2B779A);
+    outline-offset: 2px;
 }
 
 ul.filterInfo {

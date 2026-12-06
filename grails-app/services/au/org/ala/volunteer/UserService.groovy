@@ -487,7 +487,10 @@ class UserService {
             clause.add(" and (" + institutionClause + " OR " + projectClause + ")")
         }
 
-        if (!Strings.isNullOrEmpty(parameters.q as String)) {
+        if (parameters.projectId) {
+            clause.add(" and p.id = :projectId ")
+            pValues.projectId = parameters.projectId
+        } else if (!Strings.isNullOrEmpty(parameters.q as String)) {
             clause.add(" and p.name ilike '%${parameters.q}%' ")
         }
 
@@ -692,6 +695,8 @@ class UserService {
         def results
         def missingIds
 
+        log.debug("serviceResults: ${serviceResults ?: 'null'}")
+
         if (serviceResults && !serviceResults.success) {
             log.error("Error in user id list for getUserDetailsById call: {} with ids: {}", serviceResults.message, userIds)
         }
@@ -703,6 +708,9 @@ class UserService {
             results = []
             missingIds = userIds
         }
+
+        log.debug("results: ${results}")
+        log.debug("missingIds: ${missingIds}")
 
         if (missingIds) {
             results.addAll(getMissingUserIdsAsUserDetails(missingIds))
