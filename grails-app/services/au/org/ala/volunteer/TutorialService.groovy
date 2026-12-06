@@ -377,9 +377,9 @@ class TutorialService {
             }
             def mostUsedTemplate = templateCounts.max { it.value }?.key
             // Construct a description based on the most used project type, name and template:
-            description = "Tutorial covering ${mostUsedProjectType} projects, most commonly using the ${mostUsedTemplate} " +
+            description = "Tutorial covering ${org.springframework.web.util.HtmlUtils.htmlEscape(mostUsedProjectType.toString())} projects, most commonly using the ${org.springframework.web.util.HtmlUtils.htmlEscape(mostUsedTemplate.toString())} " +
                     "template.<br/>Some of the projects include: " +
-                    "${projectDescriptions.take(3).join(', ')}" + (tutorial.projects.size() > 3 ? ", and more..." : "")
+                    "${projectDescriptions.take(3).collect { org.springframework.web.util.HtmlUtils.htmlEscape(it.toString()) }.join(', ')}" + (tutorial.projects.size() > 3 ? ", and more..." : "")
         }
         return description
     }

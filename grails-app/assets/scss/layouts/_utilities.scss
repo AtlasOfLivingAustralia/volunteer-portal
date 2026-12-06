@@ -24,7 +24,9 @@
   .d-xs-block {
     display: block !important;
   }
+}
 
+@media (max-width: $screen-md-max) {
   .order-xs-first {
     order: -1 !important;
   }

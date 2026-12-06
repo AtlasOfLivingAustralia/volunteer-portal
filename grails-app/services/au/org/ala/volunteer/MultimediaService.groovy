@@ -93,7 +93,7 @@ class MultimediaService {
                 mapping: 'taskImage',
                 params: [
                     multimediaId: media.id.toString(),
-                    externalIdentifier: URLEncoder.encode(media.task.externalIdentifier, "UTF-8"),
+                    externalIdentifier: URLEncoder.encode(media.task.externalIdentifier ?: media.id.toString(), "UTF-8"),
                     size: size
                 ],
                 absolute: true
