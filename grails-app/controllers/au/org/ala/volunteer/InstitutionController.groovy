@@ -34,6 +34,7 @@ class InstitutionController {
                 sort: params.sort,
                 order: params.order,
                 q: params.q,
+                tag: params.tag,
                 statusFilter: params.statusFilter,
                 activeFilter: params.activeFilter,
                 offset: params.offset,
