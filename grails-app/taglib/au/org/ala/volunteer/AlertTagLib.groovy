@@ -1,6 +1,7 @@
 package au.org.ala.volunteer
 
 import org.springframework.validation.Errors
+import org.springframework.web.util.HtmlUtils
 
 class AlertTagLib {
 
@@ -13,7 +14,8 @@ class AlertTagLib {
 
         if (errorsList) {
             out << eachErrorInternalForList(attrs, errorsList, {
-                out << "<li class=\"list-group-item list-group-item-${style}\">${message(error: it)}</li>"
+                String message = g.message(error: it)
+                out << "<li class=\"list-group-item list-group-item-${style}\">${HtmlUtils.htmlEscape(message)}</li>"
             })
         }
     }
