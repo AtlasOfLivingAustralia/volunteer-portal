@@ -2271,3 +2271,10 @@ parallel. Ships this release.
     - FrontPage: the system message and attribution length checks are now field errors on the edit page, and numberOfContributors is bound so 0 is kept.
     - Tests: three new controller specs (FrontPage, User, ValidationRule) and extra cases in the LandingPageAdmin, Template, TemplateField, InstitutionAdmin and VolunteerTagLib specs. I haven't seen results, since you run them manually.
     - Ticked off the error-summary item in the migration plan.
+  - migrate Font Awesome 4 icons to Bootstrap Icons
+    - Replaced Font Awesome 4.7 with Bootstrap Icons 1.13.2 across the whole app. That's about 110 files: GSP views, ForumTagLib, TranscribeTagLib, VolunteerTagLib, the notification and audio JS, and the SCSS and CSS.
+    - Vendored Bootstrap Icons with its licence and deleted the old Font Awesome vendor directory. A final search found no remaining fa fa- or font-awesome references.
+    - Added .icon-* helper classes for size, fixed width and spin, to replace fa-lg, fa-2x, fa-fw and fa-spin. The accordion chevrons and admin-stats arrows now use Bootstrap Icons glyph codes.
+    - Accessibility: decorative icons are aria-hidden, and icon-only links and buttons got aria-labels. That includes search, news, social links, audio play/pause and forum actions.
+    - Wrote doc/bootstrap-icons-migration.md listing icons that were swapped for the closest match, such as fa-spinner → bi-arrow-repeat and fa-clone → bi-copy.
+    - Tests: new spinner spec, and WebUtilTagLibSpec markup updated.
