@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h5 class="modal-title d-flex align-items-center text-dark min-w-0" id="achievementModalLabel">
+                <h5 class="modal-title d-flex align-items-center text-dark min-w-0" id="imageModalLabel">
                     <i class="bi bi-image me-2" aria-hidden="true"></i> <span class="text-truncate" id="taskImageModalTitle" title="Task Image" aria-label="Task Image">Task Image</span>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
