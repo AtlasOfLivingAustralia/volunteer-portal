@@ -21,7 +21,7 @@
         <div class="d-flex gap-2">
             <!-- Search Bar -->
             <div class="input-group">
-                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
                 <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Institutions..." id="search-institutions">
                 <label class="visually-hidden" for="search-institutions">Search Institutions</label>
             </div>
@@ -54,7 +54,7 @@
                             <a href="#" data-bs-toggle="modal" data-bs-target="#tutorialsModal" data-institution-id="admin" class="text-white text-decoration-none stretched-link">DigiVol Administration</a>
                         </h5>
                         <web:badge class="bg-white text-danger fw-medium">
-                            <i class="fa fa-book me-1"></i><span class="tutorial-count">${tutorialAdminCount}</span> tutorials
+                            <i class="bi bi-book-fill me-1" aria-hidden="true"></i><span class="tutorial-count">${tutorialAdminCount}</span> tutorials
                         </web:badge>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                         </h5>
                         <div>
                             <web:badge class="bg-primary-subtle text-primary border border-primary-subtle fw-medium">
-                                <i class="fa fa-book me-1"></i> <span class="tutorial-count">${institution.tutorials.size()}</span> tutorial<g:if test="${institution.tutorials.size() > 1}">s</g:if>
+                                <i class="bi bi-book-fill me-1" aria-hidden="true"></i> <span class="tutorial-count">${institution.tutorials.size()}</span> tutorial<g:if test="${institution.tutorials.size() > 1}">s</g:if>
                             </web:badge>
                         </div>
                     </div>

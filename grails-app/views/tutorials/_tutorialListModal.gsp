@@ -23,7 +23,7 @@
                 <!-- Search Filter inside Modal -->
                 <div class="mb-3">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
                         <input type="text" class="form-control bg-light border-start-0 ps-0" placeholder="Filter tutorials by title..." id="tutorial-search">
                         <label class="visually-hidden" for="tutorial-search">Search Tutorials</label>
                     </div>
@@ -43,7 +43,7 @@
                     </div>
                     <a href="{{tutorial_url}}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded text-nowrap flex-shrink-0">
 
-                    Open Tutorial <i class="fa fa-arrow-right ms-1"></i>
+                    Open Tutorial <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                     </a>
                 </div>
             </div>

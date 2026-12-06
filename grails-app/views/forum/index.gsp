@@ -28,7 +28,7 @@
             <g:set var="addNewTopicLink" value="${createLink(controller: 'forum', action: 'addForumTopic', params: [projectId: params.projectId])}"/>
         </g:if>
         <a href="${addNewTopicLink}" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
-            <i class="fa fa-plus me-2"></i>Create New Topic
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Create New Topic
         </a>
     </div>
 </cl:headerContent>
@@ -73,7 +73,7 @@
                 <!-- Search Button Action -->
                 <div class="col-md-2">
                     <button class="btn btn-secondary w-100 py-3 fw-semibold shadow-sm" id="forumSearchBtn" type="button">
-                        <i class="fa fa-search me-2"></i>Filter
+                        <i class="bi bi-search me-2" aria-hidden="true"></i>Filter
                     </button>
                 </div>
             </div>
@@ -113,10 +113,10 @@
             <div>
                 <p class="small text-muted mb-0 fw-medium">Showing matching topics:
                     <web:badge id="projectForumBadge" badge="project" class="ms-2" aria-label="Expedition Filter">
-                        <i class="fa fa-times-circle pointer delete-project-filter me-1" title="Remove Expedition Filter"></i><span id="projectForumBadgeText"></span>
+                        <i class="bi bi-x-circle-fill pointer delete-project-filter me-1" title="Remove Expedition Filter"></i><span id="projectForumBadgeText"></span>
                     </web:badge>
                     <web:badge id="searchKeywordBadge" badge="keyword" aria-label="Search Keyword">
-                        <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Keyword Filter"></i><span id="searchKeywordBadgeText"></span>
+                        <i class="bi bi-x-circle-fill pointer delete-search-keyword me-1" title="Remove Keyword Filter"></i><span id="searchKeywordBadgeText"></span>
                     </web:badge>
                     <br/>
                     <web:badge badge="default" class="me-1">${formatNumber(number: topicCount, format: '###,###')} forum topics found</web:badge>
@@ -126,7 +126,7 @@
             <div class="d-flex align-items-center gap-2 w-50">
                 <g:if test="${params.projectId}">
                 <button type="button" class="btn btn-sm btn-outline-warning ms-auto me-1" id="toggleWatchProject" data-watch="${watchingProjectForum}" data-project-id="${params.projectId}">
-                    <i class="projectWatchIcon fa fa-star${watchingProjectForum ? '' : '-o'}"></i>
+                    <i class="projectWatchIcon bi ${watchingProjectForum ? 'bi-star-fill' : 'bi-star'}" aria-hidden="true"></i>
                     <span id="watchProjectText">${watchingProjectForum ? 'Unwatch' : 'Watch'} this Expedition Forum</span>
                 </button>
                 </g:if>
@@ -161,13 +161,13 @@
                             </h5>
                             <g:if test="${topic.locked}">
                             <span class="btn btn-sm btn-outline-secondary py-1 d-inline-flex align-items-center gap-1 me-auto">
-                                <i class="fa fa-lock" title="Topic is locked" aria-label="Topic is locked"></i>
+                                <i class="bi bi-lock-fill" title="Topic is locked" aria-label="Topic is locked"></i>
                             </span>
                             </g:if>
                         </div>
                         <g:if test="${topic.projectName}">
                         <div class="text-muted small">
-                            <span><i class="fa fa-folder me-1 text-secondary"></i> from: <a href="${createLink(controller: 'forum', action: 'index', params: [projectId: topic.projectId])}">${topic.projectName}</a></span>
+                            <span><i class="bi bi-folder-fill me-1 text-secondary" aria-hidden="true"></i> from: <a href="${createLink(controller: 'forum', action: 'index', params: [projectId: topic.projectId])}">${topic.projectName}</a></span>
                         </div>
                         </g:if>
                     </div>
@@ -186,8 +186,8 @@
                         </web:badge>
                         </g:else>
                         <div class="text-muted pt-1 small">
-                            <span><i class="fa fa-reply me-1 text-secondary"></i>Replies: ${topic.replies}</span>
-                            <span><i class="fa fa-eye ms-2 me-1 text-secondary"></i>Views: ${topic.views}</span>
+                            <span><i class="bi bi-reply-fill me-1 text-secondary" aria-hidden="true"></i>Replies: ${topic.replies}</span>
+                            <span><i class="bi bi-eye-fill ms-2 me-1 text-secondary" aria-hidden="true"></i>Views: ${topic.views}</span>
                         </div>
                     </div>
 
@@ -206,19 +206,20 @@
                         <g:if test="${watchingProjectForum}">
                             <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="You are watching this expedition forum, you cannot watch individual topics.">
                                 <button type="button" class="toggleWatch btn btn-sm btn-light border disabled"
-                                        aria-disabled="true" style="pointer-events: none;">
-                                    <i class="watchIcon fa fa-bell" title="Watch topic" aria-label="Watch topic"></i>
+                                        aria-disabled="true" style="pointer-events: none;" aria-label="Watch topic">
+                                    <i class="watchIcon bi bi-bell-fill" title="Watch topic" aria-hidden="true"></i>
                                 </button>
                             </span>
                         </g:if>
                         <g:else>
                             <button type="button" class="toggleWatch btn ${watchingProjectForum ? 'disabled' : ''} btn-sm btn-light border"
-                                    aria-disabled="${watchingProjectForum}" data-topic-id="${topic.id}" data-watched="${topic.isWatched}">
+                                    aria-disabled="${watchingProjectForum}" data-topic-id="${topic.id}" data-watched="${topic.isWatched}"
+                                    aria-label="${topic.isWatched ? 'Unwatch topic' : 'Watch topic'}">
                                 <g:if test="${topic.isWatched}">
-                                <i class="watchIcon fa fa-bell-slash" title="Unwatch topic" aria-label="Unwatch topic"></i>
+                                <i class="watchIcon bi bi-bell-slash-fill" title="Unwatch topic" aria-hidden="true"></i>
                                 </g:if>
                                 <g:else>
-                                <i class="watchIcon fa fa-bell" title="Watch topic" aria-label="Watch topic"></i>
+                                <i class="watchIcon bi bi-bell-fill" title="Watch topic" aria-hidden="true"></i>
                                 </g:else>
                             </button>
                         </g:else>
@@ -252,13 +253,13 @@
                         button.attr("data-watched", (!isWatched).toString());
                         let icon = button.find(".watchIcon");
                         if (!isWatched) {
-                            icon.removeClass("fa-bell").addClass("fa-bell-slash");
+                            icon.removeClass("bi-bell-fill").addClass("bi-bell-slash-fill");
                             icon.attr("title", "Unwatch topic");
-                            icon.attr("aria-label", "Unwatch topic");
+                            button.attr("aria-label", "Unwatch topic");
                         } else {
-                            icon.removeClass("fa-bell-slash").addClass("fa-bell");
+                            icon.removeClass("bi-bell-slash-fill").addClass("bi-bell-fill");
                             icon.attr("title", "Watch topic");
-                            icon.attr("aria-label", "Watch topic");
+                            button.attr("aria-label", "Watch topic");
                         }
                         window.location.reload();
                     })
@@ -282,10 +283,10 @@
                         console.log("Watch expedition result: " + results);
                         button.attr("data-watch", (!isWatching).toString());
                         if (!isWatching) {
-                            button.find(".projectWatchIcon").removeClass("fa-star-o").addClass("fa-star");
+                            button.find(".projectWatchIcon").removeClass("bi-star").addClass("bi-star-fill");
                             button.find("#watchProjectText").text("Unwatch this Expedition Forum");
                         } else {
-                            button.find(".projectWatchIcon").removeClass("fa-star").addClass("fa-star-o");
+                            button.find(".projectWatchIcon").removeClass("bi-star-fill").addClass("bi-star");
                             button.find("#watchProjectText").text("Watch this Expedition Forum");
                         }
                         window.location.reload();

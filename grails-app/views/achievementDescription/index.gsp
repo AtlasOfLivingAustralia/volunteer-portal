@@ -17,7 +17,7 @@
     %>
 
     <a class="btn btn-primary" href="${createLink(action: "create")}">
-        <i class="fa fa-plus"></i>&nbsp;Add Badge
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Badge
     </a>
 </cl:headerContent>
 <div class="container" role="main">
@@ -87,16 +87,16 @@
 
                                 <td class="align-middle text-end">
                                     <div class="btn-group btn-group-sm" role="group">
-                                        <button type="button" class="btn btn-light border toggle-enabled" data-id="${achievementDescriptionInstance.id}" data-enabled="${achievementDescriptionInstance.enabled}">
+                                        <button type="button" class="btn btn-light border toggle-enabled" data-id="${achievementDescriptionInstance.id}" data-enabled="${achievementDescriptionInstance.enabled}" aria-label="${achievementDescriptionInstance.enabled ? 'Disable achievement' : 'Enable achievement'}">
                                             <g:if test="${achievementDescriptionInstance.enabled}">
-                                                <i class="fa fa-toggle-on"></i>
+                                                <i class="bi bi-toggle-on" aria-hidden="true"></i>
                                             </g:if>
                                             <g:else>
-                                                <i class="fa fa-toggle-off"></i>
+                                                <i class="bi bi-toggle-off" aria-hidden="true"></i>
                                             </g:else>
                                         </button>
-                                        <button type="button" class="btn btn-danger delete-button" data-id="${achievementDescriptionInstance.id}">
-                                            <i class="fa fa-times"></i>
+                                        <button type="button" class="btn btn-danger delete-button" data-id="${achievementDescriptionInstance.id}" aria-label="Delete achievement">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </td>
@@ -134,7 +134,8 @@
                 dataType: 'json'
             }).done(function(data) {
                 button.data('enabled', !enabled);
-                button.find('i').toggleClass('fa-toggle-on fa-toggle-off');
+                button.find('i').toggleClass('bi-toggle-on bi-toggle-off');
+                button.attr('aria-label', enabled ? 'Enable achievement' : 'Disable achievement');
                 const statusCell = button.closest('tr').find('.enabled-status');
                 changeStatusBadge(button, !enabled);
             }).fail(function(jqXHR, textStatus, errorThrown) {

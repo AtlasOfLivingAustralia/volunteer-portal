@@ -35,14 +35,14 @@
         <tr>
 
             <td class="text-truncate" style="max-width: 400px; padding: 0.9em;">
-                <g:link controller="task" action="showDetails" id="${taskInstance.id}" title="${g.message(code: 'task.details.button.label')}"><i
-                        class="fa fa-list-alt"></i></g:link>
+                <g:link controller="task" action="showDetails" id="${taskInstance.id}" title="${g.message(code: 'task.details.button.label')}" aria-label="${g.message(code: 'task.details.button.label')}"><i
+                        class="bi bi-card-list" aria-hidden="true"></i></g:link>
                 ${taskInstance.externalIdentifier}
                 <g:set var="lastView" value="${lockedMap[taskInstance.id]}"/>
                 <g:set var="disableLink" value="" />
                 <g:if test="${lastView}">
                     <g:set var="disableLink" value="disabled='disabled'" />
-                    <i class="fa fa-lock lastViewedTask" title="Locked by ${lastView.userId}"
+                    <i class="bi bi-lock-fill lastViewedTask" title="Locked by ${lastView.userId}"
                        viewedTaskId="${lastView.id}"></i>
                 </g:if>
             </td>
@@ -81,34 +81,34 @@
 
             <td class="text-end">
                 <g:if test="${taskInstance.project.archived}">
-                    <a class="btn btn-sm btn-light border" href="${createLink(controller: 'task', action: 'showDetails', id: taskInstance.id)}">
-                        <i class="fa fa-table" title="View Data"></i>
+                    <a class="btn btn-sm btn-light border" href="${createLink(controller: 'task', action: 'showDetails', id: taskInstance.id)}" aria-label="View Data">
+                        <i class="bi bi-table" title="View Data" aria-hidden="true"></i>
                     </a>
                 </g:if>
                 <g:else>
                     %{-- Validated/Review --}%
                     <g:if test="${taskInstance.fullyValidatedBy}">
                         <g:if test="${taskInstance.isValid}">
-                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                                <i class="fa fa-eye" title="Review"></i>
+                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" aria-label="Review">
+                                <i class="bi bi-eye-fill" title="Review" aria-hidden="true"></i>
                             </a>
                         </g:if>
                         <g:else>
-                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                                <i class="fa fa-check" title="Complete Validation"></i>
+                            <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" aria-label="Complete Validation">
+                                <i class="bi bi-check-lg" title="Complete Validation" aria-hidden="true"></i>
                             </a>
                         </g:else>
                     </g:if>
                     %{-- Transcribed --}%
                     <g:elseif test="${taskInstance.isFullyTranscribed}">
-                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}">
-                            <i class="fa fa-check" title="Validate"></i>
+                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'validate', action: 'task', id: taskInstance.id)}" aria-label="Validate">
+                            <i class="bi bi-check-lg" title="Validate" aria-hidden="true"></i>
                         </a>
                     </g:elseif>
                     %{-- Not Transcribed --}%
                     <g:else>
-                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}">
-                            <i class="fa fa-pencil" title="Transcribe"></i>
+                        <a class="btn btn-sm btn-light border" ${disableLink} href="${disableLink ? '#' : createLink(controller: 'transcribe', action: 'task', id: taskInstance.id)}" aria-label="Transcribe">
+                            <i class="bi bi-pencil-fill" title="Transcribe" aria-hidden="true"></i>
                         </a>
                     </g:else>
                 </g:else>

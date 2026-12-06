@@ -23,7 +23,7 @@
         <h1 class="h2 fw-bold mb-0 text-dark">${message(code: 'forum.watched.expeditions.label')}</h1>
         <g:set var="addNewTopicLink" value="${createLink(controller: 'forum', action: 'addForumTopic')}"/>
         <a href="${addNewTopicLink}" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
-            <i class="fa fa-plus me-2"></i>Create New Topic
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Create New Topic
         </a>
     </div>
 </cl:headerContent>
@@ -111,8 +111,8 @@
                         </td>
                         <td class="text-end w-auto">
                             <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-light border toggleWatch" data-project-id="${projectRow.project.id}" data-watched="true" href="#">
-                                    <i class="fa fa-bell-slash" title="Unwatch expedition" aria-label="Unwatch expedition"></i>
+                                <button type="button" class="btn btn-light border toggleWatch" data-project-id="${projectRow.project.id}" data-watched="true" href="#" aria-label="Unwatch expedition">
+                                    <i class="bi bi-bell-slash-fill" title="Unwatch expedition" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </td>

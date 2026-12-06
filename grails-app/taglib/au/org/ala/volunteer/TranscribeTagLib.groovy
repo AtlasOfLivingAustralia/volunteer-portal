@@ -393,9 +393,9 @@ class TranscribeTagLib {
                             mb.div(class:'col-sm-12', style:'padding-top:10px; padding-left:0px;') {
                                 mkp.yieldUnescaped("""
                                     <a id="wave-play" class="btn btn-sm btn-secondary" data-action="play" style="padding-top: 5px;">
-                                        <i class="fa fa-play"></i>
+                                        <i class="bi bi-play-fill" aria-hidden="true"></i>
                                         Play /
-                                        <i class="fa fa-pause"></i>
+                                        <i class="bi bi-pause-fill" aria-hidden="true"></i>
                                         Pause
                                     </a>
                                 """)
@@ -636,7 +636,7 @@ class TranscribeTagLib {
                             span(class: 'small text-muted') {
                                 if (attrs.description) {
 //                                    mkp.yieldUnescaped("&nbsp;&ndash;&nbsp;")
-                                    mkp.yieldUnescaped('<i class="fa fa-info ms-2 me-1" aria-hidden="true"></i>')
+                                    mkp.yieldUnescaped('<i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i>')
                                     mkp.yield(attrs.description)
                                 }
                             }
@@ -704,7 +704,7 @@ class TranscribeTagLib {
             if (customClass) attributes['customClass'] = customClass
             mb.button(attributes) {
                 span(class: 'help-container') {
-                    i(class: 'fa fa-question') {
+                    i(class: 'bi bi-question-lg', 'aria-hidden': 'true') {
                         mkp.yieldUnescaped('')
                     }
                 }

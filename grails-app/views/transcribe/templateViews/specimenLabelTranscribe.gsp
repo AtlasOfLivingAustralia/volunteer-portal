@@ -81,7 +81,7 @@
                             <g:set var="allTextField"
                                    value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
                             <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span><br />
-                            <span class="small text-muted"><i class="fa fa-info me-1"></i> Record exactly what appears in the labels so we have a searchable reference for them</span>
+                            <span class="small text-muted"><i class="bi bi-info-lg me-1" aria-hidden="true"></i> Record exactly what appears in the labels so we have a searchable reference for them</span>
                         </div>
 
                         <cl:hr size="1"/>
@@ -137,7 +137,7 @@
                 <div class="row transcribeSectionHeader">
                     <div class="col-md-12 mb-1">
                         <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Collection Event</span>
-                        <span class="small text-muted"><i class="fa fa-info ms-2 me-1"></i> A collecting event is a unique combination of who (collector), when (date) and where (locality) a specimen was collected</span>
+                        <span class="small text-muted"><i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> A collecting event is a unique combination of who (collector), when (date) and where (locality) a specimen was collected</span>
                         <a class="closeSectionLink" href="#">Shrink</a>
                     </div>
                 </div>
@@ -184,7 +184,7 @@
                         </div>
                         <div class="card-body p-3">
                             <div class="mb-3">
-                                <blockquote><i class="fa fa-info ms-2 me-1"></i> You have three options; a) Search for an existing collection event or b) Search for an existing locality, or c) Create a new locality</blockquote>
+                                <blockquote><i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> You have three options; a) Search for an existing collection event or b) Search for an existing locality, or c) Create a new locality</blockquote>
                             </div>
 
                             <div class="mb-3">

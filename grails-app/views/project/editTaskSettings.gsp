@@ -31,7 +31,7 @@
                 <span class="text-muted small text-uppercase fw-semibold">Disk Usage</span>
                 <cl:ifSiteAdmin>
                     <a href="${createLink(controller: 'project', action: 'resetProjectSize', id: projectInstance.id)}" class="small text-decoration-none">
-                        <i class="fa fa-refresh me-1"></i>Reset
+                        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Reset
                     </a>
                 </cl:ifSiteAdmin>
             </div>
@@ -45,7 +45,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted small text-uppercase fw-semibold">Task Data File</span>
                 <g:if test="${hasDataFile}">
-                    <span class="badge text-bg-success"><i class="fa fa-check me-1"></i>Attached</span>
+                    <span class="badge text-bg-success"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Attached</span>
                 </g:if>
                 <g:else>
                     <span class="badge text-bg-secondary">None</span>
@@ -56,7 +56,7 @@
                 <g:if test="${hasDataFile}">
                     <div class="small text-truncate fw-medium text-dark mb-1" title="${dataFileName}">
                         <a href="${dataFileUrl}" class="text-decoration-none">
-                            <i class="fa fa-file-excel-o text-muted me-1"></i>${dataFileName ?: 'task_data.csv'}
+                            <i class="bi bi-file-earmark-excel text-muted me-1" aria-hidden="true"></i>${dataFileName ?: 'task_data.csv'}
                         </a>
                     </div>
                 </g:if>
@@ -89,7 +89,7 @@
             <div class="text-muted small">Upload images and create new tasks for this project.</div>
         </div>
         <a href="${createLink(controller: 'task', action: 'staging', params: [projectId: projectInstance.id])}" class="btn btn-primary text-nowrap">
-            <i class="fa fa-image me-1"></i> Load Tasks (Image Staging)
+            <i class="bi bi-image me-1" aria-hidden="true"></i> Load Tasks (Image Staging)
         </a>
     </div>
 
@@ -101,7 +101,7 @@
             <div class="text-muted small">Task load is currently in progress. View the progress of tasks currently being loaded.</div>
         </div>
         <a href="${createLink(controller: 'project', action: 'loadProgress', id: projectInstance.id)}" class="btn btn-outline-secondary text-nowrap">
-            <i class="fa fa-upload me-1"></i> View Load Progress
+            <i class="bi bi-upload me-1" aria-hidden="true"></i> View Load Progress
         </a>
     </div>
 </g:if>
@@ -113,7 +113,7 @@
             <div class="text-muted small">Attach or update CSV metadata on existing tasks.</div>
         </div>
         <a href="${createLink(controller: 'task', action: 'loadTaskData', params: [projectId: projectInstance.id])}" class="btn btn-outline-secondary text-nowrap">
-            <i class="fa fa-table me-1"></i> Load Task Data
+            <i class="bi bi-table me-1" aria-hidden="true"></i> Load Task Data
         </a>
     </div>
 </div>
@@ -124,7 +124,7 @@
         <div class="text-danger-emphasis small opacity-75">Permanently remove all tasks, transcriptions, and their associated images.</div>
     </div>
     <button type="button" class="btn btn-danger text-nowrap" id="btnDeleteAllTasks">
-        <i class="fa fa-times me-1"></i> Delete All Tasks
+        <i class="bi bi-x-lg me-1" aria-hidden="true"></i> Delete All Tasks
     </button>
 </content>
 
@@ -173,7 +173,7 @@
 
 %{--        <div class="col-md-6">--}%
 %{--            <button id="btnDeleteAllTasks" class="btn btn-sm btn-danger"><i--}%
-%{--                    class="fa fa-times"></i>&nbsp;Delete All Tasks</button>--}%
+%{--                    class="bi bi-x-lg" aria-hidden="true"></i>&nbsp;Delete All Tasks</button>--}%
 %{--        </div>--}%
 %{--    </div>--}%
 

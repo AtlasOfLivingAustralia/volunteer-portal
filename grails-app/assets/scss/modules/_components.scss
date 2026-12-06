@@ -811,7 +811,7 @@ h2.eyebrow--body {
 
 .transcription-sharing {
 	margin: 15px 0;
-	.fa {
+	.bi {
 		margin-left: 10px;
 
 	}
@@ -1285,15 +1285,15 @@ $tooltip-widths: (
 // News Items Styles
 
 #newsfeed .sorted.desc a:before {
-	content: '\f078';
-	font-family: FontAwesome;
+	content: '\f282';
+	font-family: bootstrap-icons;
 	left:-5px;
 	position:absolute;
 }
 
 #newsfeed .sorted.asc a:before {
-	content: '\f077';
-	font-family: FontAwesome;
+	content: '\f286';
+	font-family: bootstrap-icons;
 	left:-5px;
 	position:absolute;
 }
@@ -1385,15 +1385,15 @@ table .sorted a:visited,
 }
 
 table .sorted.desc a:before {
-	content: '\f078';
-	font-family: FontAwesome;
+	content: '\f282';
+	font-family: bootstrap-icons;
 	left: -5px;
 	position: absolute;
 }
 
 table .sorted.asc a:before {
-	content: '\f077';
-	font-family: FontAwesome;
+	content: '\f286';
+	font-family: bootstrap-icons;
 	left: -5px;
 	position: absolute;
 }

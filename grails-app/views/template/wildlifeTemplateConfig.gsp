@@ -42,20 +42,20 @@
             <div class="card mt-2">
                 <div class="card-body">
                     <div class="float-end">
-                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.addCategory()" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Category">
-                            <i class="fa fa-plus"></i>
+                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.addCategory()" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Category" aria-label="Add Category">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.minimizeAll(tcc.categoryUiStatus)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Minimize all">
-                            <i class="fa fa-window-minimize"></i>
+                                title="Minimize all" aria-label="Minimize all">
+                            <i class="bi bi-dash-lg" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ngf-select="tcc.uploadCategoryJSON($file)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Upload Categories as JSON">
-                            <i class="fa fa-upload"></i>
+                                title="Upload Categories as JSON" aria-label="Upload Categories as JSON">
+                            <i class="bi bi-upload" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.downloadCategoryJSON()" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Download Categories as JSON">
-                            <i class="fa fa-download"></i>
+                                title="Download Categories as JSON" aria-label="Download Categories as JSON">
+                            <i class="bi bi-download" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div class="col-sm">
@@ -72,28 +72,28 @@
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Category options">
                                     <button class="btn btn-sm btn-outline-secondary"
                                             ng-click="tcc.moveCategoryUp($index); $event.stopPropagation();" data-bs-toggle="tooltip" data-bs-placement="top"
-                                            title="Move category up">
-                                        <i class="fa fa-arrow-up"></i>
+                                            title="Move category up" aria-label="Move category up">
+                                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                     </button>
                                     <button class="btn btn-sm btn-outline-secondary"
                                             ng-click="tcc.moveCategoryDown($index); $event.stopPropagation();" data-bs-toggle="tooltip" data-bs-placement="top"
-                                            title="Move category down">
-                                        <i class="fa fa-arrow-down"></i>
+                                            title="Move category down" aria-label="Move category down">
+                                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                     </button>
                                     <button ng-if="!tcc.categoryUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top"
                                             title="Minimize category"
-                                            ng-click="tcc.minimizeCategory($index); $event.stopPropagation();">
-                                        <i class="fa fa-window-minimize"></i>
+                                            ng-click="tcc.minimizeCategory($index); $event.stopPropagation();" aria-label="Minimize category">
+                                        <i class="bi bi-dash-lg" aria-hidden="true"></i>
                                     </button>
                                     <button ng-if="tcc.categoryUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top"
                                             title="Maximize category"
-                                            ng-click="tcc.maximizeCategory($index); $event.stopPropagation();">
-                                        <i class="fa fa-window-maximize"></i>
+                                            ng-click="tcc.maximizeCategory($index); $event.stopPropagation();" aria-label="Maximize category">
+                                        <i class="bi bi-window" aria-hidden="true"></i>
                                     </button>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Remove category"
-                                        ng-click="tcc.removeCategory($index, $event); $event.stopPropagation();">
-                                    <i class="fa fa-times"></i>
+                                        ng-click="tcc.removeCategory($index, $event); $event.stopPropagation();" aria-label="Remove category">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
                                 </button>
                             </div>
 
@@ -116,14 +116,14 @@
                                     <th class="col-sm-8 col-xl-9">Entry Name</th>
                                     <th>Icon</th>
                                     <th class="text-end">
-                                        <button class="btn btn-sm btn-secondary" ng-click="tcc.addEntry(c)" data-bs-toggle="tooltip" data-bs-placement="top" title="Add entry">
-                                            <i class="fa fa-plus"></i>
+                                        <button class="btn btn-sm btn-secondary" ng-click="tcc.addEntry(c)" data-bs-toggle="tooltip" data-bs-placement="top" title="Add entry" aria-label="Add entry">
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         </button>
                                         <button class="btn btn-sm btn-secondary" type="button"
                                                 ngf-drop="tcc.addManyImages(null,c,$files)"
                                                 ngf-select="tcc.addManyImages(null,c,$files)" ngf-multiple="true" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                ngf-accept="'image/*'" title="upload multiple category images">
-                                            <i class="fa fa-upload"></i>
+                                                ngf-accept="'image/*'" title="upload multiple category images" aria-label="upload multiple category images">
+                                            <i class="bi bi-upload" aria-hidden="true"></i>
                                         </button>
                                     </th>
                                 </tr>
@@ -139,20 +139,20 @@
                                     </td>
                                     <td class="text-end align-top">
                                         <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="Upload entry image"
-                                                ngf-select="tcc.addImage(c.entries,$index,$files)" ngf-accept="'image/*'">
-                                            <i class="fa fa-upload"></i>
+                                                ngf-select="tcc.addImage(c.entries,$index,$files)" ngf-accept="'image/*'" aria-label="Upload entry image">
+                                            <i class="bi bi-upload" aria-hidden="true"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.moveUp(c.entries,$index)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                title="Move entry up">
-                                            <i class="fa fa-arrow-up"></i>
+                                                title="Move entry up" aria-label="Move entry up">
+                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.moveDown(c.entries,$index)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                title="Move entry down">
-                                            <i class="fa fa-arrow-down"></i>
+                                                title="Move entry down" aria-label="Move entry down">
+                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-danger" ng-click="tcc.removeEntry(c,$index)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                title="Remove entry">
-                                            <i class="fa fa-times"></i>
+                                                title="Remove entry" aria-label="Remove entry">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i>
                                         </button>
                                     </td>
                                 </tr>
@@ -161,7 +161,7 @@
                         </div>
                     </div>
                     <button class="btn btn-sm btn-secondary" ng-click="tcc.addCategory()">
-                        <i class="fa fa-plus"></i> Add category
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add category
                     </button>
                 </div>
             </div>
@@ -174,23 +174,23 @@
             <div class="card mt-3">
                 <div class="card-body">
                     <div class="float-end">
-                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.addAnimal()" data-bs-toggle="tooltip" data-bs-placement="top" title="Add animal">
-                            <i class="fa fa-plus"></i>
+                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.addAnimal()" data-bs-toggle="tooltip" data-bs-placement="top" title="Add animal" aria-label="Add animal">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.sortAnimals()" data-bs-toggle="tooltip" data-bs-placement="top" title="Sort alphabetically">
-                            <i class="fa fa-sort-alpha-asc"></i>
+                        <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.sortAnimals()" data-bs-toggle="tooltip" data-bs-placement="top" title="Sort alphabetically" aria-label="Sort alphabetically">
+                            <i class="bi bi-sort-alpha-down" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.minimizeAll(tcc.animalUiStatus)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Minimize all">
-                            <i class="fa fa-window-minimize"></i>
+                                title="Minimize all" aria-label="Minimize all">
+                            <i class="bi bi-dash-lg" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ngf-select="tcc.uploadAnimalCSV($file)" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Upload CSV of animals">
-                            <i class="fa fa-upload"></i>
+                                title="Upload CSV of animals" aria-label="Upload CSV of animals">
+                            <i class="bi bi-upload" aria-hidden="true"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.downloadAnimalCSV()" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="Download CSV of animals">
-                            <i class="fa fa-download"></i>
+                                title="Download CSV of animals" aria-label="Download CSV of animals">
+                            <i class="bi bi-download" aria-hidden="true"></i>
                         </button>
                     </div>
 
@@ -206,23 +206,23 @@
                             <div class="float-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Animal options">
                                     <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Move animal up"
-                                            ng-click="tcc.moveAnimalUp($index); $event.stopPropagation();">
-                                        <i class="fa fa-arrow-up"></i></button>
+                                            ng-click="tcc.moveAnimalUp($index); $event.stopPropagation();" aria-label="Move animal up">
+                                        <i class="bi bi-arrow-up" aria-hidden="true"></i></button>
                                     <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Move animal down"
-                                            ng-click="tcc.moveAnimalDown($index); $event.stopPropagation();">
-                                        <i class="fa fa-arrow-down"></i></button>
+                                            ng-click="tcc.moveAnimalDown($index); $event.stopPropagation();" aria-label="Move animal down">
+                                        <i class="bi bi-arrow-down" aria-hidden="true"></i></button>
                                     <button ng-if="!tcc.animalUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Minimise details"
-                                            ng-click="tcc.minimizeAnimal($index); $event.stopPropagation();">
-                                        <i class="fa fa-window-minimize"></i></button>
+                                            ng-click="tcc.minimizeAnimal($index); $event.stopPropagation();" aria-label="Minimise details">
+                                        <i class="bi bi-dash-lg" aria-hidden="true"></i></button>
                                     <button ng-if="tcc.animalUiStatus[$index].minimized" class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Maximise details"
-                                            ng-click="tcc.maximizeAnimal($index); $event.stopPropagation();">
-                                        <i class="fa fa-window-maximize"></i></button>
+                                            ng-click="tcc.maximizeAnimal($index); $event.stopPropagation();" aria-label="Maximise details">
+                                        <i class="bi bi-window" aria-hidden="true"></i></button>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Remove animal"
-                                        ng-click="tcc.removeAnimal($index, $event); $event.stopPropagation()">
-                                    <i class="fa fa-times"></i>
+                                        ng-click="tcc.removeAnimal($index, $event); $event.stopPropagation()" aria-label="Remove animal">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
                                 </button>
                             </div>
 
@@ -265,13 +265,13 @@
                                     <th>Image</th>
                                     <th class="text-end">
                                         <button class="btn btn-sm btn-secondary" ng-click="tcc.addBlankImage(a)"
-                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Add new image">
-                                            <i class="fa fa-plus"></i>
+                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Add new image" aria-label="Add new image">
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         </button>
                                         <button class="btn btn-sm btn-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="top"
                                                 ngf-select="tcc.addManyImages(a,null,$files)" ngf-multiple="true"
-                                                ngf-accept="'image/*'" title="Upload multiple images for this animal">
-                                            <i class="fa fa-upload"></i>
+                                                ngf-accept="'image/*'" title="Upload multiple images for this animal" aria-label="Upload multiple images for this animal">
+                                            <i class="bi bi-upload" aria-hidden="true"></i>
                                         </button>
                                     </th>
                                 </tr>
@@ -284,25 +284,25 @@
                                     <td class="text-end align-top">
                                         <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="top"
                                                 title="Upload image for this animal"
-                                                ngf-select="tcc.addImage(a.images,$index,$files)" ngf-accept="'image/*'">
-                                            <i class="fa fa-upload"></i></button>
+                                                ngf-select="tcc.addImage(a.images,$index,$files)" ngf-accept="'image/*'" aria-label="Upload image for this animal">
+                                            <i class="bi bi-upload" aria-hidden="true"></i></button>
                                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.moveUp(a.images,$index)"
-                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Move up">
-                                            <i class="fa fa-arrow-up"></i></button>
+                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Move up" aria-label="Move up">
+                                            <i class="bi bi-arrow-up" aria-hidden="true"></i></button>
                                         <button class="btn btn-sm btn-outline-secondary" ng-click="tcc.moveDown(a.images,$index)"
-                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Move down">
-                                            <i class="fa fa-arrow-down"></i></button>
+                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Move down" aria-label="Move down">
+                                            <i class="bi bi-arrow-down" aria-hidden="true"></i></button>
                                         <button class="btn btn-sm btn-outline-danger" ng-click="tcc.removeImage(a,$index)"
-                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Remove image">
-                                            <i class="fa fa-times"></i></button>
+                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Remove image" aria-label="Remove image">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                     </td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    <button class="btn btn-sm btn-secondary" ng-click="tcc.addAnimal()"><i class="fa fa-plus"></i> Add animal</button>
-                    <button class="btn btn-sm btn-outline-secondary float-end" ng-click="tcc.scrollToTop()"><i class="fa fa-arrow-up"></i> Return to top</button>
+                    <button class="btn btn-sm btn-secondary" ng-click="tcc.addAnimal()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add animal</button>
+                    <button class="btn btn-sm btn-outline-secondary float-end" ng-click="tcc.scrollToTop()"><i class="bi bi-arrow-up" aria-hidden="true"></i> Return to top</button>
 
                 </div>
             </div>

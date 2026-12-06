@@ -56,7 +56,7 @@
                                     </cl:helpText>
                                 </td>
                                 <td style="max-width: 500px;" class="text-truncate text-muted">${values[setting] instanceof JSONArray ? values[setting].join(', ') : values[setting]}</td>
-                                <td class="text-end"><button class="btn btn-sm btn-light border btnEditSetting"><i class="fa fa-pencil"></i></button></td>
+                                <td class="text-end"><button class="btn btn-sm btn-light border btnEditSetting" aria-label="Edit setting"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button></td>
                             </tr>
                         </g:each>
                         </tbody>

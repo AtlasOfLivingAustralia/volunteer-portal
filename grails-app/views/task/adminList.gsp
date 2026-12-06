@@ -32,54 +32,54 @@
 
             <div class="dropdown">
                 <a class="btn btn-outline-secondary dropdown-toggle" id="taskAdminListDropdownMenuButton" data-bs-toggle="dropdown" href="#">
-                    <i class="fa fa-cog"></i> Tools
+                    <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
                 </a>
                 <ul class="dropdown-menu">
                     <cl:ifAdmin>
                         <li>
                             <a href="${createLink(controller: 'project', action: 'edit', id: projectInstance.id)}" class="dropdown-item">
-                                <i class="fa fa-pencil fa-fw"></i>&nbsp;Edit project</a>
+                                <i class="bi bi-pencil-fill icon-fw" aria-hidden="true"></i>&nbsp;Edit project</a>
                         </li>
                         <li class="dropdown-divider"></li>
                         <li>
                             <a href="${createLink(controller: 'institutionMessage', action: 'create', params: [projectId: projectInstance.id])}" class="dropdown-item">
-                                <i class="fa fa-envelope-o fa-fw"></i>&nbsp;Send a message to Volunteers</a>
+                                <i class="bi bi-envelope icon-fw" aria-hidden="true"></i>&nbsp;Send a message to Volunteers</a>
                         </li>
                         <li>
                             <a href="${createLink(controller: 'picklist', id: projectInstance.id)}" class="dropdown-item">
-                                <i class="fa fa-list-alt fa-fw"></i>&nbsp;Manage picklists
+                                <i class="bi bi-card-list icon-fw" aria-hidden="true"></i>&nbsp;Manage picklists
                             </a>
                         </li>
                         <g:if test="${projectInstance.picklistInstitutionCode}">
                             <li class="dropdown-divider"></li>
                             <li>
                                 <a href="${createLink(controller: 'projectTools', action: 'matchRecordedByIdFromPicklist', id: projectInstance.id)}" class="dropdown-item">
-                                    <i class="fa fa-wrench fa-fw"></i>&nbsp;Update empty recordedByID values from picklist match
+                                    <i class="bi bi-wrench icon-fw" aria-hidden="true"></i>&nbsp;Update empty recordedByID values from picklist match
                                 </a>
                             </li>
                         </g:if>
                         <li>
                             <a href="${createLink(controller: 'projectTools', action: 'reindexProjectTasks', id: projectInstance.id)}" class="dropdown-item">
-                                <i class="fa fa-flag fa-fw"></i>&nbsp;Reindex tasks
+                                <i class="bi bi-flag-fill icon-fw" aria-hidden="true"></i>&nbsp;Reindex tasks
                             </a>
                         </li>
                         <li class="dropdown-divider"></li>
                     </cl:ifAdmin>
                     <li>
                         <a href="${createLink(controller: 'user', action: 'myStats', id: userInstance.id, params: ['projectId': projectInstance.id])}" class="dropdown-item">
-                            <i class="fa fa-signal fa-fw"></i>&nbsp;View my stats for this project
+                            <i class="bi bi-reception-4 icon-fw" aria-hidden="true"></i>&nbsp;View my stats for this project
                         </a>
                     </li>
                     <li>
                         <a href="${createLink(controller: 'institution', action: 'index', id: projectInstance.institution.id)}" class="dropdown-item">
-                            <i class="fa fa-building fa-fw"></i>&nbsp;View Institution page
+                            <i class="bi bi-building-fill icon-fw" aria-hidden="true"></i>&nbsp;View Institution page
                         </a>
                     </li>
                     <cl:ifAdmin>
                         <li class="dropdown-divider"></li>
-                        <li><a href="#" id="btnExportAll" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export all tasks</a></li>
-                        <li><a href="#" id="btnExportTranscribed" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export transcribed tasks</a></li>
-                        <li><a href="#" id="btnExportValidated" class="dropdown-item"><i class="fa fa-download fa-fw"></i>&nbsp;Export validated tasks</a></li>
+                        <li><a href="#" id="btnExportAll" class="dropdown-item"><i class="bi bi-download icon-fw" aria-hidden="true"></i>&nbsp;Export all tasks</a></li>
+                        <li><a href="#" id="btnExportTranscribed" class="dropdown-item"><i class="bi bi-download icon-fw" aria-hidden="true"></i>&nbsp;Export transcribed tasks</a></li>
+                        <li><a href="#" id="btnExportValidated" class="dropdown-item"><i class="bi bi-download icon-fw" aria-hidden="true"></i>&nbsp;Export validated tasks</a></li>
                     </cl:ifAdmin>
                 </ul>
             </div>
@@ -144,7 +144,7 @@
                                placeholder="Search tasks..."
                                size="60"/>
                         <button class="btn btn-sm btn-primary" id="searchButton" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i>
                             <span class="visually-hidden">Search</span>
                         </button>
                     </div>
@@ -161,11 +161,11 @@
                 </div>
                 <div class="col-md-2">
                     <div class="btn-group btn-group-sm float-end">
-                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-sm btn-outline-secondary ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list">
-                            <i class="fa fa-th-list"></i>
+                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-sm btn-outline-secondary ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list" aria-label="View task list">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
                         </g:link>
-                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-sm btn-outline-secondary ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails">
-                            <i class="fa fa-th"></i>
+                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-sm btn-outline-secondary ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails" aria-label="View task thumbnails">
+                            <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
                         </g:link>
                     </div>
                 </div>

@@ -24,7 +24,7 @@
     %>
 
     <a class="btn btn-primary" href="${createLink(action: "createCategory")}">
-        <i class="fa fa-plus"></i>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
         <g:message code="label.create.category.label" default="Create Tag Category"/>&nbsp;
     </a>
 </cl:headerContent>
@@ -65,10 +65,10 @@
                                 <td style="vertical-align: middle;">${labelCategory.createdBy == 0L ? "System" : User.get(labelCategory.createdBy).displayName}</td>
                                 <td>
                                     <g:if test="${(!labelCategory.isDefault)}">
-                                    <a class="btn btn-sm btn-danger" title="Delete Category">
-                                        <i class="fa fa-times label-button delete-label-button"
+                                    <a class="btn btn-sm btn-danger" title="Delete Category" aria-label="Delete Category">
+                                        <i class="bi bi-x-lg label-button delete-label-button"
                                            data-href="${createLink(controller: 'label', action: 'deleteCategory', id: labelCategory.id)}"
-                                       title="${message(code: 'default.button.delete.label', default: 'Delete')}"></i>
+                                       title="${message(code: 'default.button.delete.label', default: 'Delete')}" aria-hidden="true"></i>
                                     </a>
                                     </g:if>
                                 </td>

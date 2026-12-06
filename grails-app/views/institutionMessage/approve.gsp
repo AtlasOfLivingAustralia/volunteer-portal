@@ -24,15 +24,15 @@
 
         <div class="dropdown">
             <a class="btn btn-secondary dropdown-toggle" id="institutionMessageDropdownMenuLink" data-bs-toggle="dropdown" href="#">
-                <i class="fa fa-cog"></i> Tools
+                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
             </a>
             <ul class="dropdown-menu" aria-labelledby="institutionMessageDropdownMenuLink">
                 <li>
-                    <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="fa fa-plus"></i>&nbsp;Create ${entityName}</a>
+                    <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}</a>
                 </li>
                 <li class="dropdown-divider"></li>
                 <li>
-                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="fa fa-envelope"></i>&nbsp
+                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="bi bi-envelope-fill" aria-hidden="true"></i>&nbsp
                         ${message(code: 'institutionMessage.list.label', default: 'Institution Messages')}
                     </a>
                 </li>
@@ -87,12 +87,12 @@
                                     <td style="vertical-align: middle; text-wrap: none">${iMessage.createdBy.displayName.capitalize()}</td>
                                     <td style="vertical-align: middle;">
                                     <g:if test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_USER}">
-                                        <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
+                                        <i class="bi bi-person-fill"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
                                     </g:if>
                                     <g:elseif test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
                                         <g:if test="${iMessage.getRecipientProjectList().size() > 1}">
                                             <div class="dropdown">
-                                                <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                                <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                                 <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
                                                            id="messageRecipientDropdownMenuLink${iMessage.id}"
                                                            data-bs-toggle="dropdown"
@@ -108,23 +108,23 @@
                                             </div>
                                         </g:if>
                                         <g:else>
-                                            <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                            <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                             <g:set var="project" value="${iMessage.getRecipientProjectList()?.first()}"/>
                                             <span class="message-recipient">${project?.name}</span>
                                         </g:else>
                                     </g:elseif>
                                     <g:else>
-                                        <i class="fa fa-building" title="Recipient Type: Institution"></i> Institution
+                                        <i class="bi bi-building-fill" title="Recipient Type: Institution"></i> Institution
                                     </g:else>
                                     </td>
                                     <td class="text-nowrap text-center">
                                         <web:badge badge="warning">
-                                            <i class="fa fa-clock-o" title="Pending approval"></i>
+                                            <i class="bi bi-clock" title="Pending approval"></i>
                                             Pending
                                         </web:badge>
                                     </td>
                                     <td class="text-nowrap text-end">
-                                        <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
+                                        <a class="btn btn-sm btn-danger delete-message" title="Delete Message" aria-label="Delete Message"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                                     </td>
                                 </tr>
                             </g:each>

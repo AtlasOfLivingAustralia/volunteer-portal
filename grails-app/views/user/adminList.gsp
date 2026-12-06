@@ -107,14 +107,14 @@
 
                                 <td class="text-end">
                                     <div class="btn-group btn-group-sm" role="group" aria-label="User Actions">
-                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}">
-                                            <i class="fa fa-pencil"
+                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}" aria-label="Edit User">
+                                            <i class="bi bi-pencil-fill"
 
-                                               title="Edit User"></i>
+                                               title="Edit User" aria-hidden="true"></i>
                                         </a>
 
-                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'show', id: userInstance.id)}">
-                                            <i class="fa fa-id-card-o" title="Display Notebook for User"></i>
+                                        <a class="btn btn-sm btn-light border doLink" data-href="${createLink(controller: 'user', action: 'show', id: userInstance.id)}" aria-label="Display Notebook for User">
+                                            <i class="bi bi-person-vcard" title="Display Notebook for User" aria-hidden="true"></i>
                                         </a>
                                     </div>
                                 </td>

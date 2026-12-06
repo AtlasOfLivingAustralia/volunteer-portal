@@ -59,7 +59,7 @@
                         <label class="form-check-label" for="isActive">Is Active</label>
                     </div>
                     <blockquote class="small">
-                        <i class="fa fa-info me-1"></i> Active news items will be visible to all users. The newest active news item will be displayed on the home page.
+                        <i class="bi bi-info-lg me-1" aria-hidden="true"></i> Active news items will be visible to all users. The newest active news item will be displayed on the home page.
                     </blockquote>
                 </div>
 
@@ -69,13 +69,13 @@
                         <input type="text" class="form-control datepicker ${hasErrors(bean: newsItem, field: 'dateExpires', 'is-invalid')}" name="dateExpiresPicker" id="dateExpiresPicker" required="required" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Use format dd/MM/yyyy" aria-describedby="dateExpiresPickerHelp" value="${params?.dateExpiresPicker ?: ''}"/>
                         <cl:fieldError bean="${newsItem}" field="dateExpires"/>
                         <button type="button" class="btn btn-outline-secondary datepicker-trigger">
-                            <i class="fa fa-calendar" aria-hidden="true"></i>
+                            <i class="bi bi-calendar3" aria-hidden="true"></i>
                             <span class="visually-hidden">Choose date expires</span>
                         </button>
                     </div>
                     <div id="dateExpiresPickerHelp" class="form-text">Format: dd/MM/yyyy</div>
                     <blockquote class="small">
-                        <i class="fa fa-info me-1"></i> Once a news item expires, it will no longer be visible on the home page,
+                        <i class="bi bi-info-lg me-1" aria-hidden="true"></i> Once a news item expires, it will no longer be visible on the home page,
                         but will still be accessible via the <strong>DigiVol News</strong> page.
                     </blockquote>
                 </div>

@@ -90,7 +90,7 @@ function digivolNotify(config, self) {
     let titleHtml = options.title ? "<strong>" + options.title + "</strong>" : "";
     let messageHtml = options.message ? "<div class=\"small mt-1\">" + options.message + "</div>" : "";
     let linkHtml = options.url
-        ? '<a href="' + options.url + '" class="stretched-link bvp-ach-link mt-2" target="_blank" rel="noopener">View <i class="fa fa-external-link"></i></a>'
+        ? '<a href="' + options.url + '" class="stretched-link bvp-ach-link mt-2" target="_blank" rel="noopener">View <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>'
         : "";
 
     toastEl.innerHTML =

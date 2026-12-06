@@ -126,7 +126,7 @@
                                     <span data-ng-if="!statsCtrl.loadingHonourBoard">
                                         <div tablechart data="statsCtrl.getHistoricalHonourBoard()" title="" width="100%" height="100%" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.historicalHonourBoard, 'historicalHonourBoard')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -141,7 +141,7 @@
                                     <span data-ng-if="!statsCtrl.loadingActiveTranscribers">
                                         <div tablechart data="statsCtrl.getActiveTranscribers()" title="" width="100%" height="100%" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.activeTranscribers, 'activeTranscribers')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -157,7 +157,7 @@
                                         <div barchart data="statsCtrl.getTranscriptionsByDay()" title="" width="100%" height="350" yaxis="Transcriptions count"
                                              xaxis="Day" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.transcriptionsByDay, 'transcriptionsByDay')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -173,7 +173,7 @@
                                         <div barchart data="statsCtrl.getValidationsByDay()" title="" width="100%" height="350" yaxis="Validations count"
                                              xaxis="Day" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.validationsByDay, 'validationsByDay')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -188,7 +188,7 @@
                                     <span data-ng-if="!statsCtrl.loadingTranscriptionsByVolunteerProject">
                                         <div tablechart data="statsCtrl.getTranscriptionsByVolunteerAndProject()" title="" width="100%" height="100%" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.transcriptionsByVolunteerAndProject, 'transcriptionsByVolunteerAndProject')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -204,7 +204,7 @@
                                         <div linechart data="statsCtrl.getHourlyContributions()" title="" width="100%" height="350" xaxis="Hour"
                                              yaxis="Contributions" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.hourlyContributions, 'hourlyContributions')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
@@ -220,14 +220,14 @@
                                         <div barchart data="statsCtrl.getTranscriptionTimeByProjectType()" title="" width="100%" height="350" xaxis="Project Type"
                                              yaxis="Transcription Time (sec)" searchdate="{{statsCtrl.searchDate}}" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.transcriptionTimeByProjectType, 'transcriptionTimeByProjectType')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary float-end" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"><i class="fa fa-arrow-up"></i> Return to top</button>
+                    <button class="btn btn-sm btn-outline-secondary float-end" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"><i class="bi bi-arrow-up" aria-hidden="true"></i> Return to top</button>
                 </div>
 
                 <cl:ifSiteAdmin>
@@ -269,7 +269,7 @@
                                         <div tablechart data="statsCtrl.getTranscriptionsByInstitution()" title="" width="100%" height="100%" xaxis="Institution"
                                              yaxis="Number of Transcriptions" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.transcriptionsByInstitution, 'transcriptionsByInstitution')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </div>
                                 </div>
@@ -281,7 +281,7 @@
                                         <div tablechart data="statsCtrl.getValidationsByInstitution()" title="" width="100%" height="100%" xaxis="Institution"
                                              yaxis="Number of Validations" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.validationsByInstitution, 'validationsByInstitution')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </div>
                                 </div>
@@ -293,7 +293,7 @@
                                         <div tablechart data="statsCtrl.getTranscriptionsByInstitutionByMonth()" title="" width="100%" height="100%" xaxis="Institution"
                                              yaxis="Month" class="pb-1"></div>
                                         <button type="button" class="btn btn-secondary btn-sm" ng-click="statsCtrl.exportToCSV(statsCtrl.transcriptionsByInstitutionByMonth, 'transcriptionsByInstitutionByMonth')">
-                                            <span class="fa fa-download"></span> Download
+                                            <span class="bi bi-download" aria-hidden="true"></span> Download
                                         </button>
                                     </div>
                                 </div>
@@ -343,7 +343,7 @@
         <div class="input-group">
             <input type="text" id="fromDate" class="form-control" uib-datepicker-popup="{{$ctrl.format}}" name="fromDate" ng-model="$ctrl.startDate" is-open="$ctrl.fromDatePopupOpened" />
             <button type="button" class="btn btn-outline-secondary" ng-click="$ctrl.fromDatePopupOpened = true">
-                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
                 <span class="visually-hidden">Choose start date</span>
             </button>
         </div>
@@ -354,7 +354,7 @@
         <div class="input-group">
             <input type="text" id="toDate" class="form-control" uib-datepicker-popup="{{$ctrl.format}}" name="toDate" ng-model="$ctrl.endDate" is-open="$ctrl.toDatePopupOpened" />
             <button type="button" class="btn btn-outline-secondary" ng-click="$ctrl.toDatePopupOpened = true">
-                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
                 <span class="visually-hidden">Choose end date</span>
             </button>
         </div>

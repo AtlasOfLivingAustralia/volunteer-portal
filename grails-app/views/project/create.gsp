@@ -59,7 +59,7 @@
                                   optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />
 
                         <div id="institution-link-icon" class="mt-2 text-muted text-start">
-                            <i class="fa fa-home"></i> <a id="institution-link" href="${createLink(controller: 'institution',
+                            <i class="bi bi-house-fill" aria-hidden="true"></i> <a id="institution-link" href="${createLink(controller: 'institution',
                                 action: 'index', id: params?.institutionId)}" target="_blank">Institution Page</a>
                         </div>
                     </div>

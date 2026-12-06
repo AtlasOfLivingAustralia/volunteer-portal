@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header border-0">
                 <h5 class="modal-title d-flex align-items-center text-dark min-w-0" id="achievementModalLabel">
-                    <i class="fa fa-image me-2"></i> <span class="text-truncate" id="taskImageModalTitle" title="Task Image" aria-label="Task Image">Task Image</span>
+                    <i class="bi bi-image me-2" aria-hidden="true"></i> <span class="text-truncate" id="taskImageModalTitle" title="Task Image" aria-label="Task Image">Task Image</span>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

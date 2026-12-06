@@ -137,7 +137,7 @@ class VolunteerTagLib {
         if (landingPages.size() > numberOfCustomLinksAtTopPage) {
             mb.li(class: "nav-item dropdown") {
                 a([href: "#", class: "nav-link dropdown-toggle", 'data-bs-toggle': "dropdown", "id": "landingPageDropdownMenuLink"]) {
-                    span(class: 'fa fa-camera') {
+                    span(class: 'bi bi-camera-fill', 'aria-hidden': 'true') {
                         mkp.yield("")
                     }
                     mkp.yield(' Camera Traps')
@@ -421,7 +421,7 @@ class VolunteerTagLib {
 
             mb.button(attributes) {
                 span(class: 'help-container') {
-                    i(class: 'fa fa-question') {
+                    i(class: 'bi bi-question-lg', 'aria-hidden': 'true') {
                         mkp.yieldUnescaped('')
                     }
                 }
@@ -594,7 +594,7 @@ class VolunteerTagLib {
                             for (int i = 0; i < crumbList?.size(); i++) {
                                 def item = crumbList[i]
                                 li {
-                                    span(class: 'fa fa-angle-right') {
+                                    span(class: 'bi bi-chevron-right', 'aria-hidden': 'true') {
                                         mkp.yield(' ')
                                     }
                                     a(href: item.link) {
@@ -625,7 +625,7 @@ class VolunteerTagLib {
                             }
                         }
                         li(class: 'active') {
-                            span(class: 'fa fa-angle-right') {
+                            span(class: 'bi bi-chevron-right', 'aria-hidden': 'true') {
                                 mkp.yield(' ')
                             }
                             String activeLabel = crumbLabel?.toString() ?: ''
@@ -684,14 +684,14 @@ class VolunteerTagLib {
     def readStatusIcon = { attrs, body ->
         def unReadList = taskService.getUnreadValidatedTasks(attrs.project, userService.currentUser?.userId)
         if (attrs.taskId in (unReadList)) {
-            out << '<span class="fa fa-envelope"  style="color:#000192"></span>'
+            out << '<span class="bi bi-envelope-fill" style="color:#000192" role="img" aria-label="Unread validated task"></span>'
         } else {
-            out << '<span class="fa fa-check"></span>'
+            out << '<span class="bi bi-check-lg" role="img" aria-label="No unread validation"></span>'
         }
     }
 
     def spinner = { attrs, body ->
-        out << '<i class="fa fa-cog fa-spin fa-2x"></i>'
+        out << '<i class="bi bi-gear-fill icon-spin icon-2x" aria-hidden="true"></i>'
     }
 
     def sequenceThumbnail = { attrs, body ->
@@ -911,7 +911,7 @@ class VolunteerTagLib {
         def mb = new MarkupBuilder(out)
         mb.li(class: "list-group-item ${active == current ? 'active' : ''}") {
             a(href: attrs.href, target: "${target ?: ''}") {
-                i(class: 'fa fa-chevron-right') { mkp.yieldUnescaped('&nbsp;') }
+                i(class: 'bi bi-chevron-right', 'aria-hidden': 'true') { mkp.yieldUnescaped('&nbsp;') }
                 mkp.yield(attrs.title)
             }
         }
@@ -1636,7 +1636,7 @@ function notify() {
             def mb = new MarkupBuilder(out)
             mb.a([href: tutorialService.getTutorialUrl(tutorial), target: "_blank"]) {
                 if (!hideLinkIcon) {
-                    mkp.yieldUnescaped("&nbsp;<span title='Open tutorial in new window' class='fa fa-external-link'></span>&nbsp;")
+                    mkp.yieldUnescaped("&nbsp;<span title='Open tutorial in new window' class='bi bi-box-arrow-up-right' aria-hidden='true'></span>&nbsp;")
                 }
                 mkp.yieldUnescaped(body())
             }
@@ -1785,7 +1785,7 @@ function notify() {
     }
 
     def returnToTopButton = { attrs, body ->
-        out << "<button class=\"btn btn-sm btn-outline-secondary float-end\" onclick=\"window.scrollTo({ top: 0, behavior: 'smooth' });\"><i class=\"fa fa-arrow-up\"></i> Return to top</button>"
+        out << "<button class=\"btn btn-sm btn-outline-secondary float-end\" onclick=\"window.scrollTo({ top: 0, behavior: 'smooth' });\"><i class=\"bi bi-arrow-up\" aria-hidden=\"true\"></i> Return to top</button>"
     }
 
     def hr = { attrs, body ->
@@ -1868,7 +1868,7 @@ function notify() {
         def value = attrs.value ?: ""
         mb.div(class: formGroupClasses) {
             span(class: "input-group-text bg-white border-end-0 text-muted") {
-                mkp.yieldUnescaped("<i class=\"fa fa-search\"></i>")
+                mkp.yieldUnescaped("<i class=\"bi bi-search\" aria-hidden=\"true\"></i>")
             }
             label(class: "visually-hidden", for: id) {
                 mkp.yieldUnescaped("Search " + searchWhat)

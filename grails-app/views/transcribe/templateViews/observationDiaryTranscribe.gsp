@@ -12,15 +12,15 @@
                     <div class="btn-group">
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
                                 title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-                            <i class="fa fa-arrow-left"></i> Show previous journal page
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Show previous journal page
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
                                 title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-                            Show next journal page <i class="fa fa-arrow-right"></i>
+                            Show next journal page <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
                                 title="Rotate the page 180 degrees">
-                            Rotate <i class="fa fa-rotate-right"></i>
+                            Rotate <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>

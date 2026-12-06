@@ -21,12 +21,12 @@
                     <div class="text-uppercase text-muted fw-semibold" style="font-size: 0.75rem;"><g:message code="institutionMessage.recipient.label" default="Recipient"/></div>
                     <div class="fs-6 text-dark">
                         <g:if test="${institutionMessageInstance.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_USER}">
-                            <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${institutionMessageInstance.getRecipientUser()?.displayName}</span>
+                            <i class="bi bi-person-fill"  title="Recipient Type: User"></i> <span class="message-recipient">${institutionMessageInstance.getRecipientUser()?.displayName}</span>
                         </g:if>
                         <g:elseif test="${institutionMessageInstance.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
                             <g:if test="${institutionMessageInstance.getRecipientProjectList().size() > 1}">
                                 <div class="dropdown">
-                                    <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                    <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                     <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
                                                id="messageRecipientDropdownMenuLink${institutionMessageInstance.id}"
                                                data-bs-toggle="dropdown"
@@ -47,7 +47,7 @@
                             </g:else>
                         </g:elseif>
                         <g:else>
-                            <i class="fa fa-building" title="Recipient Type: Institution"></i> Institution
+                            <i class="bi bi-building-fill" title="Recipient Type: Institution"></i> Institution
                         </g:else>
                     </div>
                 </div>

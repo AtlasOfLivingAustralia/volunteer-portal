@@ -16,7 +16,7 @@
                         </g:if>
                         <small class="text-secondary mt-1 d-block">Platform Impact Overview</small>
                     </div>
-                    <i class="bi bi-three-dots-vertical text-secondary cursor-pointer"></i>
+                    <i class="bi bi-three-dots-vertical text-secondary cursor-pointer" aria-hidden="true"></i>
                 </div>
 
                 <hr class="border-secondary opacity-25 my-3">
@@ -94,7 +94,7 @@
             <h5 class="card-title mb-0 text-uppercase fw-bold text-secondary fs-6 tracking-wide">
                 <g:message code="honour.board.label" />
             </h5>
-            <g:link controller="leaderBoard" action="describeBadges" class="float-end"><i class="fa fa-trophy text-warning fs-5" aria-hidden="true"></i></g:link>
+            <g:link controller="leaderBoard" action="describeBadges" class="float-end" aria-label="Describe badges"><i class="bi bi-trophy-fill text-warning fs-5" aria-hidden="true"></i></g:link>
         </div>
 
         <!-- Leaderboard Categories -->

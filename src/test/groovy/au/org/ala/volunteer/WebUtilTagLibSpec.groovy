@@ -45,11 +45,11 @@ class WebUtilTagLibSpec extends Specification implements TagLibUnitTest<WebUtilT
     void "preserves custom styling, attributes and body markup"() {
         when:
         def html = applyTemplate('''<web:badge class="bg-dark px-3 py-2" id="imageBadge"
-            title="${title}" aria-label="Image" data-image-id="123"><i class="fa fa-image"></i> Image</web:badge>''',
+            title="${title}" aria-label="Image" data-image-id="123"><i class="bi bi-image" aria-hidden="true"></i> Image</web:badge>''',
             [title: 'A "quote" & <image>'])
 
         then:
-        html == '<span class="badge rounded bg-dark px-3 py-2" id="imageBadge" title="A &quot;quote&quot; &amp; &lt;image&gt;" aria-label="Image" data-image-id="123"><i class="fa fa-image"></i> Image</span>'
+        html == '<span class="badge rounded bg-dark px-3 py-2" id="imageBadge" title="A &quot;quote&quot; &amp; &lt;image&gt;" aria-label="Image" data-image-id="123"><i class="bi bi-image" aria-hidden="true"></i> Image</span>'
     }
 
     void "escapes dynamic class values and body expressions"() {

@@ -21,19 +21,19 @@
     <cl:ifSiteAdmin>
         <div class="dropdown">
             <a class="btn btn-secondary dropdown-toggle" id="institutionDropdown" aria-expanded="false" data-bs-toggle="dropdown" href="#">
-                <i class="fa fa-cog"></i> Tools
+                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
             </a>
             <ul class="dropdown-menu" aria-labelledby="institutionDropdown">
                 <li>
-                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="fa fa-plus"></i>&nbsp;Add Institution</a>
+                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Institution</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "applications")}" class="dropdown-item"><i class="fa fa-inbox"></i>&nbsp;Manage Applications</a>
+                    <a href="${createLink(action: "applications")}" class="dropdown-item"><i class="bi bi-inbox-fill" aria-hidden="true"></i>&nbsp;Manage Applications</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="fa fa-share-square-o"></i>&nbsp;Application Form</a>
+                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>&nbsp;Application Form</a>
                 </li>
             </ul>
         </div>
@@ -114,15 +114,15 @@
                                         <div class="btn-group btn-group-sm" role="group">
                                         <a class="btn btn-sm btn-light border"
                                             title="View institution home page"
-                                           href="${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}"><i
-                                                class="fa fa-home"></i></a>
+                                           href="${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}" aria-label="View institution home page"><i
+                                                class="bi bi-house-fill" aria-hidden="true"></i></a>
                                         <cl:ifSiteAdmin>
                                             <g:if test="${institutionInstance.getProjectCount() == 0}">
-                                                <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
+                                                <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete" aria-label="Delete"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                                             </g:if>
                                             <g:else>
-                                                <button class="btn btn-sm btn-danger delete-institution" alt="Delete" title="You cannot delete an institution that has projects." disabled>
-                                                    <i class="fa fa-times"></i>
+                                                <button class="btn btn-sm btn-danger delete-institution" alt="Delete" title="You cannot delete an institution that has projects." disabled aria-label="You cannot delete an institution that has projects.">
+                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
                                                 </button>
                                             </g:else>
                                         </cl:ifSiteAdmin>

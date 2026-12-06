@@ -54,7 +54,7 @@
                                placeholder="Search tasks..."
                                size="60"/>
                         <button class="btn btn-sm btn-primary" id="searchButton" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i>
                             <span class="visually-hidden">Search</span>
                         </button>
                     </div>
@@ -71,11 +71,11 @@
                 </div>
                 <div class="col-md-2">
                     <div class="btn-group btn-group-sm float-end">
-                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-sm btn-outline-secondary ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list">
-                            <i class="fa fa-th-list"></i>
+                        <g:link action="projectAdmin" id="${projectInstance.id}" class="btn btn-sm btn-outline-secondary ${params.mode != 'thumbs' ? 'active' : ''}" title="View task list" aria-label="View task list">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
                         </g:link>
-                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-sm btn-outline-secondary ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails">
-                            <i class="fa fa-th-large"></i>
+                        <g:link action="projectAdmin" id="${projectInstance.id}" params="[mode: 'thumbs', max: 48]" class="btn btn-sm btn-outline-secondary ${params.mode == 'thumbs' ? 'active' : ''}" title="View task thumbnails" aria-label="View task thumbnails">
+                            <i class="bi bi-grid-fill" aria-hidden="true"></i>
                         </g:link>
                     </div>
                 </div>
@@ -140,12 +140,12 @@
                                 <td style="text-align: center;">
                                     <g:if test="${taskInstance.isFullyTranscribed}">
                                         <g:link class="btn btn-sm btn-outline-secondary" controller="task" action="show"
-                                                id="${taskInstance.id}"><i class="fa fa-eye"></i></g:link>
+                                                id="${taskInstance.id}" aria-label="View task"><i class="bi bi-eye-fill" aria-hidden="true"></i></g:link>
                                     </g:if>
                                     <g:else>
                                         <button class="btn btn-sm btn-outline-secondary" type="button"
-                                                onclick="location.href = '${createLink(controller:'transcribe', action:'task', id:taskInstance.id)}'">
-                                            <i class="fa fa-pencil"></i>
+                                                onclick="location.href = '${createLink(controller:'transcribe', action:'task', id:taskInstance.id)}'" aria-label="Transcribe task">
+                                            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
                                         </button>
                                     </g:else>
                                 </td>

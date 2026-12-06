@@ -160,7 +160,7 @@ class ForumTagLib {
                         }
                         if (canEdit) {
                             button(class: "btn btn-link btn-sm text-muted text-decoration-none px-1 edit-message") {
-                                i(class: "fa fa-pencil me-1", title: "Edit message", aria: "Edit message") {
+                                i(class: "bi bi-pencil-fill me-1", 'aria-hidden': 'true') {
                                     mkp.yield("")
                                 }
                                 mkp.yield(" Edit")
@@ -168,7 +168,7 @@ class ForumTagLib {
 
                             if ((forumMessage as ForumMessage).replyTo) {
                                 button(class: "btn btn-link btn-sm text-muted text-decoration-none px-1 delete-message") {
-                                    i(class: "fa fa-times me-1", title: "Delete message", aria: "Delete message") {
+                                    i(class: "bi bi-x-lg me-1", 'aria-hidden': 'true') {
                                         mkp.yield("")
                                     }
                                     mkp.yield(" Delete")
@@ -178,7 +178,7 @@ class ForumTagLib {
                                 if (authorIsModerator) {
                                     log.debug("Moderator has ability to delete")
                                     button(class: "btn btn-link btn-sm text-muted text-decoration-none px-1 delete-topic") {
-                                        i(class: "fa fa-times me-1", title: "Delete topic", aria: "Delete topic") {
+                                        i(class: "bi bi-x-lg me-1", 'aria-hidden': 'true') {
                                             mkp.yield("")
                                         }
                                         mkp.yield(" Delete")
@@ -188,7 +188,7 @@ class ForumTagLib {
                         }
                         if (!isLocked) {
                             button(class: "btn btn-link btn-sm text-muted text-decoration-none px-1 message-quote") {
-                                i(class: "fa fa-quote-right me-1") {
+                                i(class: "bi bi-quote me-1", 'aria-hidden': 'true') {
                                     mkp.yield("")
                                 }
                                 mkp.yield(" Quote")
@@ -328,7 +328,7 @@ class ForumTagLib {
                         div(class: 'd-flex gap-2 ms-auto') {
                             mb.a(href: createLink(controller: 'forum', action: 'markdownHelp'), target: '_blank') {
                                 mkp.yield(message(code: 'forum.newpost.markdownhelp.link', default: 'Markdown help'))
-                                mkp.yieldUnescaped("<span class='fa fa-external-link ms-2'></span>")
+                                mkp.yieldUnescaped("<span class='bi bi-box-arrow-up-right ms-2' aria-hidden='true'></span>")
                             }
                         }
                     }
@@ -345,7 +345,7 @@ class ForumTagLib {
                             span(class: "d-inline-block", tabindex: "0", 'data-bs-toggle': "tooltip", 'data-bs-title': "You are watching this expedition forum, you cannot watch individual topics.") {
                                 button(class: "btn btn-outline-warning btn-sm disabled d-flex align-items-center gap-1 me-1",
                                         'aria-disabled': isProjectWatching, id: 'toggleWatch', type: "button") {
-                                    i(class: "watchIcon fa fa-star") {
+                                    i(class: "watchIcon bi bi-star-fill", 'aria-hidden': 'true') {
                                         mkp.yield("")
                                     }
                                     span(class: "watch-button-label") {
@@ -356,8 +356,8 @@ class ForumTagLib {
                         } else {
                             button(class: "btn btn-outline-warning btn-sm ${isProjectWatching ? 'disabled' : ''} d-flex align-items-center gap-1 me-1",
                                     'aria-disabled': isProjectWatching, id: 'toggleWatch', type: "button") {
-                                def watchedIcon = (isWatching || isProjectWatching) ? "fa-star" : "fa-star-o"
-                                i(class: "watchIcon fa ${watchedIcon}") {
+                                def watchedIcon = (isWatching || isProjectWatching) ? "bi-star-fill" : "bi-star"
+                                i(class: "watchIcon bi ${watchedIcon}", 'aria-hidden': 'true') {
                                     mkp.yield("")
                                 }
                                 def label = (isWatching || isProjectWatching) ? "Unwatch topic" : "Watch topic"
@@ -420,13 +420,13 @@ class ForumTagLib {
                 if (newPost) {
                     div(class: 'forum-post-button-row') {
                         mkp.yieldUnescaped("<div data-watched='${isWatching ? 'true' : 'false'}' class='forum-post-buttons--justify-left toggleWatch'>")
-                        mkp.yieldUnescaped("<span class=\"fa fa-star-o forum-post-watched forum-post-not-watched\" title=\"${message(code: 'forumTopic.watched.watch', default: 'Click to watch')}\"></span>")
+                        mkp.yieldUnescaped("<span class=\"bi bi-star forum-post-watched forum-post-not-watched\" title=\"${message(code: 'forumTopic.watched.watch', default: 'Click to watch')}\"></span>")
                         mkp.yieldUnescaped("</div>")
 
                         div(class: 'forum-post-helplinks') {
                             mb.a(href: createLink(controller: 'forum', action: 'markdownHelp'), target: '_blank') {
                                 mkp.yield(message(code: 'forum.newpost.markdownhelp.link', default: 'Markdown help'))
-                                mkp.yieldUnescaped("<span class='fa fa-external-link message-icon-small'></span>")
+                                mkp.yieldUnescaped("<span class='bi bi-box-arrow-up-right message-icon-small' aria-hidden='true'></span>")
                             }
                         }
                     }
@@ -437,9 +437,9 @@ class ForumTagLib {
                     if (!newPost) {
                         mkp.yieldUnescaped("<div data-topic-id=\"${topic.id}\" data-watched='${isWatching ? 'true' : 'false'}' class='forum-post-buttons--justify-left toggleWatch'>")
                         if (isWatching) {
-                            mkp.yieldUnescaped("<span class=\"fa fa-star forum-post-watched\" title=\"${message(code: 'forumTopic.watched.stopwatching', default: 'Click to stop watching')}\"></span>")
+                            mkp.yieldUnescaped("<span class=\"bi bi-star-fill forum-post-watched\" title=\"${message(code: 'forumTopic.watched.stopwatching', default: 'Click to stop watching')}\"></span>")
                         } else {
-                            mkp.yieldUnescaped("<span class=\"fa fa-star-o forum-post-watched forum-post-not-watched\" title=\"${message(code: 'forumTopic.watched.watch', default: 'Click to watch')}\"></span>")
+                            mkp.yieldUnescaped("<span class=\"bi bi-star forum-post-watched forum-post-not-watched\" title=\"${message(code: 'forumTopic.watched.watch', default: 'Click to watch')}\"></span>")
                         }
                         mkp.yieldUnescaped("</div>")
                     } else {
@@ -538,7 +538,7 @@ class ForumTagLib {
             def params = projectInstance ? [projectId: projectInstance?.id] : [:]
             def returnLink = createLink(controller: 'forum', action: 'index', params: params)
             mb.a(href: returnLink, class: "btn btn-sm btn-outline-secondary ms-auto") {
-                i(class: "fa fa-arrow-left me-1", style: "display: inline-flex;") {
+                i(class: "bi bi-arrow-left me-1", style: "display: inline-flex;", 'aria-hidden': 'true') {
                     mkp.yieldUnescaped("&nbsp;")
                 }
                 mkp.yield("Return to forum")
@@ -615,7 +615,7 @@ class ForumTagLib {
                 h1(class: "h4 fw-bold text-dark mb-0 d-inline-flex align-items-center gap-2 flex-wrap me-2") {
                     if (topic?.locked) {
                         span(class: "btn btn-sm btn-outline-secondary py-1 d-inline-flex align-items-center gap-1") {
-                            mkp.yieldUnescaped("<i class=\"fa fa-lock\" title=\"Topic is locked\" aria-label=\"Topic is locked\"></i>")
+                            mkp.yieldUnescaped("<i class=\"bi bi-lock-fill\" title=\"Topic is locked\" aria-label=\"Topic is locked\"></i>")
                         }
                     }
                     span() {
@@ -634,7 +634,7 @@ class ForumTagLib {
                             title = "Open expedition in new window"
                         }
                         a(href: link, class: "text-muted small", target: "_blank", title: title) {
-                            i(class: "fa fa-external-link fs-6", style: "display: inline-flex;") {
+                            i(class: "bi bi-box-arrow-up-right fs-6", style: "display: inline-flex;", 'aria-hidden': 'true') {
                                 mkp.yieldUnescaped("&nbsp;")
                             }
                         }

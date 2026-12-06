@@ -39,7 +39,7 @@
                     <div class="col-md-6">
                         <label class="form-label fw-semibold" for="user">User name</label>
                         <input class="form-control" id="user" name="userSearch" type="text" placeholder="Search for user..." value="${displayName}" required="required" autocomplete="new-password"/>
-                        <i id="ajax-spinner" class="fa fa-cog fa-spin d-none"></i>
+                        <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                         <input id="userId" name="userId" type="hidden" value="${userId}"/>
                     </div>
                     <div class="col-md-6">
@@ -109,8 +109,8 @@
                                 <td width="20%">${userRole.createdBy?.displayName}</td>
                                 <td width="20%"><g:formatDate format="yyyy-MM-dd HH:mm" date="${userRole.dateCreated}"/></td>
                                 <td width="10%">
-                                    <button class="btn btn-sm btn-danger deleteRole" userRoleId="${userRole.id}">
-                                        <i class="fa fa-times"></i>
+                                    <button class="btn btn-sm btn-danger deleteRole" userRoleId="${userRole.id}" aria-label="Remove institution administrator">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>

@@ -15,7 +15,7 @@
     <div id="observationFields" entriesFieldId="recordValues.0.${entriesField?.fieldType}">
     </div>
     <button type="button" class="btn btn-sm btn-primary mt-2" id="btnAddRow">
-        <i class="fa fa-plus"></i>&nbsp;Add&nbsp;Row</button>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add&nbsp;Row</button>
 </g:if>
 
 <asset:script>
@@ -116,7 +116,7 @@
         return '<button type="button" id="help-' + suffix + '" class="fieldHelp btn btn-link btn-sm p-0 align-baseline text-secondary ms-1" data-bs-toggle="tooltip" title="' + escapeHtml(title) + '"' +
             ' placement="' + escapeHtml(placement) + '"' +
             (customClass ? ' customClass="' + escapeHtml(customClass) + '"' : '') +
-            ' aria-label="Field help for this field"><span class="help-container"><i class="fa fa-question"></i></span></button>';
+            ' aria-label="Field help for this field"><span class="help-container"><i class="bi bi-question-lg" aria-hidden="true"></i></span></button>';
     }
 
     function shouldUseInlineRadio(options) {
@@ -218,7 +218,7 @@
                 htmlStr += '<div class="card-header py-2 px-3 d-flex justify-content-between align-items-center">';
                 htmlStr += '<span class="fw-semibold small">Record #' + (parseInt(entryIndex) + 1) + '</span>';
                 if (entries.length > 1) {
-                    htmlStr += '<button type="button" class="btn btn-sm btn-outline-danger" data-delete-entry="' + entryIndex + '"><span class="fa fa-remove"></span> Remove</button>';
+                    htmlStr += '<button type="button" class="btn btn-sm btn-outline-danger" data-delete-entry="' + entryIndex + '"><span class="bi bi-x-lg" aria-hidden="true"></span> Remove</button>';
                 }
                 htmlStr += '</div>';
                 htmlStr += '<div class="card-body p-3"><div class="row g-3 align-items-start">';

@@ -7,7 +7,7 @@
             <!-- Modal Header -->
             <div class="modal-header bg-dark text-white py-3">
                 <h5 class="modal-title d-flex align-items-center text-white" id="achievementModalLabel">
-                    <i class="fa fa-trophy me-2"></i> Achievement Badges
+                    <i class="bi bi-trophy-fill me-2" aria-hidden="true"></i> Achievement Badges
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -37,12 +37,12 @@
 
                                 <g:if test="${achievementAwarded}">
                                 <web:badge class="text-bg-success ms-auto me-2 px-3 py-2">
-                                    <i class="fa fa-check-circle me-1"></i> Achieved
+                                    <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> Achieved
                                 </web:badge>
                                 </g:if>
                                 <g:else>
                                 <web:badge class="text-bg-light ms-auto me-2 px-3 py-2">
-                                    <i class="fa fa-hourglass-half me-1"></i> In Progress
+                                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> In Progress
                                 </web:badge>
                                 </g:else>
                             </button>

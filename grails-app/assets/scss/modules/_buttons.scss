@@ -114,9 +114,26 @@
 	}
 }
 
-.fa {
+.bi {
 	width: 1.05em !important;
 	text-align: center;
+}
+
+.icon-fw {
+	width: 1.28571429em !important;
+	text-align: center;
+}
+
+.icon-lg { font-size: 1.33333333em; line-height: 0.75em; vertical-align: -15%; }
+.icon-2x { font-size: 2em; }
+.icon-3x { font-size: 3em; }
+.icon-sm { font-size: 0.875em; }
+.icon-spin { animation: icon-rotate 2s infinite linear; }
+.icon-pulse { animation: icon-rotate 1s infinite steps(8); }
+
+@keyframes icon-rotate {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
 }
 
 .insert-symbol-button {

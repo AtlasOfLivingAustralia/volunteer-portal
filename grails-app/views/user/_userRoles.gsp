@@ -27,7 +27,7 @@
                     ${userRole.project?.featuredLabel}</td>
                 <td width="20%">
                     <button class="btn btn-danger deleteRole" userRoleId="${userRole.id}">
-                        <i class="fa fa-times"></i>&nbsp;Delete
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>&nbsp;Delete
                     </button>
                 </td>
 

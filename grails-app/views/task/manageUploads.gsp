@@ -111,12 +111,12 @@
 
                                     <button role="button" class="btn btn-sm btn-light border action-button reset-task-descriptor"
                                         data-href="${createLink(controller: "task", action: "resetTaskDescriptorRetries", id: taskUpload.id, params: params)}"
-                                        title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}"><i class="fa fa-refresh"></i></button>
+                                        title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}" aria-label="${message(code: 'task.manage.resetRetries.label', default: 'Reset Retries')}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
 
                                     <button role="button" class="btn btn-sm btn-danger action-button delete-task-descriptor"
                                             data-image-name="${taskUpload.externalIdentifier}"
                                             data-href="${createLink(controller: "task", action: "deleteTaskDescriptor", id: taskUpload.id, params: params)}"
-                                            title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}"><i class="fa fa-times"></i></button>
+                                            title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}" aria-label="${message(code: 'task.manage.delete.label', default: 'Delete Queued Task')}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </td>
                             </tr>
                         </g:each>

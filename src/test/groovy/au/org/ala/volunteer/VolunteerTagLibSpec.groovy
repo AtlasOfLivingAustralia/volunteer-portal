@@ -12,6 +12,14 @@ class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<Volunt
         mockTagLib(AlertTagLib)
     }
 
+    void "spinner uses an animated decorative Bootstrap icon"() {
+        when:
+        def html = applyTemplate('<cl:spinner/>')
+
+        then:
+        html == '<i class="bi bi-gear-fill icon-spin icon-2x" aria-hidden="true"></i>'
+    }
+
     /** Minimal stand-in for a domain object: the tag only ever reads `bean.errors`. */
     static class Thing {
         String name

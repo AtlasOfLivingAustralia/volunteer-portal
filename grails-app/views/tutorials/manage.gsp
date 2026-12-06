@@ -24,12 +24,12 @@
 
     <cl:ifAdmin>
         <a class="btn btn-primary" href="${createLink(action: "create")}">
-            <i class="fa fa-plus"></i> Add Tutorial
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Tutorial
         </a>
         <cl:ifSiteAdmin>
         <g:if test="${params.admin}">
         <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage")}">
-            <i class="fa fa-arrow-left"></i> Back to Tutorials
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Tutorials
         </a>
         </g:if>
         <g:else>
@@ -173,21 +173,21 @@
                                     <div class="btn-group btn-group-sm" role="group" aria-label="Tutorial Actions">
                                         <!-- Toggle Status -->
                                         <g:if test="${!tutorial.isActive}">
-                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Activate" title="Activate Tutorial"><i class="fa fa-toggle-off"></i></a>
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Activate" title="Activate Tutorial" aria-label="Activate Tutorial"><i class="bi bi-toggle-off" aria-hidden="true"></i></a>
                                         </g:if>
                                         <g:else>
-                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial"><i class="fa fa-toggle-on"></i></a>
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial" aria-label="Deactivate Tutorial"><i class="bi bi-toggle-on" aria-hidden="true"></i></a>
                                         </g:else>
 
                                         <!-- View PDF -->
-                                        <a class="btn btn-sm btn-light border" target="_blank" alt="View Tutorial" title="View Tutorial"
-                                            href="<cl:tutorialLink tutorial="${tutorial}" linkOnly="true"/>"><i class="fa fa-external-link"></i></a>
+                                        <a class="btn btn-sm btn-light border" target="_blank" alt="View Tutorial" title="View Tutorial" aria-label="View Tutorial"
+                                            href="<cl:tutorialLink tutorial="${tutorial}" linkOnly="true"/>"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
 
                                         <!-- Delete -->
                                         <button role="button" class="btn btn-danger btn-sm delete-tutorial"
                                                 data-tutorial-name="${tutorial.name}"
                                                 data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id)}"
-                                                title="Delete Tutorial"><i class="fa fa-times"></i></button>
+                                                title="Delete Tutorial" aria-label="Delete Tutorial"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                     </div>
                                 </td>
                             </tr>

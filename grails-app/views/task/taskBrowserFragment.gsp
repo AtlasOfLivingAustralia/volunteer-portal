@@ -64,10 +64,10 @@
         <div>
             <span style="padding: 5px; float: left">
                 <button class="btn btn-sm btn-outline-secondary" id="show_prev_task">
-                    <i class="fa fa-arrow-left"></i>&nbsp;Previous
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>&nbsp;Previous
                 </button>
                 <button class="btn btn-sm btn-outline-secondary" id="show_next_task">
-                    Next&nbsp;<i class="fa fa-arrow-right"></i>
+                    Next&nbsp;<i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
                 <span id="task_location"></span>
             </span>

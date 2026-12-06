@@ -19,7 +19,7 @@
 
     <cl:ifAdmin>
         <a class="btn btn-primary" href="${createLink(action: "create")}">
-            <i class="fa fa-plus"></i>&nbsp;Create Expedition
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create Expedition
         </a>
     </cl:ifAdmin>
 </cl:headerContent>
@@ -185,17 +185,17 @@
                                         <div class="d-flex flex-wrap gap-1">
                                         <g:if test="${projectInstance.project.archived}">
                                             <web:badge badge="archived">
-                                                <i class="bi bi-file-earmark-zip me-1"></i>Archived
+                                                <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>Archived
                                             </web:badge>
                                         </g:if>
                                         <g:if test="${projectInstance.project.inactive}">
                                             <web:badge badge="inactive" class="border border-warning-subtle">
-                                                <i class="bi bi-eye-slash me-1"></i>Inactive
+                                                <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Inactive
                                             </web:badge>
                                         </g:if>
                                             <g:if test="${projectInstance.project.tutorials.size() == 0}">
                                                 <web:badge badge="no-tutorial" class="border border-danger">
-                                                    <i class="bi bi-exclamation-triangle me-1"></i>No Tutorial
+                                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>No Tutorial
                                                 </web:badge>
                                             </g:if>
                                         </div>
@@ -224,12 +224,12 @@
                                     <td class="text-end">
                                     <g:if test="${projectInstance.projectUsesS3}">
                                         <web:badge badge="info-subtle" class="border border-primary">
-                                            <i class="bi bi-cloud me-1"></i>S3
+                                            <i class="bi bi-cloud me-1" aria-hidden="true"></i>S3
                                         </web:badge>
                                     </g:if>
                                     <g:else>
                                         <web:badge class="bg-body-secondary text-body border">
-                                            <i class="bi bi-hdd me-1"></i>Local
+                                            <i class="bi bi-hdd me-1" aria-hidden="true"></i>Local
                                         </web:badge>
                                     </g:else>
                                         <div class="small text-body-secondary mt-1"><span data-id="${projectInstance.project.id}">${projectInstance.project.getProjectSizeFormatted()}</span></div>
@@ -241,39 +241,39 @@
                                             <!-- Toggle Status -->
                                 <g:if test="${projectInstance.project.inactive}">
                                     <g:if test="${projectInstance.project.archived}">
-                                            <button class="btn btn-light border" data-bs-toggle="tooltip" title="You cannot activate an archived expedition" disabled><i class="bi bi-toggle-off"></i></button>
+                                            <button class="btn btn-light border" data-bs-toggle="tooltip" title="You cannot activate an archived expedition" disabled aria-label="You cannot activate an archived expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
                                     </g:if>
                                     <g:else>
-                                            <button class="btn btn-light border toggle-project-status" data-bs-toggle="tooltip" title="Activate Expedition"><i class="bi bi-toggle-off"></i></button>
+                                            <button class="btn btn-light border toggle-project-status" data-bs-toggle="tooltip" title="Activate Expedition" aria-label="Activate Expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
                                     </g:else>
                                 </g:if>
                                 <g:else>
-                                            <button class="btn btn-light border toggle-project-status" data-bs-toggle="tooltip" title="Deactivate Expedition"><i class="bi bi-toggle-on"></i></button>
+                                            <button class="btn btn-light border toggle-project-status" data-bs-toggle="tooltip" title="Deactivate Expedition" aria-label="Deactivate Expedition"><i class="bi bi-toggle-on" aria-hidden="true"></i></button>
                                 </g:else>
                                             <!-- Export -->
-                                            <button class="btn btn-light border export-project" data-bs-toggle="tooltip" title="View data"><i class="bi bi-table"></i></button>
+                                            <button class="btn btn-light border export-project" data-bs-toggle="tooltip" title="View data" aria-label="View data"><i class="bi bi-table" aria-hidden="true"></i></button>
 
                                             <!-- Clone -->
-                                            <button class="btn btn-light border clone-project" data-bs-toggle="tooltip" title="Clone"><i class="bi bi-copy"></i></button>
+                                            <button class="btn btn-light border clone-project" data-bs-toggle="tooltip" title="Clone" aria-label="Clone"><i class="bi bi-copy" aria-hidden="true"></i></button>
 
                                             <!-- Download Archive -->
                                 <g:if test="${!projectInstance.project.archived}">
                                             <button class="btn btn-light border download-archive" data-project-id="${projectInstance.project.id}"
                                                     data-href="${createLink(controller: "project", action: "downloadImageArchive", id: projectInstance.project.id, params: params)}"
-                                                    data-bs-toggle="tooltip" title="Download"><i class="bi bi-download"></i></button>
+                                                    data-bs-toggle="tooltip" title="Download" aria-label="Download"><i class="bi bi-download" aria-hidden="true"></i></button>
                                 </g:if>
                                 <g:else>
-                                            <button class="btn btn-light border" data-bs-toggle="tooltip" title="You cannot download images from an archived expedition" disabled><i class="bi bi-download"></i></button>
+                                            <button class="btn btn-light border" data-bs-toggle="tooltip" title="You cannot download images from an archived expedition" disabled aria-label="You cannot download images from an archived expedition"><i class="bi bi-download" aria-hidden="true"></i></button>
                                 </g:else>
 
                                             <!-- Archive -->
                                 <g:if test="${!projectInstance.project.archived}">
                                             <button class="btn btn-danger archive-project" data-project-name="${projectInstance.project.name}"
                                                     data-href="${createLink(controller: "project", action: "archive", id: projectInstance.project.id, params: params)}"
-                                                    data-bs-toggle="tooltip" title="Archive Expedition"><i class="bi bi-x-lg"></i></button>
+                                                    data-bs-toggle="tooltip" title="Archive Expedition" aria-label="Archive Expedition"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </g:if>
                                 <g:else>
-                                            <button class="btn btn-danger" data-bs-toggle="tooltip" title="This expedition has already been archived." disabled><i class="bi bi-x-lg"></i></button>
+                                            <button class="btn btn-danger" data-bs-toggle="tooltip" title="This expedition has already been archived." disabled aria-label="This expedition has already been archived."><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </g:else>
                                         </div>
                                     </td>

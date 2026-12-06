@@ -62,14 +62,14 @@
 
 #admin-stats .uib-datepicker .glyphicon-chevron-left,
 #admin-stats .uib-datepicker .glyphicon-chevron-right {
-  font-family: FontAwesome;
+  font-family: bootstrap-icons;
   font-style: normal;
 }
 
 #admin-stats .uib-datepicker .glyphicon-chevron-left::before {
-  content: "\f053";
+  content: "\f284";
 }
 
 #admin-stats .uib-datepicker .glyphicon-chevron-right::before {
-  content: "\f054";
+  content: "\f285";
 }

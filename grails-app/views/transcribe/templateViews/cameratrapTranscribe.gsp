@@ -123,16 +123,16 @@
 
                                             <div id="ct-sort-btn-group" class="btn-group btn-group-sm" data-bs-toggle="buttons">
                                                 <label class="btn btn-sm btn-outline-secondary active" title="${message(code: 'default.button.default.sort.label', default: 'Default order')}" data-container="body">
-                                                    <input type="radio" name="options" id="button-sort-initial" autocomplete="off" data-sort-fn="initial" checked><i class="fa fa-random"></i>
+                                                    <input type="radio" name="options" id="button-sort-initial" autocomplete="off" data-sort-fn="initial" checked><i class="bi bi-shuffle" aria-hidden="true"></i>
                                                 </label>
                                                 <label class="btn btn-sm btn-outline-secondary" title="${message(code: 'default.button.alpha.sort.label', default: 'Sort alphabetically')}" data-container="body">
-                                                    <input type="radio" name="options" id="button-sort-alpha" autocomplete="off" data-sort-fn="alpha" checked><i class="fa fa-sort-alpha-asc"></i>
+                                                    <input type="radio" name="options" id="button-sort-alpha" autocomplete="off" data-sort-fn="alpha" checked><i class="bi bi-sort-alpha-down" aria-hidden="true"></i>
                                                 </label>
                                                 <label class="btn btn-sm btn-outline-secondary" title="${message(code: 'default.button.popularity.sort.label', default: 'Sort by most common in expedition')}" data-container="body">
-                                                    <input type="radio" name="options" id="button-sort-pop" autocomplete="off" data-sort-fn="common" checked><i class="fa fa-sort-numeric-asc"></i>
+                                                    <input type="radio" name="options" id="button-sort-pop" autocomplete="off" data-sort-fn="common" checked><i class="bi bi-sort-numeric-down" aria-hidden="true"></i>
                                                 </label>
                                                 <label class="btn btn-sm btn-outline-secondary" title="${message(code: 'default.button.mychoices.sort.label', default: 'Sort by my previous choices')}" data-container="body">
-                                                    <input type="radio" name="options" id="button-sort-mychoices" autocomplete="off" data-sort-fn="previous" checked><i class="fa fa-sort-amount-desc"></i>
+                                                    <input type="radio" name="options" id="button-sort-mychoices" autocomplete="off" data-sort-fn="previous" checked><i class="bi bi-sort-down" aria-hidden="true"></i>
                                                 </label>
                                             </div>
                                         </div>
@@ -284,7 +284,7 @@
                     <div class="text-end" style="margin-top: 20px; margin-bottom: 20px;">
                         <button type="button" id="btnNext"
                                 class="btn btn-primary ${validator ? 'd-none' : ''}">${message(code: 'default.button.next.label', default: 'Next Step')} <i
-                                class="fa fa-chevron-right"></i></button>
+                                class="bi bi-chevron-right" aria-hidden="true"></i></button>
                         <g:if test="${!validator}">
                             <button type="button" id="btnSave"
                                     class="btn btn-primary bvp-submit-button d-none">${message(code: 'default.button.save.short.label', default: 'Submit')}</button>
@@ -305,8 +305,8 @@
         <script id="selected-item-template" type="x-tmpl-mustache">
         <div class="griditem bvpBadge">
             <div class="thumbnail ct-thumbnail {{selected}}" data-image-select-key="{{key}}" data-image-select-value="{{value}}">
-                <span class="ct-badge ct-badge-sure"><i class="fa fa-check-circle"></i></span>
-                <span class="ct-badge ct-badge-uncertain"><i class="fa fa-question-circle"></i></span>
+                <span class="ct-badge ct-badge-sure"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+                <span class="ct-badge ct-badge-uncertain"><i class="bi bi-question-circle-fill" aria-hidden="true"></i></span>
                 <img src="{{squareThumbUrl}}" alt="{{value}}">
                 <div class="ct-caption-table">
                     <div class="ct-caption-cell">
@@ -345,10 +345,10 @@
 
         <script id="single-image-template" type="x-tmpl-mustache">
             <div id="ct-full-image" class="{{selected}}" style="position:relative;" data-image-select-value="{{value}}" data-image-select-key="{{key}}">
-                <span class="ct-badge ct-badge-large ct-badge-sure" data-container="body" title="${g.message(code: 'cameratrap.widget.sure.badge.title', default: 'There is definitely a {0} in the image', args: ['{{value}}'])}"><i class="fa fa-check-circle"></i></span>
-                <span class="ct-badge ct-badge-large ct-badge-uncertain" data-container="body" title="${g.message(code: 'cameratrap.widget.uncertain.badge.title', default: 'There could possibly be a {0} in the image', args: ['{{value}}'])}"><i class="fa fa-check-circle"></i></span>
+                <span class="ct-badge ct-badge-large ct-badge-sure" data-container="body" title="${g.message(code: 'cameratrap.widget.sure.badge.title', default: 'There is definitely a {0} in the image', args: ['{{value}}'])}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+                <span class="ct-badge ct-badge-large ct-badge-uncertain" data-container="body" title="${g.message(code: 'cameratrap.widget.uncertain.badge.title', default: 'There could possibly be a {0} in the image', args: ['{{value}}'])}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
                 {{#similarSpecies}}
-                    <span class="ct-info ct-info-large" data-container="body" title="${g.message(code: 'cameratrap.widget.similar.badge.title', default: "The {0} looks very similar to the {1}.  Please consider these other options before submitting your choices.", args: ['{{value}}', '{{similarSpecies}}'])}"><i class="fa fa-info-circle"></i></span>
+                    <span class="ct-info ct-info-large" data-container="body" title="${g.message(code: 'cameratrap.widget.similar.badge.title', default: "The {0} looks very similar to the {1}.  Please consider these other options before submitting your choices.", args: ['{{value}}', '{{similarSpecies}}'])}"><i class="bi bi-info-circle-fill" aria-hidden="true"></i></span>
                 {{/similarSpecies}}
                 <span class="ct-full-image-carousel-close">&times;</span>
                 <img src="{{url}}" title="${message(code: 'cameratrap.carousel.dismiss', default: 'Click on the image to dismiss')}" data-container="body"/>
@@ -357,10 +357,10 @@
 
         <script id="carousel-template" type="x-tmpl-mustache">
             <div id="ct-full-image-carousel" data-interval="0" class="carousel slide {{selected}}" data-image-select-value="{{value}}" data-image-select-key="{{key}}">
-                <span class="ct-badge ct-badge-large ct-badge-sure" data-container="body" title="${g.message(code: 'cameratrap.widget.sure.badge.title', default: 'There is definitely a {0} in the image', args: ['{{value}}'])}"><i class="fa fa-check-circle"></i></span>
-                <span class="ct-badge ct-badge-large ct-badge-uncertain" data-container="body" title="${g.message(code: 'cameratrap.widget.uncertain.badge.title', default: 'There could possibly be a {0} in the image', args: ['{{value}}'])}"><i class="fa fa-check-circle"></i></span>
+                <span class="ct-badge ct-badge-large ct-badge-sure" data-container="body" title="${g.message(code: 'cameratrap.widget.sure.badge.title', default: 'There is definitely a {0} in the image', args: ['{{value}}'])}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+                <span class="ct-badge ct-badge-large ct-badge-uncertain" data-container="body" title="${g.message(code: 'cameratrap.widget.uncertain.badge.title', default: 'There could possibly be a {0} in the image', args: ['{{value}}'])}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
                 {{#similarSpecies}}
-                    <span class="ct-info ct-info-large" data-container="body" title="${g.message(code: 'cameratrap.widget.similar.badge.title', default: "The {0} looks very similar to the {1}.  Please consider these other options before submitting your choices.", args: ['{{value}}', '{{similarSpecies}}'])}"><i class="fa fa-info-circle"></i></span>
+                    <span class="ct-info ct-info-large" data-container="body" title="${g.message(code: 'cameratrap.widget.similar.badge.title', default: "The {0} looks very similar to the {1}.  Please consider these other options before submitting your choices.", args: ['{{value}}', '{{similarSpecies}}'])}"><i class="bi bi-info-circle-fill" aria-hidden="true"></i></span>
                 {{/similarSpecies}}
                 <span class="ct-full-image-carousel-close">&times;</span>
                 <ol class="carousel-indicators">

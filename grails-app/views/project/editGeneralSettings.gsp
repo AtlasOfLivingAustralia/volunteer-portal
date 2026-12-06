@@ -35,7 +35,7 @@
           value="${projectInstance?.institution?.id}" noSelection="['':'- Select an Institution -']" />
 
         <div id="institution-link-icon" class="text-muted text-start mt-2">
-            <i class="fa fa-home"></i> <a id="institution-link" href="${createLink(controller: 'institution',
+            <i class="bi bi-house-fill" aria-hidden="true"></i> <a id="institution-link" href="${createLink(controller: 'institution',
                 action: 'index', id: projectInstance?.institution?.id)}" target="_blank">Institution Page</a>
         </div>
     </div>
@@ -66,12 +66,12 @@
 
         <div class="btn-group btn-group-sm mt-2 ms-2" role="group" aria-label="Template actions">
             <a class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="Edit selected template" target="_blank"
-               href="${createLink(controller: 'template', action: 'edit', id: projectInstance?.template?.id)}">
-                <i class="fa fa-pencil"></i>
+               href="${createLink(controller: 'template', action: 'edit', id: projectInstance?.template?.id)}" aria-label="Edit selected template">
+                <i class="bi bi-pencil-fill" aria-hidden="true"></i>
             </a>
             <a class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="View all templates" target="_blank"
-               href="${createLink(controller: 'template', action: 'list')}">
-                <i class="fa fa-list"></i>
+               href="${createLink(controller: 'template', action: 'list')}" aria-label="View all templates">
+                <i class="bi bi-list-ul" aria-hidden="true"></i>
             </a>
         </div>
     </div>
@@ -102,7 +102,7 @@
             <g:each in="${sortedLabels}" var="l">
                 <g:set var="labelColourName" value="${l.category.labelColour ?: 'base'}"/>
                 <web:badge badge="${labelColourName}" title="${l.category.name}">
-                    ${l.value} <i class="fa fa-times-circle delete-label" data-label-id="${l.id}"></i>
+                    ${l.value} <i class="bi bi-x-circle-fill delete-label ms-1" data-label-id="${l.id}" aria-hidden="true"></i>
                 </web:badge>
             </g:each>
         </div>
@@ -194,8 +194,11 @@
                         .append(
                         $( "<i>" )
                             .attr("data-label-id", item.id)
-                            .addClass("fa")
-                            .addClass("fa-times-circle")
+                            .attr("title", "Remove label")
+                            .attr("role", "img")
+                            .attr("aria-label", "Remove label")
+                            .addClass("bi")
+                            .addClass("bi-x-circle-fill")
                             .addClass("delete-label")
                         )
                         .appendTo(

@@ -119,7 +119,7 @@
                             <span class="text-muted fw-medium">Project</span>
                             <span class="fw-semibold text-dark text-end">
                                 <g:link controller="task" action="projectAdmin" id="${taskInstance.project?.id}" target="_blank">
-                                    ${taskInstance.project?.name}<i class="fa fa-external-link ms-1"></i>
+                                    ${taskInstance.project?.name}<i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
                                 </g:link>
                             </span>
                         </div>
@@ -136,7 +136,7 @@
                                     <web:badge class="bg-success-subtle text-success border border-success-subtle">${transcriptions?.size()} Contributed</web:badge>
                                     <g:if test="${transcriptions?.size() > 0}">
                                     <button class="btn btn-sm btn-link p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#transcribedHistory" aria-expanded="true">
-                                        View Transcribers <i class="fa fa-chevron-down ms-1"></i>
+                                        View Transcribers <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
                                     </button>
                                     </g:if>
                                 </div>
@@ -180,7 +180,7 @@
                                 <g:if test="${taskInstance.externalUrl}">
                                     <a class="text-truncate" href="${taskInstance.externalUrl}" target="_blank">
                                         ${taskInstance.externalUrl}
-                                        <i class="fa fa-external-link-alt ms-1"></i>
+                                        <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
                                     </a>
                                 </g:if>
                                 <g:else>
@@ -196,7 +196,7 @@
                                     <web:badge class="bg-success-subtle text-success border border-success-subtle">${viewedTasks?.size()} Views</web:badge>
                                     <g:if test="${viewedTasks?.size() > 0}">
                                         <button class="btn btn-sm btn-link p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#viewedTasks" aria-expanded="false">
-                                            Activity Log <i class="fa fa-chevron-down ms-1"></i>
+                                            Activity Log <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
                                         </button>
                                     </g:if>
                                 </div>

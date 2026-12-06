@@ -57,7 +57,7 @@
             <div class="col-12 col-lg-12 col-xl-8">
                 <div class="row mb-3">
                     <div class="input-group float-start">
-                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
                         <label class="visually-hidden" for="searchbox">Search Institutions</label>
                         <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Institutions..." id="searchbox">
                     </div>
@@ -68,7 +68,7 @@
                             Institutions matching:
                             <g:if test="${params.q}">
                                 <web:badge id="searchKeywordBadge" badge="keyword" class="ms-2" aria-label="Search Keyword">
-                                    <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
+                                    <i class="bi bi-x-circle-fill pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
                                 </web:badge>
                             </g:if>
                         </g:if>
@@ -86,13 +86,13 @@
 %{--                                <g:if test="${params.q}">--}%
 %{--                                    <span class="tag currentFilter">--}%
 %{--                                        <span>${params.q}</span>--}%
-%{--                                        <a href="?mode=${params.mode}&q="><i class="remove fa fa-remove"></i></a>--}%
+%{--                                        <a href="?mode=${params.mode}&q=" aria-label="Remove filter"><i class="remove bi bi-x-lg" aria-hidden="true"></i></a>--}%
 %{--                                    </span>--}%
 %{--                                </g:if>--}%
 %{--                                <g:if test="${params.tag}">--}%
 %{--                                    <span class="tag currentFilter">--}%
 %{--                                        <span>${params.tag}</span>--}%
-%{--                                        <a href="?mode=${params.mode}&tag="><i class="remove fa fa-remove"></i></a>--}%
+%{--                                        <a href="?mode=${params.mode}&tag=" aria-label="Remove filter"><i class="remove bi bi-x-lg" aria-hidden="true"></i></a>--}%
 %{--                                    </span>--}%
 %{--                                </g:if>--}%
 %{--                            </g:if>--}%
@@ -111,7 +111,7 @@
 %{--                                    <div class="input-group">--}%
 %{--                                        <input type="search" id="searchbox" class="form-control" placeholder="Search e.g. Bivalve"/>--}%
 %{--                                        <button id="btnSearch" class="btn" type="submit">--}%
-%{--                                            <i class="fa fa-search" aria-hidden="true"></i>--}%
+%{--                                            <i class="bi bi-search" aria-hidden="true"></i>--}%
 %{--                                            <span class="visually-hidden">Search</span>--}%
 %{--                                        </button>--}%
 %{--                                    </div>--}%
@@ -127,8 +127,8 @@
                             <div class="thumbnail institution shadow-sm">
                                 <div class="institution-settings-btn">
                                     <cl:ifInstitutionAdmin institution="${inst}">
-                                        <a class="btn btn-outline-secondary btn-sm float-end" title="Settings" data-bs-toggle="tooltip" href="${createLink(controller: 'institutionAdmin', action: 'edit', id: inst.id)}">
-                                            <i class="fa fa-cog"></i>
+                                        <a class="btn btn-outline-secondary btn-sm float-end" title="Settings" data-bs-toggle="tooltip" href="${createLink(controller: 'institutionAdmin', action: 'edit', id: inst.id)}" aria-label="Settings">
+                                            <i class="bi bi-gear-fill" aria-hidden="true"></i>
                                         </a>
                                     </cl:ifInstitutionAdmin>
                                 </div>

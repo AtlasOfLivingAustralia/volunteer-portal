@@ -111,7 +111,7 @@
 
                         <div class="transcription-actions">
                             <button id="carousel-control-right" type="button" class="btn btn-outline-secondary float-end ms-2 qt-next">
-                                Next <i class="fa fa-chevron-right fa-sm"></i>
+                                Next <i class="bi bi-chevron-right icon-sm" aria-hidden="true"></i>
                             </button>
 
                             <g:if test="${validator}">
@@ -131,7 +131,7 @@
                                 <button id="btnSavePartial" type="button" class="btn btn-secondary float-end">Save Progress</button>
                             </g:else>
 
-                            <button type="button" class="btn btn-outline-secondary float-start qt-previous"><i class="fa fa-chevron-left fa-sm"></i> Back</button>
+                            <button type="button" class="btn btn-outline-secondary float-start qt-previous"><i class="bi bi-chevron-left icon-sm" aria-hidden="true"></i> Back</button>
                         </div>
                     </div>
                 </div>
@@ -148,7 +148,7 @@
 
 
     <script id="template-validation-badge" type="x-tmpl-mustache">
-        <web:badge class="bg-{{badgeType}}" title="{{title}}"><i class="fa fa-{{iconType}}"></i></web:badge>
+        <web:badge class="bg-{{badgeType}}" title="{{title}}"><i class="bi bi-{{iconType}}" aria-hidden="true"></i></web:badge>
     </script>
 
     <script id="image-select-display" type="x-tmpl-mustache">
@@ -284,7 +284,7 @@
                     let $parent = $('#validation-'+id);
                     let isError = error.type === 'Error';
                     let badgeType =  isError ? 'danger' : 'warning text-dark';
-                    let iconType = "times"; // remove icon
+                    let iconType = "x-lg"; // remove icon
 
                     let $badge = mu.appendTemplate($parent, "template-validation-badge", {
                         title: error.message,

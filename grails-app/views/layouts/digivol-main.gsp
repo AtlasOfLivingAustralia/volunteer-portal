@@ -40,8 +40,8 @@
                 <g:form controller="project" action="list" method="GET" >
                     <div class="input-group">
                         <g:textField name="q" class="form-control header-search-input" placeholder="Search e.g. Bivalve" />
-                        <button class="btn" id="header-search" type="submit">
-                            <i class="fa fa-search"></i>
+                        <button class="btn" id="header-search" type="submit" aria-label="Search">
+                            <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
                     </div>
                 </g:form>
@@ -67,13 +67,13 @@
                 <!-- Logged In Starts -->
                 <cl:isNotLoggedIn>
                     <li class="nav-item">
-                        <cl:loginLink class="nav-link"><i class="fa fa-user menu-icon"></i> Log in</cl:loginLink>
+                        <cl:loginLink class="nav-link"><i class="bi bi-person-fill menu-icon" aria-hidden="true"></i> Log in</cl:loginLink>
                     </li>
                 </cl:isNotLoggedIn>
                 <cl:isLoggedIn>
                     <li class="nav-item dropdown ${pageProperty(name: 'page.selectedNavItem') == 'userDashboard' ? 'active' : ''}">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" id="profileDropdownMenuLink">
-                            <span class="fa fa-user menu-icon"></span>
+                            <span class="bi bi-person-fill menu-icon" aria-hidden="true"></span>
                            <!-- My Profile -->
                             <g:message code="action.myProfile" />
                         </a>
@@ -82,7 +82,7 @@
                     </li>
                     <cl:ifAdmin>
                         <li class="nav-item flex-nowrap ${pageProperty(name: 'page.selectedNavItem') == 'bvpadmin' ? 'active' : ''}">
-                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="fa fa-cog fa-lg menu-icon"></i> Admin</a>
+                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="bi bi-gear-fill icon-lg menu-icon" aria-hidden="true"></i> Admin</a>
                         </li>
                     </cl:ifAdmin>
                 </cl:isLoggedIn>
@@ -167,9 +167,9 @@
                     <span class="footer-brand"><asset:image src="logoDigivolInverted.png"/></span>
 
                     <div class="social-icons float-end">
-                        <g:link controller="newsItem" action="index" class="btn-lg" target="_blank" title="DigiVol News"><i class="fa fa-newspaper-o fa-lg"></i></g:link>
-                        <a href="https://www.facebook.com/AMDigiVol/" class="btn-lg" target="_blank" title="DigiVol on Facebook"><i class="fa fa-facebook fa-lg"></i></a>
-                        <a href="https://twitter.com/AMDigiVol" class="btn-lg" target="_blank" title="DigiVol on Twitter/X"><i class="fa fa-twitter fa-lg"></i></a>
+                        <g:link controller="newsItem" action="index" class="btn-lg" target="_blank" title="DigiVol News" aria-label="DigiVol News"><i class="bi bi-newspaper icon-lg" aria-hidden="true"></i></g:link>
+                        <a href="https://www.facebook.com/AMDigiVol/" class="btn-lg" target="_blank" title="DigiVol on Facebook" aria-label="DigiVol on Facebook"><i class="bi bi-facebook icon-lg" aria-hidden="true"></i></a>
+                        <a href="https://twitter.com/AMDigiVol" class="btn-lg" target="_blank" title="DigiVol on Twitter/X" aria-label="DigiVol on Twitter/X"><i class="bi bi-twitter icon-lg" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </div>

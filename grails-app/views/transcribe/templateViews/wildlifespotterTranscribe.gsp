@@ -267,7 +267,7 @@
                             <label for="numAnimals" class="form-label visually-hidden">Number of Animals</label>
                             <div class="input-group input-group-sm animalNum">
                                 <button type="button" class="btn btn-outline-secondary animalCount animalCountMinus" title="Decrease count by 1" tabindex="-1">
-                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                    <i class="bi bi-dash-lg" aria-hidden="true"></i>
                                     <span class="visually-hidden">Decrease count by 1</span>
                                 </button>
                                 <input type="number"
@@ -280,7 +280,7 @@
                                        class="form-control numAnimals text-center"
                                        tabindex="-1"/>
                                 <button type="button" class="btn btn-outline-secondary animalCount animalCountPlus" title="Increase count by 1" tabindex="-1">
-                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                     <span class="visually-hidden">Increase count by 1</span>
                                 </button>
                             </div>
@@ -290,11 +290,11 @@
                                 <button type="button"
                                         class="btn btn-light btn-sm border editCommentButton"
                                         title="Add a comment">
-                                    <i class="fa fa-commenting" tabindex="-1"></i>
+                                    <i class="bi bi-chat-dots-fill" tabindex="-1" aria-hidden="true"></i>
                                     <span class="visually-hidden">Add a comment</span>
                                 </button>
                                 <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
-                                    <i aria-hidden="true" class="fa fa-times"></i>
+                                    <i aria-hidden="true" class="bi bi-x-lg"></i>
                                     <span class="visually-hidden">Delete selection</span>
                                 </button>
                             </div>
@@ -306,11 +306,11 @@
                                 <button type="button"
                                         class="btn btn-light btn-sm border editCommentButton"
                                         title="Add a comment">
-                                    <i class="fa fa-commenting" tabindex="-1"></i>
+                                    <i class="bi bi-chat-dots-fill" tabindex="-1" aria-hidden="true"></i>
                                     <span class="visually-hidden">Add a comment</span>
                                 </button>
                                 <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
-                                    <i aria-hidden="true" class="fa fa-times"></i>
+                                    <i aria-hidden="true" class="bi bi-x-lg"></i>
                                     <span class="visually-hidden">Delete selection</span>
                                 </button>
                             </div>
@@ -342,7 +342,7 @@
                               aria-selected="{{animal.isSelected}}"
                               data-validation-type="${viewParams.autoValidationType}"
                               title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}">
-                            <i class="fa fa-check"></i>
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
                         </span>
                         <span class="ws-full-image-carousel-close">&times;</span>
                         <div class="carousel-indicators">

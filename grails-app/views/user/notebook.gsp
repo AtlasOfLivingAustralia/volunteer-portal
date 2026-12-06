@@ -33,7 +33,7 @@
         <h1 class="mb-0 fw-bold text-dark">
             ${cl.displayNameForUserId(id: userInstance.userId)}
         <cl:ifSiteAdmin>
-            <a href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}" class="text-muted ms-2 fs-6" title="Administrator: Edit User" aria-label="Administrator: Edit User"><i class="fa fa-external-link"></i></a>
+            <a href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}" class="text-muted ms-2 fs-6" title="Administrator: Edit User" aria-label="Administrator: Edit User"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
         </cl:ifSiteAdmin>
         </h1>
     </div>
@@ -114,9 +114,9 @@
                     <div class="mb-3">
                         <h6 class="text-dark fw-bold mb-1" style="font-size: 0.95rem; tracking-wide;">Badges</h6>
                         <div class="d-flex gap-2 text-muted small">
-                            <web:badge class="text-bg-success"><i class="fa fa-trophy me-1"></i><strong>${achievements.size()}</strong> Earned</web:badge>
+                            <web:badge class="text-bg-success"><i class="bi bi-trophy-fill me-1" aria-hidden="true"></i><strong>${achievements.size()}</strong> Earned</web:badge>
                             <span>•</span>
-                            <web:badge class="text-bg-light"><i class="fa fa-hourglass-half me-1"></i><strong>${achievementList.size() - achievements.size()}</strong> In Progress</web:badge>
+                            <web:badge class="text-bg-light"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><strong>${achievementList.size() - achievements.size()}</strong> In Progress</web:badge>
                         </div>
                     </div>
 
@@ -150,7 +150,7 @@
                             <!-- Call-to-action Button Trigger (Pushed neatly to the right grid or inline stack) -->
                             <g:if test="${userInstance.userId == currentUser}">
                             <div class="col-12 col-md-3 text-md-end text-primary small fw-semibold">
-                                <span>View Progress Details <i class="bi bi-arrow-right-short ms-1"></i></span>
+                                <span>View Progress Details <i class="bi bi-arrow-right-short ms-1" aria-hidden="true"></i></span>
                             </div>
                             </g:if>
                         </div>

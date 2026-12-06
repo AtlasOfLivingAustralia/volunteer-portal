@@ -40,7 +40,7 @@
                                       noSelection="${[(collectionCodeNoSelectionValue):'- Select a Collection Code -']}"
                                       value="${institutionCode}"/>
                             <button id="btnAddCollectionCode" type="button" class="btn btn-sm btn-primary">
-                                <i class="fa fa-plus"></i>&nbsp;Add collection code
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add collection code
                             </button>
                         </div>
                     </div>
@@ -87,7 +87,7 @@
                                        default="CSV List"/>
                         </label>
                         <blockquote>
-                            <i class="fa fa-info me-2"></i> Paste csv list here. Each line should take the format <span class="font-monospace fs-7">'&lt;value&gt;'[,&lt;optional key&gt;]</span>
+                            <i class="bi bi-info-lg me-2" aria-hidden="true"></i> Paste csv list here. Each line should take the format <span class="font-monospace fs-7">'&lt;value&gt;'[,&lt;optional key&gt;]</span>
                         </blockquote>
                         <div class="d-flex justify-content-between align-items-center my-1 gap-2 flex-wrap">
                             <div class="d-flex gap-2 flex-wrap">

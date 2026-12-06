@@ -32,7 +32,7 @@
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white py-3">
             <button class="btn btn-sm btn-outline-secondary float-end" id="btnPreview">
-                <i class="fa fa-tv me-2"></i>Preview Template
+                <i class="bi bi-tv me-2" aria-hidden="true"></i>Preview Template
             </button>
             <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
             <p class="card-subtitle text-muted small mb-0">
@@ -173,7 +173,7 @@
                     <g:message code="template.project.label"
                                default="Projects that use this template:"/>
                 </label>
-                <button class="btn btn-sm btn-outline-secondary collapse-toggle" style="float: right;" id="collapse-all-button"><i id="collapse-all" class="fa fa-expand" title="Expand/Collapse all"></i></button>
+                <button class="btn btn-sm btn-outline-secondary collapse-toggle" style="float: right;" id="collapse-all-button" aria-label="Expand/Collapse all"><i id="collapse-all" class="bi bi-arrows-expand" title="Expand/Collapse all" aria-hidden="true"></i></button>
             </div>
             %{-- Accordian display --}%
             <div class="accordian" id="projectAccordian">
@@ -220,8 +220,8 @@
             });
 
             $('#collapse-all')
-                .toggleClass('fa-expand', collapseAll)
-                .toggleClass('fa-compress', !collapseAll);
+                .toggleClass('bi-arrows-expand', collapseAll)
+                .toggleClass('bi-arrows-collapse', !collapseAll);
         });
 
         $("#btnPreview").click(function(e) {

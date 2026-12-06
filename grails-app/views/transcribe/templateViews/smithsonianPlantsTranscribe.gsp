@@ -77,7 +77,7 @@
                             <g:set var="allTextField"
                                    value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
                             <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span><br/>
-                            <i class="fa fa-info ms-2 me-1"></i> Record exactly what appears in the labels so we have a searchable reference for them
+                            <i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> Record exactly what appears in the labels so we have a searchable reference for them
                             <cl:helpText>
                                 ${allTextField?.helpText ?: "Transcribe all text as it appears in the labels"}
                             </cl:helpText>
@@ -106,7 +106,7 @@
             <div class="card-body">
                 <div class="row transcribeSectionHeader">
                     <div class="col-md-12">
-                        <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Collection Event</span> <i class="fa fa-info ms-2 me-1"></i> A collecting event is a unique combination of who (collector), when (date) and where (locality) a specimen was collected
+                        <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Collection Event</span> <i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> A collecting event is a unique combination of who (collector), when (date) and where (locality) a specimen was collected
                         <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
                     </div>
                 </div>

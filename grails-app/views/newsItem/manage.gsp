@@ -16,7 +16,7 @@
     %>
 
     <a class="btn btn-primary" href="${createLink(action: "create")}">
-        <i class="fa fa-plus"></i> Add News Item
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add News Item
     </a>
 
 </cl:headerContent>
@@ -103,17 +103,17 @@
                                     <div class="btn-group btn-group-sm" role="group" aria-label="News Item Actions">
                                         <!-- Toggle Status -->
                                         <g:if test="${!newsItem.isActive}">
-                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Activate" title="Activate News Item"><i class="fa fa-toggle-off"></i></a>
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Activate" title="Activate News Item" aria-label="Activate News Item"><i class="bi bi-toggle-off" aria-hidden="true"></i></a>
                                         </g:if>
                                         <g:else>
-                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Deactivate" title="Deactivate News Item"><i class="fa fa-toggle-on"></i></a>
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Deactivate" title="Deactivate News Item" aria-label="Deactivate News Item"><i class="bi bi-toggle-on" aria-hidden="true"></i></a>
                                         </g:else>
 
                                         <!-- Delete -->
                                         <button role="button" class="btn btn-sm btn-danger delete-news-item"
                                                 data-news-item-title="${newsItem.title}"
                                                 data-href="${createLink(controller: "newsItem", action: "delete", id: newsItem.id)}"
-                                                title="Delete News Item"><i class="fa fa-times"></i></button>
+                                                title="Delete News Item" aria-label="Delete News Item"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                     </div>
                                 </td>
                             </tr>

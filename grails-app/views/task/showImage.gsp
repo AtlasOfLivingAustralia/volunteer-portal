@@ -44,17 +44,17 @@
             <div class="col-sm-9" id="journalPageButtons">
                 <button class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
                         title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-                    <i class="fa fa-arrow-left"></i> Show previous
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Show previous
                 </button>
                 <button class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
                         title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-                    Show next <i class="fa fa-arrow-right"></i>
+                    Show next <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary" id="rotateImage" title="Rotate the page 180 degrees">
-                    Rotate&nbsp;<i class="fa fa-rotate-right"></i>
+                    Rotate&nbsp;<i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                 </button>
                 <button class="btn btn-sm btn-secondary" id="closeWindow" title="Close this window">
-                    <i class="fa fa-times"></i> Close
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> Close
                 </button>
             </div>
 

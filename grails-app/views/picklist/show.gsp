@@ -49,7 +49,7 @@
                     <div class="input-group">
                         <input type="search" id="searchbox" class="form-control" value="${params.q}" placeholder="Search picklists..."/>
                         <button id="btnSearch" class="btn btn-sm btn-primary" type="button">
-                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i>
                             <span class="visually-hidden">Search</span>
                         </button>
                     </div>

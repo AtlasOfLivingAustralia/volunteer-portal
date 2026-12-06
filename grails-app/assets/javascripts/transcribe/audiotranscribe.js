@@ -337,18 +337,21 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
         function togglePlayButton(e, forceStopped) {
             if (forceStopped === undefined || forceStopped === null) forceStopped = false;
             var $this = $(e);
-            var pause = '<i class="fa fa-2x fa-pause-circle-o"></i>';
-            var play = '<i class="fa fa-2x fa-play-circle-o"></i>';
+            var pause = '<i class="bi icon-2x bi-pause-circle" aria-hidden="true"></i>';
+            var play = '<i class="bi icon-2x bi-play-circle" aria-hidden="true"></i>';
             if (forceStopped) {
                 $this.empty();
                 $this.append(play);
+                $this.attr('aria-label', 'Play audio sample');
             } else {
                 if ($this.html() === play) {
                     $this.empty();
                     $this.append(pause);
+                    $this.attr('aria-label', 'Pause audio sample');
                 } else {
                     $this.empty();
                     $this.append(play);
+                    $this.attr('aria-label', 'Play audio sample');
                 }
             }
         }

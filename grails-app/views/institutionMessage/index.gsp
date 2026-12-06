@@ -23,22 +23,22 @@
         <cl:ifSiteAdmin>
             <div class="dropdown">
                 <a class="btn btn-secondary dropdown-toggle" id="institutionMessageDropdownMenuButton" data-bs-toggle="dropdown" href="#">
-                    <i class="fa fa-cog"></i> Tools
+                    <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
                 </a>
                 <ul class="dropdown-menu" aria-labelledby="institutionMessageDropdownMenuButton">
                     <li>
-                        <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="fa fa-plus"></i>&nbsp;Create ${entityName}</a>
+                        <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}</a>
                     </li>
                     <li class="dropdown-divider"></li>
                     <li>
-                        <a href="${createLink(action: "approve")}" class="dropdown-item"><i class="fa fa-inbox"></i>&nbsp;Approve ${entityName}</a>
+                        <a href="${createLink(action: "approve")}" class="dropdown-item"><i class="bi bi-inbox-fill" aria-hidden="true"></i>&nbsp;Approve ${entityName}</a>
                     </li>
                 </ul>
             </div>
         </cl:ifSiteAdmin>
         <cl:ifNotSiteAdmin>
             <a class="btn btn-primary" href="${createLink(action: "create", params: params)}">
-                <i class="fa fa-plus"></i>&nbsp;Create ${entityName}
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}
             </a>
         </cl:ifNotSiteAdmin>
     </cl:headerContent>
@@ -76,7 +76,7 @@
                                   value="${params?.institution}" noSelection="['':'- Filter by Institution -']" />
                     </div>
                 </div>
-                <div class="row">
+                <div class="row mb-2">
                     <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
                         <web:badge badge="default" class="me-1">${formatNumber(number: messageCount ?: 0, format: '###,###')} Messages found</web:badge>
                     </div>
@@ -126,19 +126,16 @@
                                             <a title="View Message Details"
                                                href="${createLink(controller: 'institutionMessage', action: 'edit', id: iMessage.id)}">${iMessage.subject}</a>
                                         </g:else>
-
-
-%{--                                        ${iMessage.subject}--}%
                                     </td>
                                     <td style="vertical-align: middle; text-wrap: none">${iMessage.createdBy.displayName.capitalize()}</td>
                                     <td style="vertical-align: middle;">
                                     <g:if test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_USER}">
-                                        <i class="fa fa-user"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
+                                        <i class="bi bi-person-fill"  title="Recipient Type: User"></i> <span class="message-recipient">${iMessage.getRecipientUser()?.displayName}</span>
                                     </g:if>
                                     <g:elseif test="${iMessage.getRecipientType() == InstitutionMessage.RECIPIENT_TYPE_PROJECT}">
                                         <g:if test="${iMessage.getRecipientProjectList().size() > 1}">
                                             <div class="dropdown">
-                                                <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                                <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                                 <web:badge element="button" class="bg-light text-dark border dropdown-toggle text-decoration-none"
                                                            id="messageRecipientDropdownMenuLink${iMessage.id}"
                                                            data-bs-toggle="dropdown"
@@ -154,26 +151,26 @@
                                             </div>
                                         </g:if>
                                         <g:else>
-                                            <i class="fa fa-folder" title="Recipient Type: Expedition"></i>
+                                            <i class="bi bi-folder-fill" title="Recipient Type: Expedition"></i>
                                             <g:set var="project" value="${iMessage.getRecipientProjectList()?.first()}"/>
                                             <span class="message-recipient">${project?.name}</span>
                                         </g:else>
                                     </g:elseif>
                                     <g:else>
-                                        <i class="fa fa-building" title="Recipient Type: Institution"></i> Institution
+                                        <i class="bi bi-building-fill" title="Recipient Type: Institution"></i> Institution
                                     </g:else>
                                     </td>
                                     <td style="text-wrap: none; text-align: center">
                                     <g:if test="${iMessage.approved}">
                                         <web:badge badge="success">
-                                            <i class="fa fa-check"
+                                            <i class="bi bi-check-lg"
                                                title="Approved/Sent: ${new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z").format(iMessage.dateSent)} (by ${iMessage.approvedBy.displayName})"></i>
                                             Sent
                                         </web:badge>
                                     </g:if>
                                     <g:else>
                                         <web:badge badge="warning">
-                                            <i class="fa fa-clock-o" title="Pending approval"></i>
+                                            <i class="bi bi-clock" title="Pending approval"></i>
                                             Pending
                                         </web:badge>
                                     </g:else>
@@ -181,11 +178,11 @@
                                     <td class="text-end text-nowrap">
                                         <div class="btn-group btn-group-sm" role="group" aria-label="Message Actions">
                                             <a class="btn btn-sm btn-light border" title="Resend Message"
-                                               href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}"><i class="fa fa-share"></i></a>
+                                               href="${createLink(controller: 'institutionMessage', action: 'resend', id: iMessage.id)}" aria-label="Resend Message"><i class="bi bi-send-fill" aria-hidden="true"></i></a>
 
                                     <cl:ifSiteAdmin>
                                         <g:if test="${!iMessage.approved}">
-                                            <a class="btn btn-sm btn-danger delete-message" title="Delete Message"><i class="fa fa-times"></i></a>
+                                            <a class="btn btn-sm btn-danger delete-message" title="Delete Message" aria-label="Delete Message"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                                         </g:if>
                                     </cl:ifSiteAdmin>
                                         </div>

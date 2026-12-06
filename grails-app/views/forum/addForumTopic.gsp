@@ -128,11 +128,11 @@
             console.log("Watch topic result: " + watched);
             if (watched) {
                 console.log("Watching topic");
-                $(iconSpan).removeClass('fa-star-o').addClass('fa-star');
+                $(iconSpan).removeClass('bi-star').addClass('bi-star-fill');
                 $('.watch-button-label').text("Unwatch Topic");
             } else {
                 console.log("Unwatching topic");
-                $(iconSpan).removeClass('fa-star').addClass('fa-star-o');
+                $(iconSpan).removeClass('bi-star-fill').addClass('bi-star');
                 $('.watch-button-label').text("Watch Topic");
             }
         });

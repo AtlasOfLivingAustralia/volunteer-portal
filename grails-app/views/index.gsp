@@ -40,7 +40,7 @@
         <h2><g:message code="index.subheading" /></h2>
 
         <div class="cta-primary">
-            <a class="btn btn-primary btn-lg" href="#expeditionList" role="button"><g:message code="index.cta.getInvolved" />&nbsp;<span class="fa fa-arrow-down"></span></a>
+            <a class="btn btn-primary btn-lg" href="#expeditionList" role="button"><g:message code="index.cta.getInvolved" />&nbsp;<span class="bi bi-arrow-down" aria-hidden="true"></span></a>
             <a class="btn btn-lg btn-outline-light" href="#learnMore"><g:message code="index.cta.learnMore" /></a>
         </div>
 
@@ -118,7 +118,7 @@
                     </div>
                     <div class="index-news-nav">
                         <div class="index-news__archive-link">
-                            <g:link class="btn btn-sm btn-outline-secondary" controller="newsItem" action="show" id="${newsItem.id}">Read the full article <i class="fa fa-arrow-right"></i></g:link>
+                            <g:link class="btn btn-sm btn-outline-secondary" controller="newsItem" action="show" id="${newsItem.id}">Read the full article <i class="bi bi-arrow-right" aria-hidden="true"></i></g:link>
                         </div>
                         <div class="index-news__discuss-link">
                             <g:if test="${newsItem.topic}">
@@ -162,10 +162,10 @@
                 </h3>
                 <g:link controller="project" action="list" params="[mode: params.mode, tag: potdSummary.iconLabel]"
                         class="not-a-badge"><span
-                        class="fa fa-tag icon-flipped"></span>${potdSummary.iconLabel}</g:link><g:link
+                        class="bi bi-tag-fill icon-flipped" aria-hidden="true"></span>${potdSummary.iconLabel}</g:link><g:link
                     controller="institution" action="index" id="${frontPage.projectOfTheDay?.institutionId}"
                     class="not-a-badge"><span
-                        class="fa fa-bookmark icon-flipped"></span>${frontPage.projectOfTheDay?.institutionName}</g:link>
+                        class="bi bi-bookmark-fill icon-flipped" aria-hidden="true"></span>${frontPage.projectOfTheDay?.institutionName}</g:link>
 
                 <div id="parent">
                     ${raw(frontPage.projectOfTheDay?.description)}

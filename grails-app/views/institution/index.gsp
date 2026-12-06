@@ -73,13 +73,13 @@
             <p style="margin-top: 20px;"><%=institutionInstance.description%></p>
             <div class="cta-primary ">
                 <a class="btn btn-primary" href="#expeditionList" role="button">See our expeditions
-                    <span class="fa fa-arrow-down"></span></a>
+                    <span class="bi bi-arrow-down" aria-hidden="true"></span></a>
 
                 <cl:ifAdmin>
                     <g:link style="margin-right: 5px;" class="btn btn-sm btn-outline-secondary"
-                            controller="institutionAdmin" action="edit" id="${institutionInstance.id}"><i class="fa fa-cog"></i>&nbsp;Settings</g:link>&nbsp;
+                            controller="institutionAdmin" action="edit" id="${institutionInstance.id}"><i class="bi bi-gear-fill" aria-hidden="true"></i>&nbsp;Settings</g:link>&nbsp;
                     <g:link style="margin-right: 5px;" class="btn btn-sm btn-outline-secondary"
-                            controller="admin" action="manageUserRoles" params="${[institution: institutionInstance?.id]}"><i class="fa fa-user"></i>&nbsp;User Permissions</g:link>&nbsp;
+                            controller="admin" action="manageUserRoles" params="${[institution: institutionInstance?.id]}"><i class="bi bi-person-fill" aria-hidden="true"></i>&nbsp;User Permissions</g:link>&nbsp;
                 </cl:ifAdmin>
             </div>
         </div>
@@ -159,7 +159,7 @@
                         <!-- Search Bar -->
                         <div class="col-md-9">
                             <div class="input-group float-start">
-                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
                                 <label class="visually-hidden" for="searchbox">Search Expeditions</label>
                                 <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Expeditions..." id="searchbox">
                             </div>
@@ -168,12 +168,12 @@
                         <div class="col-md-3 pt-sm-2">
                             <div class="btn-group float-end" role="group" style="margin-right: -1rem;" aria-label="Grid/List View">
                                 <a href="${createLink(action: 'index', id: institutionInstance.id, params: queryStringParams + [mode: 'grid'])}"
-                                   class="btn btn-outline-secondary btn-sm ${params.mode != 'grid' ? '' : 'active'}">
-                                    <i class="fa fa-th-large "></i>
+                                   class="btn btn-outline-secondary btn-sm ${params.mode != 'grid' ? '' : 'active'}" aria-label="Grid view">
+                                    <i class="bi bi-grid-fill " aria-hidden="true"></i>
                                 </a>
                                 <a href="${createLink(action:'index', id: institutionInstance.id, params: queryStringParams)}"
-                                   class="btn btn-outline-secondary btn-sm ${params.mode == 'grid' ? '' : 'active'}">
-                                    <i class="fa fa-th-list"></i>
+                                   class="btn btn-outline-secondary btn-sm ${params.mode == 'grid' ? '' : 'active'}" aria-label="List view">
+                                    <i class="bi bi-list-ul" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -187,12 +187,12 @@
                                 Expeditions matching:
                                 <g:if test="${params.q}">
                                     <web:badge id="searchKeywordBadge" badge="keyword" class="ms-2" aria-label="Search Keyword">
-                                        <i class="fa fa-times-circle pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
+                                        <i class="bi bi-x-circle-fill pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
                                     </web:badge>
                                 </g:if>
                                 <g:if test="${params.tag}">
                                     <web:badge id="tagKeywordBadge" badge="project" class="ms-2" aria-label="Tag Keyword">
-                                        <i class="fa fa-times-circle pointer delete-tag-keyword me-1" title="Remove Tag Keyword Filter"></i><span id="tagKeywordBadgeText">${params.tag}</span>
+                                        <i class="bi bi-x-circle-fill pointer delete-tag-keyword me-1" title="Remove Tag Keyword Filter"></i><span id="tagKeywordBadgeText">${params.tag}</span>
                                     </web:badge>
                                 </g:if>
                             </g:if>

@@ -40,7 +40,7 @@
                 </div>
                 <input id="userId" name="userId" type="hidden" value="${userId}"/>
                 <div class="col-md-3">
-                    <i id="ajax-spinner" class="fa fa-cog fa-spin d-none"></i>
+                    <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                 </div>
             </div>
         </g:form>
@@ -73,9 +73,9 @@
                             ${award.userNotified ? 'Yes' : 'No'}
                         </web:badge>
                     </td>
-                    <td class="eligible-column text-center"><i class="fa fa-cog fa-spin ajax-spinner"></i></td>
+                    <td class="eligible-column text-center"><i class="bi bi-gear-fill icon-spin ajax-spinner" aria-hidden="true"></i></td>
                     <td class="text-end">
-                        <button class="btn btn-sm btn-danger rmAward"><i class="fa fa-times"></i></button>
+                        <button class="btn btn-sm btn-danger rmAward" aria-label="Remove award"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                     </td>
                 </tr>
             </g:each>

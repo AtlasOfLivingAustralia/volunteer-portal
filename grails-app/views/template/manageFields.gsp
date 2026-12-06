@@ -32,11 +32,11 @@
                 </div>
                 <div class="col-md-6 d-flex gap-2 flex-wrap">
                     <button class="btn btn-sm btn-primary" id="btnAddField">
-                        <i class="fa fa-plus me-1"></i>Add field
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add field
                     </button>
-                    <button class="btn btn-sm btn-secondary" id="btnCleanUpOrdering"><i class="fa fa-indent me-1"></i> Clean up ordering</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnPreviewTemplate"><i class="fa fa-tv me-1"></i> Preview Template</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnExportAsCSV"><i class="fa fa-download me-1"></i> Export as CSV</button>
+                    <button class="btn btn-sm btn-secondary" id="btnCleanUpOrdering"><i class="bi bi-text-indent-left me-1" aria-hidden="true"></i> Clean up ordering</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnPreviewTemplate"><i class="bi bi-tv me-1" aria-hidden="true"></i> Preview Template</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnExportAsCSV"><i class="bi bi-download me-1" aria-hidden="true"></i> Export as CSV</button>
                 </div>
 
             </div>
@@ -70,7 +70,7 @@
                         <g:each in="${fields}" var="field">
                             <tr fieldId="${field.id}" fieldOrder="${field.displayOrder}">
                                 <td class="text-end text-muted fw-mono text-nowrap">
-                                    <span class="field-drag-handle me-2" draggable="true" title="Drag to reorder field" aria-label="Drag to reorder field"><i class="fa fa-bars" aria-hidden="true"></i></span>
+                                    <span class="field-drag-handle me-2" draggable="true" title="Drag to reorder field" aria-label="Drag to reorder field"><i class="bi bi-list" aria-hidden="true"></i></span>
                                     <span class="field-order">${field.displayOrder}</span>
                                 </td>
                                 <td>
@@ -90,11 +90,11 @@
                                 </td>
                                 <td class="text-end flex-nowrap">
                                     <div class="btn-group btn-group-sm">
-%{--                                    <button class="btn btn-sm btn-outline-secondary btnEditField imageButton" title="Edit Field"><i class="fa fa-pencil"></i></button>--}%
-                                        <button class="btn btn-sm btn-light border btnMoveFieldDown" title="Move Field Down"><i class="fa fa-arrow-down"></i></button>
-                                        <button class="btn btn-sm btn-light border btnMoveFieldUp" title="Move Field Up"><i class="fa fa-arrow-up"></i></button>
-                                        <button class="btn btn-sm btn-light border btnMoveFieldAnywhere" title="Move Field Anywhere"><i class="fa fa-arrows"></i></button>
-                                        <button class="btn btn-sm btnDeleteField btn-danger" title="Delete Field"><i class="fa fa-times"></i></button>
+%{--                                    <button class="btn btn-sm btn-outline-secondary btnEditField imageButton" title="Edit Field" aria-label="Edit Field"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button>--}%
+                                        <button class="btn btn-sm btn-light border btnMoveFieldDown" title="Move Field Down" aria-label="Move Field Down"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                                        <button class="btn btn-sm btn-light border btnMoveFieldUp" title="Move Field Up" aria-label="Move Field Up"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                                        <button class="btn btn-sm btn-light border btnMoveFieldAnywhere" title="Move Field Anywhere" aria-label="Move Field Anywhere"><i class="bi bi-arrows-move" aria-hidden="true"></i></button>
+                                        <button class="btn btn-sm btnDeleteField btn-danger" title="Delete Field" aria-label="Delete Field"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                     </div>
                                 </td>
                             </tr>

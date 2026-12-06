@@ -6,7 +6,7 @@
              style="width: 100px;"
              title="${g.message(code: 'audiotranscribe.widget.badge.title', args: [piItem.vernacularName])}">
 
-                <span class="ws-selected"><i class="fa fa-check"></i></span>
+                <span class="ws-selected"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
 
                 <g:each in="${piItem.images}" var="key" status="j">
                     <cl:sizedImage class="ct-thumbnail-image ws-thumbnail-image${j == 0 ? ' active' : ' '}"
@@ -17,13 +17,13 @@
         </div>
         <div style="flex-grow: 1; text-align: justify; padding-left: 0.5em;">
             <span class="audio-badge-title">${piItem.vernacularName} (<i>${piItem.scientificName}</i>)</span>
-            <span class="audio-info" style="display: inline-block; "><i class="fa fa-info-circle" title="More details"></i></span>
+            <span class="audio-info" style="display: inline-block; "><i class="bi bi-info-circle-fill" title="More details"></i></span>
 
             <div class="row" style="padding-bottom: 0.5em; padding-top: 1em; margin-right: 0px; margin-left: 0px;">
                 <g:if test="${piItem.audio.size() > 0}">
                 <g:set var="audioSample" value="${piItem.audio?.first()}" />
                 <div class="" style="width: 48px; float: left;">
-                    <a class="btn btn-link audio-sample-list-play" data-action-play="${audioSample.hash}"><i class="fa fa-2x fa-play-circle-o"></i></a>
+                    <a class="btn btn-link audio-sample-list-play" data-action-play="${audioSample.hash}" aria-label="Play audio sample"><i class="bi icon-2x bi-play-circle" aria-hidden="true"></i></a>
                 </div>
                 <div class="audio-sample-list" style="border-radius: 4px; border: 1px solid #ddd; width: 240px; float: left;"
                      data-play-link="${audioSample.hash}"

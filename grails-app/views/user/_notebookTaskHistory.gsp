@@ -92,8 +92,8 @@
 %{--                        // display show task button--}%
                         <g:if test="${row.isFullyTranscribed && (row.fullyTranscribedBy == currentUser || row.isValidator)}">
                             <!-- show task -->
-                            <a class="btn btn-light border" href="${createLink(controller: 'task', action: 'show', id: row.task_id)}">
-                                <i class="fa fa-eye" title="View task" aria-label="View task"></i>
+                            <a class="btn btn-light border" href="${createLink(controller: 'task', action: 'show', id: row.task_id)}" aria-label="View task">
+                                <i class="bi bi-eye-fill" title="View task" aria-hidden="true"></i>
                             </a>
                         </g:if>
 
@@ -109,20 +109,20 @@
                                 <g:set var="validateButtonLabel" value="Validate" />
                             </g:else>
                             <!-- validate task -->
-                            <a class="btn btn-light border" href="${createLink(controller: 'validate', action: 'task', id: row.task_id)}">
-                                <i class="fa fa-check-square-o" title="${validateButtonLabel}"></i>
+                            <a class="btn btn-light border" href="${createLink(controller: 'validate', action: 'task', id: row.task_id)}" aria-label="${validateButtonLabel}">
+                                <i class="bi bi-check-square" title="${validateButtonLabel}" aria-hidden="true"></i>
                             </a>
                         </g:if>
 
 %{--                    // If task is not fully transcribed--}%
 %{--                    // display transcribe button--}%
                         <g:if test="${!row.isFullyTranscribed}">
-                            <a class="btn btn-light border" href="${createLink(controller: 'transcribe', action: 'task', id: row.task_id)}">
-                                <i class="fa fa-pencil" title="Transcribe"></i>
+                            <a class="btn btn-light border" href="${createLink(controller: 'transcribe', action: 'task', id: row.task_id)}" aria-label="Transcribe">
+                                <i class="bi bi-pencil-fill" title="Transcribe" aria-hidden="true"></i>
                             </a>
                         </g:if>
-%{--                        <button type="button" class="btn btn-light border" title="View details" aria-label="View task details"><i class="fa fa-eye"></i></button>--}%
-%{--                        <button type="button" class="btn btn-light border" title="Approve/Verify" aria-label="Verify task workflow"><i class="fa fa-check"></i></button>--}%
+%{--                        <button type="button" class="btn btn-light border" title="View details" aria-label="View task details"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>--}%
+%{--                        <button type="button" class="btn btn-light border" title="Approve/Verify" aria-label="Verify task workflow"><i class="bi bi-check-lg" aria-hidden="true"></i></button>--}%
                     </div>
                 </td>
             </tr>

@@ -186,7 +186,7 @@
             style="width: 28px; height: 28px;"
             title="Remove logo"
             aria-label="Remove logo">
-      <i class="fa fa-times"></i>
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
     </button>
 
     <!-- Centered Logo Container -->

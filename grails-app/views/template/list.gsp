@@ -27,7 +27,7 @@
         %>
         <div>
             <a href="${createLink(action: 'create')}" class="btn btn-primary">
-                <i class="fa fa-plus"></i> Create new template
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Create new template
             </a>
         </div>
     </cl:headerContent>
@@ -42,7 +42,7 @@
             <div class="collapse" id="collapseInformation">
                 <div class="card card-body text-muted">
                     <h5>Global Templates:</h5>
-                    <p>Global Templates (marked with the <i class="fa fa-globe" title="Global Template"></i> icon) are read-only
+                    <p>Global Templates (marked with the <i class="bi bi-globe" title="Global Template" role="img" aria-label="Global Template"></i> icon) are read-only
                     templates available to all expeditions.</p>
 
                     <h5>Editing:</h5>
@@ -138,10 +138,10 @@
                                 </td>
                                 <td class="text-center"><span>
                                 <g:if test="${templateInstance.isGlobal}">
-                                    <web:badge badge="global" class="me-1"><i class="fa fa-globe me-1" title="Global Template"></i>Global</web:badge>
+                                    <web:badge badge="global" class="me-1"><i class="bi bi-globe me-1" title="Global Template" aria-hidden="true"></i>Global</web:badge>
                                 </g:if>
                                 <g:if test="${templateInstance.isHidden}">
-                                    <web:badge badge="neutral" class="me-1"><i class="fa fa-eye-slash me-1" title="Hidden; only visible to Site Admins"></i>Hidden</web:badge>
+                                    <web:badge badge="neutral" class="me-1"><i class="bi bi-eye-slash-fill me-1" title="Hidden; only visible to Site Admins" aria-hidden="true"></i>Hidden</web:badge>
                                 </g:if>
                                 </td>
                                 <td style="white-space: nowrap;">${cl.displayNameForUserId(id: templateInstance.author)}</td>
@@ -150,30 +150,30 @@
                                 <td class="text-end" style="white-space: nowrap;">
                                     <div class="btn-group btn-group-sm" role="group" aria-label="Template Actions">
                             <g:if test="${Template.DISABLED_VIEWS.contains(templateInstance.viewName)}">
-                                        <button class="btn btn-sm btn-light border" alt="Clone" title="Templates using disabled views cannot be cloned" disabled><i class="fa fa-clone"></i></button>
+                                        <button class="btn btn-sm btn-light border" alt="Clone" title="Templates using disabled views cannot be cloned" disabled aria-label="Templates using disabled views cannot be cloned"><i class="bi bi-copy" aria-hidden="true"></i></button>
                             </g:if>
                             <g:else>
-                                        <a class="btn btn-sm btn-light border btnCloneTemplate" alt="Clone" title="Clone Template"><i class="fa fa-clone"></i></a>
+                                        <a class="btn btn-sm btn-light border btnCloneTemplate" alt="Clone" title="Clone Template" aria-label="Clone Template"><i class="bi bi-copy" aria-hidden="true"></i></a>
                             </g:else>
                             <g:if test="${templateListItem.canEdit}">
                                         <a class="btn btn-sm btn-light border" alt="Edit" title="Edit"
-                                           href="${createLink(controller: 'template', action: 'edit', id: templateInstance.id)}">
-                                            <i class="fa fa-pencil"></i>
+                                           href="${createLink(controller: 'template', action: 'edit', id: templateInstance.id)}" aria-label="Edit">
+                                            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
                                         </a>
                             </g:if>
                             <g:else>
-                                        <button class="btn btn-sm btn-light border" alt="Edit" title="You cannot edit this template" disabled><i class="fa fa-pencil"></i></button>
+                                        <button class="btn btn-sm btn-light border" alt="Edit" title="You cannot edit this template" disabled aria-label="You cannot edit this template"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button>
                             </g:else>
                                         <a class="btn btn-sm btn-light border" alt="Preview Template" title="Preview Template"
-                                           href="${createLink(controller: 'template', action: 'preview', id: templateInstance.id)}" target="_blank">
-                                            <i class="fa fa-tv"></i>
+                                           href="${createLink(controller: 'template', action: 'preview', id: templateInstance.id)}" target="_blank" aria-label="Preview Template">
+                                            <i class="bi bi-tv" aria-hidden="true"></i>
                                         </a>
                             <cl:ifSiteAdmin>
                             <g:if test="${templateListItem.canEdit && templateInstance.projects?.size() == 0}">
-                                        <a class="btn btn-sm btn-danger btnDeleteTemplate" data-link-count="${templateInstance.projects?.size()}" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
+                                        <a class="btn btn-sm btn-danger btnDeleteTemplate" data-link-count="${templateInstance.projects?.size()}" alt="Delete" title="Delete" aria-label="Delete"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                             </g:if>
                             <g:else>
-                                        <button class="btn btn-sm btn-danger" alt="Delete" title="You cannot delete this template" disabled><i class="fa fa-times"></i></button>
+                                        <button class="btn btn-sm btn-danger" alt="Delete" title="You cannot delete this template" disabled aria-label="You cannot delete this template"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                             </g:else>
                             </cl:ifSiteAdmin>
                                     </div>

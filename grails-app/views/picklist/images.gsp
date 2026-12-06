@@ -61,8 +61,8 @@
                 </td>
                 <td>
                     <div class="btn-group">
-                        <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-up"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-down"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Move up"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Move down"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
                     </div>
                 </td>
             </tr>

@@ -25,14 +25,14 @@
              data-last-used="${piItem.value.lastUsed}">
             <span class="ct-badge ct-badge-sure" data-container="body"
                   title="${g.message(code: 'cameratrap.widget.sure.badge.title', default: "There is definitely a {0} in the image", args: [piItem.key])}"><i
-                    class="fa fa-check-circle"></i></span>
+                    class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
             <span class="ct-badge ct-badge-uncertain" data-container="body"
                   title="${g.message(code: 'cameratrap.widget.uncertain.badge.title', default: "There could possibly be a {0} in the image", args: [piItem.key])}"><i
-                    class="fa fa-check-circle"></i></span>
+                    class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
             <g:if test="${piItem.value.similarSpecies}">
                 <span class="ct-info" data-container="body"
                       title="${g.message(code: 'cameratrap.widget.similar.badge.title', default: "The {0} looks very similar to the {1}.  Please consider these other options before submitting your choices.", args: [piItem.key, piItem.value.similarSpecies.join(', ')])}"><i
-                        class="fa fa-info-circle"></i></span>
+                        class="bi bi-info-circle-fill" aria-hidden="true"></i></span>
             </g:if>
             <div class="bvpBadgeMain cycler">
                 <g:each in="${piItem.value.imageIds}" var="key" status="j">

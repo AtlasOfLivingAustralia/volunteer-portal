@@ -82,7 +82,7 @@
                                     <button role="button" class="btn btn-danger btn-sm delete-optout"
                                             data-user-name="${userOptOut.user.displayName}"
                                             data-href="${createLink(controller: "user", action: "deleteOptOut", id: userOptOut.id, params: params)}"
-                                            title="Delete opt-out request"><i class="fa fa-times"></i></button>
+                                            title="Delete opt-out request" aria-label="Delete opt-out request"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </td>
                             </tr>
                         </g:each>

@@ -112,7 +112,7 @@
                                 id="btnUploadDataFile"
                             <g:if test="${isAudioProject}">disabled="disabled" title="No applicable for Audio expeditions"</g:if>
                                 >
-                            <i class="fa fa-upload"></i>&nbsp;Upload data file
+                            <i class="bi bi-upload" aria-hidden="true"></i>&nbsp;Upload data file
                         </button>
                     </g:else>
                 </div>
@@ -121,7 +121,7 @@
                     <button class="btnAddFieldDefinition btn btn-sm btn-outline-secondary"
                         <g:if test="${isAudioProject}">disabled="disabled" title="No applicable for Audio expeditions"</g:if>
                         >
-                        <i class="fa fa-plus"></i> Add column</button>
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add column</button>
                 </div>
 
                 <div class="col-md-3" style="text-align: center">

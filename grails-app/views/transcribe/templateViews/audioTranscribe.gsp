@@ -97,8 +97,8 @@
                                             </g:each>
                                             <a href="#" class="btn btn-sm btn-secondary" id="clear-filter">Clear filter</a>
                                             <div class="btn-group btn-group-sm float-end" role="group" aria-label="display-mode">
-                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id])}" aria-label="Display items as grid" class="btn btn-sm btn-outline-secondary ${params.mode == 'list' ? '' : 'active'}"><i class="fa fa-th-large"></i></a>
-                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id, mode:'list'])}" aria-label="Display items as list" class="btn btn-sm btn-outline-secondary ${params.mode != 'list' ? '' : 'active'}"><i class="fa fa-th-list"></i></a>
+                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id])}" aria-label="Display items as grid" class="btn btn-sm btn-outline-secondary ${params.mode == 'list' ? '' : 'active'}"><i class="bi bi-grid-fill" aria-hidden="true"></i></a>
+                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id, mode:'list'])}" aria-label="Display items as list" class="btn btn-sm btn-outline-secondary ${params.mode != 'list' ? '' : 'active'}"><i class="bi bi-list-ul" aria-hidden="true"></i></a>
                                             </div>
                                         </div>
                                         <div id="ct-animals-no-filter">
@@ -234,7 +234,7 @@
                     <div>
                         <div class="classificationRow">
                             <div class="animalName">{{name}} <i>({{scientificName}})</i></div>
-                            <button type="button" class="btn btn-sm btn-outline-secondary animalDelete float-end" tabindex="-1"><i aria-hidden="true" class="fa fa-close"></i><span class="visually-hidden">Delete selection</span></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary animalDelete float-end" tabindex="-1"><i aria-hidden="true" class="bi bi-x-lg"></i><span class="visually-hidden">Delete selection</span></button>
                             <button type="button" aria-expanded="false" class="btn btn-sm btn-outline-secondary saveCommentButton float-end" tabindex="-1" style="display:none;">Save Comment</button>
                             <button type="button" aria-expanded="false" class="btn btn-sm btn-outline-secondary editCommentButton float-end" tabindex="-1">Add Comment</button>
                         </div>
@@ -253,7 +253,7 @@
         <script id="detail-template" type="text/x-mustache-template">
             <div class="detail-animal" >
                 <div id="ct-full-image-carousel" data-interval="0" class="carousel slide" data-item-index="{{itemIndex}}">
-                    <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}" data-container="body" aria-selected="{{animal.isSelected}}" title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}"><i class="fa fa-check"></i></span>
+                    <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}" data-container="body" aria-selected="{{animal.isSelected}}" title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
                     <span class="ws-full-image-carousel-close">&times;</span>
                     <ol class="carousel-indicators">
                         {{#animal.images}}
@@ -289,7 +289,7 @@
                         %{-- do a list, then put URL in data attr or something. Write JS method to pull URL from attr and load wavesurfer... --}%
                         <div class="row" style="padding-bottom: 0.5em;">
                             <div class="col-sm-1">
-                                <a class="btn btn-link audio-sample-detail-play" data-action-play="{{hash}}"><i class="fa fa-2x fa-play-circle-o"></i></a>
+                                <a class="btn btn-link audio-sample-detail-play" data-action-play="{{hash}}" aria-label="Play audio sample"><i class="bi icon-2x bi-play-circle" aria-hidden="true"></i></a>
                             </div>
                             <div class="col-sm-4 audio-sample-detail" style="border-radius: 4px; border: 1px solid #ddd;"
                                  data-play-link="{{hash}}"

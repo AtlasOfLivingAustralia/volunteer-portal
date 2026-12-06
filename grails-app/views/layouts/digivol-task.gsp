@@ -97,7 +97,7 @@
                                         <div class="col-sm-12">
                                             <span class="transcribeSectionHeaderLabel"><g:if
                                                     test="${!template.viewParams.hideSectionNumbers}"><g:sectionNumber />. </g:if>Notes</span>
-                                            <span class="small text-muted"><i class="fa fa-info ms-2 me-1"></i> Record any comments here that may assist in validating this task</span>
+                                            <span class="small text-muted"><i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> Record any comments here that may assist in validating this task</span>
                                             <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
                                         </div>
                                     </div>
@@ -423,7 +423,7 @@
                     className: 'btn-secondary'
                 },
                 copy: {
-                    label: 'Copy Values to main form <i class="fa fa-check fa-sm"></i>',
+                    label: 'Copy Values to main form <i class="bi bi-check-lg icon-sm" aria-hidden="true"></i>',
                     className: 'btn-primary',
                     callback: function () {
                         setLocationFields(); // via geolocationtoolfragment

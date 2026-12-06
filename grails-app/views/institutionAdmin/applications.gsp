@@ -21,19 +21,19 @@
     <cl:ifSiteAdmin>
         <div class="dropdown">
             <a class="btn btn-secondary dropdown-toggle" id="applicationDropdownMenu" aria-expanded="false" data-bs-toggle="dropdown" href="#">
-                <i class="fa fa-cog"></i> Tools
+                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
             </a>
             <ul class="dropdown-menu" aria-labelledby="applicationDropdownMenu">
                 <li>
-                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="fa fa-plus"></i>&nbsp;Add Institution</a>
+                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Institution</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="fa fa-building-o"></i>&nbsp;Manage Institutions</a>
+                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="bi bi-building" aria-hidden="true"></i>&nbsp;Manage Institutions</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="fa fa-share-square-o"></i>&nbsp;Application Form</a>
+                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>&nbsp;Application Form</a>
                 </li>
             </ul>
         </div>
@@ -80,7 +80,7 @@
                                 <td class="text-end">
                                     <g:form url="[action: 'delete', id: institutionInstance.id]" method="DELETE">
                                         <cl:ifSiteAdmin>
-                                                <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
+                                                <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete" aria-label="Delete"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                                         </cl:ifSiteAdmin>
                                     </g:form>
                                 </td>

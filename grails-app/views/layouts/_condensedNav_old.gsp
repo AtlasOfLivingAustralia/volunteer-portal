@@ -7,7 +7,7 @@
                         <g:set var="includeBackGrey" value="${false}"/>
                         <g:ifPageProperty name="page.includeBackGrey" equals="true"><g:set var="includeBackGrey" value="${true}"/></g:ifPageProperty>
                         <a href="${g.pageProperty(name:'page.backHref')}" class="btn btn-outline-${includeBackGrey ? 'secondary' :'light'} transcription-back">
-                            <i class="fa fa-long-arrow-left"></i>&nbsp;${g.pageProperty(name:'page.backText')}
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i>&nbsp;${g.pageProperty(name:'page.backText')}
                         </a>
                     </g:ifPageProperty>
                 </div>
@@ -18,7 +18,7 @@
                         <!-- Logged In Starts -->
                             <cl:isNotLoggedIn>
                                 <li>
-                                    <cl:loginLink><i class="fa fa-user"></i> <g:message code="action.login" /></cl:loginLink>
+                                    <cl:loginLink><i class="bi bi-person-fill" aria-hidden="true"></i> <g:message code="action.login" /></cl:loginLink>
                                 </li>
 
                                 <li><a href="#"><g:message code="action.register" /></a></li>
@@ -26,7 +26,7 @@
                             <cl:isLoggedIn>
                                 <li class="dropdown ${pageProperty(name: 'page.selectedNavItem') == 'userDashboard' ? 'active' : ''}">
                                     <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                                        <span class="fa fa-user"></span>
+                                        <span class="bi bi-person-fill" aria-hidden="true"></span>
                                         <g:message code="action.myProfile" />
                                     </a>
 

@@ -127,7 +127,7 @@
             <a class="btn btn-sm btn-outline-secondary"
                href="${createLink(controller: 'admin', action: 'manageUserRoles', params: [userid: userInstance.id])}"
                title="Edit User Roles">
-                <i class="fa fa-users"></i> Edit user roles
+                <i class="bi bi-people-fill" aria-hidden="true"></i> Edit user roles
             </a>
         </div>
     </div>
@@ -158,7 +158,7 @@
                         <g:each in="${userInstance.labels}" var="l">
                             <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
                             <web:badge badge="${labelClassName}">${l.value} <i
-                                    class="fa fa-times-circle pointer delete-label" data-label-id="${l.id}"></i>
+                                    class="bi bi-x-circle-fill pointer delete-label" data-label-id="${l.id}" aria-hidden="true"></i>
                             </web:badge>
                         </g:each>
                     </div>

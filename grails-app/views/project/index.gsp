@@ -68,10 +68,10 @@
                 <div class="cta-primary">
                     <g:if test="${percentComplete < 100}">
                         <g:if test="${projectInstance.archived}">
-                            <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition archived <span class="fa fa-lock"></span></a>
+                            <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition archived <span class="bi bi-lock-fill" aria-hidden="true"></span></a>
                         </g:if>
                         <g:else>
-                            <a href="${createLink(controller: 'transcribe', action: 'index', id: projectInstance.id)}" class="btn btn-primary btn-lg" role="button">Get Started <span class="fa fa-arrow-right"></span></a>
+                            <a href="${createLink(controller: 'transcribe', action: 'index', id: projectInstance.id)}" class="btn btn-primary btn-lg" role="button">Get Started <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
                         </g:else>
                         <g:if test="${projectInstance.tutorialLinks || projectInstance.tutorials.size() > 0}">
                             <a href="#tutorial" class="btn btn-lg btn-outline-secondary tutorial">Tutorial Information</a>
@@ -106,7 +106,7 @@
                         </g:if>
                     </g:if>
                     <g:else>
-                        <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition complete <span class="fa fa-check"></span></a>
+                        <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition complete <span class="bi bi-check-lg" aria-hidden="true"></span></a>
                         <a href="${g.createLink(controller:"project", action:"list", params: [tag: projectInstance.projectType.name?:'' ])}" class="btn btn-lg btn-outline-${oldClass}">See similar expeditions</a>
                     </g:else>
 
@@ -120,8 +120,8 @@
                 <div class="projectActionLinks">
                     <cl:isLoggedIn>
                         <cl:ifInstitutionAdmin project="${projectInstance}">
-                            <g:link class="btn btn-outline-secondary" controller="task" action="projectAdmin" id="${projectInstance.id}"><i class="fa fa-table"></i> Task Admin</g:link>
-                            <g:link class="btn btn-outline-secondary" controller="project" action="edit" id="${projectInstance.id}"><i class="fa fa-cog"></i> Settings</g:link>
+                            <g:link class="btn btn-outline-secondary" controller="task" action="projectAdmin" id="${projectInstance.id}"><i class="bi bi-table" aria-hidden="true"></i> Task Admin</g:link>
+                            <g:link class="btn btn-outline-secondary" controller="project" action="edit" id="${projectInstance.id}"><i class="bi bi-gear-fill" aria-hidden="true"></i> Settings</g:link>
                         </cl:ifInstitutionAdmin>
                     </cl:isLoggedIn>
                     <cl:ifValidator project="${projectInstance}">
@@ -237,10 +237,10 @@
                                             <g:if test="${largeList}">
                                             <div class="d-flex align-items-center gap-2">
                                             </g:if>
-                                            <g:if test="${i == 0}"><i class="fa fa-compass fs-5"></i></g:if>
-                                            <g:elseif test="${i == 1}"><i class="fa fa-flask fs-5"></i></g:elseif>
-                                            <g:elseif test="${i == 2}"><i class="fa fa-address-book fs-5"></i></g:elseif>
-                                            <g:else><i class="fa fa-gear fs-5"></i></g:else>
+                                            <g:if test="${i == 0}"><i class="bi bi-compass-fill fs-5" aria-hidden="true"></i></g:if>
+                                            <g:elseif test="${i == 1}"><i class="bi bi-flask fs-5" aria-hidden="true"></i></g:elseif>
+                                            <g:elseif test="${i == 2}"><i class="bi bi-person-lines-fill fs-5" aria-hidden="true"></i></g:elseif>
+                                            <g:else><i class="bi bi-gear-fill fs-5" aria-hidden="true"></i></g:else>
                                             <h6 class="card-title mb-0 fw-bold">${role.name}</h6>
                                             <g:if test="${largeList}">
                                             </div>

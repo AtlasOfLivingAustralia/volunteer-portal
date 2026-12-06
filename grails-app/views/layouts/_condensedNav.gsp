@@ -33,7 +33,7 @@
                     <g:set var="includeBackGrey" value="${false}"/>
                     <g:ifPageProperty name="page.includeBackGrey" equals="true"><g:set var="includeBackGrey" value="${true}"/></g:ifPageProperty>
                     <a href="${g.pageProperty(name:'page.backHref')}" class="btn btn-outline-secondary transcription-back my-2 py-1">
-                        <i class="fa fa-long-arrow-left"></i>&nbsp;${g.pageProperty(name:'page.backText')}
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>&nbsp;${g.pageProperty(name:'page.backText')}
                     </a>
                 </g:ifPageProperty>
             </g:else>
@@ -59,7 +59,7 @@
             <!-- Profile Dropdown -->
             <div class="dropdown">
                 <button class="btn btn-sm btn-dark dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-person-fill"></i> My Profile
+                    <i class="bi bi-person-fill" aria-hidden="true"></i> My Profile
                 </button>
 
                 <g:render template="/layouts/profileDropDown" model="[layout: 'end']"/>

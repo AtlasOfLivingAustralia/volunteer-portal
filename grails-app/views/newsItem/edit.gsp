@@ -83,7 +83,7 @@
                     <g:set var="dateExpiresPicker" value="${params?.dateExpiresPicker ?: newsItem?.dateExpires?.format('dd/MM/yyyy') ?: ''}"/>
                     <input type="text" class="form-control datepicker ${hasErrors(bean: newsItem, field: 'dateExpires', 'is-invalid')}" name="dateExpiresPicker" id="dateExpiresPicker" required="required" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Use format dd/MM/yyyy" aria-describedby="dateExpiresPickerHelp" value="${dateExpiresPicker}"/>
                     <button type="button" class="btn btn-outline-secondary datepicker-trigger">
-                        <i class="fa fa-calendar" aria-hidden="true"></i>
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
                         <span class="visually-hidden">Choose date expires</span>
                     </button>
                 </div>

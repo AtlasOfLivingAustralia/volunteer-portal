@@ -44,7 +44,7 @@
             <p class="card-subtitle text-muted small mb-0">Edit the following details for your ${message(code: 'default.label.category.label', default: 'Category')}. </p>
             <g:if test="${isProtected}">
                 <blockquote class="card-subtitle text-muted small mt-2 quote mb-0">
-                    <i class="fa fa-info me-2"></i>This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags, however.
+                    <i class="bi bi-info-lg me-2" aria-hidden="true"></i>This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags, however.
                 </blockquote>
             </g:if>
         </div>
@@ -146,8 +146,8 @@
                                         <button type="button" class="btn btn-sm btn-light border view-tags-button"
                                                 data-label-name="${label.value}"
                                                 data-label-id="${label.id}"
-                                                title="${message(code: 'label.viewtags.label', default: 'View Tag Usage')}">
-                                            <i class="fa fa-tags" aria-hidden="true"></i>
+                                                title="${message(code: 'label.viewtags.label', default: 'View Tag Usage')}" aria-label="${message(code: 'label.viewtags.label', default: 'View Tag Usage')}">
+                                            <i class="bi bi-tags-fill" aria-hidden="true"></i>
                                         </button>
 
                                         <g:set var="isEditable" value="${(!isProtected || (isProtected && !label.isDefault))}"/>
@@ -155,29 +155,29 @@
                                             <button type="button" class="btn btn-sm btn-light border change-cat-button"
                                                     data-label-name="${label.value}"
                                                     data-label-id="${label.id}"
-                                                    title="${message(code: 'label.changecat.label', default: 'Move to a different Category')}">
-                                                <i class="fa fa-share-square-o" aria-hidden="true"></i>
+                                                    title="${message(code: 'label.changecat.label', default: 'Move to a different Category')}" aria-label="${message(code: 'label.changecat.label', default: 'Move to a different Category')}">
+                                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                             </button>
 
                                             <button type="button" class="btn btn-sm btn-light border edit-label-button"
-                                                    title="${message(code: 'default.button.edit.label', default: 'Edit')}">
-                                                <i class="fa fa-pencil" aria-hidden="true"></i>
+                                                    title="${message(code: 'default.button.edit.label', default: 'Edit')}" aria-label="${message(code: 'default.button.edit.label', default: 'Edit')}">
+                                                <i class="bi bi-pencil-fill" aria-hidden="true"></i>
                                             </button>
 
                                             <button type="button" class="btn btn-sm btn-light border save-label-button"
-                                                    title="${message(code: 'default.button.add.label', default: 'Save')}">
-                                                <i class="fa fa-save" aria-hidden="true"></i>
+                                                    title="${message(code: 'default.button.add.label', default: 'Save')}" aria-label="${message(code: 'default.button.add.label', default: 'Save')}">
+                                                <i class="bi bi-floppy-fill" aria-hidden="true"></i>
                                             </button>
 
                                             <button type="button" class="btn btn-sm btn-light border cancel-label-button"
-                                                    title="${message(code: 'default.button.cancel.label', default: 'Cancel')}">
-                                                <i class="fa fa-ban" aria-hidden="true"></i>
+                                                    title="${message(code: 'default.button.cancel.label', default: 'Cancel')}" aria-label="${message(code: 'default.button.cancel.label', default: 'Cancel')}">
+                                                <i class="bi bi-slash-circle" aria-hidden="true"></i>
                                             </button>
 
                                             <button type="button" class="btn btn-sm btn-danger delete-label-button"
                                                     data-href="${createLink(controller: 'label', action: 'deleteLabel', id: label.id)}"
-                                                    title="${message(code: 'default.button.delete.label', default: 'Delete')}">
-                                                <i class="fa fa-times" aria-hidden="true"></i>
+                                                    title="${message(code: 'default.button.delete.label', default: 'Delete')}" aria-label="${message(code: 'default.button.delete.label', default: 'Delete')}">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i>
                                             </button>
                                         </g:if>
                                     </div>
@@ -327,7 +327,7 @@ $(function($) {
         var labelId = $(this).data('label-id');
         var href = "${createLink(controller: 'label', action: 'labelUsage')}?id=" + labelId;
         $('#view-label-name').html(labelName);
-        $('#view-label-list').html("<i class='fa fa-spinner fa-pulse fa-3x fa-fw'></i><span class='visually-hidden'>Loading...</span>");
+        $('#view-label-list').html("<i class='bi bi-arrow-repeat icon-pulse icon-3x icon-fw' aria-hidden='true'></i><span class='visually-hidden'>Loading...</span>");
 
         $.get(href, function(data) {
             var $div = $('<div>');

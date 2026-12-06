@@ -81,7 +81,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="tutorialFileLink">Tutorial File</label>
                         <div class="tutorial-text-row">
-                            <cl:tutorialLink tutorial="${tutorial}"><span class="fa fa-file"></span>&nbsp;${tutorial?.filename}</cl:tutorialLink>
+                            <cl:tutorialLink tutorial="${tutorial}"><span class="bi bi-file-earmark-fill" aria-hidden="true"></span>&nbsp;${tutorial?.filename}</cl:tutorialLink>
                         </div>
                     </div>
 

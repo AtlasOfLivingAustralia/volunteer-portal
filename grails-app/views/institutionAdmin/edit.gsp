@@ -14,7 +14,7 @@
     <content tag="adminButtonBar">
         <g:if test="${institutionInstance?.isApproved}">
             <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}">
-                <i class="fa fa-eye"></i> View client page
+                <i class="bi bi-eye-fill" aria-hidden="true"></i> View client page
             </a>
         </g:if>
     </content>
@@ -32,7 +32,7 @@
 
                 <g:if test="${!institutionInstance?.isApproved && !institutionInstance.createdBy}">
                     <blockquote class="small">
-                        <i class="fa fa-info me-2"></i>This institution's contact/admin does not have an ALA account. You will be assigned
+                        <i class="bi bi-info-lg me-2" aria-hidden="true"></i>This institution's contact/admin does not have an ALA account. You will be assigned
                         Institution Admin when approving this institution.
                     </blockquote>
                 </g:if>

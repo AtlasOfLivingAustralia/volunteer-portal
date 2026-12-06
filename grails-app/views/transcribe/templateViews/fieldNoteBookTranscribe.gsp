@@ -20,15 +20,15 @@
                     <div class="btn-group btn-group-sm">
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
                                 title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-                            <i class="fa fa-arrow-left"></i> Show previous journal page
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Show previous journal page
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
                                 title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-                            Show next journal page <i class="fa fa-arrow-right"></i>
+                            Show next journal page <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="rotateImage"
                                 title="Rotate the page 180 degrees">
-                            Rotate <i class="fa fa-rotate-right"></i>
+                            Rotate <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                         </button>
                     </div>
 
@@ -73,8 +73,8 @@
                                     <cl:helpText placement="left">
                                         ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
                                     </cl:helpText>
-                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px"><i
-                                            class="fa fa-expand"></i></button>
+                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px" aria-label="Expand or collapse text area"><i
+                                            class="bi bi-arrows-expand" aria-hidden="true"></i></button>
                                 </div>
                                 <div class="col-md-12">
                                     <g:textArea class="form-control occurrenceRemarks" name="recordValues.0.occurrenceRemarks"
@@ -97,8 +97,8 @@
                                     <cl:helpText placement="left">
                                         ${allTextField?.helpText ?: "Transcribe all text as it appears on the page"}
                                     </cl:helpText>
-                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px"><i
-                                            class="fa fa-expand"></i></button>
+                                    <button class="btn btn-outline-secondary btn-sm float-end textAreaResizeButton" style="margin-bottom: 3px" aria-label="Expand or collapse text area"><i
+                                            class="bi bi-arrows-expand" aria-hidden="true"></i></button>
                                 </div>
 
                                 <div class="col-md-12">
@@ -202,14 +202,14 @@
                 otherPage.removeClass("col-md-6");
                 otherPage.removeClass(expandedClass);
                 otherPage.addClass(shrunkClass);
-                page.find(".textAreaResizeButton").html('<span class="fa fa-compress"></span>');
+                page.find(".textAreaResizeButton").html('<span class="bi bi-arrows-collapse" aria-hidden="true"></span>');
             } else if (page.hasClass(shrunkClass)) {
                 page.removeClass(shrunkClass);
                 page.addClass(expandedClass);
                 otherPage.removeClass(expandedClass);
                 otherPage.addClass(shrunkClass);
-                page.find(".textAreaResizeButton").html('<span class="fa fa-compress"></span>');
-                otherPage.find(".textAreaResizeButton").html('<span class="fa fa-expand"></span>');
+                page.find(".textAreaResizeButton").html('<span class="bi bi-arrows-collapse" aria-hidden="true"></span>');
+                otherPage.find(".textAreaResizeButton").html('<span class="bi bi-arrows-expand" aria-hidden="true"></span>');
             } else {
                 page.removeClass(expandedClass);
                 page.removeClass(shrunkClass);
@@ -217,8 +217,8 @@
                 otherPage.removeClass(shrunkClass);
                 otherPage.removeClass(expandedClass);
                 otherPage.addClass("col-md-6");
-                page.find(".textAreaResizeButton").html('<span class="fa fa-expand"></span>');
-                otherPage.find(".textAreaResizeButton").html('<span class="fa fa-expand"></span>');
+                page.find(".textAreaResizeButton").html('<span class="bi bi-arrows-expand" aria-hidden="true"></span>');
+                otherPage.find(".textAreaResizeButton").html('<span class="bi bi-arrows-expand" aria-hidden="true"></span>');
                 page.find(".transcribeSectionHeaderLabel").css("display", "inline");
                 otherPage.find(".transcribeSectionHeaderLabel").css("display", "inline");
             }

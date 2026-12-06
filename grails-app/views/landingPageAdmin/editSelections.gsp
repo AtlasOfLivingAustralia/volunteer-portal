@@ -49,7 +49,7 @@
             <div class="ms-2 ms-auto" id="labels">
                 <g:each in="${landingPageInstance.label}" var="l">
                     <g:set var="labelClassName" value="${l.category.labelColour ?: 'base'}"/>
-                    <web:badge badge="${labelClassName}"> ${l.category.name}/${l.value} <i class="fa fa-times-circle delete-label pointer" data-label-id="${l.id}"></i> </web:badge>
+                    <web:badge badge="${labelClassName}"> ${l.category.name}/${l.value} <i class="bi bi-x-circle-fill delete-label pointer" data-label-id="${l.id}" aria-hidden="true"></i> </web:badge>
                 </g:each>
                 <g:if test="${landingPageInstance.label?.size() == 0}">
                     <span class="text-muted">No tags selected</span>

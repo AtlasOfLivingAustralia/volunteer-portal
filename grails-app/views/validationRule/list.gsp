@@ -16,7 +16,7 @@
             ]
         %>
         <a href="${createLink(action: 'addRule')}" class="btn btn-primary">
-            <i class="fa fa-plus"></i>&nbsp;Add new rule
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add new rule
         </a>
     </cl:headerContent>
     <div class="card">
@@ -48,8 +48,8 @@
                                 <td class="text-muted">${rule.message}</td>
                                 <td class="text-end" style="width: 90px;">
                                     <a href="${createLink(controller: 'validationRule', action: 'delete', id: rule.id)}"
-                                       class="btn btn-sm btn-danger delete-button" title="Delete rule '${rule.name}"><i
-                                            class="fa fa-remove"></i></a>
+                                       class="btn btn-sm btn-danger delete-button" title="Delete rule ${rule.name}" aria-label="Delete rule ${rule.name}"><i
+                                            class="bi bi-x-lg" aria-hidden="true"></i></a>
                                 </td>
                             </tr>
                         </g:each>

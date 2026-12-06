@@ -19,7 +19,7 @@
         %>
 
         <a href="${createLink(controller: 'picklist', action: 'create')}" class="btn btn-primary">
-            <i class="fa fa-plus"></i> Create a new Picklist
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Create a new Picklist
         </a>
     </cl:headerContent>
 
@@ -43,7 +43,7 @@
                                             id="${picklistInstance.id}">${picklistInstance.id}</g:link></td>
                                 <td>${picklistInstance.uiLabel}</td>
                                 <td><g:link class="btn btn-sm btn-light border" controller="picklist" action="show" title="View Picklist"
-                                            id="${picklistInstance.id}"><i class="fa fa-eye"></i></g:link></td>
+                                            id="${picklistInstance.id}" aria-label="View Picklist"><i class="bi bi-eye-fill" aria-hidden="true"></i></g:link></td>
                             </tr>
                         </g:each>
                         </tbody>

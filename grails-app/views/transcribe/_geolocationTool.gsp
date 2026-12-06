@@ -5,7 +5,7 @@
             <div id="mapCanvas"></div>
             <div class="searchHint">
                 <br/>
-                <i class="fa fa-info-circle"></i> Hint: you can also drag & drop the marker icon to set the location data
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i> Hint: you can also drag & drop the marker icon to set the location data
             </div>
         </div>
 
@@ -17,7 +17,7 @@
                 <div class="input-group">
                     <input type="text" name="address" id="address" class="form-control" placeholder="Search e.g. Wollongong">
                     <button id="locationSearch" class="btn" type="button">
-                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <i class="bi bi-search" aria-hidden="true"></i>
                         <span class="visually-hidden">Search</span>
                     </button>
                 </div>

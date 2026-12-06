@@ -82,7 +82,7 @@
                                     <td class="text-end">
                                         <g:set var="actionLabel" value="${(user.userId == 'system') ? 'System user cannot be removed' : 'Remove user from ineligible list'}"/>
                                         <button type="button" class="btn btn-sm btn-danger" data-user-id="${user.userId}" ${ (user.userId == 'system') ? 'disabled' : '' } title="${actionLabel}" aria-label="${actionLabel}">
-                                            <i  class="fa fa-times"></i>
+                                            <i  class="bi bi-x-lg" aria-hidden="true"></i>
                                         </button>
 
                                     </td>
@@ -92,7 +92,7 @@
                     </table>
                 </div>
             </div>
-            <button class="btn btn-sm btn-outline-secondary float-end" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"><i class="fa fa-arrow-up"></i> Return to top</button>
+            <button class="btn btn-sm btn-outline-secondary float-end" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"><i class="bi bi-arrow-up" aria-hidden="true"></i> Return to top</button>
         </div>
     </div>
 </div>
@@ -136,7 +136,7 @@
                                     "data-user-id": item.userId,
                                     title: "Remove user from ineligible list",
                                     "aria-label": "Remove user from ineligible list"
-                                }).append($("<i>", {class: "fa fa-times"}))
+                                }).append($("<i>", {class: "bi bi-x-lg"}))
                         )
                 )
                         .appendTo("#user-list");

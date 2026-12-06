@@ -69,7 +69,7 @@
                     <div class="col-md-6 form-group required">
                         <label for="user" class="form-label fw-semibold">User's Name</label>
                         <input class="form-control" id="user" type="text" placeholder="Enter user's name" value="${displayName}" required="required" autocomplete="off"/>
-                        <i id="ajax-spinner" class="fa fa-cog fa-spin d-none"></i>
+                        <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                         <input id="userId" name="userId" type="hidden" value="${userId}"/>
                     </div>
                     <div class="col-md-6 form-group required">
@@ -150,13 +150,13 @@
                     <g:set var="displayProjectFilter" value="${params.q ? URLDecoder.decode(params.q as String, "UTF-8") : ''}"/>
                     <input type="text" id="searchbox" class="form-control" value="${displayProjectFilter}" placeholder="Filter by Expedition..." autocomplete="off"/>
                     <input type="hidden" id="filter-expeditionId" name="filterExpeditionId" value="${params.expeditionId}"/>
-                    <i id="ajax-filter-spinner" class="fa fa-cog fa-spin d-none"></i>
+                    <i id="ajax-filter-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                 </div>
                 <div class="col-md-5">
                     <input type="text" id="user-searchbox" class="form-control" value="${displayUserFilter}" placeholder="Filter by User..." autocomplete="off"/>
                     <label class="visually-hidden" for="user-searchbox">Filter by User</label>
                     <input id="filter-userId" name="filterUserId" type="hidden" value="${filterUserId}"/>
-                    <i id="ajax-filter-spinner" class="fa fa-cog fa-spin d-none"></i>
+                    <i id="ajax-filter-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
                 </div>
                 <div class="col-md-2 text-end">
                     <button type="button" class="btn btn-sm btn-secondary" id="apply-filter">Apply</button>
@@ -202,8 +202,8 @@
                                 <td style="white-space: nowrap;"><g:formatDate format="yyyy-MM-dd HH:mm" date="${userRole.dateCreated}"/></td>
                                 <td>
                                     <button class="btn btn-sm btn-danger deleteRole"
-                                            userRoleId="${userRole.id}">
-                                        <i class="fa fa-times" title="Delete Role from User"></i>
+                                            userRoleId="${userRole.id}" aria-label="Delete Role from User">
+                                        <i class="bi bi-x-lg" title="Delete Role from User" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>

@@ -1,7 +1,7 @@
 
 <div class="mb-3">
     <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa fa-search"></i></span>
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
         <label class="visually-hidden" for="search">Search Expeditions</label>
         <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Expeditions..." name="search" id="search">
         <button class="btn btn-outline-primary" id="btnSearchProjects" type="button">Search</button>

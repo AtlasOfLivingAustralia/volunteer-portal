@@ -17,7 +17,7 @@
     %>
 
     <g:link class="btn btn-primary" action="create">
-        <i class="fa fa-plus"></i>&nbsp;Add Landing Page
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Landing Page
     </g:link>
 
 </cl:headerContent>
@@ -89,8 +89,8 @@
                                         <button type="button"
                                                 class="btn btn-sm btn-danger delete-landingPage"
                                                 title="${message(code: 'default.button.delete.label', default: 'Delete')}"
-                                                onclick="bvp.confirm('Are you sure you want to delete this landing page?', function () { this.closest('form').submit(); }.bind(this));">
-                                            <i class="fa fa-times"></i>
+                                                onclick="bvp.confirm('Are you sure you want to delete this landing page?', function () { this.closest('form').submit(); }.bind(this));" aria-label="${message(code: 'default.button.delete.label', default: 'Delete')}">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i>
                                         </button>
                                     </g:form>
                                 </td>

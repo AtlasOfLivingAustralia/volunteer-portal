@@ -75,7 +75,7 @@
                         <g:set var="allTextField"
                                value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
                         <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span> <br />
-                        <i class="fa fa-info ms-2 me-1"></i> Record exactly what appears in the labels so we have a searchable reference for them
+                        <i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> Record exactly what appears in the labels so we have a searchable reference for them
                         <cl:helpText>
                             ${allTextField?.helpText ?: "Transcribe all text as it appears in the labels"}
                         </cl:helpText>

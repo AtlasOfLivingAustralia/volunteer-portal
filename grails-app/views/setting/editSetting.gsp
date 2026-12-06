@@ -25,7 +25,7 @@
                 Edit the value for this configuration setting.
             </p>
             <blockquote class="card-subtitle text-muted small mt-2 quote mb-0">
-                <i class="fa fa-info me-2"></i>This is an application configuration setting. Changing this value may have unintended consequences. Please ensure you understand the implications of changing this value before saving.
+                <i class="bi bi-info-lg me-2" aria-hidden="true"></i>This is an application configuration setting. Changing this value may have unintended consequences. Please ensure you understand the implications of changing this value before saving.
             </blockquote>
         </div>
 

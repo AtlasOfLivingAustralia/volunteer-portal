@@ -65,21 +65,21 @@
                 </div>
                 <g:if test="${lastView}">
                 <web:badge class="position-absolute top-0 start-0 m-2 bg-secondary d-flex align-items-center gap-1 shadow-sm">
-%{--                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" class="fa fa-lock lastViewedTask pointer" viewBox="0 0 16 16" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}">--}%
+%{--                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" class=" lastViewedTask pointer" viewBox="0 0 16 16" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}">--}%
 %{--                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>--}%
 %{--                    </svg>--}%
-                    <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="fa fa-lock lastViewedTask pointer" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}">>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lastViewedTask pointer" role="img" aria-label="Locked by ${lastView.userId}" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}">
                         <path d="M7.5 4C6.67157 4 6 4.67157 6 5.5V6H9V5.5C9 4.67157 8.32843 4 7.5 4Z"/>
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15C3.35786 15 -2.54447e-06 11.6421 0 7.5C0 3.35786 3.35786 -2.54447e-06 7.5 0ZM5 5.5V6.08535C4.4174 6.29127 4 6.84689 4 7.5V10.5C4 11.3284 4.67157 12 5.5 12H9.5C10.3284 12 11 11.3284 11 10.5V7.5C11 6.84689 10.5826 6.29127 10 6.08535V5.5C10 4.11929 8.88071 3 7.5 3C6.11929 3 5 4.11929 5 5.5Z"/>
                     </svg>
-%{--                    <i class="fa fa-lock lastViewedTask float-start" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}"></i>--}%
+%{--                    <i class="bi bi-lock-fill lastViewedTask float-start" title="Locked by ${lastView.userId}" viewedTaskId="${lastView.id}"></i>--}%
                 </web:badge>
                 </g:if>
 
                 <!-- Status Overlay Badge (Top Right) -->
                 <g:if test="${taskStatus == 'validated'}">
                 <web:badge class="position-absolute top-0 end-0 m-2 bg-success d-flex align-items-center gap-1 shadow-sm">
-                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" class="fa fa-check-circle-o" viewBox="0 0 16 16">
+                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
                         <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
                     </svg>
                     Done
@@ -100,7 +100,7 @@
                 </g:elseif>
                 <g:elseif test="${taskStatus == 'transcribed'}">
                 <web:badge class="position-absolute top-0 end-0 m-2 bg-secondary d-flex align-items-center gap-1 shadow-sm">
-                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" class="fa fa-pencil" viewBox="0 0 16 16">
+                    <svg xmlns="http://w3.org" width="12" height="12" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
                         <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
                     </svg>
                     Transcribed
