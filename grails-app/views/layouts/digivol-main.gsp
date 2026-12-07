@@ -82,7 +82,7 @@
                     </li>
                     <cl:ifAdmin>
                         <li class="nav-item flex-nowrap ${pageProperty(name: 'page.selectedNavItem') == 'bvpadmin' ? 'active' : ''}">
-                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="bi bi-gear-fill icon-lg menu-icon" aria-hidden="true"></i> Admin</a>
+                            <a class="nav-link" href="${g.createLink(controller: 'admin')}"><i class="bi bi-gear-fill menu-icon" aria-hidden="true"></i> Admin</a>
                         </li>
                     </cl:ifAdmin>
                 </cl:isLoggedIn>
