@@ -164,26 +164,31 @@ class TutorialService {
     /**
      * Retrieves tutorials for the manage admin UI. A list of tutorials that is filtered on the provided search
      * parameters; institution, search query, or status
-     * @param institutionFilter the institution list available to the user.
+     * @param institutionFilter the institutions to include, or null for all institutions.
      * @param statusFilter the status filter requested by the user.
      * @param params the query string parameters.
-     * @param admin true to return all admin tutorials (no institution) false to return normal list
+     * @param digivolTutorials true to return only DigiVol tutorials (no institution).
      * @param migration true to return tutorials with no institution or project (intended for migration process)
      * @return a Map containing the query results (limited to max records) and the total count of records for pagination
      */
-    def getTutorialsForManagement(def institutionFilter, def statusFilter, def params, def admin = false, def migration = false) {
+    def getTutorialsForManagement(def institutionFilter, def statusFilter, def params, def digivolTutorials = false, def migration = false) {
+        if (!migration && !digivolTutorials && institutionFilter != null && institutionFilter.isEmpty()) {
+            return [tutorialList: [], count: 0]
+        }
         Closure fetchTutorials = {
             if (migration) {
                 and {
                     isEmpty('projects')
                     isNull('institution')
                 }
-            } else if (admin) {
+            } else if (digivolTutorials) {
                 isNull('institution')
             } else {
-                if (institutionFilter?.size() > 0) {
+                if (institutionFilter != null) {
                     'in'('institution', institutionFilter)
                 }
+            }
+            if (!migration) {
                 if (!Strings.isNullOrEmpty(params.q as String)) {
                     or {
                         ilike('name', "%${params.q}%")
@@ -226,7 +231,7 @@ class TutorialService {
             fetchTutorials.delegate = delegate
             fetchTutorials()
             projections {
-                count('id')
+                rowCount()
             }
         } as int
 

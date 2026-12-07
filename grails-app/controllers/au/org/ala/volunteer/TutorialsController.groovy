@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartHttpServletRequest
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
+import static javax.servlet.http.HttpServletResponse.SC_BAD_REQUEST
 import static javax.servlet.http.HttpServletResponse.SC_FORBIDDEN
 
 class TutorialsController {
@@ -62,14 +63,14 @@ class TutorialsController {
 
     /**
      * Tutorial Edit
-     * @param tutorial the tutorial to edit
      */
-    def edit(Tutorial tutorial) {
+    def edit() {
+        Tutorial tutorial = Tutorial.get(params.long('id'))
         if (!tutorial) {
             render(view: '/notFound')
             return
         }
-        if (!userService.isInstitutionAdmin()) {
+        if (!canManageTutorial(tutorial) || (params.boolean('migrate') && !userService.isSiteAdmin())) {
             render(view: '/notPermitted')
             return
         }
@@ -96,17 +97,22 @@ class TutorialsController {
         return (userService.isSiteAdmin() ? Institution.listApproved([sort: 'name', order: 'asc']) : userService.getAdminInstitutionList())
     }
 
+    private boolean canManageTutorial(Tutorial tutorial) {
+        return userService.isSiteAdmin() ||
+                (tutorial.institution != null && userService.isInstitutionAdmin(tutorial.institution))
+    }
+
     /**
      * Toggles a tutorials active status
-     * @param tutorial the tutorial to modify
      */
     @Transactional
-    def toggleTutorialStatus(Tutorial tutorial) {
+    def toggleTutorialStatus() {
+        Tutorial tutorial = Tutorial.get(params.long('id'))
         if (!tutorial) {
             render status: 404
             return
         }
-        if (!userService.isInstitutionAdmin()) {
+        if (!canManageTutorial(tutorial)) {
             response.sendError(SC_FORBIDDEN, "you don't have permission")
             return
         }
@@ -124,15 +130,16 @@ class TutorialsController {
 
     /**
      * Updates a tutorial.
-     * @param tutorial the tutorial to update
      */
     @Transactional
-    def update(Tutorial tutorial) {
+    def update() {
+        Tutorial tutorial = Tutorial.get(params.long('id'))
+        boolean migrate = params.boolean('migrate') == true
         if (!tutorial) {
             render(view: '/notFound')
             return
         }
-        if (!userService.isInstitutionAdmin()) {
+        if (!canManageTutorial(tutorial) || (migrate && !userService.isSiteAdmin())) {
             render(view: '/notPermitted')
             return
         }
@@ -147,6 +154,10 @@ class TutorialsController {
             }
 
             def institution = Institution.get(params.long('institutionId'))
+            if (!userService.isSiteAdmin() && (!institution || !userService.isInstitutionAdmin(institution))) {
+                render(view: '/notPermitted')
+                return
+            }
             if (institution) tutorial.institution = institution
             tutorial.updatedBy = userService.currentUser
             tutorial.name = params.get('name')
@@ -196,7 +207,7 @@ class TutorialsController {
                 tutorial.save(flush: true, failOnError: true)
             }
 
-            if (params.migrate) {
+            if (migrate) {
                 // Were there selected projects?
                 def selectedProjects = params.list('projectLink')
                 if (selectedProjects && selectedProjects.size() > 0) {
@@ -213,15 +224,15 @@ class TutorialsController {
             }
         }
 
-        if (params.migrate) {
+        if (migrate) {
             redirect(action: 'manage', params: [migrate: true])
         } else {
             def filterParams = [:]
-            if (session.hasProperty(SESSION_KEY_TUTORIAL_FILTER)) {
+            if (session[SESSION_KEY_TUTORIAL_FILTER]) {
                 filterParams.putAll(session[SESSION_KEY_TUTORIAL_FILTER] as Map)
             }
-            if (params.boolean("admin") == true) {
-                filterParams.put("admin", true)
+            if (params.boolean("digivolTutorials") == true) {
+                filterParams.put("digivolTutorials", true)
             }
 
             redirect(action: 'manage', params: filterParams)
@@ -230,18 +241,17 @@ class TutorialsController {
 
     /**
      * Deletes a tutorial
-     * @param tutorial the tutorial to delete
      */
     @Transactional
-    def delete(Tutorial tutorial) {
-        if (!userService.isInstitutionAdmin()) {
+    def delete() {
+        Tutorial tutorial = Tutorial.get(params.long('id'))
+        if (!tutorial || !canManageTutorial(tutorial)) {
             response.sendError(SC_FORBIDDEN, "you don't have permission")
             return
         }
-
-        if (!tutorial) {
-            response.sendError(SC_FORBIDDEN, "you don't have permission")
-            return
+        def filterParams = [:] + (session[SESSION_KEY_TUTORIAL_FILTER] ?: [:])
+        if (params.boolean("digivolTutorials") == true) {
+            filterParams.digivolTutorials = true
         }
 
         // Find the file and delete it first.
@@ -250,7 +260,7 @@ class TutorialsController {
         } catch (Exception ex) {
             flash.message = "Failed to delete tutorial file: " + ex.message
             log.error("Failed to delete tutorial file: " + ex.message, ex)
-            redirect(action: 'manage', params: session[SESSION_KEY_TUTORIAL_FILTER])
+            redirect(action: 'manage', params: filterParams)
         }
 
         // Delete the tutorial project records
@@ -261,7 +271,7 @@ class TutorialsController {
         tutorial.delete(flush: true, failOnError: true)
 
         flash.message = "Tutorial deleted successfully"
-        redirect(action: 'manage', params: session[SESSION_KEY_TUTORIAL_FILTER])
+        redirect(action: 'manage', params: filterParams)
     }
 
     /**
@@ -271,6 +281,17 @@ class TutorialsController {
     def save() {
         if (!userService.isInstitutionAdmin()) {
             response.sendError(SC_FORBIDDEN, "you don't have permission")
+            return
+        }
+
+        def institutionId = params.long('institutionId')
+        Institution institution = institutionId ? Institution.get(institutionId) : null
+        if (!userService.isSiteAdmin() && (!institution || !userService.isInstitutionAdmin(institution))) {
+            response.sendError(SC_FORBIDDEN, "you don't have permission")
+            return
+        }
+        if (params.institutionId && !institution) {
+            response.sendError(SC_BAD_REQUEST, "Invalid institution")
             return
         }
 
@@ -301,7 +322,7 @@ class TutorialsController {
                     Tutorial tutorial = new Tutorial()
                     tutorial.name = params.name
                     tutorial.description = params.description
-                    tutorial.institution = Institution.get(params.long("institutionId"))
+                    tutorial.institution = institution
                     tutorial.isActive = true
                     tutorial.createdBy = userService.currentUser
 
@@ -339,12 +360,17 @@ class TutorialsController {
 
         if (params.boolean("reset") == true) {
             clearSessionFilter()
+            params.remove("reset")
         }
-        def migrate = params.boolean("migrate") == true
-        def admin = params.boolean("admin") == true
+        boolean siteAdmin = userService.isSiteAdmin()
+        boolean migrate = params.boolean("migrate") == true
+        boolean digivolTutorials = params.boolean("digivolTutorials") == true
+        if (!siteAdmin && (migrate || digivolTutorials)) {
+            response.sendError(SC_FORBIDDEN, "you don't have permission")
+            return
+        }
 
-        def institutionList = (userService.isSiteAdmin() ? Institution.listApproved([sort: 'name', order: 'asc']) :
-                userService.getAdminInstitutionList())
+        def institutionList = getInstitutionList()
 
         def statusFilterList = [[key: "active", value: "Active"],
                                 [key: "inactive", value: "Inactive"],
@@ -360,14 +386,19 @@ class TutorialsController {
         }
 
         def institutionFilter = getFilterValue("institutionFilter") { id ->
-            id ? [Institution.get(id as long)] : []
+            if (!id) return null
+            def institution = siteAdmin ?
+                    (id.toString().isLong() ? Institution.get(id as long) : null) :
+                    institutionList.find { it.id.toString() == id.toString() }
+            institution ? [institution] : []
         }
+        if (institutionFilter == null && !siteAdmin) institutionFilter = institutionList
 
         def statusFilter = getFilterValue("statusFilter")
 
         params.q = getFilterValue("q") ?: params.q
 
-        def tl = tutorialService.getTutorialsForManagement(institutionFilter, statusFilter, params, admin, migrate)
+        def tl = tutorialService.getTutorialsForManagement(institutionFilter, statusFilter, params, digivolTutorials, migrate)
         def tutorialList = tl.tutorialList
         def tutorialListSize = tl.count
         params.remove('sortFields')
@@ -375,7 +406,8 @@ class TutorialsController {
         render(view: 'manage', model: [tutorialList: tutorialList,
                                        tutorialListSize: tutorialListSize,
                                        institutionList: institutionList,
-                                       statusFilterList: statusFilterList])
+                                       statusFilterList: statusFilterList,
+                                       digivolTutorials: digivolTutorials])
     }
 
     /**

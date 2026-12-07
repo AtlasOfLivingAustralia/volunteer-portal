@@ -94,12 +94,16 @@
 		}
 	}
 
-	&.forum, &.news {
+	&.forum, &.news, &.admin-portal {
 		background-color: #fff;
 		padding:  1rem 0 1rem 0;
 		h1, h2 {
 			color: $black;
 		}
+	}
+
+	&.admin-portal {
+		padding:  1rem 0 0.5rem 0;
 	}
 
 
@@ -1144,6 +1148,13 @@ blockquote p {
 	h4 {
 		float: none;
 		margin-bottom: 0;
+	}
+}
+
+.admin-portal {
+	// Main Admin portal class
+	main {
+		background-color: white;
 	}
 }
 

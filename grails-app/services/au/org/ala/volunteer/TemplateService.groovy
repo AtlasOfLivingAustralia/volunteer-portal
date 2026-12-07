@@ -142,10 +142,8 @@ class TemplateService {
             } else {
                 if (projectInstitutionList.size() == 1) {
                     templatePermissions.canEdit = !institutionAdminList.intersect(projectInstitutionList).isEmpty()
-                } else if (projectInstitutionList.size() == 0) {
-                    templatePermissions.canEdit = true
                 } else {
-                    templatePermissions.canEdit = false
+                    templatePermissions.canEdit = projectInstitutionList.size() == 0
                 }
             }
         }
@@ -167,8 +165,7 @@ class TemplateService {
      * @return the list of templates.
      */
     def getTemplatesForProject(Project project, boolean includeHidden = false, boolean concise = false) {
-        def templates = []
-        templates = getTemplatesForInstitution(project.institution, project.template.id, includeHidden, concise)
+        def templates = getTemplatesForInstitution(project.institution, project.template.id, includeHidden, concise)
 
         // We must remove any template using disabled views in Template.DISABLED_VIEWS except where the current project's
         // template or other templates are using that view.
@@ -269,6 +266,7 @@ class TemplateService {
     def getTemplatesWithFilter(Map params) {
         def results = []
         Institution institution
+        log.debug("Template list params: ${params}")
 
         def query = """\
             select distinct t.id as template_id, 
@@ -283,6 +281,7 @@ class TemplateService {
             left join vp_user u on (u.user_id = t.author) """.stripIndent()
 
         def clause = []
+        def orClause = []
         def parameters = [:]
 
         // Add the institution filter, if present
@@ -290,6 +289,19 @@ class TemplateService {
             institution = Institution.get(Long.parseLong(params.institution?.toString()))
             clause.add(" (i.id = :institutionId or t.is_global = true) ")
             parameters.institutionId = institution.id
+        }
+
+        if (params.containsKey('institutionList')) {
+            if (params.institutionList instanceof List<Institution>) {
+                def institutionListClause = " ("
+                params.institutionList.eachWithIndex { Institution entry, int i ->
+                    def paramName = "institutionId${i}"
+                    institutionListClause += "i.id = :${paramName} or "
+                    parameters[paramName] = entry.id
+                }
+                institutionListClause = institutionListClause[0..-5] + ")"
+                clause.add(institutionListClause)
+            }
         }
 
         // Add the project search filter, if present
@@ -322,11 +334,25 @@ class TemplateService {
             }
         }
 
-        // Add the clauses
-        clause.eachWithIndex { line, idx ->
-            if (idx == 0) query += " where "
-            else query += " and "
-            query += "${line}"
+        //if (((!Strings.isNullOrEmpty(params.institution as String) && params.institution != 'all') || params.institutionList) && Strings.isNullOrEmpty(params.status as String)) {
+        if ((!Strings.isNullOrEmpty(params.institution as String) && params.institution != 'all') || params.institutionList) {
+            // If institution is set, and status is not set, then we want to include unassigned templates created by the user.
+            orClause.add(" (p.id is null and t.author = :authorId) ")
+            parameters.authorId = userService.currentUser.userId
+        }
+
+        // Add the clauses - add the where, followed by and's and then or's.
+        if (clause || orClause) {
+            query += " where "
+        }
+
+        if (clause) {
+            query += "(" + clause.join(" and ") + ")"
+        }
+
+        if (orClause) {
+            if (clause) query += " or "
+            query += " (" + orClause.join(" or ") + ") "
         }
 
         // Add the sort order
@@ -354,8 +380,12 @@ class TemplateService {
         } else {
             query += " order by is_global desc, t.name asc"
         }
+
+        if (params?.offset == null) params.offset = 0
+        if (params?.max == null) params.max = 10
+
         log.debug("Template list query: ${query}")
-        log.debug("Offset: ${params.offset as int}, max: ${params.max as int}")
+        log.debug("Offset: ${params?.offset as Integer}, max: ${params?.max as Integer}")
 
         def sql = new Sql(dataSource)
         // Postgres driver is funny about empty lists/maps
@@ -364,8 +394,8 @@ class TemplateService {
             if (template) results.add(template)
         }
 
-        if (parameters) sql.eachRow(query, parameters, (params.offset as int) + 1, params.max as int, processTemplate)
-        else sql.eachRow(query, (params.offset as int) + 1, params.max as int, processTemplate)
+        if (parameters) sql.eachRow(query, parameters, (params?.offset as Integer) + 1, params?.max as Integer, processTemplate)
+        else sql.eachRow(query, (params?.offset as Integer) + 1, params?.max as Integer, processTemplate)
 
 
         def countQuery = "select count(*) as row_count_total from (" + query + ") as countQuery"
@@ -395,7 +425,7 @@ class TemplateService {
                 p
             }
             def keys = properties.keySet()
-            log.debug("Got keys from views.properties {}", keys)
+            log.debug("Got keys from views.properties ${keys}")
             keys.findAll { it.toString().startsWith(current) }.collect(gsps) { it - '/WEB-INF/grails-app/views/' }
         } catch (e) {
             log.error("Error loading views.properties!", e)

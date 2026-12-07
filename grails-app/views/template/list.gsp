@@ -143,6 +143,9 @@
                                 <g:if test="${templateInstance.isHidden}">
                                     <web:badge badge="neutral" class="me-1"><i class="bi bi-eye-slash-fill me-1" title="Hidden; only visible to Site Admins" aria-hidden="true"></i>Hidden</web:badge>
                                 </g:if>
+                                <g:if test="${templateInstance.projects?.size() == 0}">
+                                    <web:badge badge="unassigned" class="border border-danger me-1">Unassigned</web:badge>
+                                </g:if>
                                 </td>
                                 <td style="white-space: nowrap;">${cl.displayNameForUserId(id: templateInstance.author)}</td>
                                 <td>${fieldValue(bean: templateInstance, field: "viewName")}</td>

@@ -27,14 +27,14 @@
             <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Tutorial
         </a>
         <cl:ifSiteAdmin>
-        <g:if test="${params.admin}">
+        <g:if test="${digivolTutorials}">
         <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage")}">
             <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Tutorials
         </a>
         </g:if>
         <g:else>
-        <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage", params: ['admin': true])}">
-            Admin Tutorial List
+        <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage", params: [digivolTutorials: true])}">
+            DigiVol Tutorial List
         </a>
         </g:else>
         </cl:ifSiteAdmin>
@@ -105,7 +105,7 @@
 
                 <div class="col-md-6 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
-                       href="${createLink(controller: 'tutorials', action: 'manage', params: [reset: true])}">Reset</a>
+                       href="${createLink(controller: 'tutorials', action: 'manage', params: [reset: true, digivolTutorials: digivolTutorials])}">Reset</a>
                 </div>
 
             </div>
@@ -144,8 +144,8 @@
                                 <td style="vertical-align: middle; width: 65%;">
                                     <g:set var="editParams" value="[migrate: params.migrate ?: false]"/>
                                     <cl:ifSiteAdmin>
-                                        <g:if test="${params.admin}">
-                                            <g:set var="editParams" value="[admin: true, migrate: params.migrate ?: false]"/>
+                                        <g:if test="${digivolTutorials}">
+                                            <g:set var="editParams" value="[digivolTutorials: true, migrate: params.migrate ?: false]"/>
                                         </g:if>
                                     </cl:ifSiteAdmin>
                                     <g:link action="edit" id="${tutorial.id}" title="Edit Tutorial" alt="Edit" params="${editParams}">
@@ -186,7 +186,7 @@
                                         <!-- Delete -->
                                         <button role="button" class="btn btn-danger btn-sm delete-tutorial"
                                                 data-tutorial-name="${tutorial.name}"
-                                                data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id)}"
+                                                data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id, params: [digivolTutorials: digivolTutorials])}"
                                                 title="Delete Tutorial" aria-label="Delete Tutorial"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                     </div>
                                 </td>
@@ -243,25 +243,23 @@
         });
 
         $('.statusFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?institutionFilter=${params.institutionFilter}&q=${params.q}&statusFilter=" + filter;
-            window.location = url;
+            updateFilter('statusFilter', $(this).val());
         });
 
         $('.institutionFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?q=${params.q}&statusFilter=${params.statusFilter}&institutionFilter=" + filter;
-            window.location = url;
+            updateFilter('institutionFilter', $(this).val());
         });
 
         function doTutorialSearch() {
-            var q = $("#searchbox").val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?institutionFilter=${params.institutionFilter}&statusFilter=${params.statusFilter}&q=" +
-                encodeURIComponent(q);
-            window.location = url;
+            updateFilter('q', $("#searchbox").val());
+        }
+
+        function updateFilter(name, value) {
+            const query = new URLSearchParams(window.location.search);
+            query.set(name, value);
+            query.delete('offset');
+            query.delete('reset');
+            window.location = "${createLink(controller: 'tutorials', action: 'manage')}?" + query.toString();
         }
 
         $(".toggle-tutorial-status").click(function (e) {
@@ -283,6 +281,7 @@
             let institution = params.get('institutionFilter');
             let q = params.get('q');
             let statusFilter = params.get('statusFilter');
+            let digivolTutorials = params.get('digivolTutorials');
 
             let paramString = "", s = false;
             if (institution) {
@@ -295,6 +294,10 @@
             }
             if (statusFilter) {
                 paramString += (s ? "&" : "") + "statusFilter=" + statusFilter;
+                s = true;
+            }
+            if (digivolTutorials) {
+                paramString += (s ? "&" : "") + "digivolTutorials=" + digivolTutorials;
             }
             return paramString;
         }

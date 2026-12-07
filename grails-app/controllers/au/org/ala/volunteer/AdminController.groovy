@@ -32,6 +32,7 @@ class AdminController {
     def s3Service
     def settingsService
     def activityMonitorService
+    def templateService
 
     def index() {
         if (!checkAdminAccess(true)) {
@@ -939,5 +940,52 @@ class AdminController {
         }
     }
 
+    def getAdminInfoByKey() {
+        def key = params.get('key')?.toString()
+        if (!checkAdminAccess(true)) {
+            render(status: 403, text: ([message: "Forbidden"] as JSON).toString(), contentType: 'application/json')
+            return
+        }
 
+        switch(key) {
+            case 'institutionCount':
+                if (!userService.isAdmin()) {
+                    render([status: 200, value: userService.getAdminInstitutionList().size()] as JSON)
+                } else {
+                    render([status: 200, value: Institution.count()] as JSON)
+                }
+                break
+            case 'userCount':
+                render([status: 200, value: userService.countActiveUsers()] as JSON)
+                break
+            case 'templateCount':
+                if (!userService.isAdmin()) {
+                    def templateResult = templateService.getTemplatesWithFilter([institutionList: userService.getAdminInstitutionList()])
+                    render([status: 200, value: templateResult.totalCount] as JSON)
+                } else {
+                    render([status: 200, value: Template.count()] as JSON)
+                }
+                break
+            case 'customLandingPageCount':
+                render([status: 200, value: LandingPage.count()] as JSON)
+                break
+            case 'achievementCount':
+                render([status: 200, value: AchievementDescription.countByEnabled(true)] as JSON)
+                break
+            case 'newsItemCount':
+                render([status: 200, value: NewsItem.count()] as JSON)
+                break
+            case 'activeProjectCount':
+                // Count only active projects (inactive = false). If Institution Admin, count only projects for their institution(s)
+                if (!userService.isAdmin()) {
+                    def institutionList = userService.getAdminInstitutionList()
+                    render([status: 200, value: Project.countByInactiveAndArchivedAndInstitutionInList(false, false, institutionList)] as JSON)
+                } else {
+                    render([status: 200, value: Project.countByInactiveAndArchived(false, false)] as JSON)
+                }
+                break
+            default:
+                render([status: 400, message: 'Invalid key'] as JSON)
+        }
+    }
 }

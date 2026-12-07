@@ -7,7 +7,7 @@
     <g:set var="entityName" value="${message(code: 'tutorial.name.label', default: 'Tutorial')}"/>
     <title><g:message code="default.edit.label" args="[entityName]"/></title>
     <g:set var="migrate" value="${(params.migrate == 'true' || params.migrate == true)}"/>
-    <g:set var="admin" value="${(params.admin == 'true' || params.admin == true)}"/>
+    <g:set var="digivolTutorials" value="${(params.digivolTutorials == 'true' || params.digivolTutorials == true)}"/>
 
     <style>
         .tutorial-text-row {
@@ -21,7 +21,8 @@
 <body class="admin">
 <cl:headerContent title="${message(code: 'default.edit.label', args: [entityName])}" selectedNavItem="bvpadmin">
     <%
-        def sessionParams = session[TutorialsController.SESSION_KEY_TUTORIAL_FILTER]
+        def sessionParams = [:] + (session[TutorialsController.SESSION_KEY_TUTORIAL_FILTER] ?: [:])
+        if (pageScope.digivolTutorials) sessionParams.digivolTutorials = true
         pageScope.crumbs = [
             [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
             [link: createLink(controller: 'tutorials', action: 'manage', params: sessionParams), label: message(code: 'tutorial.manage.label', default: 'Manage tutorials')]
@@ -40,6 +41,7 @@
 <div id="edit-tutorial" class="container">
     <div class="card shadow-sm mb-4">
         <g:form action="update" id="${tutorial?.id}" enctype="multipart/form-data">
+            <g:hiddenField name="digivolTutorials" value="${digivolTutorials}"/>
             <div class="card-header bg-white py-3">
                 <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
                 <p class="card-subtitle text-muted small mb-0">
@@ -137,7 +139,6 @@
             </g:if>
             <g:else>
                 <p class="card-subtitle text-muted small mb-0">Below is a list of expeditions that this tutorial is currently assigned to:</p>
-                <g:hiddenField name="admin" value="${admin}"/>
             </g:else>
         </div>
 

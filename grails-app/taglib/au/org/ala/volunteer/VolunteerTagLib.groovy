@@ -1876,7 +1876,7 @@ function notify() {
             label(class: "visually-hidden", for: id) {
                 mkp.yieldUnescaped("Search " + searchWhat)
             }
-            input(type: "text", class: "form-control border-start-0", id: id, name: id, placeholder: placeholder, value: value)
+            input(type: "search", class: "form-control border-start-0", id: id, name: id, placeholder: placeholder, value: value)
         }
 
     }
