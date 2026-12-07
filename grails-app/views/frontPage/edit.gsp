@@ -11,7 +11,6 @@
 
 <cl:globalErrors bean="${frontPage}"/>
 
-
 <div class="container">
     <cl:headerContent title="${message(code: 'default.frontpageoptions.label', default: 'Front Page Options')}" selectedNavItem="bvpadmin">
         <%

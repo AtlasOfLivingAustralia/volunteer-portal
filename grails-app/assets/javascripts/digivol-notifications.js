@@ -49,7 +49,7 @@ function digivolNotify(config, self) {
 
     let messageNode = wrapper.querySelector(".bvp-alert-message");
     let closeBtn = wrapper.querySelector(".btn-close");
-    messageNode.textContent = options.message || "";
+    messageNode.innerHTML = options.message || "";
 
     closeBtn.addEventListener("click", function () {
       close();
@@ -58,7 +58,7 @@ function digivolNotify(config, self) {
     alertContainer.appendChild(wrapper);
 
     function updateMessage(msg) {
-      messageNode.textContent = msg || "";
+      messageNode.innerHTML = msg || "";
     }
 
     function close() {
@@ -230,4 +230,3 @@ function digivolNotify(config, self) {
     }
   }
 }
-

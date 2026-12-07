@@ -695,6 +695,8 @@ deferring.
 
 ### Design conventions (established Phase 8)
 
+The complete standalone reference is in [Bootstrap 5 Design Conventions](bootstrap5-design-conventions.md).
+
 #### Buttons
 
 Bootstrap 5.0.2 is vendored as **precompiled CSS** (`digivol.css` requires

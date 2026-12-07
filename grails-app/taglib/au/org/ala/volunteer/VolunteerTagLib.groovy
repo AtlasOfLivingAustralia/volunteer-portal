@@ -124,9 +124,12 @@ class VolunteerTagLib {
                 if (it) {
                     def shortUrl = it.shortUrl //it.id
                     def title = it.title
+                    def cssClass = "nav-item"
+                    String pagePropertySelectedNavItem = g.pageProperty(name: "page.selectedNavItem")?.toString()
+                    cssClass += (it.shortUrl == pagePropertySelectedNavItem) ? " active" : ""
 
-                    mb.li(class: "") {
-                        a(href: createLink(mapping: 'landingPage', params: [shortUrl: shortUrl]), class: 'dropdown-item') {
+                    mb.li(class: cssClass) {
+                        a(href: createLink(mapping: 'landingPage', params: [shortUrl: shortUrl]), class: "nav-link") {
                             mkp.yield(title)
                         }
                     }
