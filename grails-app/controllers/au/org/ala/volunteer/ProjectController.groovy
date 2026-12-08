@@ -999,11 +999,9 @@ class ProjectController {
                 }
 
                 try {
-                    def filePath = "${grailsApplication.config.getProperty("images.home", String.class)}/project/${project.id}/expedition-image.jpg"
-                    def file = new File(filePath)
-                    file.getParentFile().mkdirs()
-                    f.transferTo(file)
-                    projectService.checkAndResizeExpeditionImage(project)
+                    f.inputStream.withCloseable {
+                        projectService.setFeaturedImage(project, it)
+                    }
                 } catch (Exception ex) {
                     project.attach()
                     flash.message = "Failed to upload image: " + ex.message

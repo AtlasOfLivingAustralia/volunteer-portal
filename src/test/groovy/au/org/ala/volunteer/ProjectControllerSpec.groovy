@@ -2,6 +2,7 @@ package au.org.ala.volunteer
 
 import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
+import org.springframework.mock.web.MockMultipartFile
 
 //import grails.test.mixin.Mock
 //import grails.test.mixin.TestFor
@@ -49,9 +50,30 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
             view == "/notPermitted"
     }
 
+    def "featured image upload passes the file to the project service"() {
+        given:
+        def project = new Project(name: 'Test').save(validate: false)
+        def projectService = Mock(ProjectService)
+        controller.projectService = projectService
+        params.id = project.id.toString()
+        params.featuredImageCopyright = 'Attribution'
+        request.addFile(new MockMultipartFile('featuredImage', "image.${extension}", mimeType, 'image bytes'.bytes))
 
+        when:
+        controller.uploadFeaturedImage()
 
+        then:
+        1 * projectService.isAdminForProject(project) >> true
+        1 * projectService.setFeaturedImage(project, _) >> { Project p, InputStream input ->
+            assert input.bytes == 'image bytes'.bytes
+        }
+        1 * projectService.saveProject(project)
+        project.featuredImageCopyright == 'Attribution'
+        flash.message == 'Expedition image settings updated.'
 
-
-
+        where:
+        extension | mimeType
+        'jpg'     | 'image/jpeg'
+        'png'     | 'image/png'
+    }
 }

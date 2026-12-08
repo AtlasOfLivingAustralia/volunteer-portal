@@ -4,6 +4,8 @@ import grails.gorm.transactions.Transactional
 import org.apache.commons.io.FileUtils
 import org.springframework.web.multipart.MultipartFile
 
+import java.nio.file.Files
+
 @Transactional
 class ProjectStagingService {
 
@@ -57,11 +59,9 @@ class ProjectStagingService {
         // 1. Expedition Image
         def imageFile = new File(getProjectImagePath(projectDescriptor))
         if (imageFile && imageFile.exists()) {
-            def destPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
-            def destFile = new File(destPath)
-            destFile.getParentFile().mkdirs()
-            FileUtils.copyFile(imageFile, destFile)
-            projectService.checkAndResizeExpeditionImage(project)
+            imageFile.withInputStream {
+                projectService.setFeaturedImage(project, it)
+            }
         }
         // 2. Background Image
         def backgroundImageFile = new File(getProjectBackgroundImagePath(projectDescriptor))
@@ -91,8 +91,12 @@ class ProjectStagingService {
     }
 
     def uploadProjectImage(NewProjectDescriptor project, MultipartFile file) {
-        def destFile = new File(getProjectImagePath(project))
+        def folder = getStagingRootFile(project)
+        def extension = file.contentType == 'image/png' ? 'png' : 'jpg'
+        def destFile = new File(folder, "expedition-image.${extension}")
         file.transferTo(destFile)
+        def otherFile = new File(folder, "expedition-image.${extension == 'png' ? 'jpg' : 'png'}")
+        Files.deleteIfExists(otherFile.toPath())
     }
 
     def uploadProjectBackgroundImage(NewProjectDescriptor project, MultipartFile file) {
@@ -101,8 +105,9 @@ class ProjectStagingService {
     }
 
     def clearProjectImage(NewProjectDescriptor project) {
-        def imageFile = new File(getProjectImagePath(project))
-        FileUtils.deleteQuietly(imageFile)
+        ['jpg', 'png'].each { extension ->
+            Files.deleteIfExists(new File(getStagingRootFile(project), "expedition-image.${extension}").toPath())
+        }
     }
 
     def clearProjectBackgroundImage(NewProjectDescriptor project) {
@@ -118,7 +123,7 @@ class ProjectStagingService {
     def getProjectImageUrl(NewProjectDescriptor project) {
         return grailsApplication.config.getProperty('server.url', String) +
                 '/' + grailsApplication.config.getProperty('images.urlPrefix', String) +
-                "projectStaging/${project.stagingId}/expedition-image.jpg"
+                "projectStaging/${project.stagingId}/${new File(getProjectImagePath(project)).name}"
     }
 
     def getProjectBackgroundImageUrl(NewProjectDescriptor project) {
@@ -129,7 +134,8 @@ class ProjectStagingService {
 
     private String getProjectImagePath(NewProjectDescriptor project) {
         def folder = getStagingRootFile(project)
-        return folder.getAbsolutePath() + "/expedition-image.jpg"
+        def png = new File(folder, 'expedition-image.png')
+        return png.exists() ? png.absolutePath : new File(folder, 'expedition-image.jpg').absolutePath
     }
 
     private String getProjectBackgroundImagePath(NewProjectDescriptor project, String contentType) {
