@@ -326,6 +326,7 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
 
     void "getDatePickerRanges should handle invalid date format constant gracefully"() {
         given:
+        String originalDateFormat = DateConstants.DATE_FORMAT_SHORT
         DateConstants.DATE_FORMAT_SHORT = "invalid_format"
 
         when:
@@ -333,9 +334,11 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
 
         then:
         thrown(IllegalArgumentException)
+
+        cleanup:
+        DateConstants.DATE_FORMAT_SHORT = originalDateFormat
     }
 }
-
 
 
 
