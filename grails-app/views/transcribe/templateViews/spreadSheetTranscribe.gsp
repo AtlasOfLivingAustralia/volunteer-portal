@@ -56,61 +56,66 @@
 
 </head>
 
-    <content tag="templateView">
-<g:set var="entriesField" value="${TemplateField.findByFieldTypeAndTemplate(DarwinCoreField.sightingCount, template)}"/>
+<content tag="templateView">
+    <div class="container-fluid">
+        <g:set var="entriesField" value="${TemplateField.findByFieldTypeAndTemplate(DarwinCoreField.sightingCount, template)}"/>
 
-<g:if test="${!entriesField}">
-    <div class="alert alert-danger">
-        You need to define the sightingCount field in this template to hold the number rows in the grid
-    </div>
-</g:if>
+        <g:if test="${!entriesField}">
+            <div class="alert alert-danger">
+                You need to define the sightingCount field in this template to hold the number rows in the grid
+            </div>
+        </g:if>
 
-<g:set var="fieldList"
-       value="${TemplateField.findAllByCategoryAndTemplate(FieldCategory.dataset, template, [sort: 'displayOrder'])}"/>
+        <g:set var="fieldList"
+               value="${TemplateField.findAllByCategoryAndTemplate(FieldCategory.dataset, template, [sort: 'displayOrder'])}"/>
 
-<g:hiddenField name="recordValues.0.${entriesField?.fieldType}" id="recordValues.0.${entriesField?.fieldType}"
-               value="${recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: 0}"/>
-<g:set var="numItems"
-       value="${(recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: "0").toInteger()}"/>
+        <g:hiddenField name="recordValues.0.${entriesField?.fieldType}" id="recordValues.0.${entriesField?.fieldType}"
+                       value="${recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: 0}"/>
+        <g:set var="numItems"
+               value="${(recordValues?.get(0)?.get(entriesField?.fieldType?.name()) ?: entriesField?.defaultValue ?: "0").toInteger()}"/>
 
-<div class="row">
-    <div class="col-md-12">
-        <div>
-            <g:set var="multimedia" value="${taskInstance.multimedia.first()}"/>
-            <g:imageViewer multimedia="${multimedia}"/>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-12">
-        <div class="well well-sm transcribeSection" style="margin-top: 10px">
-            <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${template.viewParams?.datasetSectionHeader ?: 'Specimen details'}</span>
-
-            <div class="row" style="margin-top: 10px">
-                <div class="col-md-12">
-                    <div id="dataGrid" style="height: 300px"></div>
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div>
+                    <g:set var="multimedia" value="${taskInstance.multimedia.first()}"/>
+                    <g:imageViewer multimedia="${multimedia}"/>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<div id="spreadsheet-form-fields" style="display: none">
-    <g:each in="${0..numItems}" var="i">
-        <div>
-            <g:each in="${fieldList}" var="field" status="fieldIndex">
-                <g:set var="fieldLabel"
-                       value="${StringEscapeUtils.escapeJavaScript(field.label ?: field.fieldType.label)}"/>
-                <g:set var="fieldName" value="${field.fieldType.name()}"/>
-                <g:set var="fieldValue"
-                       value="${recordValues?.get(i)?.get(field.fieldType.name())?.encodeAsHTML()?.replaceAll('\\\'', '&#39;')}"/>
-                <input type="text" name="recordValues.${i}.${fieldName}" value="${fieldValue}"
-                       id="recordValues.${i}.${fieldName}"/>
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="card transcribeSection mt-2">
+                    <div class="card-body">
+                        <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${template.viewParams?.datasetSectionHeader ?: 'Specimen details'}</span>
+
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <div id="dataGrid" style="height: 300px"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="spreadsheet-form-fields" style="display: none">
+            <g:each in="${0..numItems}" var="i">
+                <div>
+                    <g:each in="${fieldList}" var="field" status="fieldIndex">
+                        <g:set var="fieldLabel"
+                               value="${StringEscapeUtils.escapeJavaScript(field.label ?: field.fieldType.label)}"/>
+                        <g:set var="fieldName" value="${field.fieldType.name()}"/>
+                        <g:set var="fieldValue"
+                               value="${recordValues?.get(i)?.get(field.fieldType.name())?.encodeAsHTML()?.replaceAll('\\\'', '&#39;')}"/>
+                        <input type="text" name="recordValues.${i}.${fieldName}" value="${fieldValue}"
+                               id="recordValues.${i}.${fieldName}"/>
+                    </g:each>
+                </div>
             </g:each>
         </div>
-    </g:each>
-</div>
+    </div>
+</content>
 <asset:javascript src="underscore" asset-defer=""/>
 <asset:javascript src="slickgrid" asset-defer=""/>
 <asset:script type="text/javascript">
@@ -350,5 +355,5 @@
             createDataItemsFromInputs();
         }
 </asset:script>
-    </content>
+
 </g:applyLayout>

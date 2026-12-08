@@ -27,6 +27,8 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
     DateFormat dateFormat
     String defaultUserId = '1234'
     Date defaultTranscriptionDate
+    long nextTaskId = 1L
+    long nextTranscriptionId = 1L
 
     def setup() {
         multimediaService = Mock(MultimediaService)
@@ -44,6 +46,8 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
         dateFormat = new SimpleDateFormat('dd-MMM-yyyy')
         dateTimeFormat = new SimpleDateFormat('dd/MM/yyyy HH:mm:ss')
         defaultTranscriptionDate = dateTimeFormat.parse("01/03/2019 10:30:00"/*'01-Mar-2019 10:30:00'*/)
+        nextTaskId = 1L
+        nextTranscriptionId = 1L
         setupData()
     }
 
@@ -58,6 +62,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
     private Task createTask(String externalIdentifier = '') {
         Task task = new Task(transcriptions: new HashSet(), multimedia: new HashSet(), project: project, externalIdentifier: externalIdentifier)
+        task.id = nextTaskId++
         Multimedia mm = new Multimedia().tap {
             filePath = "filepath.jpg"
             filePathToThumbnail = "filepath_thumb.jpg"
@@ -72,7 +77,8 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
     }
 
     private List<Field> transcribeTask(Task task, List<Map> allFieldData, String userId = defaultUserId, Date transcriptionDate = defaultTranscriptionDate ) {
-        Transcription transcription = new Transcription(id:2, task:task, project:project, fullyTranscribedBy: userId, dateFullyTranscribed: transcriptionDate)
+        Transcription transcription = new Transcription(task:task, project:project, fullyTranscribedBy: userId, dateFullyTranscribed: transcriptionDate)
+        transcription.id = nextTranscriptionId++
         mockDomain(Transcription, [transcription])
         task.transcriptions.add(transcription)
         List fields = []
@@ -84,6 +90,18 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
         }
 
         fields
+    }
+
+    /**
+     * export_default writes a UTF-8 BOM so Excel opens the CSV correctly; strip it before parsing
+     * otherwise the first column name becomes "\uFEFFtaskID".
+     */
+    private List readCsv(GrailsMockHttpServletResponse response) {
+        String csv = response.text
+        if (csv.startsWith('\uFEFF')) {
+            csv = csv.substring(1)
+        }
+        new CSVMapReader(new StringReader(csv)).readAll()
     }
 
     def "Test non parrallel writes is working for larger tasks"() {
@@ -108,7 +126,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, allFields, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['scientificName', 0], ['individualCount', 0]]
@@ -148,7 +166,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, allFields, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['scientificName', 0], ['individualCount', 0]]
@@ -180,7 +198,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, birdFields1 + birdFields2 + kangarooFields1 + kangarooFields2, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['scientificName', 0], ['individualCount', 0]]
@@ -209,7 +227,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, birdFields1 + kangarooFields1, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['scientificName', 0], ['individualCount', 0]]
@@ -234,7 +252,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, [], response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> []
@@ -257,7 +275,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, [], response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> []
@@ -279,7 +297,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, fields, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['occurenceRemarks', 0]]
@@ -305,7 +323,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, fields, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> [['occurenceRemarks', 2]]
@@ -332,7 +350,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, fields, response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> []
@@ -347,7 +365,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
         results[0]['externalIdentifier'] == 'external id'
         results[0]['exportComment'] == "Fully transcribed by Test user. Exported on ${today} from DigiVol (https://volunteer.ala.org.au)"
         results[0]['validationStatus'] == ''
-        results[0]['dateTranscribed'] == '01-Jul-2019 10:30:00'
+        results[0]['dateTranscribed'] == transcriptionDate.format('dd-MMM-yyyy HH:mm:ss')
         results[0]['dateValidated'] == ''
     }
 
@@ -363,7 +381,7 @@ class ExportServiceSpec extends Specification implements ServiceUnitTest<ExportS
 
         when:
         service.export_default(project, taskList, fieldNames, [], response)
-        List results = new CSVMapReader(new StringReader(response.text)).readAll()
+        List results = readCsv(response)
 
         then:
         1 * fieldService.getMaxRecordIndexByFieldForProject(project) >> []

@@ -31,59 +31,67 @@
 </cl:headerContent>
 
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-hover table-striped">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <th>Key</th>
-%{--                            <th>Default Value</th>--}%
-                            <th>Value</th>
-                            <th>Description</th>
-                            <th></th>
+                            <th><span class="visually-hidden">Help</span></th>
+                            <th style="max-width: 500px;">Value</th>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${settings}" var="setting">
                             <tr settingKey="${setting.key}">
-                                <td>
+                                <td class="text-nowrap fw-mono fs-8">
                                     ${setting.key}
-                                    <a href="#" class="btn btn-default btn-xs fieldHelp"
-                                       title="<g:message code="settings.description.${key}"
-                                                         default="${setting.description}"/>">
-                                        <span class="help-container"><i class="fa fa-question"></i></span>
-                                    </a>
                                 </td>
-%{--                                <td>${setting.defaultValue}</td>--}%
-                                <td><strong>${values[setting] instanceof org.grails.web.json.JSONArray ? values[setting].join(', ') : values[setting]}</strong></td>
-%{--                                <td>${setting.description}</td>--}%
-                                <td><button class="btn btn-default btnEditSetting">Edit</button></td>
+                                <td>
+                                    <cl:helpText>
+                                        <g:message code="settings.description.${key}" default="${setting.description}"/>
+                                    </cl:helpText>
+                                </td>
+                                <td style="max-width: 500px;" class="text-truncate text-muted">${values[setting] instanceof JSONArray ? values[setting].join(', ') : values[setting]}</td>
+                                <td class="text-end"><button class="btn btn-sm btn-light border btnEditSetting" aria-label="Edit setting"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button></td>
                             </tr>
                         </g:each>
                         </tbody>
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
 
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">Test email configuration</h5>
+        </div>
+        <div class="card-body">
             <div class="row">
-                <div class="col-md-12">
-                    <g:form action="sendTestEmail" class="form-horizontal">
-                        <label class="control-label col-md-1" for="to">To:</label>
-                        <div class="col-md-5">
-                            <g:textField class="form-control" name="to"/>
-                        </div>
-
-                        <button class="btn btn-default" type="submit">Send test email</button>
-                    </g:form>
+                <g:form action="sendTestEmail">
+                <div class="form-floating mb-3">
+                    <g:textField class="form-control" id="to" value="${grailsApplication.config.getProperty('grails.contact.emailAddress', 'me@test.com')}" name="to"/>
+                    <label class="form-label fw-semibold" for="to">Email address</label>
                 </div>
+                <div class="text-start">
+                    <button class="btn btn-secondary" type="submit">Send test email</button>
+                </div>
+                </g:form>
             </div>
         </div>
     </div>
 </div>
 
+<asset:script type="text/javascript">
 
+    $(document).ready(function() {
+        bvp.bindTooltips();
+    });
+</asset:script>
 
 </body>
 </html>

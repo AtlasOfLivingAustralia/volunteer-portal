@@ -1,7 +1,7 @@
 //= encoding UTF-8
 //  assume jquery
 //  assume underscore
-//  assume bootbox
+//  assume bvp
 //= require mustache
 //= require dotdotdot
 //= require transitionend
@@ -29,10 +29,10 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
       }
     }
 
-    $('#ct-questions-nav').find('[data-toggle="nav"]').click(function(e) {
+    $('#ct-questions-nav').find('[data-bs-toggle="nav"]').click(function(e) {
       e.preventDefault();
       var $this = $(this);
-      switchCtPage($this.attr('data-target'));
+      switchCtPage($this.attr('data-bs-target'));
     });
 
     var $ctq = $('#camera-trap-questions');
@@ -50,7 +50,7 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
 
       var $ctqn = $('#ct-questions-nav');
       $ctqn.find('button.active').removeClass('active');
-      $ctqn.find('button[data-target="'+to+'"]').addClass('active');
+      $ctqn.find('button[data-bs-target="'+to+'"]').addClass('active');
 
       var summary = to == '#ct-animals-summary';
       $('#btnNext').toggleClass('hidden', summary);
@@ -59,7 +59,7 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
 
     $('#btnNext').click(function(e) {
       var $ctqn = $('#ct-questions-nav');
-      var nextPage = $ctqn.find('button.active').next().attr('data-target') || '#ct-animals-present';
+      var nextPage = $ctqn.find('button.active').next().attr('data-bs-target') || '#ct-animals-present';
       switchCtPage(nextPage);
     });
 
@@ -72,10 +72,8 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
         // check if we're don't confirm and confirm
         var dontConfirm = amplify.store("bvp_transcribe_dontconfirm");
         if (dontConfirm) {
-          bootbox.confirm('Do you wish to record "' + answer + '" as your answer?', function(confirm) {
-            if (confirm) {
-              $btnSave.click();
-            }
+          bvp.confirmSafe('Do you wish to record "' + answer + '" as your answer?', function() {
+            $btnSave.click();
           });
         } else {
           $btnSave.click();
@@ -157,11 +155,17 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
         var carousel = mu.appendTemplate($container, 'carousel-template', _.extend({imgs: urls}, templateObj));
         //var carousel = $('#ct-full-image-carousel');
         carousel.carousel({interval: false});
-        carousel.find('[title]').tooltip();
+        //carousel.find('[title]').tooltip();
+        carousel.find('[title]').each(function() {
+          new bootstrap.Tooltip(this);
+        });
         change = true;
       } else if (urls.length == 1) {
         var $img = mu.appendTemplate($container, 'single-image-template', _.extend({url: urls[0].url}, templateObj));
-        $img.find('[title]').tooltip();
+        //$img.find('[title]').tooltip();
+        $img.find('[title]').each(function() {
+          new bootstrap.Tooltip(this);
+        });
         change = true;
       }
       if (change) switchCtPage('#ct-full-image-container');
@@ -170,8 +174,16 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
     // zoom out
     $('#ct-full-image-container').on('click', 'img, .ct-full-image-carousel-close', function (e) {
       switchCtPage('#ct-animals-present');
-      var $container = $('#ct-full-image-container');
-      $container.find('[title]').tooltip('hide');
+      let $container = $('#ct-full-image-container');
+      //$container.find('[title]').tooltip('hide');
+      $container.find('[title]').each(function() {
+        const tooltip = bootstrap.Tooltip.getInstance(this);
+        if (tooltip) {
+          tooltip.hide();
+          tooltip.dispose();
+        }
+      });
+
       $container.empty();
     });
 
@@ -553,7 +565,7 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
 
     submitRequiresConfirmation = true;
     postValidationFunction = function(validationResults) {
-      if (validationResults.errorList.length > 0) bootbox.alert("<h3>Invalid choices</h3><ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li>");
+      if (validationResults.errorList.length > 0) bvp.alert("<ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li></ul>");
     };
 
     transcribeWidgets.addBeforeSubmitHook(function (e) {
@@ -589,7 +601,10 @@ function cameratrap(smImageInfos, smItems, recordValues, placeholders, transcrib
     syncTranscribersSelection();
 
     // enable tooltips
-    $('[title]').tooltip();
+    //$('[title]').tooltip();
+    $('[title]').each(function() {
+      new bootstrap.Tooltip(this);
+    });
 
   });
 

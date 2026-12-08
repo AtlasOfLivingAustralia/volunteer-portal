@@ -1,7 +1,7 @@
 //= encoding UTF-8
 //  assume jquery
 //  assume underscore
-//  assume bootbox
+//  assume bvp
 //= require mustache
 //= require dotdotdot
 //= require transitionend
@@ -30,8 +30,13 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     });
 
     $('#ct-container').on('click', '.animalDelete', function() {
-      var $this = $(this);
-      var index = $this.closest('[data-item-index]').data('item-index');
+      let $this = $(this);
+      let index = $this.closest('[data-item-index]').data('item-index');
+      // destroy the tooltip attached to the delete button before removing the element from the DOM
+      let tooltip = bootstrap.Tooltip.getInstance($this[0]);
+      if (tooltip) {
+          tooltip.dispose();
+      }
       deselectIndex(index);
     });
 
@@ -100,6 +105,7 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
       parent.show();
       other.hide();
     }
+
     function showSelectionPanel() {
       var parent = $('#classification-status-animals-selected');
       var other = $('#classification-status-no-animals-selected');
@@ -116,10 +122,20 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
 
         }).sortBy(function(o) { return o.index; }).value()
       };
+      // Dispose of any tooltips attached to the delete buttons before replacing the template content
+      parent.find('.animalDelete .animalCount .editCommentButton').each(function() {
+        const tooltip = bootstrap.Tooltip.getInstance(this);
+        if (tooltip) {
+            tooltip.dispose();
+        }
+      });
 
       mu.replaceTemplate(parent, 'status-detail-list-template', templateObj);
 
       parent.show();
+      parent.find('[title]').each(function() {
+        bootstrap.Tooltip.getOrCreateInstance(this, {trigger: 'hover'});
+      });
       other.hide();
     }
 
@@ -149,12 +165,31 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     $('#ct-container').on('click', '.editCommentButton', function() {
       var $this = $(this);
       var idx = $this.closest('[data-item-index]').data('item-index');
-      $('[data-item-index="'+idx+'"] .editClassificationComments').show();
-      $('[data-item-index="'+idx+'"] .classificationComments').hide();
-      $('[data-item-index="'+idx+'"] .saveCommentButton').show();
-      $('[data-item-index="'+idx+'"] .editCommentButton').hide();
-      selectedIndicies[idx].editorOpen = true;
+      toggleCommentButton(idx, $this, true);
     });
+
+    function toggleCommentButton(idx, selector, show) {
+      const $row = $('[data-item-index="'+idx+'"]');
+      if (!selector) {
+        selector = $row.find('.editCommentButton');
+      } else {
+        selector = $(selector);
+      }
+      $('[data-item-index="'+idx+'"] .editClassificationComments').toggle(show);
+      $('[data-item-index="'+idx+'"] .classificationComments').toggle(!show);
+      $('[data-item-index="'+idx+'"] .saveCommentButton').toggle(show);
+      $('[data-item-index="'+idx+'"] .editCommentButton').toggle(!show);
+      // hide tooltip on show, recreate on save.
+      if (show) {
+        const tooltip = bootstrap.Tooltip.getInstance(selector[0]);
+        if (tooltip) {
+          tooltip.dispose();
+        }
+      } else {
+        new bootstrap.Tooltip(selector[0]);
+      }
+      selectedIndicies[idx].editorOpen = show;
+    }
 
     $('#ct-container').on('click', '.animalCountPlus', function(e) {
       const idx = $(this).closest('[data-item-index]').data('item-index');
@@ -184,13 +219,9 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     });
 
     $('#ct-container').on('click', '.saveCommentButton', function() {
-      var $this = $(this);
-      var idx = $this.closest('[data-item-index]').data('item-index');
-      $('[data-item-index="'+idx+'"] .classificationComments').show();
-      $('[data-item-index="'+idx+'"] .editClassificationComments').hide();
-      $('[data-item-index="'+idx+'"] .editCommentButton').show();
-      $('[data-item-index="'+idx+'"] .saveCommentButton').hide();
-      selectedIndicies[idx].editorOpen = false;
+      let $this = $(this);
+      let idx = $this.closest('[data-item-index]').data('item-index');
+      toggleCommentButton(idx, null, false);
     });
 
     // animal filtration
@@ -255,7 +286,8 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     }
 
     // clear all filters
-    $('#ct-animals-filter').on('click', 'a.clearall', function() {
+    $('#clear-filter').on('click', function(event) {
+      event.preventDefault();
       for (var cat in categoryFilters) {
         delete categoryFilters[cat];
       }
@@ -286,19 +318,22 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
           images: _.map(animal.images, function(v, i, l) {
             return {
               idx: i,
+              idxLabel: i + 1,
               hash: v.hash,
-              active: i == 0 ? 'active': ''
+              active: i === 0 ? 'active': '',
+              ariaCurrent: i === 0
             };
           })
         },
         itemIndex: index
       };
 
-      var detail = mu.appendTemplate($container, 'detail-template', templateObj);
-      //var carousel = $('#ct-full-image-carousel');
-      var carousel = detail.find('.carousel');
-      carousel.carousel({interval: false});
-      detail.find('[title]').tooltip();
+      let detail = mu.appendTemplate($container, 'detail-template', templateObj);
+      new bootstrap.Carousel(detail.find('.carousel')[0], {interval: false});
+      detail.find('[title]').each(function() {
+        // new bootstrap.Tooltip(this);
+        bootstrap.Tooltip.getOrCreateInstance(this);
+      });
 
       switchCtPage('#ws-dynamic-container');
     }
@@ -339,7 +374,7 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
 
       // var $ctqn = $('#ct-questions-nav');
       // $ctqn.find('button.active').removeClass('active');
-      // $ctqn.find('button[data-target="'+to+'"]').addClass('active');
+      // $ctqn.find('button[data-bs-target="'+to+'"]').addClass('active');
 
       var summary = to == '#ct-animals-summary';
       $('#btnNext').toggleClass('hidden', summary);
@@ -443,7 +478,7 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     var submitRequiresConfirmation = true;
 
     postValidationFunction = function(validationResults) {
-      if (validationResults.errorList.length > 0) bootbox.alert("<h3>Invalid selection</h3><ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li>");
+      if (validationResults.errorList.length > 0) bvp.alert("<ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li></ul>");
     };
 
     transcribeWidgets.addBeforeSubmitHook(function (e) {
@@ -499,7 +534,9 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
     syncSelections();
 
     // enable tooltips
-    $('[title]').tooltip();
+    $('[title]').each(function() {
+      bootstrap.Tooltip.getOrCreateInstance(this);
+    });
 
   });
 

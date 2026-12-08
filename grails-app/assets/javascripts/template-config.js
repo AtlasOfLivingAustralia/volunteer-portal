@@ -7,6 +7,42 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     var self = this;
     self.model = _.defaults(viewParams, { animals: [], categories:[]});
 
+    function disposeTooltips() {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+            return;
+        }
+        [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(function (el) {
+            var tooltip = bootstrap.Tooltip.getInstance(el);
+            if (tooltip) {
+                tooltip.dispose();
+            }
+        });
+    }
+
+    function initTooltips() {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+            return;
+        }
+        [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(function (el) {
+            bootstrap.Tooltip.getOrCreateInstance(el);
+        });
+    }
+
+    function refreshTooltips() {
+        disposeTooltips();
+        $timeout(initTooltips, 0, false);
+    }
+
+    function disposeTooltipForEvent(event) {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip || !event || !event.currentTarget) {
+            return;
+        }
+        var tooltip = bootstrap.Tooltip.getInstance(event.currentTarget);
+        if (tooltip) {
+            tooltip.dispose();
+        }
+    }
+
     function initCategoryUiStatus() {
         self.categoryUiStatus = [];
         for (var i = 0; i < self.model.categories.length; ++i) {
@@ -33,11 +69,28 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     self.addCategory = function() {
         self.model.categories.push({name: '', entries: []});
         self.categoryUiStatus.push({minimized: false});
+        refreshTooltips();
     };
 
-    self.removeCategory = function(index) {
+    self.removeCategory = function(index, event) {
+        disposeTooltipForEvent(event);
         self.model.categories.splice(index, 1);
         self.categoryUiStatus.splice(index, 1);
+    };
+
+    self.toggleCategoryMinimized = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = !self.categoryUiStatus[index].minimized;
+    };
+
+    self.minimizeCategory = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = true;
+    };
+
+    self.maximizeCategory = function(index) {
+        refreshTooltips();
+        self.categoryUiStatus[index].minimized = false;
     };
 
     self.addEntry = function(c) {
@@ -52,11 +105,36 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
         ensureAnimalArray();
         self.model.animals.push({vernacularName: '', scientificName: '', description: '', categories: {}, images: [], audio: []});
         self.animalUiStatus.push({minimized: false});
+        refreshTooltips();
+
+        $timeout(function () {
+            let cards = document.querySelectorAll('[data-animal-card]');
+            let lastCard = cards[cards.length - 1];
+            if (lastCard) {
+                lastCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 0, false);
     };
 
-    self.removeAnimal = function($index) {
+    self.removeAnimal = function($index, event) {
+        disposeTooltipForEvent(event);
         self.model.animals.splice($index, 1);
         self.animalUiStatus.splice($index, 1);
+    };
+
+    self.toggleAnimalMinimized = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = !self.animalUiStatus[index].minimized;
+    };
+
+    self.minimizeAnimal = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = true;
+    };
+
+    self.maximizeAnimal = function(index) {
+        refreshTooltips();
+        self.animalUiStatus[index].minimized = false;
     };
 
     self.addBlankImage = function(a) {
@@ -153,7 +231,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
             hashable.hash = resp.data.hash;
             hashable.ext = resp.data.format;
         }, function (resp) {
-            bootbox.alert("Image upload failed");
+            bvp.alert("Image upload failed");
             $log.error('Error status: ' + resp.status);
         }, function (evt) {
             var progressPercentage = parseInt(100.0 * evt.loaded / evt.total);
@@ -226,6 +304,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
     };
 
     self.minimizeAll = function(array) {
+        refreshTooltips();
         for (var i = 0; i < array.length; ++i) {
             array[i].minimized = true;
         }
@@ -311,7 +390,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
 
             // TODO sanity check
             if (!Array.isArray(categories)) {
-                bootbox.alert("Uploaded file is not an array");
+                bvp.alert("Uploaded file is not an array");
                 return;
             }
 
@@ -353,7 +432,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
 
             var normalisedFields = _.map(dataset.fields, function(v,i) {
                 var key = findCategory(v);
-                if (!key) bootbox.alert("Unknown category/column: " + v);
+                if (!key) bvp.alert("Unknown category/column: " + v);
                 return key || v;
             });
 
@@ -389,7 +468,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
                     var origValue = v2[1];
                     var value = findCatEntry(field, origValue);
                     if (origValue && !value) {
-                        bootbox.alert("Can't find a matching value for row " + (i+2) + ", vernacular name " +
+                        bvp.alert("Can't find a matching value for row " + (i+2) + ", vernacular name " +
                             animal.vernacularName + ", category " + field + ", value of " + origValue );
                     }
                     return [ field, value ];
@@ -411,7 +490,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
             initAnimalUiStatus();
 
         }).fail(function(e) {
-            bootbox.alert("Couldn't read CSV:" + e);
+            bvp.alert("Couldn't read CSV:" + e);
         });
     };
 
@@ -519,16 +598,27 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
         filterModel();
         const warnings = validateAnimalImages();
         if (warnings.length > 0) {
-            bootbox.alert("<b>Please fix the following issues before saving:</b><ul><li>" + warnings.join("</li><li>") + "</li></ul>");
+            bvp.alert("<b>Please fix the following issues before saving:</b><ul><li>" + warnings.join("</li><li>") + "</li></ul>");
         } else {
             const p = $http.post(T_CONF.saveTemplateUrl, self.model);
             p.then(function (response) {
-                bootbox.alert("Saved!");
+                bvp.alert("Saved!");
             }, function (response) {
-                bootbox.alert("Couldn't save WildlifeSpotter config");
+                bvp.alert("Couldn't save WildlifeSpotter config");
             });
         }
     };
+
+    self.scrollToTop = function() {
+        $timeout(function () {
+            let topElement = document.querySelector('body');
+            if (topElement) {
+                topElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 0, false);
+    };
+
+    $timeout(initTooltips, 0, false);
 }];
 
 wstc.controller('TemplateConfigController', TemplateConfigController);

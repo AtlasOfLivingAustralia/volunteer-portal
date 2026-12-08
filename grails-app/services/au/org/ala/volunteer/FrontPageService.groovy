@@ -20,6 +20,7 @@ class FrontPageService implements EventPublisher {
     DataSource dataSource
     def projectService
     def eventSourceService
+    SanitizerService sanitizerService
     def eventSourceStartMessage
 
     @PostConstruct
@@ -37,8 +38,8 @@ class FrontPageService implements EventPublisher {
         eventSourceService.removeEventSourceStartMessage(eventSourceStartMessage)
     }
 
-    private static Message.EventSourceMessage createMessage(String message) {
-        new Message.EventSourceMessage(event: ALERT_MESSAGE, data: message)
+    private Message.EventSourceMessage createMessage(String message) {
+        new Message.EventSourceMessage(event: ALERT_MESSAGE, data: sanitizerService.sanitize(message))
     }
 
 //    @Subscriber(FrontPageService.ALERT_MESSAGE)

@@ -3,7 +3,6 @@
     <g:set var="entityName"
            value="${message(code: 'achievementDescription.label', default: 'Achievement Description')}"/>
     <title><g:message code="default.edit.label" args="[entityName]"/></title>
-    <asset:stylesheet src="bootstrap-switch"/>
     <g:layoutHead />
 </head>
 
@@ -20,8 +19,8 @@
 </cl:headerContent>
 
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-3">
                     <ul class="list-group">
@@ -37,25 +36,29 @@
                     </ul>
                 </div>
                 <div class="col-md-9">
-                    <div class="panel panel-default subpanel">
-                        <div class="panel-heading text-right" >
-                            <h4 class="pull-left">${achievementDescriptionInstance?.name} - <g:pageProperty name="page.pageTitle"/></h4>
+                    <div class="card subpanel">
+                        <div class="admin-card-header card-header text-end">
+                            <h4 class="float-start mb-2"><g:pageProperty name="page.pageTitle"/></h4>
                             <div class="btn-group">
                                 <g:pageProperty name="page.adminButtonBar"/>
                             </div>
 
                         </div>
 
-                        <div class="panel-body">
+                        <div class="card-body">
                             <g:layoutBody/>
                         </div>
+                        <g:ifPageProperty name="page.pageFooter">
+                            <div class="card-footer bg-light d-flex justify-content-start py-3 g-2">
+                                <g:pageProperty name="page.pageFooter"/>
+                            </div>
+                        </g:ifPageProperty>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<asset:javascript src="bootstrap-switch" asset-defer=""/>
 
 </body>
 </g:applyLayout>

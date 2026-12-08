@@ -77,8 +77,7 @@ class TranscribeTagLib {
      * @attr labelClass
      * @attr valueClass
      * @attr field Optional, if the template already has the field object, no need to look up from it's name.
-     * @attr helpTargetPosition Optional, the target position for the qtip help pop up
-     * @attr helpTooltipPosition Optional, the tooltip position for the qtip help pop up
+     * @attr placement Optional, the placement for the tooltip help pop up
      */
     def renderFieldBootstrap = { attrs, body ->
 
@@ -88,8 +87,7 @@ class TranscribeTagLib {
         def valueClass = attrs.valueClass ?: "col-md-12"
         def rowClass = attrs.rowClass ?: "row"
         def recordIdx = attrs.recordIdx ?: 0
-        def helpTargetPosition = attrs.helpTargetPosition
-        def helpTooltipPosition = attrs.helpTooltipPosition
+        def placement = attrs.placement ?: 'auto'
 
         if (!task) {
             return
@@ -102,7 +100,7 @@ class TranscribeTagLib {
         }
 
         def mb = new MarkupBuilder(out)
-        renderFieldBootstrapImpl(mb, field, task, recordValues, recordIdx, labelClass, valueClass, attrs, rowClass, helpTargetPosition, helpTooltipPosition)
+        renderFieldBootstrapImpl(mb, field, task, recordValues, recordIdx, labelClass, valueClass, attrs, rowClass, placement)
     }
 
     private String getFieldLabel(TemplateField field) {
@@ -113,7 +111,7 @@ class TranscribeTagLib {
         }
     }
 
-    private void renderFieldBootstrapImpl(MarkupBuilder mb, TemplateField field, Task task, recordValues, int recordIdx, String labelClass, String valueClass, Map attrs, String rowClass = "row", String helpTargetPosition = null, String helpTooltipPosition = null) {
+    private void renderFieldBootstrapImpl(MarkupBuilder mb, TemplateField field, Task task, recordValues, int recordIdx, String labelClass, String valueClass, Map attrs, String rowClass = "row", String placement = 'auto') {
 
         if (!task || !field) {
             return
@@ -132,10 +130,10 @@ class TranscribeTagLib {
                 mb.mkp.yieldUnescaped(widgetHtml)
             }
         } else {
-            mb.div(class:rowClass) {
+            mb.div(class:rowClass + " mb-2") {
                 if (!hideLabel) {
-                    div(class:labelClass) {
-                        span(class:"fieldLabel") {
+                    div(class:labelClass + " mt-2") {
+                        span(class:"fieldLabel fw-semibold") {
                             if (field.fieldType != DarwinCoreField.spacer) {
                                 mkp.yield(g.message(code:'record.' + name +'.label', default:label))
                             } else {
@@ -150,7 +148,7 @@ class TranscribeTagLib {
                             mkp.yieldUnescaped(widgetHtml)
                         }
                         div(class:'col-md-2') {
-                            renderFieldHelp(mb, field, helpTargetPosition, helpTooltipPosition)
+                            renderFieldHelp(mb, field, placement)
                         }
                     }
                 }
@@ -291,7 +289,7 @@ class TranscribeTagLib {
                     value: checked,
                     validationRule: validationRule?.name,
                     tabindex: tabindex,
-                    class: 'form-control'
+                    class: "$cssClass form-check-input mt-2"
                 )
                 break;
             case FieldType.select:
@@ -304,7 +302,7 @@ class TranscribeTagLib {
                         optionKey:'value',
                         value: existingValue ?: field?.defaultValue,
                         noSelection:['':''],
-                        'class': "$cssClass form-control",
+                        'class': "$cssClass form-select",
                         validationRule: validationRule?.name,
                         tabindex: tabindex
                     )
@@ -319,12 +317,11 @@ class TranscribeTagLib {
                         value: existingValue ?:field?.defaultValue,
                         values: labels,
                         labels: labels,
-                        class: 'form-control',
-                        // 'class':cssClass,
+                        class: "$cssClass form-check-input",
                         validationRule:validationRule?.name,
                         tabindex: tabindex
                     ) {
-                        out << "<span class=\"radio-item\">${it.radio}&nbsp;${it.label}</span>"
+                        out << "<div class=\"form-check\"><label class=\"form-check-label\">${it.radio} ${it.label}</label></div>"
                     }
                     break
                 }
@@ -332,7 +329,6 @@ class TranscribeTagLib {
                 cssClass = cssClass + " autocomplete"
             case FieldType.text: // fall through
             default:
-
                 if (noAutoCompleteList?.contains(name)) {
                     cssClass += ' noAutoComplete'
                 }
@@ -380,13 +376,9 @@ class TranscribeTagLib {
                 def sampleFile = grailsApplication.mainContext.getResource("classpath:/public/audio/klankbeeld_suburb-sunday-713am.wav")
                 audioFileUrl = resource(file: '/klankbeeld_suburb-sunday-713am.wav')
 
-                mb.div(class: 'alert alert-danger') {
-                    button(type: 'button', class: 'close', ('data-dismiss'): 'alert') {
-                        mkp.yieldUnescaped('&times;')
-                    }
-                    span() {
-                        mkp.yield("An error occurred getting the meta data for task image ${multimedia.id}!")
-                    }
+                mb.div(class:'alert alert-danger alert-dismissable fade show', role: 'alert') {
+                    mkp.yield("An error occurred getting the meta data for task image ${multimedia.id}!")
+                    mkp.yieldUnescaped("<button type='button' class='btn-close' data-bs-dismiss='alert' style='float: right;' aria-label='Close'></button>")
                 }
             }
 
@@ -400,10 +392,10 @@ class TranscribeTagLib {
                         mb.div(id:'row') {
                             mb.div(class:'col-sm-12', style:'padding-top:10px; padding-left:0px;') {
                                 mkp.yieldUnescaped("""
-                                    <a id="wave-play" class="btn btn-default" data-action="play" style="padding-top: 5px;">
-                                        <i class="fa fa-play"></i>
+                                    <a id="wave-play" class="btn btn-sm btn-secondary" data-action="play" style="padding-top: 5px;">
+                                        <i class="bi bi-play-fill" aria-hidden="true"></i>
                                         Play /
-                                        <i class="fa fa-pause"></i>
+                                        <i class="bi bi-pause-fill" aria-hidden="true"></i>
                                         Pause
                                     </a>
                                 """)
@@ -489,13 +481,9 @@ class TranscribeTagLib {
                     log.error("Unable to get image file metadata for sample file.")
                 }
 
-                mb.div(class:'alert alert-danger') {
-                    button(type: 'button', class: 'close', ('data-dismiss'): 'alert') {
-                        mkp.yieldUnescaped('&times;')
-                    }
-                    span() {
-                        mkp.yield("An error occurred getting the meta data for task image ${multimedia.id}!")
-                    }
+                mb.div(class:'alert alert-danger alert-dismissable fade show', role: 'alert') {
+                    mkp.yield("An error occurred getting the meta data for task image ${multimedia.id}!")
+                    mkp.yieldUnescaped("<button type='button' class='btn-close' data-bs-dismiss='alert' style='float: right;' aria-label='Close'></button>")
                 }
             }
 
@@ -563,29 +551,25 @@ class TranscribeTagLib {
 
     private void renderFieldsInColumns(int numCols, MarkupBuilder mb, List<TemplateField> fields, Task task, String labelClass, String valueClass, recordValues, attrs) {
         if (fields) {
-
-            if (numCols > 12 || numCols < 0) {
+            if (numCols > 12 || numCols <= 0) {
                 throw new RuntimeException("Invalid number of columns!")
             }
 
             def hidden = fields.findAll { it.type == FieldType.hidden }
-
-            def spanClass = String.format("col-md-%d", (12 / numCols).toInteger());
+            def columnClass = numCols == 1 ? "col-12" : String.format("col-12 col-md-%d", (12 / numCols).toInteger())
 
             fields.removeAll { it.type == FieldType.hidden }
 
             def fieldIndex = 0;
             while (fieldIndex < fields.size()) {
-                mb.div(class:'row') {
+                mb.div(class:'row g-2') {
                     for (int colIndex = 0; colIndex < numCols; ++colIndex) {
-                        mb.div(class:'') {
-                            mb.div(class:spanClass) {
-                                if (fieldIndex < fields.size()) {
-                                    def field = fields[fieldIndex++]
-                                    renderFieldBootstrapImpl(mb, field, task, recordValues, 0, labelClass, valueClass, attrs)
-                                } else {
-                                    mkp.yieldUnescaped("&nbsp;")
-                                }
+                        mb.div(class:columnClass) {
+                            if (fieldIndex < fields.size()) {
+                                def field = fields[fieldIndex++]
+                                renderFieldBootstrapImpl(mb, field, task, recordValues, 0, labelClass, valueClass, attrs)
+                            } else {
+                                mkp.yieldUnescaped("&nbsp;")
                             }
                         }
                     }
@@ -633,11 +617,11 @@ class TranscribeTagLib {
 
         def nextSectionNumberClosure = this.&nextSectionNumber
 
-        mb.div(class:'panel panel-default transcribeSection') {
-            div(class: 'panel-body') {
+        mb.div(class:'card card-default mb-3 transcribeSection') {
+            div(class: 'card-body') {
                 if ((attrs?.renderHeaderTitle == null) || (attrs.renderHeaderTitle == 'true')) {
                     div(class: 'row transcribeSectionHeader') {
-                        div(class: 'col-md-12') {
+                        div(class: 'col-md-12 mb-1') {
                             span(class: 'transcribeSectionHeaderLabel') {
                                 if (nextSectionNumberClosure) {
                                     mkp.yield("${nextSectionNumberClosure()}. ")
@@ -645,13 +629,14 @@ class TranscribeTagLib {
                                 mkp.yield(attrs.title)
                             }
                             if (bodyContent) {
-                                span() {
+                                span(class: 'ms-3') {
                                     mkp.yieldUnescaped(bodyContent)
                                 }
                             }
-                            span() {
+                            span(class: 'small text-muted') {
                                 if (attrs.description) {
-                                    mkp.yieldUnescaped("&nbsp;&ndash;&nbsp;")
+//                                    mkp.yieldUnescaped("&nbsp;&ndash;&nbsp;")
+                                    mkp.yieldUnescaped('<i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i>')
                                     mkp.yield(attrs.description)
                                 }
                             }
@@ -706,18 +691,22 @@ class TranscribeTagLib {
 
     def fieldHelp = { attrs, body ->
         def field = attrs.field as TemplateField
-        def tooltipPosition = attrs.tooltipPosition
-        def targetPosition = attrs.targetPosition
-        renderFieldHelp(new MarkupBuilder(out), field, targetPosition, tooltipPosition)
+        def placement = attrs.placement as String
+        def customClass = attrs.customClass as String
+        renderFieldHelp(new MarkupBuilder(out), field, placement, customClass)
     }
 
-    private renderFieldHelp(MarkupBuilder mb, TemplateField field, String targetPosition = null, String tooltipPosition = null) {
+    private renderFieldHelp(MarkupBuilder mb, TemplateField field, String placement = 'auto', String customClass = null) {
         if (field && field.helpText) {
-            //def helpText = markdownService.markdown(field.helpText)
             def helpText = markdownService.renderMarkdown(field.helpText)
-            mb.a(href:'#', class:'btn btn-default btn-xs fieldHelp', title:helpText, tabindex: "-1", targetPosition: targetPosition, tooltipPosition: tooltipPosition) {
-                i(class:'fa fa-question help-container') {
-                    mkp.yieldUnescaped('')
+            def attributes = [type: 'button', class:'fieldHelp', title:helpText, 'aria-label': 'Field help', style: 'margin-top: 0.5rem;']
+            if (placement) attributes['placement'] = placement
+            if (customClass) attributes['customClass'] = customClass
+            mb.button(attributes) {
+                span(class: 'help-container') {
+                    i(class: 'bi bi-question-lg', 'aria-hidden': 'true') {
+                        mkp.yieldUnescaped('')
+                    }
                 }
             }
         } else {
@@ -897,7 +886,7 @@ class TranscribeTagLib {
         def cn = recordValues?.get(0)?.catalogNumber
         def m
         if (cn && sequenceNumber) {
-            m = message(code: 'transcribe.subheading.full', default: 'Catalog Number {0} <span>({1} of {2})</span>', args: [cn, sequenceNumber, maxSeqNo])
+            m = message(code: 'transcribe.subheading.full', default: 'Catalog Number {0} | <span>({1} of {2})</span>', args: [cn, sequenceNumber, maxSeqNo])
         } else if (cn) {
             m = message(code: 'transcribe.subheading.catalog', default: 'Catalog Number {0}', args: [cn])
         } else if (sequenceNumber) {

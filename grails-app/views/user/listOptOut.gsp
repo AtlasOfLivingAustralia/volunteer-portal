@@ -3,7 +3,7 @@
 <html>
 <head>
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
-    <g:set var="entityName" value="${message(code: 'user.label', default: 'Volunteer')}"/>
+    <g:set var="entityName" value="${message(code: 'user.admin.label', default: 'User')}"/>
     <title><cl:pageTitle title="${g.message(code:"institutionMessage.optout.title", default:"Opt out of Institution Communications")}" /></title>
     <asset:stylesheet src="label-autocomplete"/>
 </head>
@@ -18,35 +18,47 @@
 
 </cl:headerContent>
 <div class="container" role="main">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h3 style="margin-block-start: 0.5em;">Add User Opt-out</h3>
-        <g:form controller="user" class="form-horizontal" action="addUserOptOut" method="POST">
-            <div class="form-group">
-                <label class="control-label col-md-1" for="user">
-                    Add User:
-                </label>
-                <div class="col-md-4">
-                    <input class="form-control" id="user" type="text" placeholder="Enter user's name" value="${displayName}" required autocomplete="off"/>
-                    <i id="ajax-spinner" class="fa fa-cog fa-spin hidden"></i>
-                    <input id="userId" name="userId" type="hidden" value="${userId}"/>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Volunteer Communication Opt-out</h4>
+            <p class="card-subtitle text-muted small mb-0">
+                Add users to the communication opt-out list to prevent them from receiving communications from the Volunteer Portal. This is useful for excluding test users or other accounts that should not be contacted.
+            </p>
+        </div>
+        <div class="card-body">
+            <g:form controller="user" action="addUserOptOut" method="POST">
+                <input id="userId" name="userId" type="hidden" value="${userId}"/>
+                <label class="form-label fw-semibold" for="user">Add User</label>
+                <div class="input-group">
+                    <input class="form-control" id="user" type="text" placeholder="Enter user's name" value="${displayName}" required="required" autocomplete="off"/>
+                    <input type="submit" class="save btn btn-primary" id="addButton" value="${message(code: 'default.button.add.label', default: 'Add User')}"/>
                 </div>
-                <div class="col-md-1">
-                    <input type="submit" class="save btn btn-default" id="addButton"
-                           value="${message(code: 'default.button.add.label', default: 'Add')}"/>
+                <div id="add-user-help-block" class="form-text mt-1">
+                    Select a user from the suggestions, then press Enter or click Add User to add them to the ineligible list.
                 </div>
-            </div>
-        </g:form>
+            </g:form>
         </div>
     </div>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">Users who have opted-out</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-1">
+                <cl:searchBox id="search-user" searchWhat="Ineligible Users" placeholder="Filter users" />
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: userList.size() ?: 0, format: '###,###')} ${entityName}s found</web:badge>
+                </div>
+            </div>
             <div class="row">
-                <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                <div class="col-12 table-responsive">
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="user.displayName"
                                               title="${message(code: 'user.displayName.label')}"
                                               params="${params}"/>
@@ -55,37 +67,32 @@
                                               title="${message(code: 'optout.dateCreated.label')}"
                                               params="${params}"/>
 
-                            <th>Action</th>
+                            <th class="text-end">Action</th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7" id="user-list">
                         <g:each in="${userList}" status="i" var="userOptOut">
-                            <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
-                                <td style="vertical-align: middle;">
+                            <tr class="user">
+                                <td class="align-middle">
                                     ${userOptOut.user.displayName} <span style="color: #bbbbbb;">(${userOptOut.user.email})</span>
                                 </td>
-                                <td style="vertical-align: middle;"><g:formatDate type="date" style="medium"
-                                                          date="${userOptOut.dateCreated}"/></td>
-
-                                <td>
-                                <!-- Delete Record -->
-                                    <button role="button" class="btn btn-danger btn-xs delete-optout"
+                                <td  class="align-middle"><g:formatDate type="date" style="medium" date="${userOptOut.dateCreated}"/></td>
+                                <td class="text-end">
+                                    <!-- Delete Record -->
+                                    <button role="button" class="btn btn-danger btn-sm delete-optout"
                                             data-user-name="${userOptOut.user.displayName}"
                                             data-href="${createLink(controller: "user", action: "deleteOptOut", id: userOptOut.id, params: params)}"
-                                            title="Delete opt-out request"><i class="fa fa-times"></i></button>
+                                            title="Delete opt-out request" aria-label="Delete opt-out request"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </td>
                             </tr>
                         </g:each>
                         </tbody>
                     </table>
-
-                    <div class="pagination">
-                        <g:paginate total="${userListCount ?: 0}" action="listOptOut" params="${params}"/>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
+
 </div>
 
 <asset:javascript src="label-autocomplete" asset-defer=""/>
@@ -117,25 +124,16 @@
             var $this = $(this);
             var href = $this.data('href');
             var name = $this.data('user-name');
-            bootbox.confirm("Are you sure you wish to delete the opt-out request for \"" + name + "\"?", function(result) {
-                if (result) {
-                    $.postGo(href);
-                }
+            bvp.confirm("Are you sure you wish to delete the opt-out request for \"" + name + "\"?", function() {
+                $.postGo(href);
             });
         });
 
-        $("#btnAddOptOut").click(function(e) {
-            e.preventDefault();
-            bvp.newOptoutUser = "";
-            bvp.showModal({
-                title:'Add Opt-out request',
-                url: "addOptOutFragment",
-                onClose: function() {
-                    if (bvp.newOptoutUser) {
-                        // refresh page
-                        location.reload();
-                    }
-                }
+        $('#search-user').on('input', function () {
+            let filter = $(this).val().toLowerCase();
+            $('#user-list tr.user').each(function () {
+                let userName = $(this).find('td:nth-child(1)').text().toLowerCase();
+                $(this).toggle(userName.includes(filter));
             });
         });
     });

@@ -4,7 +4,6 @@ import com.google.common.base.Stopwatch
 import com.google.common.base.Strings
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
-import org.elasticsearch.action.search.SearchResponse
 import org.elasticsearch.action.search.SearchType
 import org.springframework.dao.DataIntegrityViolationException
 
@@ -22,7 +21,6 @@ class UserController {
     def forumService
     def authService
     def fullTextIndexService
-    def freemarkerService
     def fieldService
     def achievementService
 
@@ -57,29 +55,6 @@ class UserController {
 }
 '''
 
-    static final MATCH_ALL = '{ "constant_score" : { "query": { "match_all": { } } } }'
-
-    static final FIELD_OBSERVATIONS = '''{
-  "constant_score": {
-    "filter": {
-      "and": [
-        { "term": { "project.projectType": "fieldnotes" } },
-        { "term": { "transcriptions.fullyTranscribedBy": "${userId}" } }
-      ]
-    }
-  }
-}'''
-
-    static final VALIDATED_TASKS_FOR_USER = '''{
-  "constant_score": {
-    "filter": {
-      "and": [
-        { "term": { "isValid": true } },
-        { "term": { "transcriptions.fullyTranscribedBy": "${userId}" } }
-      ]
-    }
-  }
-}'''
 
     def index() {
         redirect(action: "adminList", params: params)
@@ -100,7 +75,7 @@ class UserController {
             render(view: '/notPermitted')
             return
         }
-        params.max = Math.min(params.max ? params.int('max') : 20, 100)
+        //params.max = Math.min(params.max ? params.int('max') : 20, 100)
 
         def userList = UserOptOut.list(params)
         def userListCount = UserOptOut.list().size()
@@ -152,15 +127,6 @@ class UserController {
 
         flash.message = message(code: 'optout.created.message', args: [user.displayName]) as String
         redirect(action: 'listOptOut')
-    }
-
-    def list() {
-        if (!userService.isAdmin()) {
-            render(view: '/notPermitted')
-            return
-        }
-
-        []
     }
 
     def adminList() {
@@ -245,48 +211,6 @@ class UserController {
         render userList as JSON
     }
 
-    /**
-     * Not used.
-     * @deprecated
-     */
-    def project() {
-        if (!userService.isAdmin()) {
-            render(view: '/notPermitted')
-            return
-        }
-
-        def projectInstance = Project.get(params.long('id'))
-        if (projectInstance) {
-            params.max = Math.min(params.max ? params.int('max') : 10, 100)
-            if (!params.sort) {
-                params.sort = params.sort ? params.sort : "displayName"
-                params.order = "asc"
-            }
-            //def userList = User.list(params)
-            def userList = []
-            def userIds = taskService.getUserIdsAndCountsForProject(projectInstance, params)
-            def userCount = taskService.getUserIdsAndCountsForProject(projectInstance, new HashMap<String, Object>()).size()
-            userIds.each {
-                // iterate over each user and assign to a role.
-                def userId = it[0] as String
-                def count = it[1] as int
-                def user = User.findByUserId(userId)
-                if (user) {
-                    user.transcribedCount = count
-                    userList.add(user)
-                }
-            }
-
-            def currentUser = userService.currentUserId
-            render(view: "list", model: [userInstanceList: userList, userInstanceTotal: userCount,
-                                         currentUser: currentUser, projectInstance: projectInstance])
-        } else {
-            flash.message = message(code: 'default.not.found.message',
-                     args: [message(code: 'project.label', default: 'Project'), params.id]) as String
-            redirect(action: "list")
-        }
-    }
-
     def unreadValidatedTasks() {
         def projId = params.long('projId')
         def project = null
@@ -296,37 +220,6 @@ class UserController {
         def userId = params.get('userId', userService.currentUser?.userId)
         def results = [count: taskService.countUnreadValidatedTasks(project, userId)]
         respond(results)
-    }
-
-    def taskListFragment() {
-        def selectedTab = params.int("selectedTab", 1)
-        def project = Project.get(params.int("projectId"))
-        def user = User.get(params.long('id'))
-
-        def results = taskService.getTaskViewList(selectedTab, user, project, (params.q as String) ?: '',
-                params.int('offset', 0), params.int('max', 10),
-                params.sort as String, params.order as String)
-
-        def isValidator = userService.isValidator(project)
-
-        results.viewList.each { Map it ->
-            long projectId = it.projectId != null ? it.projectId as long : 0L
-            long institutionId = it.institutionId != null ? it.institutionId as long : 0L
-            it['isValidator'] = userService.isValidatorForProjectId(projectId, institutionId)
-        }
-
-        def result = new TaskListResult(
-                viewList                : results.viewList as List,
-//                recentValidatedTaskCount: recentValidatedTaskCount,
-                totalMatchingTasks      : results.totalMatchingTasks as int,
-                selectedTab             : selectedTab,
-                projectInstance         : project,
-                userInstance            : user,
-                isValidator             : isValidator
-        )
-
-        log.debug("$result")
-        respond(result)
     }
 
     /**
@@ -350,14 +243,18 @@ class UserController {
         }
 
         def achievements = user.achievementAwards
+        def achievementList = achievementService.getAchievementsWithCounts(true, user)
         def score = WebUtils.formatNumberWithCommas(userService.getUserScore(user))
         def transcribedScore = WebUtils.formatNumberWithCommas(user.transcribedCount ?: 0)
         def validatedScore = WebUtils.formatNumberWithCommas(user.validatedCount ?: 0)
 
         Stopwatch sw = Stopwatch.createStarted()
-        def taskList = taskService.getNotebookTaskList(filter, user, project,
-                params.int('offset', 0), params.int('max', 10),
-                params.sort as String, params.order as String)
+        def taskList = [:]
+        if (currentUser && (currentUser == user.userId)) {
+            taskList = taskService.getNotebookTaskList(filter, user, project,
+                    params.int('offset', 0), params.int('max', 15),
+                    params.sort as String, params.order as String)
+        }
         sw.stop()
         log.debug("User.show()#taskList ${sw.toString()}")
 
@@ -366,6 +263,7 @@ class UserController {
                 currentUser          : currentUser,
                 project              : project,
                 achievements         : achievements,
+                achievementList      : achievementList,
                 score                : score,
                 transcribedScore     : transcribedScore,
                 validatedScore       : validatedScore,
@@ -375,24 +273,8 @@ class UserController {
                 isAdmin              : userService.isAdmin()
         ]
 
-        render(view: 'show', model: userService.appendNotebookFunctionalityToModel(myModel))
-    }
-
-    /**
-     * Displays a list of achievements for the user.
-     */
-    def achievements() {
-        def currentUser = userService.currentUser
-
-        if (!currentUser) {
-            // flash.message = "Missing user id, or user not found!"
-            render(view: '/notPermitted')
-            return
-        }
-
-        def achievementList = achievementService.getAchievementsWithCounts(currentUser)
-
-        render view: 'achievements', model: [currentUser: currentUser, achievementList: achievementList]
+        // render(view: 'show', model: userService.appendNotebookFunctionalityToModel(myModel))
+        render(view: 'notebook', model: userService.appendNotebookFunctionalityToModel(myModel))
     }
 
     def edit() {
@@ -410,6 +292,10 @@ class UserController {
             return
         }
 
+        return editModel(user)
+    }
+
+    private Map editModel(User user) {
         def roles = userService.getRoleInfoForUser(user)
         def category = LabelCategory.findByName('user')
         def userLabelList = Label.findAllByCategory(category)
@@ -469,10 +355,10 @@ class UserController {
             if (params.version) {
                 def version = params.version.toLong()
                 if (user.version > version) {
-                    user.errors.rejectValue("version", "default.optimistic.locking.failure",
+                    user.errors.reject("default.optimistic.locking.failure",
                             [message(code: 'user.label', default: 'User')] as Object[],
                             "Another user has updated this User while you were editing")
-                    render(view: "edit", model: [userInstance: user])
+                    render(view: "edit", model: editModel(user))
                     return
                 }
             }
@@ -484,7 +370,7 @@ class UserController {
                 redirect(action: "show", id: user.id)
             }
             else {
-                render(view: "edit", model: [userInstance: user])
+                render(view: "edit", model: editModel(user))
             }
         }
         else {
@@ -523,91 +409,10 @@ class UserController {
         }
     }
 
-    /**
-     * @deprecated
-     * @return
-     */
-    def editRoles() {
-        if (!userService.isAdmin()) {
-            render(view: '/notPermitted')
-            return
-        }
-
-        def user = User.get(params.long('id'))
-        user.userRoles = sortUserRoles (user)
-
-        def currentUser = userService.currentUserId
-        if (!user || !currentUser) {
-            flash.message = "User not found!"
-            redirect(action: "list")
-            return
-        }
-
-        if (!userService.isAdmin()) {
-            flash.message = "You have insufficient priviliges to manage the roles for this user!"
-            render(view: '/notPermitted')
-        }
-
-        [userInstance: user,
-         currentUser: currentUser,
-         roles: Role.findAllByNameInList([BVPRole.FORUM_MODERATOR, BVPRole.VALIDATOR]),
-         institutions: Institution.list (sort: 'name', order: 'asc'),
-         projects: Project.list(sort: 'name', order: 'asc')]
-    }
-
     private def sortUserRoles (def userInstance) {
         return userInstance.userRoles.sort {a, b ->
             a.role.name <=> b.role.name ?: a.project?.name <=> b.project?.name ?: a.institution?.name <=> b.institution?.name
         }
-    }
-
-    /**
-     * @deprecated
-     */
-    def deleteRoles() {
-        if (!userService.isAdmin()) {
-            render status: 403
-            return
-        }
-        def userRoleId = params.selectedUserRoleId as long
-        def userRole = UserRole.get(userRoleId)
-        if (userRole) {
-            userRole.delete(flush: true)
-        }
-        render ([status: "success"] as JSON)
-    }
-
-    /**
-     * @deprecated
-     */
-    def addRoles() {
-        def currentUser = userService.getCurrentUser()
-
-        if (!userService.isAdmin()) {
-            render(view: '/notPermitted')
-            return
-        }
-
-        def userInstance = User.get(params.long("id"))
-        if (!userInstance) {
-            flash.message = "User not found!"
-            redirect(action: "list")
-            return
-        }
-        def selectedProject = null
-        def selectedInstitution = null
-        def selectedValue = params.int("selectedValue")
-        if (params.byoption == "project") {
-            selectedProject = Project.get(selectedValue)
-        } else {
-            selectedInstitution = Institution.get(selectedValue)
-        }
-        def role = Role.get(params.long("role")) //Role.list()[0]
-        def userRole = new UserRole(user: userInstance, role: role, project: selectedProject, institution: selectedInstitution, createdBy: currentUser)
-        userRole.save(flush: true, failOnError: true)
-        userInstance.addToUserRoles(userRole)
-        userInstance.userRoles = sortUserRoles (userInstance)
-        render template:'userRoles', model: [userInstance: userInstance]
     }
 
     def notebook() {
@@ -711,132 +516,4 @@ class UserController {
         }
     }
 
-    def notebookMainFragment() {
-        def user = User.get(params.int("id"))
-        //def simpleTemplateEngine = new SimpleTemplateEngine()
-        Stopwatch sw = Stopwatch.createStarted()
-        def c = Transcription.createCriteria()
-        def expeditions = c {
-            eq("fullyTranscribedBy", user.userId)
-            projections {
-                countDistinct("project")
-            }
-        }
-        sw.stop()
-
-        log.debug("notebookMainFragment.projectCount ${sw.toString()}")
-
-        sw.reset().start()
-        def score = userService.getUserScore(user)
-        sw.stop()
-        log.debug("notebookMainFragment.getUserScore ${sw.toString()}")
-
-        sw.reset().start()
-        def recentAchievements = AchievementAward.findAllByUser(user, [sort:'awarded', order:'desc', max: 3])
-        sw.stop()
-        log.debug("notebookMainFragment.recentAchievements ${sw.toString()}")
-
-        sw.reset().start()
-        final String query = freemarkerService.runTemplate(ALA_HARVESTABLE, [userId: user.userId])
-        final agg = SPECIES_AGG_TEMPLATE
-
-        def speciesList2 = fullTextIndexService.rawSearch(query, SearchType.COUNT, agg) { SearchResponse searchResponse ->
-            searchResponse.aggregations.get('fields').aggregations.get('speciesfields').aggregations.get('species').buckets.collect { [ it.key, it.docCount ] }
-        }.sort { m -> m[1] }
-        def totalSpeciesCount = speciesList2.size()
-        sw.stop()
-        log.debug("notebookMainFragment.speciesList2 ${sw.toString()}")
-        log.debug("specieslist2: ${speciesList2}")
-
-        sw.reset().start()
-
-        final matchAllQuery = MATCH_ALL
-
-        def userCount = fullTextIndexService.rawSearch(query, SearchType.COUNT, hitsCount)
-        def totalCount = fullTextIndexService.rawSearch(matchAllQuery, SearchType.COUNT, hitsCount)
-        def userPercent = String.format('%.2f', (userCount / totalCount) * 100)
-
-        sw.stop()
-        log.debug("notbookMainFragment.percentage ${sw.toString()}")
-
-        sw.reset().start()
-        def fieldObservationQuery = freemarkerService.runTemplate(FIELD_OBSERVATIONS, [userId: user.userId])
-        def fieldObservationCount = fullTextIndexService.rawSearch(fieldObservationQuery, SearchType.COUNT, fullTextIndexService.hitsCount)
-
-        sw.stop()
-        log.debug("notbookMainFragment.fieldObservationCount ${sw.toString()}")
-
-        sw.reset().start()
-        final validatedQuery = freemarkerService.runTemplate(VALIDATED_TASKS_FOR_USER, [userId: user.userId])
-        def validatedCount = fullTextIndexService.rawSearch(validatedQuery, SearchType.COUNT, fullTextIndexService.hitsCount)
-        sw.stop()
-        log.debug("notbookMainFragment.validatedCount ${sw.toString()}")
-
-        [userInstance: user, expeditionCount: expeditions ? expeditions[0] : 0, score: score,
-         recentAchievements: recentAchievements, speciesList: speciesList2, fieldObservationCount: fieldObservationCount,
-         validatedCount: validatedCount, userPercent: userPercent, totalSpeciesCount: totalSpeciesCount
-        ]
-    }
-
-    def badgesFragment() {
-        def user = User.get(params.int("id"))
-        //def achievements = achievementService.calculateAchievements(userInstance)
-        def achievements = user.achievementAwards
-        def sortedAchievements = achievements.sort { a,b -> b.awarded.compareTo(a.awarded) }
-        def score = userService.getUserScore(user)
-        def awardedIds = achievements*.achievement*.id.toList()
-        def otherAchievements
-        otherAchievements = AchievementDescription.withCriteria(sort: 'name') {
-            eq 'enabled', true
-            if (awardedIds) {
-                not {
-                    'in'('id', awardedIds)
-                }
-            }
-        }
-
-        [userInstance: user, achievements: sortedAchievements, score: score, allAchievements: otherAchievements]
-    }
-
-    def recentTasksFragment() {
-        def user = User.get(params.int("id"))
-        def tasks = taskService.getRecentlyTranscribedTasks(user?.userId,
-                ['max' : 5, 'sort':'dateFullyTranscribed', order:'desc'])
-
-        [userInstance: user, recentTasks: tasks]
-    }
-
-    def socialFragment() {
-        def user = User.get(params.int("id"))
-
-        def recentPosts = forumService.getRecentPostsForUser(user, 5)
-        def watchedTopics = UserForumWatchList.findByUser(user)?.topics
-
-        def messages = ForumMessage.findAllByUser(user)
-        def friends =  messages.unique({ it.topic.creator })*.topic.creator
-
-        if (friends.contains(user)) {
-            friends.remove(user)
-        }
-
-        [userInstance: user, recentPosts: recentPosts, watchedTopics: watchedTopics, friends: friends]
-    }
-
-    def transcribedTasksFragment() {
-        def user = User.get(params.int("id"))
-
-        [userInstance: user]
-    }
-
-    def savedTasksFragment() {
-        def user = User.get(params.int("id"))
-
-        [userInstance: user]
-    }
-
-    def validatedTasksFragment() {
-        def user = User.get(params.int("id"))
-
-        [userInstance: user]
-    }
 }

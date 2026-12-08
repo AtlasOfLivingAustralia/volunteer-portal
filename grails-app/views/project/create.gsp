@@ -18,102 +18,85 @@
         ]
     %>
 </cl:headerContent>
+
+<g:hasErrors bean="${projectInstance}">
+    <g:render template="/common/notificationAlert"
+              model="[attachedBean: projectInstance, style: 'danger', initiallyVisible: true,
+                      alertTitle: message(code: 'default.not.updated.message', default: 'Expedition could not be updated', args: [entityName, projectInstance?.name]),
+                      alertDescription: message(code: 'default.alert.description.error',
+                              default: 'There were errors with saving your Expedition. Please review the errors below and try again.', args: [entityName])]"/>
+</g:hasErrors>
+
+
 <div id="create-project" class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <g:hasErrors bean="${projectInstance}">
-                    <div class="alert alert-danger">
-                        <ul class="errors" role="alert" style="padding-left: 0px;">
-                            <g:eachError bean="${projectInstance}" var="error">
-                                <li style="list-style: none" <g:if test="${error in FieldError}">data-field-id="${error.field}"</g:if>><g:message
-                                        error="${error}"/></li>
-                            </g:eachError>
-                        </ul>
-                    </div>
-                    </g:hasErrors>
-                </div>
-                <div class="col-md-12">
-                    <h4>Expedition Details</h4>
-                    <p>Fill out the following details for your new Expedition. Once you have created your expedition,
-                    you will be able to customise it with extra options, such as:</p>
-                    <ul>
-                        <li>Expedition and background images</li>
-                        <li>Map information</li>
-                        <li>Picklists</li>
-                        <li>Tutorial information</li>
-                    </ul>
-                    <p>* denotes required information.</p>
-                </div>
-                <div class="col-md-12" style="margin-top: 20px;">
-                    <g:form action="save" class="form-horizontal">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
+            <div class="card-subtitle text-muted small mt-2 mb-0">
+                <p>
+                    Fill out the following details for your new Expedition. Once you have created your expedition,
+                    you will be able to customise it with extra options, such as:
+                </p>
 
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="institutionId">Expedition institution*</label>
-                            <div class="col-md-6">
-                                <g:select class="form-control" name="institutionId" id="institution" from="${institutionList}"
-                                          optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />
-                            </div>
-                            <div id="institution-link-icon" class="col-md-3 control-label text-left">
-                                <i class="fa fa-home"></i> <a id="institution-link" href="${createLink(controller: 'institution',
-                                    action: 'index', id: params?.institutionId)}" target="_blank">Institution Page</a>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="name">Expedition name*</label>
-
-                            <div class="col-md-6">
-                                <g:textField class="form-control" name="name" value="${params?.name}" required="required"/>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="shortDescription">Short description</label>
-
-                            <div class="col-md-6">
-                                <g:textField class="form-control" name="shortDescription" value="${params?.shortDescription}" />
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="description">Long description</label>
-
-                            <div class="col-md-9">
-                                <g:textArea name="description" class="mce form-control" value="${params?.description}" rows="10" />
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="template">Template*</label>
-
-                            <div class="col-md-6">
-                                <g:select name="template" from="${[]}" id="template" required="required"
-                                          class="form-control" value="${params?.template}" noSelection="['':'- Select a Template -']"/>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label col-md-3" for="projectType">Expedition type*</label>
-
-                            <div class="col-md-6">
-                                <g:select name="projectType" from="${projectTypes}" optionValue="label" optionKey="id"
-                                          class="form-control"  value="${params?.projectType}" noSelection="['':'- Select a Project type -']" required="required"/>
-                            </div>
-                        </div>
-
-
-                        <div class="form-group">
-                            <div class="col-md-offset-3 col-md-9">
-                                <g:submitButton name="create" class="save btn btn-primary"
-                                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                            </div>
-                        </div>
-                    </g:form>
-                </div>
+                <ul>
+                    <li>Expedition and background images</li>
+                    <li>Map information</li>
+                    <li>Picklists</li>
+                    <li>Tutorial information</li>
+                </ul>
+                <p>
+                    * denotes required information.
+                </p>
             </div>
         </div>
+
+        <g:form action="save">
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="institutionId">Expedition institution</label>
+                        <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"
+                                  optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />
+
+                        <div id="institution-link-icon" class="mt-2 text-muted text-start">
+                            <i class="bi bi-house-fill" aria-hidden="true"></i> <a id="institution-link" href="${createLink(controller: 'institution',
+                                action: 'index', id: params?.institutionId)}" target="_blank">Institution Page</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="name">Expedition name</label>
+                        <g:textField class="form-control" name="name" value="${params?.name}" required="required"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="shortDescription">Short description</label>
+                        <g:textField class="form-control" name="shortDescription" value="${params?.shortDescription}" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="description">Long description</label>
+                            <g:textArea name="description" class="mce form-control" value="${params?.description}" rows="10" />
+                    </div>
+
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="template">Template</label>
+                        <g:select name="template" from="${[]}" id="template" required="required"
+                                  class="form-select" value="${params?.template}" noSelection="['':'- Select a Template -']"/>
+                    </div>
+
+                    <div class="mb-3 form-group required">
+                        <label class="form-label fw-semibold" for="projectType">Expedition type</label>
+                        <g:select name="projectType" from="${projectTypes}" optionValue="label" optionKey="id"
+                                  class="form-select"  value="${params?.projectType}" noSelection="['':'- Select a Project type -']" required="required"/>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
+                <g:submitButton name="create" class="save btn btn-primary"
+                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+            </div>
+        </g:form>
     </div>
 </div>
 <asset:javascript src="tinymce-simple" asset-defer="" />
@@ -137,7 +120,7 @@
             $('#institution-link').attr('href', url);
         }
 
-        $('#institution').change(function() {
+        $('#institutionId').change(function() {
             // Update institution Home page link
             updateInstitutionLink(this.value);
 

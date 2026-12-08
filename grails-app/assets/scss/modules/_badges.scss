@@ -1,0 +1,174 @@
+/* Badges
+ *
+ * Bootstrap 5 supplies .badge itself (padding, weight, radius and color: #fff).
+ * This file only adds the modifiers. Two vocabularies, because the app has two
+ * unrelated kinds of tag:
+ *
+ *   .badge--<status>  system state the app decides (archived, validated, …)
+ *   .badge--<colour>  a colour an admin picked from the LabelColour enum for a
+ *                     label category. Decoration, not meaning.
+ *
+ * Never use a palette modifier to convey status, or a status modifier to render
+ * a label category — the two sets are allowed to drift apart visually.
+ */
+
+/* Softened corners rather than a full pill — the 1em pill was the pre-2026 style.
+   Lives here, not in digivol-custom.css, which loads after the SCSS and silently won. */
+//.badge {
+//	border-radius: 0.5em;
+//}
+
+/* Badge Padding */
+.badge {
+	padding: 0.3rem 0.5rem 0.25rem !important;
+}
+
+/* Status — semantic */
+
+.badge--neutral {
+	background-color: $heading-grey;
+}
+
+.badge--archived {
+	background-color: #ababab;
+}
+
+.badge--inactive {
+	background-color: #ffb137;
+	color: #212529;
+}
+
+.badge--no-tutorial, .badge--expired, .badge--unassigned {
+	background-color: #ffffff;
+	color: #ff3333;
+}
+
+.badge--in-progress {
+	background-color: $link-color;
+}
+
+.badge--transcribed, .badge--global, .badge--tutorial-linked {
+	background-color: $purple-light;
+	color: $purple;
+}
+
+.badge--saved {
+	background-color: $orange-light;
+	color: $orange;
+}
+
+.badge--validated {
+	background-color: $green-light;
+	color: $brand-success;
+}
+
+/* Forum topic types — semantic, same vocabulary as task status */
+
+.badge--question, .badge-paused {
+	background-color: $orange-light;
+	color: $orange;
+}
+
+.badge--answered {
+	background-color: $green-light;
+	color: $brand-success;
+}
+
+.badge--announcement {
+	background-color: $purple-light;
+	color: $purple;
+}
+
+.badge--discussion, .badge--info-subtle, .badge--primary {
+	background-color: $blue-light;
+	color: $brand-primary;
+}
+
+.badge-keyword {
+	background-color: $red-light;
+	color: $brand-danger;
+}
+
+.badge-project {
+	background-color: $brand-primary;
+	color: $blue-light;
+}
+
+/* Label category palette — mirrors the LabelColour enum.
+   Values moved verbatim from digivol-custom.css .label-* (the only styling these
+   ever had; .label itself has had no CSS since BS4, so every tag in the app
+   rendered as unpadded body-coloured text on a colour block until 2026-09-25). */
+
+.badge--base {
+	background-color: #777;
+	color: white;
+}
+
+.badge--green {
+	background-color: $green-light;
+	color: $brand-success;
+}
+
+.badge--red {
+	background-color: #d9534f;
+}
+
+.badge--yellow {
+	background-color: #e5d512;
+	color: #212529;
+}
+
+.badge--blue {
+	background-color: $blue-light;
+	color: $brand-primary;
+}
+
+.badge--lightblue {
+	background-color: #3498db;
+}
+
+.badge--orange {
+	background-color: #e67e22;
+}
+
+.badge--purple {
+	background-color: $purple-light;
+	color: $purple;
+}
+
+.badge--darkgrey {
+	background-color: #4b5359;
+}
+
+.badge--danger {
+	background-color: #d9534f;
+	color: #fff;
+}
+
+.badge--light {
+	background-color: #d0d0d0;
+	color: #3a3a3a;
+}
+
+/* Achievement status - semantic */
+
+.badge--achieved {
+	background-color: #5cb85c;
+	color: #212529;
+}
+
+.badge--not-achieved {
+	background-color: #e67e22;
+}
+
+/* Project info on project list */
+
+.not-a-badge,
+.not-a-badge:hover {
+	color: var(--brand-primary);
+}
+
+.char-counter {
+	padding-top: 0.5rem;
+}
+

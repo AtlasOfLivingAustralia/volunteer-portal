@@ -164,26 +164,31 @@ class TutorialService {
     /**
      * Retrieves tutorials for the manage admin UI. A list of tutorials that is filtered on the provided search
      * parameters; institution, search query, or status
-     * @param institutionFilter the institution list available to the user.
+     * @param institutionFilter the institutions to include, or null for all institutions.
      * @param statusFilter the status filter requested by the user.
      * @param params the query string parameters.
-     * @param admin true to return all admin tutorials (no institution) false to return normal list
+     * @param digivolTutorials true to return only DigiVol tutorials (no institution).
      * @param migration true to return tutorials with no institution or project (intended for migration process)
      * @return a Map containing the query results (limited to max records) and the total count of records for pagination
      */
-    def getTutorialsForManagement(def institutionFilter, def statusFilter, def params, def admin = false, def migration = false) {
+    def getTutorialsForManagement(def institutionFilter, def statusFilter, def params, def digivolTutorials = false, def migration = false) {
+        if (!migration && !digivolTutorials && institutionFilter != null && institutionFilter.isEmpty()) {
+            return [tutorialList: [], count: 0]
+        }
         Closure fetchTutorials = {
             if (migration) {
                 and {
                     isEmpty('projects')
                     isNull('institution')
                 }
-            } else if (admin) {
+            } else if (digivolTutorials) {
                 isNull('institution')
             } else {
-                if (institutionFilter?.size() > 0) {
+                if (institutionFilter != null) {
                     'in'('institution', institutionFilter)
                 }
+            }
+            if (!migration) {
                 if (!Strings.isNullOrEmpty(params.q as String)) {
                     or {
                         ilike('name', "%${params.q}%")
@@ -226,7 +231,7 @@ class TutorialService {
             fetchTutorials.delegate = delegate
             fetchTutorials()
             projections {
-                count('id')
+                rowCount()
             }
         } as int
 
@@ -351,5 +356,36 @@ class TutorialService {
         }
 
         tutorial.save(flush: true, failOnError: true)
+    }
+
+    def getDisplayDescription(Tutorial tutorial) {
+        // Look at the list of projects for the tutorial and gather info like the project type, name and template and create a description string for display purposes.
+        def description = ""
+        if (tutorial.projects) {
+            def projectDescriptions = tutorial.projects.collect { project ->
+                def projectType = project.projectType?.label ?: "Unknown Type"
+                def projectName = project.name ?: "Unnamed Project"
+                return "${projectName}"
+            }
+            // Look for the most used project type:
+            def projectTypeCounts = [:]
+            tutorial.projects.each { project ->
+                def projectType = project.projectType?.label ?: "Unknown Type"
+                projectTypeCounts[projectType] = (projectTypeCounts[projectType] ?: 0) + 1
+            }
+            def mostUsedProjectType = projectTypeCounts.max { it.value }?.key
+            // Look at the templates used in the projects:
+            def templateCounts = [:]
+            tutorial.projects.each { project ->
+                def templateName = project.template?.viewName ?: "Unknown Template"
+                templateCounts[templateName] = (templateCounts[templateName] ?: 0) + 1
+            }
+            def mostUsedTemplate = templateCounts.max { it.value }?.key
+            // Construct a description based on the most used project type, name and template:
+            description = "Tutorial covering ${org.springframework.web.util.HtmlUtils.htmlEscape(mostUsedProjectType.toString())} projects, most commonly using the ${org.springframework.web.util.HtmlUtils.htmlEscape(mostUsedTemplate.toString())} " +
+                    "template.<br/>Some of the projects include: " +
+                    "${projectDescriptions.take(3).collect { org.springframework.web.util.HtmlUtils.htmlEscape(it.toString()) }.join(', ')}" + (tutorial.projects.size() > 3 ? ", and more..." : "")
+        }
+        return description
     }
 }

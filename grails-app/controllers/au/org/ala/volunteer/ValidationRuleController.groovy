@@ -42,7 +42,7 @@ class ValidationRuleController {
             return
         }
         def rule = new ValidationRule(name: "<New rule>")
-        render(view: 'edit', model: [rule: rule])
+        render(view: 'edit', model: [rule: rule, isNew: true])
     }
 
     def edit() {
@@ -70,9 +70,8 @@ class ValidationRuleController {
 
         log.debug("rule: ${rule}")
 
-        if (!rule.save(flush: true, failOnError: true)) {
-            flash.message = rule.errors
-            render(view: 'edit', model: [rule: rule])
+        if (!rule.save(flush: true)) {
+            render(view: 'edit', model: [rule: rule, isNew: !rule.id])
             return
         }
 

@@ -12,8 +12,8 @@
 <div class="dateWidget" targetField="${field.fieldType}">
 
     <div class="row form-group">
-        <div class="col-md-3">
-            (from)
+        <div class="col-md-3 mt-2">
+            <label class="form-label fw-semibold">(from)</label>
         </div>
         <g:set var="count" value="${0}"/>
 
@@ -44,8 +44,8 @@
     </div>
 
     <div class="row form-group">
-        <div class="col-md-3">
-            (to)
+        <div class="col-md-3 mt-2">
+            <label class="form-label fw-semibold">(to)</label>
         </div>
 
         <g:each var="letter" in="${dateLayout}">

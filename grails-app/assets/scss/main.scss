@@ -20,12 +20,20 @@
 @import 'layouts/header';
 @import 'layouts/nav';
 @import 'layouts/colours';
+@import 'layouts/utilities';
 
 /* Import Modules */
 
+@import 'modules/alerts';
 @import 'modules/blocks';
 @import 'modules/buttons';
+@import 'modules/badges';
 @import 'modules/components';
+@import 'modules/datepicker';
+@import 'modules/forms';
+@import 'modules/images';
+@import 'modules/pagination';
+@import 'modules/search';
 @import 'modules/sections';
 @import 'modules/typography';
 

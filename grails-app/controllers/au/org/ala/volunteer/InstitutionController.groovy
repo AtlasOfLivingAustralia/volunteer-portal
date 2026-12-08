@@ -30,6 +30,17 @@ class InstitutionController {
         def completedProjects = institutionService.getProjectCompletedCount(institution)
         def underwayProjects = institutionService.getProjectUnderwayCount(institution)
 
+        def queryStringParams = [
+                sort: params.sort,
+                order: params.order,
+                q: params.q,
+                tag: params.tag,
+                statusFilter: params.statusFilter,
+                activeFilter: params.activeFilter,
+                offset: params.offset,
+                max: params.max
+        ]
+
         [
                 institutionInstance  : institution,
                 projects             : projectSummaries.projectRenderList,
@@ -39,7 +50,8 @@ class InstitutionController {
                 underwayProjects     : underwayProjects,
                 taskCounts           : taskCounts,
                 statusFilterMode     : statusFilterMode,
-                activeFilterMode     : activeFilterMode
+                activeFilterMode     : activeFilterMode,
+                queryStringParams    : queryStringParams
         ]
     }
 
@@ -95,6 +107,7 @@ class InstitutionController {
         }
 
         def projectCounts = institutionService.getProjectCounts(institutions)
+        def totalProjects = institutionService.getTotalProjectCount()
         def projectVolunteers = institutionService.getTranscriberCounts(institutions)
         def taskCounts = institutionService.countTasksForInstitutions(institutions)
 
@@ -102,6 +115,7 @@ class InstitutionController {
             institutions: institutions,
             totalInstitutions: totalCount,
             projectCounts: projectCounts,
+            totalProjects: totalProjects,
             projectVolunteers: projectVolunteers,
             taskCounts: taskCounts
         ]

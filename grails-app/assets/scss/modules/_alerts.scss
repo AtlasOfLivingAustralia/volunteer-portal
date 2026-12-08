@@ -1,0 +1,37 @@
+// Domain alert - top left of screen, used for domain validation errors and other important messages
+.domain-alert {
+  pointer-events: none;
+  position: fixed;
+  z-index: 2080;
+  top: 90px;
+  left: 20px;
+  max-width: 720px;
+  min-width: 500px;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .domain-alert {
+    min-width: 0;
+    width: calc(100vw - 40px);
+  }
+}
+
+.domain-alert > .alert {
+  pointer-events: auto;
+}
+
+.digivol-system-alert {
+  position: fixed;
+  z-index: 1080;
+  top: 90px;
+  right: 20px;
+  max-width: 720px;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

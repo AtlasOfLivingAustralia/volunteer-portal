@@ -15,16 +15,17 @@
                     [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
             ]
         %>
-        <a href="${createLink(action: 'addRule')}" class="btn btn-success"><i
-                class="icon-plus icon-white"></i>&nbsp;Add new rule</a>
+        <a href="${createLink(action: 'addRule')}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add new rule
+        </a>
     </cl:headerContent>
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover table-striped">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name" title="${message(code: 'validationRule.name.label', default: 'Rule')}"/>
                             <g:sortableColumn property="regularExpression"
                                               title="${message(code: 'validationRule.regularExpression.label', default: 'Pattern')}"/>
@@ -37,28 +38,26 @@
                             <th/>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${validationRules}" status="i" var="rule">
                             <tr>
                                 <td><g:link action="edit" id="${rule.id}">${rule.name}</g:link></td>
-                                <td>${rule.regularExpression}</td>
+                                <td class="fs-8 fw-mono text-nowrap">${rule.regularExpression}</td>
                                 <td>${rule.testEmptyValues ? 'Yes' : 'No'}</td>
                                 <td>${rule.description}</td>
-                                <td>${rule.message}</td>
-                                <td style="width: 90px;">
+                                <td class="text-muted">${rule.message}</td>
+                                <td class="text-end" style="width: 90px;">
                                     <a href="${createLink(controller: 'validationRule', action: 'delete', id: rule.id)}"
-                                       class="btn btn-xs btn-danger delete-button" title="Delete rule '${rule.name}"><i
-                                            class="fa fa-remove"></i></a>
-                                    <a href="${createLink(controller: 'validationRule', action: 'edit', id: rule.id)}"
-                                       class="btn btn-default btn-xs" title="Edit rule '${rule.name}"><i class="fa fa-edit"></i></a>
+                                       class="btn btn-sm btn-danger delete-button" title="Delete rule ${rule.name}" aria-label="Delete rule ${rule.name}"><i
+                                            class="bi bi-x-lg" aria-hidden="true"></i></a>
                                 </td>
                             </tr>
                         </g:each>
                         </tbody>
                     </table>
-                    <div class="pagination">
-                        <g:paginate total="${totalCount}"/>
-                    </div>
+
+                    <cl:paginate total="${totalCount}"/>
+
                 </div>
             </div>
         </div>
@@ -70,11 +69,8 @@
         $('a.delete-button').on('click', function(e) {
             e.preventDefault();
             var self = this;
-            bootbox.confirm("Are you sure?", function (result) {
-                _result = result;
-                if(result) {
-                    window.location.href = $(self).attr('href');
-                }
+            bvp.confirm('${message(code: 'default.button.delete.confirm.message', default: 'Are you sure?', args: ['validation rule'])}', function () {
+                window.location.href = $(self).attr('href');
             });
         });
     });

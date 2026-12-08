@@ -13,6 +13,7 @@
 </cl:hasNoProjectBackgroundImage>
 
 <sitemesh:parameter name="backHref" value="${projectInstance.institutionId ? createLink(controller: 'institution', action: 'index', id: projectInstance.institutionId) : createLink(controller: 'project', action: 'list')}" />
+<sitemesh:parameter name="backText" value="${projectInstance.institutionId ? projectInstance.institution.name : 'Expedition List'}" />
 <html xmlns="http://www.w3.org/1999/html">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
@@ -39,38 +40,42 @@
 <body class="digivol expedition-landing">
 
 <cl:hasProjectBackgroundImage project="${projectInstance}">
-    <g:set var="oldClass" value="" />
+    <g:set var="oldClass" value="light" />
     <g:set var="divClass" value="" />
 </cl:hasProjectBackgroundImage>
 <cl:hasNoProjectBackgroundImage project="${projectInstance}">
-    <g:set var="oldClass" value="grey" />
+    <g:set var="oldClass" value="secondary" />
     <g:set var="divClass" value="old" />
 </cl:hasNoProjectBackgroundImage>
 
 <div class="a-feature expedition ${divClass}">
-    <div class="container">
+    <div class="container project-info-panel">
         <div class="row">
             <div class="col-sm-12">
                 <div class="logo-holder">
-                    <img src="<cl:institutionLogoUrl id="${projectInstance.institution?.id?:-1}"/>" class="img-responsive institution-logo-main">
+                    <img src="<cl:institutionLogoUrl id="${projectInstance.institution?.id?:-1}"/>" class="img-fluid institution-logo-main" alt="${projectInstance.institution?.name ?: projectInstance.name}">
                 </div>
             </div>
         </div>
         <div class="row">
             <div class="col-sm-8">
                 <h1>${projectInstance.name}</h1>
-                <h2><g:if test="${projectInstance.archived}"> <small><span class="label label-info"><g:message code="status.archived" /></span></small></g:if>
-                    <g:if test="${projectInstance.inactive}"> <small><span class="label label-warning"><g:message code="status.inactive" /></span></small></g:if></h2>
+                <h2><g:if test="${projectInstance.archived}"> <small><web:badge badge="archived"><g:message code="status.archived" /></web:badge></small></g:if>
+                    <g:if test="${projectInstance.inactive}"> <small><web:badge badge="inactive"><g:message code="status.inactive" /></web:badge></small></g:if></h2>
                 <div id="projectDescription"> <!--class="hidden" -->
                     <p>${raw(projectInstance.description)}</p><!-- end description -->
-%{--                    <a href="#" title="read more" class="readmore">Read more »</a>--}%
                 </div>
                 <div class="cta-primary">
                     <g:if test="${percentComplete < 100}">
-                        <a href="${createLink(controller: 'transcribe', action: 'index', id: projectInstance.id)}" class="btn btn-primary btn-lg" role="button">Get Started <span class="glyphicon glyphicon-arrow-right"></span></a>
+                        <g:if test="${projectInstance.archived}">
+                            <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition archived <span class="bi bi-lock-fill" aria-hidden="true"></span></a>
+                        </g:if>
+                        <g:else>
+                            <a href="${createLink(controller: 'transcribe', action: 'index', id: projectInstance.id)}" class="btn btn-primary btn-lg" role="button">Get Started <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
+                        </g:else>
                         <g:if test="${projectInstance.tutorialLinks || projectInstance.tutorials.size() > 0}">
-                            <a href="#tutorial" class="btn btn-lg btn-hollow ${oldClass} tutorial">Tutorial Information</a>
-                            <div id="tutorialContent" class="hidden">
+                            <a href="#tutorial" class="btn btn-lg btn-outline-secondary tutorial">Tutorial Information</a>
+                            <div id="tutorialContent" class="d-none">
                                 <g:if test="${projectInstance.tutorialLinks}">
                                 <h4>Expedition Tutorial Information</h4>
                                 <div id="tutorial-intro">
@@ -94,15 +99,15 @@
                                     <div id="tutorial-intro">
                                         <p>No tutorial information available.</p>
                                         <p>You can find other tutorials for ${projectInstance.institution.name}
-                                        <g:link controller="tutorials" action="groupList" params="${[institution: projectInstance.institution.id]}" target="_blank">here</g:link>.</p>
+                                        <g:link controller="tutorials" action="index" params="${[institutionId: projectInstance.institution.id]}" target="_blank">here</g:link>.</p>
                                     </div>
                                 </g:else>
                             </div>
                         </g:if>
                     </g:if>
                     <g:else>
-                        <a class="btn btn-primary btn-lg btn-complete" disabled="disabled" href="#" role="button">Expedition complete <span class="glyphicon glyphicon-ok"></span></a>
-                        <a href="${g.createLink(controller:"project", action:"list", params: [tag: projectInstance.projectType.name?:'' ])}" class="btn btn-lg btn-hollow ${oldClass} ">See similar expeditions</a>
+                        <a class="btn btn-success btn-lg disabled" href="#" aria-disabled="true" role="button" tabindex="-1">Expedition complete <span class="bi bi-check-lg" aria-hidden="true"></span></a>
+                        <a href="${g.createLink(controller:"project", action:"list", params: [tag: projectInstance.projectType.name?:'' ])}" class="btn btn-lg btn-outline-${oldClass}">See similar expeditions</a>
                     </g:else>
 
                 </div>
@@ -110,48 +115,82 @@
             </div>
             <div class="col-sm-4">
                 <cl:hasNoProjectBackgroundImage project="${projectInstance}">
-                    <cl:featuredImage project="${projectInstance}" alt="expedition icon" title="${projectInstance.name}" class="thumb-old img-responsive" />
+                    <cl:featuredImage project="${projectInstance}" alt="expedition icon" title="${projectInstance.name}" class="thumb-old img-fluid" />
                 </cl:hasNoProjectBackgroundImage>
-                <div class="projectActionLinks" >
+                <div class="projectActionLinks">
                     <cl:isLoggedIn>
                         <cl:ifInstitutionAdmin project="${projectInstance}">
-                            <g:link class="btn btn-warning " controller="task"
-                                    action="projectAdmin" id="${projectInstance.id}">Admin</g:link>&nbsp;
-                            <g:link class="btn btn-warning " controller="project"
-                                    action="edit" id="${projectInstance.id}"><i
-                                    class="icon-cog icon-white"></i> Settings</g:link>&nbsp;
+                            <g:link class="btn btn-outline-secondary" controller="task" action="projectAdmin" id="${projectInstance.id}"><i class="bi bi-table" aria-hidden="true"></i> Task Admin</g:link>
+                            <g:link class="btn btn-outline-secondary" controller="project" action="edit" id="${projectInstance.id}"><i class="bi bi-gear-fill" aria-hidden="true"></i> Settings</g:link>
                         </cl:ifInstitutionAdmin>
                     </cl:isLoggedIn>
                     <cl:ifValidator project="${projectInstance}">
-                        <g:link class="btn btn-default btn-hollow grey" controller="task" action="projectAdmin"
+                        <g:link class="btn btn-secondary" controller="task" action="projectAdmin"
                                 id="${projectInstance.id}">Validate tasks</g:link>
                     </cl:ifValidator>
                 </div>
             </div>
+            <cl:hasNoProjectBackgroundImage project="${projectInstance}">
+                <cl:ifProjectHasFeaturedImage project="${projectInstance}">
+                    <div class="row">
+                        <div class="col-12 image-origin">
+                            <p><g:if test="${projectInstance.featuredImageCopyright}"><g:message code="image.attribution.prefix" /> - ${projectInstance.featuredImageCopyright}</g:if></p>
+                        </div>
+                    </div>
+                </cl:ifProjectHasFeaturedImage>
+            </cl:hasNoProjectBackgroundImage>
         </div>
 
         <cl:hasProjectBackgroundImage project="${projectInstance}">
             <div class="row">
                 <div class="col-sm-12 image-origin">
-                    <p><g:if test="${projectInstance.backgroundImageAttribution}"><g:message code="image.attribution.prefix" /> ${projectInstance.backgroundImageAttribution}</g:if></p>
+                    <p><g:if test="${projectInstance.backgroundImageAttribution}"><g:message code="image.attribution.prefix" /> - ${projectInstance.backgroundImageAttribution}</g:if></p>
                 </div>
             </div>
         </cl:hasProjectBackgroundImage>
+
     </div>
 
     <div class="progress-summary">
         <div class="container">
             <div class="row">
-                <div class="col-sm-6">
-                    <g:render template="projectSummaryProgressBar" model="${[projectSummary: projectSummary]}"/>
+                <div class="col-12">
+                    <g:render template="projectSummaryProgressBar" model="${[projectSummary: projectSummary, showLegend: false]}"/>
                 </div>
+            </div>
 
-                <div class="col-sm-3 col-xs-6">
-                    <h3><b>${transcriberCount}</b>Volunteers</h3>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 project-stat-cards">
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${transcriberCount}</div>
+                            <div class="project-stat-label">Volunteers</div>
+                        </div>
+                    </div>
                 </div>
-
-                <div class="col-sm-3 col-xs-6">
-                    <h3><b>${projectInstance.tasks?.size()}</b>Tasks</h3>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${tasksTotal}</div>
+                            <div class="project-stat-label">Tasks</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${tasksDone}</div>
+                            <div class="project-stat-label">Transcribed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col mt-0">
+                    <div class="card project-stat-card text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${projectSummary?.validatedCount ?: 0}</div>
+                            <div class="project-stat-label">Validated</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -162,9 +201,9 @@
     <section id="record-locations">
         <div class="container">
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-sm-12 col-lg-4">
                     <div class="map-header">
-                        <h2 class="heading">Record Locations</h2>
+                        <h2 class="eyebrow">Record Locations</h2>
                         <p>On this map you'll find all the location of transcribed records of the ${projectInstance.name} expedition</p>
                     </div>
                 </div>
@@ -178,10 +217,10 @@
 <section id="main-content">
     <div class="container">
         <div class="row">
-            <div class="col-sm-8">
+            <div class="col-xl-8">
                 <div class="row">
                     <div class="col-sm-12">
-                        <h2 class="heading">
+                        <h2 class="eyebrow">
                             Expedition Volunteers
                         </h2>
                     </div>
@@ -189,21 +228,64 @@
 
                 <g:if test="${roles.find{it.members?.size()}}">
                     <div class="expedition-team">
-                        <div class="row">
+                        <div class="row g-4">
                             <g:each in="${roles}" status="i" var="role">
-                                <g:set var="roleIcon" value="${role.icons[0]}"/>
-                                <div class="col-xs-3 col-sm-2 roleIcon">
-                                    <img src='<g:resource file="${roleIcon?.icon}"/>' width="100" height="99" class="img-responsive" title="${roleIcon?.name}" alt="${roleIcon?.name}">
+                                <g:set var="largeList" value="${role.members.size() > 7}"/>
+                                <div class="col-lg-6">
+                                    <div class="card h-100 shadow-sm border-0">
+                                        <div class="card-header bg-role text-white d-flex align-items-center ${largeList ? 'justify-content-between' : ''} gap-2 py-3">
+                                            <g:if test="${largeList}">
+                                            <div class="d-flex align-items-center gap-2">
+                                            </g:if>
+                                            <g:if test="${i == 0}"><i class="bi bi-compass-fill fs-5" aria-hidden="true"></i></g:if>
+                                            <g:elseif test="${i == 1}"><i class="bi bi-flask fs-5" aria-hidden="true"></i></g:elseif>
+                                            <g:elseif test="${i == 2}"><i class="bi bi-person-lines-fill fs-5" aria-hidden="true"></i></g:elseif>
+                                            <g:else><i class="bi bi-gear-fill fs-5" aria-hidden="true"></i></g:else>
+                                            <h6 class="card-title mb-0 fw-bold">${role.name}</h6>
+                                            <g:if test="${largeList}">
+                                            </div>
+                                            <web:badge class="bg-light text-dark">${role.members.size()}</web:badge>
+                                            </g:if>
+                                        </div>
+
+                                    <g:if test="${!largeList}">
+                                        <div class="card-body p-0">
+                                            <ul class="list-group list-group-flush">
+                                                <g:if test="${role.members.size() > 0}">
+                                                <g:each in="${role.members}" var="member">
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                                        <a href="#" class="text-decoration-none text-dark fw-medium">${member.name}</a>
+                                                        <web:badge class="bg-primary-subtle text-primary">${member.count}</web:badge>
+                                                    </li>
+                                                </g:each>
+                                                </g:if>
+                                                <g:else>
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                                        No volunteers in this role.
+                                                    </li>
+                                                </g:else>
+                                            </ul>
+                                        </div>
+                                    </g:if>
+                                    <g:else>
+                                        <div class="card-body p-0 overflow-auto" style="max-height: 280px;">
+                                            <ul class="list-group list-group-flush">
+                                                <g:each in="${role.members}" var="member">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                                    <a href="${createLink(controller: 'user', action: 'show', id: member.id, params: [projectId: projectInstance.id])}"
+                                                       class="text-decoration-none text-dark fw-medium">${member.name}</a>
+                                                    <web:badge class="bg-primary-subtle text-primary">${member.count}</web:badge>
+                                                </li>
+                                                </g:each>
+                                            </ul>
+                                        </div>
+                                    </g:else>
+
+                                    </div>
                                 </div>
-                                <div class="col-xs-9 col-sm-4 roleList">
-                                    <h3>${role.name}</h3>
-                                    <ul>
-                                        <g:each in="${role.members}" var="member">
-                                            <li><a href="${createLink(controller: 'user', action: 'show', id: member.id, params: [projectId: projectInstance.id])}">${member.name} (${member.count})</a>
-                                            </li>
-                                        </g:each>
-                                    </ul>
-                                </div>
+
+
+
                             </g:each>
                         </div>
                     </div>
@@ -213,7 +295,7 @@
                 </g:else>
             </div>
 
-            <div class="col-sm-4">
+            <div class="col-xl-4">
                 %{-- mini leaderboard --}%
                 <g:render template="/leaderBoard/stats" model="[disableStats: true, disableHonourBoard: true, disableContribution: true, projectId: projectInstance.id, maxContributors: 2]"/>
             </div>
@@ -222,7 +304,6 @@
 </section>
 <asset:javascript src="markerclusterer.js" asset-defer=""/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cuttr/1.4.3/cuttr.min.js"></script>
-<asset:javascript src="bootbox" asset-defer=""/>
 <g:if test="${projectInstance.showMap}">
     <asset:script type="text/javascript">
 
@@ -347,7 +428,7 @@ $(document).ready(function () {
         readMoreText: 'Read more',
         readLessText: 'Read less',
         readMoreBtnPosition: 'after',
-        readMoreBtnAdditionalClasses: 'btn btn-hollow grey btn-sm'
+        readMoreBtnAdditionalClasses: 'btn btn-sm btn-outline-secondary'
     });
 
     // Show tutorial modal if content is present
@@ -366,9 +447,11 @@ $(document).ready(function () {
 
 function showTutorialModal() {
     var content = $("#tutorialContent").html();
-    bootbox.dialog({
+    bvp.showModal({
+        id: 'tutorialModal',
+        title: 'Getting started',
         message: content,
-        onEscape: true,
+        size: 'large',
         backdrop: true
     });
 }
@@ -376,9 +459,8 @@ function showTutorialModal() {
 function showIconSelector() {
     bvp.showModal({
         url: "${createLink(action: 'projectLeaderIconSelectorFragment', id: projectInstance.id)}",
-                    width:800,
-                    height:500,
-                    title: 'Select Expedition Leader Icon'
+        size: 'large',
+        title: 'Select Expedition Leader Icon'
     });
 }
 

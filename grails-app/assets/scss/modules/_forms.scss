@@ -1,0 +1,235 @@
+/* Forms — single owner for form styling. See doc/bootstrap5-migration-plan.md */
+
+legend {
+  margin-left: 15px;
+  border-bottom: none;
+  width: auto;
+  margin-bottom: 10px;
+  font-size: $font-size-lg;
+  color: $black;
+  font-weight: 500;
+}
+
+form {
+  label {
+    font-weight: 400;
+    color: $black;
+  }
+}
+
+// BS5 has no .form-group; retained as a local component meaning
+// "one label + control + help/error". Do not replace with mb-* utilities.
+.form-group {
+  margin-bottom: 5px;
+}
+
+.form-control {
+  padding: 5px 8px;
+}
+
+// Selects must size like text inputs. Bootstrap gives .form-select its own
+// padding (0.375rem 2.25rem 0.375rem 0.75rem), so without this every <select>
+// sits ~2px taller than the <input> beside it. Right padding is
+// 8px edge + 16px arrow + 4px gap; background-position must move with it or
+// the arrow overlaps the text. -moz-padding-start is Bootstrap's Firefox
+// correction and outranks `padding` there, so it has to follow too.
+.form-select {
+  padding: 5px 28px 5px 8px;
+  -moz-padding-start: calc(8px - 3px);
+  background-position: right 8px center;
+}
+
+// File inputs use Bootstrap 5's native browse button. Bootstrap bleeds it to the
+// edge of the control with a negative margin equal to .form-control's padding,
+// so this must mirror the padding above or the button overhangs the border.
+// Only ::file-selector-button is needed: Blink and WebKit treat
+// ::-webkit-file-upload-button as an alias, and this file loads after
+// bootstrap.css, so it wins the cascade for both.
+.form-control::file-selector-button {
+  margin: -5px -8px;
+  margin-inline-end: 8px;
+  // Keep the file selector button flush with the parent control height.
+  height: calc(100% + 10px);
+  padding: 5px 8px;
+  color: $black;
+  background-color: $background-grey;
+  border-inline-end: 1px solid $input-border;
+}
+
+.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+  background-color: $divider-grey;
+}
+
+// Focus ring themed on $link-color to match a:focus-visible in base/_base.scss.
+// Never suppress the indicator (WCAG 2.4.7).
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: $focus-ring-color;
+  box-shadow: 0 0 0 0.25rem rgba($focus-ring-color, 0.25);
+}
+
+.form-check {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-switch-lg {
+  font-size: $font-size-xl;
+}
+
+.form-group.required .form-label:after {
+  content: "*";
+}
+
+/* Global TomSelect styles */
+
+.ts-dropdown {
+  background-color: var(--bs-body-bg, #fff) !important;
+}
+
+body.forum {
+  /* Fixes layout for single-select fields inside a form-floating element */
+  .form-floating.bootstrap-ts-floating {
+    position: relative;
+
+    /* Keep floating label always floated for TomSelect in this forum filter UI. */
+    > label {
+      transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+      opacity: 0.65;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .ts-wrapper {
+      width: 100%;
+      // TomSelect copies classes from the source <select>; reset Bootstrap select box styles on the wrapper.
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .ts-wrapper.single .ts-control {
+      min-height: calc(3.5rem + 2px);
+      height: calc(3.5rem + 2px);
+      padding: 1.625rem 2.25rem 0.625rem 0.75rem;
+      border: 0;
+      border-radius: 0.375rem;
+      box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+      background-color: white;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .ts-wrapper.single .ts-control > .item,
+    .ts-wrapper.single .ts-control > input {
+      margin: 0;
+      padding: 0;
+      line-height: 1.25;
+    }
+
+    .ts-wrapper.single .ts-control:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      pointer-events: none;
+      border-width: 5px 5px 0 5px;
+      border-color: $black transparent transparent transparent;
+      border-style: solid;
+      right: 0.75rem;
+      margin-top: -2px;
+    }
+
+    .ts-wrapper.dropdown-active .ts-control:after {
+      border-width: 0 5px 5px 5px;
+      border-color: transparent transparent $black transparent;
+      margin-top: 0;
+    }
+
+    .ts-wrapper.focus .ts-control {
+      border-color: $focus-ring-color;
+      box-shadow: 0 0 0 0.25rem rgba($focus-ring-color, 0.25);
+    }
+
+    .ts-wrapper .ts-dropdown {
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+
+    /* Styles the group label */
+    .optgroup {
+      color: #2b6cb0;
+      font-weight: bold;
+      background-color: #f7fafc;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+    }
+
+    /* You must explicitly reset option styles, otherwise
+       they will inherit the color/font properties of the optgroup */
+    .optgroup .option {
+      color: #2d3748;
+      font-style: normal;
+      font-weight: normal;
+      padding-left: 2rem;
+    }
+
+    /* Hover effect */
+    .optgroup .option:hover {
+      background-color: #e9ecef;
+      color: #000;
+    }
+  }
+}
+
+// Typeahead inserts this wrapper between the input group and its form control.
+.input-group > .twitter-typeahead {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+
+  &:focus-within {
+    z-index: 3;
+  }
+
+  > .form-control {
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  // Give Bootstrap's input-group corner rules a radius to trim on the wrapper.
+  border-radius: 0.25rem;
+
+  > .form-control.tt-hint {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #adb5bd;
+  }
+
+  > .tt-menu {
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.25rem;
+    padding: 0.5rem 0;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.175);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+
+  .tt-suggestion {
+    padding: 0.25rem 1rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .tt-suggestion:hover,
+  .tt-suggestion.tt-cursor {
+    color: #fff;
+    background-color: #0d6efd;
+  }
+}

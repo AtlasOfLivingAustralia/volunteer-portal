@@ -1,11 +1,11 @@
-<g:form controller="task" action="uploadStagingDataFile" method="post" enctype="multipart/form-data"
-        class="form-horizontal">
+<g:form controller="task" action="uploadStagingDataFile" method="post" enctype="multipart/form-data">
     <g:hiddenField name="projectId" value="${projectInstance.id}"/>
     <div class="form-group">
-        <label for="dataFile" class="col-md-3">Select a data file:</label>
+        <label for="dataFile" class="form-label fw-semibold col-md-3">Select a data file:</label>
 
         <div class="col-md-9">
-            <input type="file" name="dataFile" id="dataFile" data-filename-placement="inside"/>
+            <input type="file" class="form-control" name="dataFile" id="dataFile"
+                   accept=".csv,text/csv,text/plain,application/vnd.ms-excel"/>
         </div>
     </div>
     <br/>
@@ -24,7 +24,7 @@
 
     <div class="form-group">
         <div class="text-center">
-            <button class="btn btn-default" id="btnCancelDataFileUpload">Cancel</button>
+            <button type="button" class="btn btn-secondary" id="btnCancelDataFileUpload" data-bs-dismiss="modal">Cancel</button>
             <g:submitButton class="btn btn-primary" name="Upload Data File"/>
         </div>
     </div>
@@ -33,12 +33,7 @@
 
 <script>
 
-    $("#btnCancelDataFileUpload").click(function (e) {
-        e.preventDefault();
-        bvp.hideModal();
-    });
 
-    // Initialize input type file
-    $('#dataFile').bootstrapFileInput();
+
 
 </script>

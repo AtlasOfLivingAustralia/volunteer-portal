@@ -8,30 +8,24 @@
     <content tag="pageType">institution</content>
     <script type="text/javascript" src="https://www.google.com/jsapi"></script>
 
-    <asset:stylesheet src="digivol-image-resize.css"/>
     <asset:script>
 
         $(document).ready(function () {
+            const BASE_URL = "${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}";
+            const PAGE_PARAMS = ['mode', 'q', 'statusFilter', 'activeFilter'];
 
-            $("#searchbox").keydown(function(e) {
-                if (e.keyCode ==13) {
-                    doSearch();
+            $("#searchForm").on('submit', function (e) {
+                e.preventDefault();
+                bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
+            });
+
+            $('#searchbox').keypress(function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    bvp.doSearch('searchbox', BASE_URL, PAGE_PARAMS);
                 }
             });
-
-            $("#btnSearch").click(function(e) {
-                e.preventDefault();
-                doSearch();
-            });
-
-            $("#searchbox").focus();
         });
-
-        function doSearch() {
-            var q = $("#searchbox").val();
-            var url = "${createLink(controller: 'institution', action: 'index', id: institutionInstance.id)}?mode=${params.mode}&q=" + encodeURIComponent(q) + "&statusMode=${statusFilterMode}&activeMode=${activeFilterMode}";
-            window.location = url;
-        }
 
     </asset:script>
 
@@ -41,44 +35,51 @@
 <cl:headerContent title="${institutionInstance.name}" selectedNavItem="institutions" hideTitle="${true}" complexBodyMarkup="1">
     <%pageScope.crumbs = [[link: createLink(controller: 'institution', action: 'list'), label: message(code: 'default.institutions.label', default: 'Institutions')]] %>
     <div class="row">
-        <div class="col-sm-4 col-sm-push-8">
-            <img src="<cl:institutionLogoUrl id="${institutionInstance.id}"/>" class="img-responsive institution-logo-main">
-            <table class="table table-striped contact">
-                <tbody>
-                <g:if test="${institutionInstance?.displayContact}">
-                <tr>
-                    <th scope="row">Email</th>
-                    <td><a href="mailto:${institutionInstance.contactEmail}">${institutionInstance.contactName}</a></td>
-                </tr>
-                <tr>
-                    <th scope="row">Phone</th>
-                    <td>${institutionInstance.contactPhone}</td>
-                </tr>
-                </g:if>
-                <tr>
-                    <th scope="row">Website</th>
-                    <td><a href="${(institutionInstance.websiteUrl?.startsWith("http")) ? "" : "http://"}${institutionInstance.websiteUrl}" target="_blank">${(institutionInstance.websiteUrl?.startsWith("http")) ? institutionInstance.websiteUrl?.substring(7) : institutionInstance.websiteUrl}</a></td>
-                </tr>
-                </tbody>
-            </table>
+        <div class="d-block d-lg-none order-xs-first text-center mb-3">
+            <img src="<cl:institutionLogoUrl id="${institutionInstance.id}"/>" class="img-fluid institution-logo-main" alt="${institutionInstance.name}">
         </div>
-        <div class="col-sm-8 col-sm-pull-4">
+        <div class="col-lg-4 order-xs-last order-lg-first">
+            <img src="<cl:institutionLogoUrl id="${institutionInstance.id}"/>" class="d-none d-lg-block img-fluid institution-logo-main mb-3" alt="${institutionInstance.name}">
+
+            <div class="card shadow-sm mt-5">
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <g:if test="${institutionInstance?.displayContact}">
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Email address</span>
+                            <span class="small d-block ps-2 pt-2"><a href="mailto:${institutionInstance.contactEmail}">${institutionInstance.contactName}</a></span>
+                        </li>
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Phone</span>
+                            <span class="small d-block ps-2 pt-2">${institutionInstance.contactPhone}</span>
+                        </li>
+                        </g:if>
+                        <li class="list-group-item">
+                            <span class="fw-semibold">Website</span>
+                            <span class="small d-block ps-2 pt-2">
+                                <a target="_blank"
+                                   href="${(institutionInstance.websiteUrl?.startsWith("http")) ? "" : "http://"}${institutionInstance.websiteUrl}" target="_blank">${(institutionInstance.websiteUrl?.startsWith("http")) ? institutionInstance.websiteUrl?.substring(7) : institutionInstance.websiteUrl}</a>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 order-lg-last">
             <h1 class="">${institutionInstance.name}</h1>
             <g:if test="${institutionInstance.isInactive}">
-                <h2><small><span class="label label-info"><g:message code="status.inactive" /></span></small></h2>
+                <h2><small><web:badge badge="inactive"><g:message code="status.inactive" /></web:badge></small></h2>
             </g:if>
             <p style="margin-top: 20px;"><%=institutionInstance.description%></p>
             <div class="cta-primary ">
-                <a class="btn btn-primary btn-lg" href="#expeditionList" role="button">See our expeditions
-                    <span class="glyphicon glyphicon-arrow-down"></span></a>
-                <a class="btn btn-lg btn-hollow grey hidden">Learn more</a>
+                <a class="btn btn-primary" href="#expeditionList" role="button">See our expeditions
+                    <span class="bi bi-arrow-down" aria-hidden="true"></span></a>
+
                 <cl:ifAdmin>
-                    <g:link style="margin-right: 5px; color: white" class="btn btn-lg btn-warning pull-rightZ"
-                            controller="institutionAdmin" action="edit" id="${institutionInstance.id}"><i
-                            class="glyphicon glyphicon-cog icon-white"></i>&nbsp;Settings</g:link>&nbsp;
-                    <g:link style="margin-right: 5px; color: white" class="btn btn-lg btn-warning pull-rightZ"
-                            controller="admin" action="manageUserRoles" params="${[institution: institutionInstance?.id]}"><i
-                            class="fa fa-user"></i>&nbsp;User Permissions</g:link>&nbsp;
+                    <g:link style="margin-right: 5px;" class="btn btn-sm btn-outline-secondary"
+                            controller="institutionAdmin" action="edit" id="${institutionInstance.id}"><i class="bi bi-gear-fill" aria-hidden="true"></i>&nbsp;Settings</g:link>&nbsp;
+                    <g:link style="margin-right: 5px;" class="btn btn-sm btn-outline-secondary"
+                            controller="admin" action="manageUserRoles" params="${[institution: institutionInstance?.id]}"><i class="bi bi-person-fill" aria-hidden="true"></i>&nbsp;User Permissions</g:link>&nbsp;
                 </cl:ifAdmin>
             </div>
         </div>
@@ -86,39 +87,63 @@
     <div class="progress-summary ">
         <div class="container">
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-12">
                     <div class="expedition-progress">
                         <g:set var="tv" value="${(taskCounts?.percentTranscribed as Integer) - (taskCounts?.percentValidated as Integer)}"/>
                         <div class="progress">
                             <div class="progress-bar progress-bar-success" style="width: ${taskCounts?.percentValidated}%">
-                                <span class="sr-only">${taskCounts?.percentValidated}% Complete</span>
+                                <span class="visually-hidden">${taskCounts?.percentValidated}% Complete</span>
                             </div>
                             <div class="progress-bar progress-bar-transcribed" style="width: ${tv}%">
-                                <span class="sr-only">${tv}% Complete</span>
-                            </div>
-                        </div>
-                        <div class="progress-legend">
-                            <div class="row">
-                                <div class="col-xs-4">
-                                    <b>${taskCounts?.percentValidated}%</b> Validated
-                                </div>
-                                <div class="col-xs-4">
-                                    <b>${taskCounts?.percentTranscribed}%</b> Transcribed
-                                </div>
-                                <div class="col-xs-4">
-                                    <b>${taskCounts?.taskCount}</b> Tasks
-                                </div>
+                                <span class="visually-hidden">${tv}% Complete</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-3 col-xs-6">
-                    <h3><b>${underwayProjects} Expeditions</b>Underway</h3>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 project-stat-cards">
+                <div class="col">
+                    <div class="card project-stat-card h-100 text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${underwayProjects}</div>
+                            <div class="project-stat-label">Underway Expeditions</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-sm-3 col-xs-6">
-                    <h3><b>${completedProjects} Expeditions</b>Completed</h3>
+                <div class="col">
+                    <div class="card project-stat-card h-100 text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${completedProjects}</div>
+                            <div class="project-stat-label">Completed Expeditions</div>
+                        </div>
+                    </div>
                 </div>
-                <a name="expeditionList"></a>
+                <div class="col">
+                    <div class="card project-stat-card h-100 text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${taskCounts?.percentTranscribed ?: 0}%</div>
+                            <div class="project-stat-label">Transcribed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card project-stat-card h-100 text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${taskCounts?.percentValidated ?: 0}%</div>
+                            <div class="project-stat-label">Validated</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card project-stat-card h-100 text-center">
+                        <div class="card-body">
+                            <div class="project-stat-value">${taskCounts?.taskCount ?: 0}</div>
+                            <div class="project-stat-label">Tasks</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="expeditionList"></div>
             </div>
         </div>
     </div>
@@ -128,72 +153,74 @@
 <section id="main-content">
     <div class="container">
         <div class="row">
-            <div class="col-sm-8">
+            <div class="col-12 col-lg-12 col-xl-8">
                 <div class="row">
-                    <div class="col-sm-6">
-                        <h2 class="heading">
+                    <div class="card-filter row">
+                        <!-- Search Bar -->
+                        <div class="col-md-9">
+                            <div class="input-group float-start">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                <label class="visually-hidden" for="searchbox">Search Expeditions</label>
+                                <input type="text" class="form-control border-start-0 ps-0" placeholder="Search Expeditions..." id="searchbox">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 pt-sm-2">
+                            <div class="btn-group float-end" role="group" style="margin-right: -1rem;" aria-label="Grid/List View">
+                                <a href="${createLink(action: 'index', id: institutionInstance.id, params: queryStringParams + [mode: 'grid'])}"
+                                   class="btn btn-outline-secondary btn-sm ${params.mode != 'grid' ? '' : 'active'}" aria-label="Grid view">
+                                    <i class="bi bi-grid-fill " aria-hidden="true"></i>
+                                </a>
+                                <a href="${createLink(action:'index', id: institutionInstance.id, params: queryStringParams)}"
+                                   class="btn btn-outline-secondary btn-sm ${params.mode == 'grid' ? '' : 'active'}" aria-label="List view">
+                                    <i class="bi bi-list-ul" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="align-items-baseline">
+                        <p class="float-start mb-1 text-muted fw-medium">
                             <g:if test="${params.q || params.tag}">
                                 Expeditions matching:
                                 <g:if test="${params.q}">
-                                <span class="tag currentFilter">
-                                    <span>${params.q}</span>
-                                    <a href="?mode=${params.mode}&q="><i class="remove glyphicon glyphicon-remove-sign glyphicon-white"></i></a>
-                                </span>
+                                    <web:badge id="searchKeywordBadge" badge="keyword" class="ms-2" aria-label="Search Keyword">
+                                        <i class="bi bi-x-circle-fill pointer delete-search-keyword me-1" title="Remove Search Keyword Filter"></i><span id="searchKeywordBadgeText">${params.q}</span>
+                                    </web:badge>
                                 </g:if>
                                 <g:if test="${params.tag}">
-                                    <span class="tag currentFilter">
-                                        <span>${params.tag}</span>
-                                        <a href="?mode=${params.mode}&tag="><i class="remove glyphicon glyphicon-remove-sign glyphicon-white"></i></a>
-                                    </span>
+                                    <web:badge id="tagKeywordBadge" badge="project" class="ms-2" aria-label="Tag Keyword">
+                                        <i class="bi bi-x-circle-fill pointer delete-tag-keyword me-1" title="Remove Tag Keyword Filter"></i><span id="tagKeywordBadgeText">${params.tag}</span>
+                                    </web:badge>
                                 </g:if>
                             </g:if>
                             <g:else>
                                 All Expeditions
                             </g:else>
-                            <div class="subheading">Showing <g:formatNumber number="${filteredProjectsCount}" type="number"/> expeditions</div>
-                        </h2>
-                    </div>
+                            <br />
+                            <web:badge class="small bg-secondary mt-2">Showing <g:formatNumber number="${filteredProjectsCount}" type="number"/> expeditions</web:badge>
+                        </p>
 
-                    <div class="col-sm-6">
-                        <div class="card-filter">
-                            <div class="btn-group pull-right" role="group" aria-label="...">
-                                <a href="?mode=" class="btn btn-default btn-xs ${params.mode != 'list' ? 'active' : ''}"><i class="glyphicon glyphicon-th-large "></i></a>
-                                <a href="?mode=list" class="btn btn-default btn-xs ${params.mode == 'list' ? 'active' : ''}"><i class="glyphicon glyphicon-th-list"></i></a>
-                            </div>
-
-                            <div class="custom-search-input body">
-                                <div class="input-group">
-                                    <input type="text" id="searchbox" class="form-control input-lg" placeholder="Search e.g. Bivalve"/>
-                                    <span class="input-group-btn">
-                                        <button id="btnSearch" class="btn btn-info btn-lg" type="button">
-                                            <i class="glyphicon glyphicon-search"></i>
-                                        </button>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="row ">
-                    <div class="col-sm-12">
                         <g:set var="statusFilterMode" value="${ params.statusFilter ?: ProjectStatusFilterType.showAll}" />
                         <g:set var="activeFilterMode" value="${ params.activeFilter ?: ProjectActiveFilterType.showAll}" />
                         <g:set var="urlParams" value="${[sort: params.sort ?: "", order: params.order ?: "", offset: 0, q: params.q ?: "", mode: params.mode ?: "", statusFilter:statusFilterMode, activeFilter: activeFilterMode]}" />
 
-                        <div class="btn-group pull-right hide" style="padding-right: 10px">
+                        <div class="btn-group float-end d-none" aria-label="Filter by status" style="padding-right: 10px">
                             <g:each in="${ProjectStatusFilterType.values()}" var="mode">
                                 <g:set var="href" value="?${(urlParams + [statusFilter: mode]).collect { it }.join('&')}" />
-                                <a href="${href}" class="btn btn-small ${statusFilterMode == mode?.toString() ? "active" : ""}">${mode.description}</a>
+                                <g:set var="isActive" value="${statusFilterMode.toString() == mode?.toString()}" />
+                                <a href="${href}" class="btn btn-sm btn-outline-secondary ${isActive ? 'active' : ''}" ${isActive ? 'aria-current="true"' : ''}>${mode.description}</a>
                             </g:each>
                         </div>
 
                         <cl:ifAdmin>
-                            <div class="btn-group pull-right" style="padding-right: 10px; margin-bottom: 10px;margin-top: -20px;">
+                            <div class="btn-group float-end" role="group" aria-label="Filter by activity">
                                 <g:each in="${ProjectActiveFilterType.values()}" var="mode">
                                     <g:set var="href" value="?${(urlParams + [activeFilter: mode]).collect { it }.join('&')}" />
-                                    <a href="${href}" class="btn btn-warning btn-small ${activeFilterMode == mode?.toString() ? "active" : ""}">${mode.description}</a>
+                                    <g:set var="isActive" value="${activeFilterMode.toString() == mode?.toString()}" />
+                                    <a href="${href}" class="btn btn-outline-secondary btn-sm ${isActive ? 'active' : ''}" ${isActive ? 'aria-current="true"' : ''}>${mode.description}</a>
                                 </g:each>
                             </div>
                         </cl:ifAdmin>
@@ -201,7 +228,7 @@
                 </div>
 
                 <g:set var="model" value="${[extraParams:[statusFilter: statusFilterMode?.toString(), activeFilter: activeFilterMode?.toString()]]}" />
-                <g:if test="${params.mode == 'list'}">
+                <g:if test="${params.mode == 'list' || !params.mode}">
                     <g:render template="/project/ProjectListDetailsView" model="${model}" />
                 </g:if>
                 <g:else>
@@ -209,7 +236,7 @@
                 </g:else>
 
             </div>
-            <div class="col-sm-4">
+            <div class="col-12 col-lg-12 col-xl-4">
                 <g:render template="/leaderBoard/stats" model="[disableContribution: true]"/>
             </div>
         </div>

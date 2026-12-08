@@ -6,8 +6,9 @@ var transcribeValidation = {};
 (function(vlib) {
 
     vlib.options = {
-        errorClass: 'has-error',
-        warningClass: 'has-warning',
+        errorClass: 'is-invalid',
+        warningClass: 'is-invalid',
+        errorMarkerClass: 'transcribe-validation-error',
         alertErrorClass: 'alert-error',
         alertWarningClass: 'alert-warning',
         validationMessageClass: 'validationMessage',
@@ -18,13 +19,12 @@ var transcribeValidation = {};
     vlib.rules = { };  // will hold a bunch of rule objects, each with a 'test' closure, 'message' and 'type'
 
     vlib.clearMessages = function() {
-        $("." + vlib.options.warningClass).each(function(index, element) {
-            $(element).removeClass(vlib.options.warningClass);
+        $("." + vlib.options.errorMarkerClass).each(function(index, element) {
+            $(element).removeClass(vlib.options.errorClass + ' ' + vlib.options.warningClass + ' ' + vlib.options.errorMarkerClass);
         });
 
-        $("." + vlib.options.errorClass).each(function(index, element) {
-            $(element).removeClass(vlib.options.errorClass);
-        });
+        // Remove legacy wrapper classes from earlier has-error / has-warning validation runs.
+        $(".has-warning, .has-error").removeClass("has-warning has-error");
 
         $("." + vlib.options.validationMessageClass).each(function(index, element) {
             $(element).remove();
@@ -180,34 +180,34 @@ var transcribeValidation = {};
         }
 
         if (!vlib.validateIsInteger(yearElement) || !vlib.validateIsInteger(dayElement)) {
-            messages.push({element: yearElement, message: "Date components must be integers"});
+            messages.push({element: yearElement, message: "Date components must be integers", type:'Error'});
             return false;
         }
 
         if (!yearVal) {
-            messages.push({element: yearElement, message: "You must supply a year value"});
+            messages.push({element: yearElement, message: "You must supply a year value", type:'Error'});
             return false;
         }
 
         if (!monthVal && dayVal) {
-            messages.push({element: yearElement, message: "You must also supply a month if a day is supplied"});
+            messages.push({element: yearElement, message: "You must also supply a month if a day is supplied", type:'Error'});
             return false;
         }
 
         if (monthVal && vlib.isInt(monthVal)) {
             if (!vlib.validateInNumberRange(monthElement, 1, 12)) {
-                messages.push({element: monthElement, message: "Month values must be between 1 and 12"});
+                messages.push({element: monthElement, message: "Month values must be between 1 and 12", type:'Error'});
                 return false;
             }
         }
 
         if (dayVal && !vlib.validateInNumberRange(dayElement, 1, 31)) {
-            messages.push({element: dayElement, message: "Day values must be between 1 and 31"});
+            messages.push({element: dayElement, message: "Day values must be between 1 and 31", type:'Error'});
             return false;
         }
 
         if (yearVal && !vlib.validateInNumberRange(yearElement, 1000, 3000)) {
-            messages.push({element: dayElement, message: "Year values must be between 1000 and 3000"});
+            messages.push({element: dayElement, message: "Year values must be between 1000 and 3000", type:'Error'});
             return false;
         }
 
@@ -288,14 +288,39 @@ var transcribeValidation = {};
         return true;
     };
 
-    vlib.markFieldInvalid = function(element, message, type) {
-        var parent = $(element).closest(".form-group");
-        var clazz = vlib.options.warningClass;
-        if (type == 'Error') {
-            clazz = vlib.options.errorClass;
+    var findValidationContainer = function($element) {
+        var $container = $element.closest(".form-group, .dateWidget, .latLongWidget, .unitRangeWidget, .imageSelectWidget");
+        if ($container.length) {
+            return $container;
+        }
+        return $element.parent();
+    };
+
+    var findValidationTarget = function($element) {
+        if (!$element.length) {
+            return $element;
         }
 
-        parent.addClass(clazz);
+        if ($element.is(":hidden")) {
+            var $container = findValidationContainer($element);
+            var $visibleInput = $container.find("input:visible, select:visible, textarea:visible").first();
+            if ($visibleInput.length) {
+                return $visibleInput;
+            }
+        }
+
+        return $element;
+    };
+
+    vlib.markFieldInvalid = function(element, message, type) {
+        var $element = findValidationTarget($(element));
+        var parent = findValidationContainer($element);
+
+        if (type === 'Error' || type === 'Warning') {
+            var validationClass = type === 'Error' ? vlib.options.errorClass : vlib.options.warningClass;
+            $element.addClass(validationClass + ' ' + vlib.options.errorMarkerClass);
+        }
+
         parent.append(validationMessageContent(message, type));
     };
 
@@ -318,7 +343,7 @@ var transcribeValidation = {};
     };
 
     vlib.isInt = function(n) {
-        return $.isNumeric(n) && parseFloat(n) == parseInt(n, 10);
+        return $.isNumeric(n) && parseFloat(n) === parseInt(n, 10);
     };
 
     vlib.validateInNumberRange = function(element, min, max) {
@@ -338,11 +363,11 @@ var transcribeValidation = {};
     /**********************************************************/
     var validationMessageContent = function(message, messageType) {
         var alertClass = vlib.options.alertWarningClass;
-        if (messageType == 'Error') {
+        if (messageType === 'Error') {
             alertClass = vlib.options.alertErrorClass;
         }
         var buf = '<div class="row">';
-        buf += '<div class="col-sm-12 alert ' + vlib.options.validationMessageClass + ' ' + alertClass + '">' + message + '</div></div>';
+        buf += '<div class="col-sm-12 mt-2 alert ' + vlib.options.validationMessageClass + ' ' + alertClass + '">' + message + '</div></div>';
         return buf;
     };
 

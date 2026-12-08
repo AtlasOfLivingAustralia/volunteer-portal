@@ -19,22 +19,21 @@
     %>
 
     <cl:ifSiteAdmin>
-        <div class="btn-group">
-            <a class="btn btn-success dropdown-toggle" data-toggle="dropdown" href="#">
-                <i class="fa fa-cog"></i> Tools
-                <span class="caret"></span>
+        <div class="dropdown">
+            <a class="btn btn-secondary dropdown-toggle" id="applicationDropdownMenu" aria-expanded="false" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
             </a>
-            <ul class="dropdown-menu">
+            <ul class="dropdown-menu" aria-labelledby="applicationDropdownMenu">
                 <li>
-                    <a href="${createLink(action: "create")}"><i class="fa fa-plus"></i>&nbsp;Add Institution</a>
+                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Institution</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "index")}"><i class="fa fa-building-o"></i>&nbsp;Manage Institutions</a>
+                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="bi bi-building" aria-hidden="true"></i>&nbsp;Manage Institutions</a>
                 </li>
                 <li class="divider"></li>
                 <li>
-                    <a href="${createLink(action: "apply")}" target="_blank"><i class="fa fa-share-square-o"></i>&nbsp;Application Form</a>
+                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>&nbsp;Application Form</a>
                 </li>
             </ul>
         </div>
@@ -42,13 +41,13 @@
 </cl:headerContent>
 
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'institution.name.label', default: 'Name')}"
                                               params="${params}"/>
@@ -64,13 +63,12 @@
                             <th/>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${institutionInstanceList}" status="i" var="institutionInstance">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
 
                                 <td width="35%"><g:link action="edit"
                                             id="${institutionInstance.id}">${fieldValue(bean: institutionInstance, field: "name")}</g:link>
-                                    <g:if test="${institutionInstance.isInactive}"><i>(inactive)</i></g:if>
                                 </td>
 
                                 <td>${fieldValue(bean: institutionInstance, field: "contactName")}</td>
@@ -79,13 +77,10 @@
 
                                 <td><g:formatDate format="yyyy-MM-dd" date="${institutionInstance.dateCreated}"/></td>
 
-                                <td>
+                                <td class="text-end">
                                     <g:form url="[action: 'delete', id: institutionInstance.id]" method="DELETE">
-                                        <a class="btn btn-xs btn-default"
-                                           href="${createLink(controller: 'institutionAdmin', action: 'edit', id: institutionInstance.id)}"><i
-                                                class="fa fa-edit"></i></a>
                                         <cl:ifSiteAdmin>
-                                                <a class="btn btn-xs btn-danger delete-institution" alt="Delete" title="Delete"><i class="fa fa-times"></i></a>
+                                                <a class="btn btn-sm btn-danger delete-institution" alt="Delete" title="Delete" aria-label="Delete"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                                         </cl:ifSiteAdmin>
                                     </g:form>
                                 </td>
@@ -94,9 +89,7 @@
                         </tbody>
                     </table>
                     <g:if test="${institutionInstanceCount > 20}">
-                    <div class="pagination">
-                        <g:paginate total="${institutionInstanceCount ?: 0}"/>
-                    </div>
+                        <cl:paginate total="${institutionInstanceCount ?: 0}"/>
                     </g:if>
                 </div>
             </div>
@@ -108,7 +101,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 
                 <h3>Quick Create Institution</h3>
             </div>
@@ -116,13 +109,13 @@
             <div class="modal-body">
                 <form id="quick-create-form" action="${createLink(controller: 'institutionAdmin', action: 'quickCreate')}"
                       method="POST">
-                    <select name="cid" id="cid" class="form-control">
+                    <select name="cid" id="cid" class="form-select">
                     </select>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <a href="#" class="btn btn-default" data-dismiss="modal">Close</a>
+                <a href="#" class="btn btn-secondary" data-bs-dismiss="modal">Close</a>
                 <a href="#" class="btn btn-primary" id="quick-create-button">Create Institution</a>
             </div>
         </div>
@@ -162,11 +155,9 @@
 
                 $('.delete-institution').on('click', function(e) {
                     e.preventDefault();
-                    var self = this;
-                    bootbox.confirm('${message(code: 'default.button.delete.confirm.message', default: 'Are you sure?')}', function(result) {
-                        if (result) {
-                            $(self).closest('form').submit();
-                        }
+                    const self = this;
+                    bvp.confirm('${message(code: 'default.button.delete.confirm.message', default: 'Are you sure?', args: [entityName])}', function() {
+                        $(self).closest('form').submit();
                     });
                 });
             });

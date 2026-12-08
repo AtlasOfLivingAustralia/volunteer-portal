@@ -30,6 +30,9 @@ class AdminController {
     def eventSourceService
     def institutionService
     def s3Service
+    def settingsService
+    def activityMonitorService
+    def templateService
 
     def index() {
         if (!checkAdminAccess(true)) {
@@ -382,7 +385,9 @@ class AdminController {
 
         def institutionId = params.long('institution')
         def institution = Institution.get(institutionId)
+        def projectId = params.long('projectId')
         if (institution) parameters.institution = institution.id
+        if (projectId) parameters.projectId = projectId
 
         if (params.max) parameters.max = params.int('max')
         else params.max = parameters.max = 25
@@ -552,6 +557,92 @@ class AdminController {
 
         render(view: 'currentUsers')
     }
+
+    def systemActivity() {
+        if (!checkAdminAccess(false)) {
+            render(view: '/notPermitted')
+            return
+        }
+
+        def geolocationSource = settingsService.getSetting(SettingDefinition.systemGeoLocationSource)
+
+        render(view: 'systemActivity', model: [geolocationSource: geolocationSource])
+    }
+
+    def systemActivityData() {
+        if (!userService.isAdmin()) {
+            render status: 403
+            return
+        }
+
+        long nowMs = System.currentTimeMillis()
+        long idleMinutes = (settingsService.getSetting('task.background.save', 15) as long)
+        long idleThresholdMs = idleMinutes * 60 * 1000L
+        long activeCutoffMs = nowMs - idleThresholdMs
+
+        def activities = UserActivity.list([sort: 'timeLastActivity', order: 'desc'])
+
+        def emailToIdMap = [:]
+        if (activities) {
+            emailToIdMap = User.withCriteria {
+                inList('email', activities*.userId)
+                projections {
+                    property('email')
+                    property('userId')
+                }
+            }.collectEntries { [(it[0]): it[1]] }
+        }
+
+        int totalOnlineUsers = activities.size()
+        int activeUsersCount = activities.count {
+            it.timeLastActivity && it.timeLastActivity.time >= activeCutoffMs
+        }
+        int idleUsersCount = totalOnlineUsers - activeUsersCount
+
+        def tokens = settingsService.getSetting('system.activity.transcriber.tokens', ['/transcribe/'])
+        def adminTokens = settingsService.getSetting('system.activity.admin.tokens', ['/admin/'])
+
+        int totalTranscribersOnline = activities.count {
+            it.lastRequest && tokens.any { token -> it.lastRequest.contains(token) }
+        }
+        int totalAdminsOnline = activities.count {
+            it.lastRequest && adminTokens.any { token -> it.lastRequest.contains(token) }
+        }
+
+        def longestSession = activities.max {
+            (it.timeLastActivity && it.timeFirstActivity)
+                    ? (it.timeLastActivity.time - it.timeFirstActivity.time)
+                    : -1L
+        }
+
+        def actWithOpenEventSources = activities.collect { act ->
+            def openES = eventSourceService.getOpenRequestsForUser(emailToIdMap[act.userId]?.toString() ?: '')
+            boolean isIdle = !(act.timeLastActivity && act.timeLastActivity.time >= activeCutoffMs)
+            act.properties + [
+                    openESRequests: openES,
+                    isIdle        : isIdle,
+                    idleMinutes   : ((nowMs - act.timeLastActivity.time) / 60000L).round(0)
+            ]
+        }
+        int totalOpenEventSourceRequests = (actWithOpenEventSources.sum { it.openESRequests ?: 0 } ?: 0) as int
+
+        activityMonitorService.recordSnapshot(nowMs, totalOnlineUsers, activeUsersCount)
+        def rateOfChange = activityMonitorService.getRateOfChange(nowMs, totalOnlineUsers, activeUsersCount)
+
+        render([
+                activities                   : actWithOpenEventSources,
+                totalOnlineUsers             : totalOnlineUsers,
+                activeUsersCount             : activeUsersCount,
+                idleUsersCount               : idleUsersCount,
+                idleThresholdMinutes         : idleMinutes,
+                totalOpenEventSourceRequests : totalOpenEventSourceRequests,
+                totalTranscribersOnline      : totalTranscribersOnline,
+                totalAdminsOnline            : totalAdminsOnline,
+                longestSession               : longestSession,
+                rateOfChange                 : rateOfChange
+        ] as JSON)
+    }
+
 
     def userActivityInfo() {
         if (userService.isAdmin()) {
@@ -849,5 +940,52 @@ class AdminController {
         }
     }
 
+    def getAdminInfoByKey() {
+        def key = params.get('key')?.toString()
+        if (!checkAdminAccess(true)) {
+            render(status: 403, text: ([message: "Forbidden"] as JSON).toString(), contentType: 'application/json')
+            return
+        }
 
+        switch(key) {
+            case 'institutionCount':
+                if (!userService.isAdmin()) {
+                    render([status: 200, value: userService.getAdminInstitutionList().size()] as JSON)
+                } else {
+                    render([status: 200, value: Institution.count()] as JSON)
+                }
+                break
+            case 'userCount':
+                render([status: 200, value: userService.countActiveUsers()] as JSON)
+                break
+            case 'templateCount':
+                if (!userService.isAdmin()) {
+                    def templateResult = templateService.getTemplatesWithFilter([institutionList: userService.getAdminInstitutionList()])
+                    render([status: 200, value: templateResult.totalCount] as JSON)
+                } else {
+                    render([status: 200, value: Template.count()] as JSON)
+                }
+                break
+            case 'customLandingPageCount':
+                render([status: 200, value: LandingPage.count()] as JSON)
+                break
+            case 'achievementCount':
+                render([status: 200, value: AchievementDescription.countByEnabled(true)] as JSON)
+                break
+            case 'newsItemCount':
+                render([status: 200, value: NewsItem.count()] as JSON)
+                break
+            case 'activeProjectCount':
+                // Count only active projects (inactive = false). If Institution Admin, count only projects for their institution(s)
+                if (!userService.isAdmin()) {
+                    def institutionList = userService.getAdminInstitutionList()
+                    render([status: 200, value: Project.countByInactiveAndArchivedAndInstitutionInList(false, false, institutionList)] as JSON)
+                } else {
+                    render([status: 200, value: Project.countByInactiveAndArchived(false, false)] as JSON)
+                }
+                break
+            default:
+                render([status: 400, message: 'Invalid key'] as JSON)
+        }
+    }
 }

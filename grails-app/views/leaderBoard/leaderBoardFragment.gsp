@@ -1,5 +1,5 @@
 <div>
-    <table class="table table-bordered table-condensed table-striped">
+    <table class="table table-bordered table-sm table-striped">
         <thead style="background-color: #f0f0e8">
         <tr>
             <td colspan="2" style="vertical-align: middle">
@@ -12,7 +12,7 @@
             <tr>
                 <th colspan="2">
                     ${section.label}
-                    <a class="btn btn-small pull-right"
+                    <a class="btn btn-sm float-end"
                        href="${createLink(controller: 'leaderBoard', action: 'topList', params: [category: section.category, institutionId: institutionInstance?.id])}">View Top 20</a>
                 </th>
             </tr>

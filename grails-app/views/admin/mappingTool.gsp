@@ -18,8 +18,8 @@
     %>
 </cl:headerContent>
 <div class="container">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
                     <h4>Either drag the marker to a location, or search for a locality by name in the box below.</h4>
@@ -29,12 +29,14 @@
 
             <div class="row">
                 <div class="col-md-12">
-                    <div class="well well-small" id="mappingToolContent">
-                        <g:render template="/transcribe/geolocationTool" />
+                    <div class="card" id="mappingToolContent">
+                        <div class="card-body">
+                            <g:render template="/transcribe/geolocationTool" />
+                        </div>
                     </div>
                 </div>
 
-                <div class="col-md-12 form-horizontal">
+                <div class="col-md-12">
                     <table class="table">
                         <tr>
                             <td>Locality</td>
@@ -63,10 +65,10 @@
                     </table>
                 </div>
             </div>
-            <button class="btn btn-default" id="btnToggleFullData">Toggle full geolocate data</button>
+            <button class="btn btn-outline-secondary" id="btnToggleFullData">Toggle full geolocate data</button>
 
             <div class="row">
-                <div class="col-md-12 form-horizontal" style="display: none" id="allDataDiv">
+                <div class="col-md-12" style="display: none" id="allDataDiv">
                     <pre>
                         <code id="geocodeAllData" class="prettyprint"></code>
                     </pre>

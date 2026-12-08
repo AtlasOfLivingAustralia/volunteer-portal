@@ -27,6 +27,7 @@ class StagingService {
 
     /** If images were taken 3 more than 3 seconds apart they are assigned to separate burst event groups */
     static long DEFAULT_BURST_THRESHOLD = 3*1000
+    public static final String DATA_FILE_NAME = "datafile.csv"
 
     String getStagingDirectory(Project project) {
         getStagingDirectory(project.id)
@@ -49,7 +50,7 @@ class StagingService {
     }
 
     String createDataFilePath(Project project) {
-        return getStagingDirectory(project) + "/datafile/datafile.csv"
+        return getStagingDirectory(project) + "/datafile/" + DATA_FILE_NAME
     }
 
     def stageImage(Project project, MultipartFile file) {

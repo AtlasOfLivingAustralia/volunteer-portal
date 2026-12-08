@@ -1,96 +1,50 @@
-<head>
-    <asset:stylesheet src="bootstrap-switch"/>
-    <asset:stylesheet src="bootstrap-select.css" />
-    <asset:javascript src="bootstrap-switch" asset-defer=""/>
-    <asset:javascript src="bootstrap-select.js" asset-defer="" />
-</head>
-
-<g:form action="save" class="form-horizontal" method="POST" >
+<g:form action="save" name="generalForm" method="POST" >
     <g:hiddenField name="id" value="${landingPageInstance?.id}" />
 
-    <div class="form-group ${hasErrors(bean: landingPageInstance, field: 'title', 'has-error')} required">
-       <label for="title" class="control-label col-md-3"><g:message code="landingPage.title.label"
-                                                                      default="Title"/></label>
-       <div class="col-md-9">
-           <g:field name="title" type="text" class="form-control" value="${landingPageInstance.title}"/>
-       </div>
+    <div class="mb-3 form-group required">
+       <label for="title" class="form-label fw-semibold"><g:message code="landingPage.title.label" default="Title"/></label>
+       <g:field name="title" type="text" class="form-control ${hasErrors(bean: landingPageInstance, field: 'title', 'is-invalid')}" value="${landingPageInstance.title}" required="required"/>
+       <cl:fieldError bean="${landingPageInstance}" field="title"/>
     </div>
 
-    <div class="form-group ${hasErrors(bean: landingPageInstance, field: 'shortUrl', 'has-error')} required">
-        <label for="shortUrl" class="control-label col-md-3"><g:message code="landingPage.shortUrl.label"
-                                                                     default="Title"/></label>
-        <div class="col-md-9">
-            <g:field name="shortUrl" type="text" class="form-control" value="${landingPageInstance.shortUrl}"/>
-        </div>
+    <div class="mb-3 form-group required">
+        <label for="shortUrl" class="form-label fw-semibold"><g:message code="landingPage.shortUrl.label" default="Title"/></label>
+        <g:field name="shortUrl" type="text" class="form-control ${hasErrors(bean: landingPageInstance, field: 'shortUrl', 'is-invalid')}" value="${landingPageInstance.shortUrl}" required="required"/>
+        <cl:fieldError bean="${landingPageInstance}" field="shortUrl"/>
     </div>
 
-    <div class="form-group ${hasErrors(bean: landingPageInstance, field: 'enabled', 'has-error')} required">
-       <label for="enabled" class="control-label col-md-3"><g:message code="landingPage.enabled.label"
-                                                                      default="Is this landing page enabled?"/></label>
-        <div class="col-md-9">
-            <g:checkBox name="enabled" checked="${landingPageInstance?.enabled}"/>
-        </div>
+    <div class="mb-3 form-check">
+            <g:checkBox name="enabled" class="form-check-input ${hasErrors(bean: landingPageInstance, field: 'enabled', 'is-invalid')}" checked="${landingPageInstance?.enabled}"/>
+            <label for="enabled" class="form-label fw-semibold"><g:message code="landingPage.enabled.label" default="Is this landing page enabled?"/></label>
+            <cl:fieldError bean="${landingPageInstance}" field="enabled"/>
     </div>
 
-    <div class="form-group ${hasErrors(bean: landingPageInstance, field: 'bodyCopy', 'has-error')}">
-        <label for="bodyCopy" class="control-label col-md-3"><g:message code="landingPage.bodyCopy.label"
-                                                                                    default="Description"/></label>
-        <div class="col-md-9">
-            <g:textArea name="bodyCopy" rows="10" class="mce form-control" placeholder="Markdown..." value="${landingPageInstance.bodyCopy}"/>
-        </div>
+    <div class="mb-3">
+        <label for="bodyCopy" class="form-label fw-semibold"><g:message code="landingPage.bodyCopy.label" default="Description"/></label>
+        <g:textArea name="bodyCopy" rows="10" class="mce form-control ${hasErrors(bean: landingPageInstance, field: 'bodyCopy', 'is-invalid')}" placeholder="Markdown..." value="${landingPageInstance.bodyCopy}"/>
+        <cl:fieldError bean="${landingPageInstance}" field="bodyCopy"/>
     </div>
 
-    %{--<div class="form-group" ${hasErrors(bean: landingPage, field: 'numberOfContributors', 'has-error')}>
-        <label for="numberOfContributors" class="control-label col-md-3"><g:message code="landingPage.numberOfContributors.label"
-                                                                           default="The number of contributors to show on the landing page"/></label>
-        <div class="col-md-6">
-            <g:field name="numberOfContributors" type="number" min="0" max="20" class="form-control" value="${landingPage.numberOfContributors}"/>
-        </div>
-    </div>--}%
-
-   <div class="form-group ${hasErrors(bean: landingPageInstance, field: 'imageAttribution', 'has-error')}">
-       <label for="imageAttribution" class="control-label col-md-3">
+   <div class="mb-3">
+       <label for="imageAttribution" class="form-label fw-semibold">
            <g:message code="landingPage.imageAttribution" default="Image Attribution Text" />
        </label>
-       <div class="col-md-9">
-           <g:field name="imageAttribution" type="text" class="form-control" value="${landingPageInstance.imageAttribution}" />
-       </div>
+       <g:field name="imageAttribution" type="text" class="form-control ${hasErrors(bean: landingPageInstance, field: 'imageAttribution', 'is-invalid')}" value="${landingPageInstance.imageAttribution}" />
+       <cl:fieldError bean="${landingPageInstance}" field="imageAttribution"/>
    </div>
 
-    <div class="form-group"  ${hasErrors(bean: landingPageInstance, field: 'projectType', 'has-error')}>
-        <label class="control-label col-md-3" for="projectType"><g:message code="landingPage.projectType.label"
-                                                                           default="Description"/></label>
-
-        <div class="col-md-9">
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="projectType"><g:message code="landingPage.projectType.label" default="Description"/></label>
             <g:select name="projectType" from="${projectTypes}" value="${landingPageInstance.projectType?.id}"
-                      optionValue="label" optionKey="id" class="selectpicker form-control"/>
-        </div>
+                      optionValue="label" optionKey="id" class="form-select ${hasErrors(bean: landingPageInstance, field: 'projectType', 'is-invalid')}"/>
+            <cl:fieldError bean="${landingPageInstance}" field="projectType"/>
     </div>
 
-    <div class="form-group">
-        <div class="col-md-offset-3 col-md-9">
-            <g:actionSubmit class="save btn btn-primary" action="save"
-                            value="${message(code: 'default.button.save.label', default: 'Save')}"/>
-           %{-- <g:submitButton name="save" class="save btn btn-primary"
-                        value="${message(code: 'default.button.save.label', default: 'Save')}"/>--}%
-        </div>
-    </div>
+    <content tag="pageFooter">
+%{--        <g:actionSubmit class="save btn btn-primary" action="save" value="${message(code: 'default.button.save.label', default: 'Save')}"/>--}%
+        <g:submitButton class="save btn btn-primary" name="save" onclick="document.getElementById('generalForm').submit();" value="${message(code: 'default.button.save.label', default: 'Save')}"/>
+    </content>
 
 </g:form>
 
 <asset:javascript src="tinymce-simple" asset-defer=""/>
-
-<asset:script type="text/javascript" asset-defer="">
-    $(function() {
-
-        $("[name='enabled']").bootstrapSwitch({
-            size: "small",
-            onText: "Enabled",
-            offText: "Disabled"
-        });
-    });
-
-</asset:script>
-
-</body>
-</html>

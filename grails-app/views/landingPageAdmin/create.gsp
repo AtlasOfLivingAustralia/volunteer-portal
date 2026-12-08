@@ -6,35 +6,35 @@
 </head>
 
 <body class="admin">
-<div class="container">
-    <cl:headerContent title="${message(code: 'create.landingPage.label', default: 'Create Landing Page')}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
-                    [link: createLink(controller: 'landingPageAdmin', action: 'index'), label: message(code: 'default.landingPageAdmin.label', default: 'Manage Landing Pages')]
-            ]
-        %>
-    </cl:headerContent>
+<cl:headerContent title="${message(code: 'create.landingPage.label', default: 'Create Landing Page')}" selectedNavItem="bvpadmin">
+    <%
+        pageScope.crumbs = [
+                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
+                [link: createLink(controller: 'landingPageAdmin', action: 'index'), label: message(code: 'default.landingPageAdmin.label', default: 'Manage Landing Pages')]
+        ]
+    %>
+</cl:headerContent>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-md-12">
+<cl:globalErrors bean="${landingPageInstance}"/>
 
-                    <g:hasErrors bean="${landingPageInstance}">
-                        <ul class="errors" role="alert">
+    <div class="container">
 
-                            <g:eachError bean="${landingPageInstance}" var="error">
-                                <li><g:message  error="${error}" /></li>
-                            </g:eachError>
-                        </ul>
-                    </g:hasErrors>
-
-                    <g:render template="generalForm"/>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h4 class="card-title mb-1 fw-bold text-dark">Landing Page Details</h4>
+                <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Landing Page. </p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <g:render template="generalForm"/>
+                    </div>
                 </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start py-3">
+                <g:submitButton class="save btn btn-primary" name="save" onclick="document.getElementById('generalForm').submit();" value="${message(code: 'default.button.save.label', default: 'Save')}"/>
             </div>
         </div>
     </div>
-
 </body>
 </html>

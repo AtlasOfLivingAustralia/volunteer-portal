@@ -12,7 +12,7 @@
 <content tag="adminButtonBar">
 </content>
 
-<g:form method="post" class="form-horizontal">
+<g:form method="post">
     <g:hiddenField name="id" value="${projectInstance?.id}"/>
     <g:hiddenField name="version" value="${projectInstance?.version}"/>
     <g:hiddenField name="formType" value="${Project.EDIT_SECTION_PICKLIST}" />
@@ -23,12 +23,12 @@
     </div>
 
     <div class="form-group">
-        <label class="control-label col-md-3" for="picklistInstitutionCode">
+        <label class="form-label fw-semibold col-md-3" for="picklistInstitutionCode">
             <g:message code="project.picklistInstitutionCode.label" default="Picklist Collection Code"/>
         </label>
 
         <div class="col-md-6">
-            <g:select class="form-control" name="picklistInstitutionCode" from="${picklistInstitutionCodes}"
+            <g:select class="form-select" name="picklistInstitutionCode" from="${picklistInstitutionCodes}"
                       value="${projectInstance?.picklistInstitutionCode}"/>
         </div>
 

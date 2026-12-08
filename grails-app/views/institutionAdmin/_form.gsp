@@ -1,140 +1,127 @@
 <%@ page import="au.org.ala.volunteer.Institution" %>
 <input type="hidden" name="entry" value="${entry}" />
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'name', 'has-error')}">
-    <label class="control-label col-md-3" for="name">
-        <g:message code="institution.name.label" default="Name"/>
-        <span class="required-indicator">*</span>
-    </label>
-    <div class="col-md-6">
-        <g:textField class="form-control" name="name" required="" value="${institutionInstance?.name}"/>
-    </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'acronym', 'has-error')}">
-    <label class="control-label col-md-3" for="acronym">
-        <g:message code="institution.acronym.label" default="Acronym"/>
-        <span class="required-indicator">*</span>
-    </label>
-    <div class="col-md-6">
-        <g:textField class="form-control" name="acronym" required="" value="${institutionInstance?.acronym}"/>
+<div class="row g-2">
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="name">
+            <g:message code="institution.name.label" default="Name"/>
+        </label>
+        <g:textField class="form-control ${hasErrors(bean: institutionInstance, field: 'name', 'is-invalid')}" name="name" required="required" value="${institutionInstance?.name}"/>
+        <cl:fieldError bean="${institutionInstance}" field="name"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'shortDescription', 'has-error')}">
-    <label class="control-label col-md-3" for="shortDescription">
-        <g:message code="institution.shortDescription.label" default="Short Description"/>
-    </label>
-    <div class="col-md-6">
-        <g:textArea class="form-control" name="shortDescription" rows="2" value="${institutionInstance?.shortDescription}"/>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="acronym">
+            <g:message code="institution.acronym.label" default="Acronym"/>
+        </label>
+        <g:textField class="form-control ${hasErrors(bean: institutionInstance, field: 'acronym', 'is-invalid')}" name="acronym" required="required" value="${institutionInstance?.acronym}"/>
+        <cl:fieldError bean="${institutionInstance}" field="acronym"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'description', 'has-error')}">
-    <label class="control-label col-md-3" for="description">
-        <g:message code="institution.description.label" default="Description"/>
-    </label>
-    <div class="col-md-9">
-        <g:textArea name="description" rows="10" class="mce form-control" value="${institutionInstance?.description}" />
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="shortDescription">
+            <g:message code="institution.shortDescription.label" default="Short Description"/>
+        </label>
+        <g:textArea class="form-control ${hasErrors(bean: institutionInstance, field: 'shortDescription', 'is-invalid')}" name="shortDescription" rows="2" value="${institutionInstance?.shortDescription}"/>
+        <cl:fieldError bean="${institutionInstance}" field="shortDescription"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'contactName', 'has-error')}">
-    <label class="control-label col-md-3" for="contactName">
-        <g:message code="institution.contactName.label" default="Contact Name"/>
-        <span class="required-indicator">*</span>
-    </label>
-    <div class="col-md-6">
-        <g:textField name="contactName" class="form-control" value="${institutionInstance?.contactName}" required=""/>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="description">
+            <g:message code="institution.description.label" default="Description"/>
+        </label>
+        <g:textArea name="description" rows="10" class="mce form-control ${hasErrors(bean: institutionInstance, field: 'description', 'is-invalid')}" value="${institutionInstance?.description}" />
+        <cl:fieldError bean="${institutionInstance}" field="description"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'contactEmail', 'has-error')}">
-    <label class="control-label col-md-3" for="contactEmail">
-        <g:message code="institution.contactEmail.label" default="Contact Email"/>
-        <span class="required-indicator">*</span>
-    </label>
-    <div class="col-md-6">
-        <g:field type="email" name="contactEmail" class="form-control inst-contact-email" value="${institutionInstance?.contactEmail}" required=""/>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="contactName">
+            <g:message code="institution.contactName.label" default="Contact Name"/>
+        </label>
+        <g:textField name="contactName" class="form-control ${hasErrors(bean: institutionInstance, field: 'contactName', 'is-invalid')}" value="${institutionInstance?.contactName}" required="required"/>
+        <cl:fieldError bean="${institutionInstance}" field="contactName"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'contactPhone', 'has-error')}">
-    <label class="control-label col-md-3" for="contactPhone">
-        <g:message code="institution.contactPhone.label" default="Contact Phone"/>
-    </label>
-    <div class="col-md-6">
-        <g:textField name="contactPhone" class="form-control" value="${institutionInstance?.contactPhone}"/>
+    <div class="mb-3 form-group required">
+        <label class="form-label fw-semibold" for="contactEmail">
+            <g:message code="institution.contactEmail.label" default="Contact Email"/>
+        </label>
+        <g:field type="email" name="contactEmail" class="form-control inst-contact-email ${hasErrors(bean: institutionInstance, field: 'contactEmail', 'is-invalid')}" value="${institutionInstance?.contactEmail}" required="required"/>
+        <cl:fieldError bean="${institutionInstance}" field="contactEmail"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'websiteUrl', 'has-error')}">
-    <label class="control-label col-md-3" for="websiteUrl">
-        <g:message code="institution.websiteUrl.label" default="Website URL"/>
-    </label>
-    <div class="col-md-6">
-        <g:textField name="websiteUrl" class="form-control" value="${institutionInstance?.websiteUrl}"/>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="contactPhone">
+            <g:message code="institution.contactPhone.label" default="Contact Phone"/>
+        </label>
+        <g:textField name="contactPhone" class="form-control ${hasErrors(bean: institutionInstance, field: 'contactPhone', 'is-invalid')}" value="${institutionInstance?.contactPhone}"/>
+        <cl:fieldError bean="${institutionInstance}" field="contactPhone"/>
     </div>
-</div>
+
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="websiteUrl">
+            <g:message code="institution.websiteUrl.label" default="Website URL"/>
+        </label>
+        <g:textField name="websiteUrl" class="form-control ${hasErrors(bean: institutionInstance, field: 'websiteUrl', 'is-invalid')}" value="${institutionInstance?.websiteUrl}"/>
+        <cl:fieldError bean="${institutionInstance}" field="websiteUrl"/>
+    </div>
 
 <g:if test="${entry == 'CREATE' || (mode == 'edit' && institutionInstance?.isApproved)}">
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'displayContact', 'has-error')}">
-    <label class="control-label col-md-3" for="isInactive">
-        <g:message code="institution.displayContact.label" default="Display Contact Details"/>
-    </label>
-    <div class="col-md-6">
-        <g:checkBox name="displayContact" class="form-control" value="${institutionInstance?.displayContact}" />
+    <div class="mb-3 form-check">
+        <g:checkBox name="displayContact" class="form-check-input ${hasErrors(bean: institutionInstance, field: 'displayContact', 'is-invalid')}" value="${institutionInstance?.displayContact}" />
+        <label class="form-check-label" for="displayContact">
+            <g:message code="institution.displayContact.label" default="Display Contact Details"/>
+        </label>
+        <cl:fieldError bean="${institutionInstance}" field="displayContact"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'imageCaption', 'has-error')}">
-    <label class="control-label col-md-3" for="imageCaption">
-        <g:message code="institution.imageCaption.label" default="Image caption/attribution"/>
-    </label>
-    <div class="col-md-6">
-        <g:textField name="imageCaption" class="form-control" value="${institutionInstance?.imageCaption}"/>
+
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="imageCaption">
+                <g:message code="institution.imageCaption.label" default="Image caption/attribution"/>
+        </label>
+        <g:textField name="imageCaption" class="form-control ${hasErrors(bean: institutionInstance, field: 'imageCaption', 'is-invalid')}" value="${institutionInstance?.imageCaption}"/>
+        <cl:fieldError bean="${institutionInstance}" field="imageCaption"/>
     </div>
-</div>
 
-<div class="form-group ${hasErrors(bean: institutionInstance, field: 'themeColour', 'has-error')}">
-    <label class="control-label col-md-3" for="themeColour">
-        <g:message code="institution.themeColour.label" default="Theme colour code (hex)"/>
-    </label>
-    <div class="col-md-6">
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="themeColour">
+            <g:message code="institution.themeColour.label" default="Theme colour code (hex)"/>
+        </label>
         <div class="input-group colpick" data-format="hex">
-            <g:textField name="themeColour" class="form-control" value="${institutionInstance?.themeColour}"/>
-            <span class="input-group-addon"><i></i></span>
+            <g:textField name="themeColour" class="form-control ${hasErrors(bean: institutionInstance, field: 'themeColour', 'is-invalid')}" value="${institutionInstance?.themeColour}"/>
+            <span class="input-group-text"><i></i></span>
+            <cl:fieldError bean="${institutionInstance}" field="themeColour"/>
         </div>
     </div>
-</div>
 </g:if>
-<g:if test="${institutionInstance?.collectoryUid}">
-    <div class="form-group ${hasErrors(bean: institutionInstance, field: 'collectoryUid', 'has-error')}">
-        <label class="control-label col-md-3" for="collectoryUid">
+
+    <g:if test="${institutionInstance?.collectoryUid}">
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="collectoryUid">
             <g:message code="institution.collectoryUid.label" default="Collectory Uid"/>
         </label>
-        <div class="col-md-6">
-            <g:textField name="collectoryUid" class="form-control" value="${institutionInstance?.collectoryUid}"/>
-        </div>
+        <g:textField name="collectoryUid" class="form-control ${hasErrors(bean: institutionInstance, field: 'collectoryUid', 'is-invalid')}" value="${institutionInstance?.collectoryUid}"/>
+        <cl:fieldError bean="${institutionInstance}" field="collectoryUid"/>
     </div>
 </g:if>
 <cl:ifSiteAdmin>
     <g:if test="${mode == 'edit' && institutionInstance?.isApproved}">
-        <div class="form-group ${hasErrors(bean: institutionInstance, field: 'isInactive', 'has-error')}">
-            <label class="control-label col-md-3" for="isInactive">
+        <div class="mb-3 form-check">
+            <g:checkBox name="isInactive" class="form-check-input ${hasErrors(bean: institutionInstance, field: 'isInactive', 'is-invalid')}" value="${institutionInstance?.isInactive}" />
+            <label class="form-check-label" for="isInactive">
                 <g:message code="institution.isInactive.label" default="Inactive"/>
             </label>
-            <div class="col-md-6">
-                <g:checkBox name="isInactive" class="form-control" value="${institutionInstance?.isInactive}" />
-            </div>
+            <cl:fieldError bean="${institutionInstance}" field="isInactive"/>
         </div>
     </g:if>
 </cl:ifSiteAdmin>
+</div>
+
 <asset:javascript src="bootstrap-colorpicker" asset-defer="" />
 <asset:javascript src="tinymce-simple" asset-defer=""/>
 <asset:script>
     jQuery(function ($) {
-        $('.colpick').colorpicker();
+        $('.colpick').colorpicker({ component: '.input-group-text' });
     });
-
-
 </asset:script>

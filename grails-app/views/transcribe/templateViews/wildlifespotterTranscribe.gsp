@@ -11,278 +11,322 @@
             <g:set var="wsParams" value="${template.viewParams2}" />
             <g:set var="viewParams" value="${template.viewParams}" />
 
-            <div class="row">
-                <div id="ct-image-span" class="col-sm-6">
-                    <div id="ct-image-well" class="panel panel-default">
-                        <div class="panel-body">
-                            <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
-                                <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
-                                    <g:imageViewer multimedia="${multimedia}"/>
-                                </g:if>
-                            </g:each>
-                            <g:render template="/transcribe/cameraTrapImageSequence"/>
+            <div class="row position-relative-xl">
 
-                            <div style="margin-top:10px" class="text-center">
-                                <markdown:renderHtml><g:message code="wildlifespotter.sequenceImages.helpText" /></markdown:renderHtml>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="panel panel-default">
-                        <div class="panel-heading"><h3 class="panel-title">Classification Status:</h3></div>
-                        <div class="panel-body">
-                            <div id="classification-status-no-animals-selected" class="form-horizontal">
-                                <div class="form-group">
-                                    <div class="col-sm-12">
-                                        <div class="checkbox">
-                                            <label>
-                                                <input type="checkbox" id="btn-animals-present" name="recordValues.0.noAnimalsVisible"
-                                                       value="yes" ${'yes' == recordValues[0]?.noAnimalsVisible ? 'checked' : ''}> There's no animal in view
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <div class="col-sm-12">
-                                        <div class="checkbox">
-                                            <label>
-                                                <input type="checkbox" id="btn-problem-image" name="recordValues.0.problemWithImage"
-                                                       value="yes" ${'yes' == recordValues[0]?.problemWithImage ? 'checked' : ''}> There's a problem with this image
-                                            </label>
-                                        </div>
-                                    </div>
+                    <div id="ct-image-span" class="col-12 col-xl-6">
+                        <div id="ct-image-well" class="card">
+                            <div class="card-body">
+                                <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
+                                    <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
+                                        <g:imageViewer multimedia="${multimedia}"/>
+                                    </g:if>
+                                </g:each>
+                                <g:render template="/transcribe/cameraTrapImageSequence"/>
+
+                                <div style="margin-top:10px" class="text-center">
+                                    <markdown:renderHtml><g:message code="wildlifespotter.sequenceImages.helpText" /></markdown:renderHtml>
                                 </div>
                             </div>
-                            <div id="classification-status-animals-selected" style="display: none;"></div>
-                            <div class="text-right">
-                                <g:if test="${!validator}">
-                                    <button type="button" id="btnSave"
-                                            class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.short.label', default: 'Submit')}</button>
-                                </g:if>
-                                <g:else>
-                                    <button type="button" id="btnValidate"
-                                            class="btn btn-success bvp-submit-button ${validator ? '' : 'hidden'}">
-                                        ${message(code: 'default.button.validate.label', default: 'Submit validation')}
-                                    </button>
-                                </g:else>
-                            </div>
                         </div>
-                    </div>
-                </div>
-                <div id="ct-question-span" class="col-sm-6" style="">
-                    <div id="camera-trap-questions" class="" data-interval="">
-                        <div id="ct-item-container" class="ct-item-container">
-                            <div id="ct-animals-present" class="ct-item active">
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <div class="btn-toolbar">
-                                            <div class="btn-group">
-                                                <input id="ct-search-input" type="text" class="form-control input-sm"
-                                                       style="margin-bottom: 0; height: 34px;"
-                                                       placeholder="${message(code: 'default.input.keywordSearch.placeholder', default: "Search by keyword")}">
+                        <div class="card my-3">
+                            <div class="card-header"><h3 class="card-title pt-2">Classification Status</h3></div>
+                            <div class="card-body">
+                                <div id="classification-status-no-animals-selected">
+                                    <div class="form-group">
+                                        <div class="col-sm-12">
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" id="btn-animals-present" name="recordValues.0.noAnimalsVisible"
+                                                           value="yes" ${'yes' == recordValues[0]?.noAnimalsVisible ? 'checked' : ''}> There's no animal in view
+                                                </label>
                                             </div>
-                                            <g:each var="cat" in="${wsParams?.categories}" status="i">
-                                                <div class="btn-group category-filter">
-                                                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name} <span class="caret"></span></button>
-                                                    <ul class="dropdown-menu">
-                                                        <g:each var="entry" in="${cat.entries}" status="j">
-                                                            <li>
-                                                                <a role="button" tabindex="-1" data-cat-idx="${i}" data-entry-idx="${j}">
-                                                                    <g:if test="${entry.hash}">
-                                                                        <img src="${cl.imageUrlPrefix(type: 'wildlifespotter', name: "${entry.hash}.${entry.ext?:'png'}")}" height="100" width="100" title="${entry.name}">
-                                                                    </g:if>
-                                                                    <g:else>
-                                                                        ${entry.name}
-                                                                    </g:else>
-                                                                </a>
-                                                            </li>
-                                                        </g:each>
-                                                    </ul>
-
-                                                </div>
-                                            </g:each>
                                         </div>
-                                        <div id="ct-animals-no-filter">
-                                            <p>Researchers are interested in the animals listed below.  If you spot
-                                            an animal not on this list - choose the most appropriate of the general
-                                            groups below.</p>
-                                        </div>
-                                        <div id="ct-animals-filter" style="display: none;">
-                                        </div>
-                                        <p class="sr-only">Click 'i' for more information about each animal</p>
-                                        %{--, or press the 'i' key on your keyboard--}%
                                     </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-sm-12 ct-sub-item-container">
-                                        <div class="ct-sub-item active sortable text-center" id="ct-animals-list">
-                                            <g:set var="animalInfos"
-                                                   value="${wsParams.animals}"/>
-                                            <g:render template="/transcribe/wildlifeSpotterWidget"
-                                                      model="${[imageInfos: animalInfos, viewParams: viewParams]}"/>
+                                    <div class="form-group">
+                                        <div class="col-sm-12">
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" id="btn-problem-image" name="recordValues.0.problemWithImage"
+                                                           value="yes" ${'yes' == recordValues[0]?.problemWithImage ? 'checked' : ''}> There's a problem with this image
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-
-                                <g:hiddenField name="skipNextAction" value="true"/>
+                                <div id="classification-status-animals-selected" style="display: none;"></div>
+                                <div class="text-end mt-3">
+                                    <g:if test="${!validator}">
+                                        <button type="button" id="btnSave"
+                                                class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.short.label', default: 'Submit')}</button>
+                                    </g:if>
+                                    <g:else>
+                                        <button type="button" id="btnValidate"
+                                                class="btn btn-success bvp-submit-button ${validator ? '' : 'd-none'}">
+                                            ${message(code: 'default.button.validate.label', default: 'Submit validation')}
+                                        </button>
+                                    </g:else>
+                                </div>
                             </div>
+                        </div>
+                    </div>
+                    <div id="ct-question-span" class="col-12 col-xl-6 position-relative-xl">
+                        <div id="camera-trap-questions" class="" data-interval="">
+                            <div id="ct-item-container" class="ct-item-container">
+                                <div id="ct-animals-present" class="ct-item active">
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <div class="btn-toolbar gap-2">
+                                                <div class="btn-group">
+                                                    <input id="ct-search-input" type="text" class="form-control input-sm"
+                                                           style="margin-bottom: 0; height: 34px;"
+                                                           placeholder="${message(code: 'default.input.keywordSearch.placeholder', default: "Search by keyword")}">
+                                                </div>
+                                                <g:each var="cat" in="${wsParams?.categories}" status="i">
+                                                    <div class="dropdown category-filter">
+                                                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="categoryDropdownMenu${i}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name}</button>
+                                                        <ul class="dropdown-menu" aria-labelledby="categoryDropdownMenu${i}">
+                                                            <g:each var="entry" in="${cat.entries}" status="j">
+                                                                <li>
+                                                                    <a role="button" tabindex="-1" data-cat-idx="${i}" data-entry-idx="${j}" class="dropdown-item">
+                                                                        <g:if test="${entry.hash}">
+                                                                            <img src="${cl.imageUrlPrefix(type: 'wildlifespotter', name: "${entry.hash}.${entry.ext?:'png'}")}" height="100" width="100" title="${entry.name}" alt="${entry.name}"/>
+                                                                        </g:if>
+                                                                        <g:else>
+                                                                            ${entry.name}
+                                                                        </g:else>
+                                                                    </a>
+                                                                </li>
+                                                            </g:each>
+                                                        </ul>
 
-                            <g:if test="${validator && transcribersAnswers && transcribersAnswers.size() > 0}">
-                                <br>
-                                <h4>Transcribers answers</h4>
+                                                    </div>
+                                                </g:each>
+                                                <a role="button" tabindex="-1" class="btn btn-secondary" id="clear-filter">Clear filter</a>
+                                            </div>
+                                            <div id="ct-animals-no-filter" class="mt-3">
+                                                <p>Researchers are interested in the animals listed below.  If you spot
+                                                an animal not on this list - choose the most appropriate of the general
+                                                groups below.</p>
+                                            </div>
+                                            <div id="ct-animals-filter" style="display: none;">
+                                            </div>
+                                            <p class="visually-hidden">Click 'i' for more information about each animal</p>
+                                            %{--, or press the 'i' key on your keyboard--}%
+                                        </div>
+                                    </div>
 
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <table class="table table-striped confirmation-table">
-                                            <tr>
-                                                <th>Transcriber</th>
-                                                <th>Problem With Image</th>
-                                                <th>Animals Visible?</th>
-                                                <th>Selected Animal</th>
-                                                <th>Individual Count</th>
-                                                <th>Comment</th>
-                                            </tr>
-                                            <tbody id="tbody-answer-summary">
-                                                <g:each in="${transcribersAnswers}" var="answers" status="st">
-                                                    <g:set var="answer" value="${answers}"/>
-                                                    <tr>
-                                                        <th><cl:userDisplayName userId="${answer.get('fullyTranscribedBy')}"/></th>
+                                    <div class="row">
+                                        <div class="col-sm-12 ct-sub-item-container">
+                                            <div class="ct-sub-item active sortable text-center" id="ct-animals-list" style="margin-bottom: 5rem;">
+                                                <g:set var="animalInfos"
+                                                       value="${wsParams.animals}"/>
+                                                <g:render template="/transcribe/wildlifeSpotterWidget"
+                                                          model="${[imageInfos: animalInfos, viewParams: viewParams]}"/>
+                                            </div>
+                                        </div>
+                                    </div>
 
+                                    <g:hiddenField name="skipNextAction" value="true"/>
+                                </div>
+
+                                <g:if test="${validator && transcribersAnswers && transcribersAnswers.size() > 0}">
+                                    <div class="card my-3">
+                                        <div class="card-header">
+                                            <h3 class="card-title pt-2">Transcribers answers</h3>
+                                        </div>
+                                        <div class="card-body">
+
+                                            <table class="table table-hover table-sm confirmation-table">
+                                                <thead class="table-light">
+                                                <tr class="fs-7 text-uppercase text-muted border-bottom align-content-start">
+                                                    <th>Transcriber</th>
+                                                    <th>Problem With Image</th>
+                                                    <th>Animals Visible?</th>
+                                                    <th>Selected Animal</th>
+                                                    <th>Individual Count</th>
+                                                    <th>Comment</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody id="tbody-answer-summary">
+                                                    <g:each in="${transcribersAnswers}" var="answers" status="st">
+                                                        <g:set var="answer" value="${answers}"/>
                                                         <g:set var="ans" value="${answer.get('fields')[0]}" />
-                                                        <td>${ans.get('problemWithImage') ?: 'No'}</td>
-                                                        <g:if test="${ans.get('noAnimalsVisible') || ans.get('noAnimalsVisible') == 'yes'}">
-                                                            <td>No</td>
-                                                        </g:if>
+                                                        <tr>
+                                                            <th><cl:userDisplayName userId="${answer.get('fullyTranscribedBy')}"/></th>
+                                                            <td>${ans.get('problemWithImage') ?: 'No'}</td>
 
-                                                        <g:elseif test="${ans.get('vernacularName') || ans.get('scientificName')}">
-                                                            <g:each var="recordIdx" in="${ (0 ..(answer.get('fields').size() -1)) }" >
-                                                                <g:set var="selectedAnimalAns" value="${answer.get('fields')?.get(recordIdx)}" />
-                                                                <g:set var="selectedAnimalInfos"
-                                                                       value="${[wsParams.animals.find{t -> return ((selectedAnimalAns?.get('vernacularName') && t.vernacularName == selectedAnimalAns?.get('vernacularName')) || (selectedAnimalAns?.get('scientificName') && t.scientificName == selectedAnimalAns?.get('scientificName')))}]}"/>
+                                                            %{--  No Animal in Photo  --}%
+                                                            <g:if test="${ans.get('noAnimalsVisible') || ans.get('noAnimalsVisible') == 'yes'}">
+                                                                <td>No</td>
+                                                                <td colspan="3"></td>
+                                                            </tr>
+                                                            </g:if>
 
-                                                                <g:if test="${selectedAnimalInfos?.size() > 0 && selectedAnimalInfos[0] == null}">
-                                                                    <g:if test="${recordIdx > 0}"><tr></g:if>
-                                                                    <td>
-                                                                        <span style="color: red;">Invalid Transcription</span><br/>
-                                                                        Animal option no longer in template
-                                                                    </td>
-                                                                    <td colspan="2"></td>
-                                                                    <td>
-                                                                        <g:render template="/transcribe/wildlifeSpotterWidgetInvalid"
-                                                                                  model="${[invalidVernacularName: selectedAnimalAns?.get('vernacularName')]}"/>
-                                                                    </td>
-                                                                    <td>${selectedAnimalAns?.get('individualCount')}</td>
-                                                                    <td>${selectedAnimalAns?.get('comment')}</td>
-                                                                    <g:if test="${recordIdx > 0}"></tr></g:if>
-                                                                </g:if>
-                                                                <g:else>
-                                                                    <g:if test="${recordIdx == 0}">
-                                                                        <td>Yes</td>
-                                                                        <td>
-                                                                            <g:render template="/transcribe/wildlifeSpotterWidget"
-                                                                                      model="${[imageInfos: selectedAnimalInfos, isAnswers: true]}"/>
+                                                            %{--  Animal in Photo  --}%
+                                                            <g:elseif test="${ans.get('vernacularName') || ans.get('scientificName')}">
+
+                                                                %{--  For each saved record  --}%
+                                                                <g:each var="recordIdx" in="${ (0 ..(answer.get('fields').size() -1)) }" >
+                                                                    <g:set var="selectedAnimalAns" value="${answer.get('fields')?.get(recordIdx)}" />
+                                                                    <g:set var="selectedAnimalInfos"
+                                                                           value="${[wsParams.animals.find{t -> return ((selectedAnimalAns?.get('vernacularName') && t.vernacularName == selectedAnimalAns?.get('vernacularName')) || (selectedAnimalAns?.get('scientificName') && t.scientificName == selectedAnimalAns?.get('scientificName')))}]}"/>
+
+                                                                    %{--  Invalid Animal  --}%
+                                                                    <g:if test="${selectedAnimalInfos?.size() > 0 && selectedAnimalInfos[0] == null}">
+                                                                        <g:if test="${recordIdx > 0}">
+                                                                            <tr>
+                                                                                <td></td>
+                                                                        </g:if>
+                                                                        <td <g:if test="${recordIdx == 0}">colspan="2"</g:if>>
+                                                                            <span style="color: red;">Invalid Transcription</span><br/>
+                                                                            Animal option no longer in template
                                                                         </td>
-                                                                        <td>${selectedAnimalAns?.get('individualCount')}</td>
+                                                                        <td>
+                                                                            <g:render template="/transcribe/wildlifeSpotterWidgetInvalid"
+                                                                                      model="${[invalidVernacularName: selectedAnimalAns?.get('vernacularName')]}"/>
+                                                                        </td>
+                                                                        <td class="text-center">${selectedAnimalAns?.get('individualCount')}</td>
                                                                         <td>${selectedAnimalAns?.get('comment')}</td>
+%{--                                                                        <g:if test="${recordIdx > 0}"></tr></g:if>--}%
                                                                     </g:if>
+                                                                    %{--  Display Animal  --}%
                                                                     <g:else>
-                                                                        <tr>
-                                                                            <th colspan="3"></th>
+                                                                        <g:if test="${recordIdx == 0}">
+                                                                            <td>Yes</td>
                                                                             <td>
                                                                                 <g:render template="/transcribe/wildlifeSpotterWidget"
                                                                                           model="${[imageInfos: selectedAnimalInfos, isAnswers: true]}"/>
                                                                             </td>
-                                                                            <td>${selectedAnimalAns?.get('individualCount')}</td>
+                                                                            <td class="text-center">${selectedAnimalAns?.get('individualCount')}</td>
                                                                             <td>${selectedAnimalAns?.get('comment')}</td>
-                                                                        </tr>
+                                                                        </g:if>
+                                                                        <g:else>
+                                                                            <tr>
+                                                                                <th colspan="3"></th>
+                                                                                <td>
+                                                                                    <g:render template="/transcribe/wildlifeSpotterWidget"
+                                                                                              model="${[imageInfos: selectedAnimalInfos, isAnswers: true]}"/>
+                                                                                </td>
+                                                                                <td class="text-center">${selectedAnimalAns?.get('individualCount')}</td>
+                                                                                <td>${selectedAnimalAns?.get('comment')}</td>
+                                                                        </g:else>
                                                                     </g:else>
-                                                                </g:else>
+
+                                                                    </tr>
+                                                                </g:each>
+
+                                                            </g:elseif>
 
 
-                                                            </g:each>
-                                                        </g:elseif>
-                                                    </tr>
+                                                    </g:each>
+                                                </tbody>
+                                            </table>
 
-                                                </g:each>
-                                            </tbody>
-                                        </table>
-
+                                        </div>
                                     </div>
-                                </div>
-                            </g:if>
+                                </g:if>
 
 
-                            <div id="ws-dynamic-container" class="ct-item clearfix"></div>
+                                <div id="ws-dynamic-container" class="ct-item clearfix"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
+
             </div>
 
             <div id="ct-fields" style="display: none;"></div>
         </div>
 
         <script id="status-detail-list-template" type="text/x-mustache-template">
-            <table class="table table-condensed">
-                <tr style="border-top: 0;">
-                    <th class="col-md-8" style="border-top: 0;">Species Name</th>
-                <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
-                    <th class="col-md-2" style="border-top: 0;" colspan="2">Animal Count</th>
-                </g:if>
-                    <th class="col-md-2" style="border-top: 0;">Actions</th>
-                </tr>
-                {{#selectedAnimals}}
-                <tr data-item-index="{{index}}">
-                    <td class="classificationRow col-md-8" style="border-top: 0;">
-                        <div class="animalName">{{name}}</div>
-                        <div class="classificationComments">{{comment}}</div>
-                        <div class="editClassificationComments" style="display: none;">
-                            <label class="sr-only">Comment on the {{name}} you found</label>
-                            <textarea id="{{index}}-comment" class="form-control" rows="1">{{comment}}</textarea>
-                            <button type="button" aria-expanded="false" class="btn btn-default saveCommentButton pull-right" tabindex="-1" style="display:none;">Save</button>
-                        </div>
-                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
-                            <input type="hidden" name="numAnimals" data-validate-type="speciesOnly" data-default="{{curval}}" value="{{curval}}">
-                        </g:if>
-                    </td>
+            <div class="list-group status_detail_list">
+                <div class="list-group-item border-0 px-0 pt-0 pb-2 bg-transparent">
+                    <div class="row g-2 fw-semibold">
+                        <div class="col-sm-12 d-md-none">Species Selected</div>
+                        <div class="col-md-8 col-xl-6 d-sm-none d-md-block">Species Name</div>
                     <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
-                    <td class="col-md-2" style="border-top: 0;">
-                        <span class="animalNum" style="padding-top: 5px; padding-right: 10px;">
-                            <input type="number"
-                                   name="numAnimals"
-                                   min="0" max="100"
-                                   data-default="{{curval}}"
-                                   data-validate-type="speciesWithCount"
-                                   value="{{curval}}"
-                                   class="form-control numAnimals"
-                                   tabindex="-1"/>
-                        </span>
-                    </td>
-                    <td class="col-md-1" style="border-top: 0;">
-                        <button type="button" class="btn btn-default btn-xs animalCount animalCountPlus" title="Increase count by 1" tabindex="-1">
-                            <i class="fa fa-plus" aria-hidden="true"></i>
-                            <span class="sr-only">Increase count by 1</span>
-                        </button>
-                        <button type="button" class="btn btn-default btn-xs animalCount animalCountMinus" title="Decrease count by 1" tabindex="-1">
-                            <i class="fa fa-minus" aria-hidden="true"></i>
-                            <span class="sr-only">Decrease count by 1</span>
-                        </button>
-                    </td>
+                        <div class="col-md-2 col-xl-3 text-md-center d-sm-none d-md-block">Animal Count</div>
+                        <div class="col-md-2 col-xl-3 text-md-end d-sm-none d-md-block">Actions</div>
                     </g:if>
-                    <td class="col-md-2" style="border-top: 0;">
-                        <button type="button"
-                                class="btn btn-default btn-xs editCommentButton"
-                                title="Add a comment">
-                            <i class="fa fa-commenting" tabindex="-1"></i>
-                            <span class="sr-only">Add a comment</span>
-                        </button>
-                        <button type="button" class="btn btn-xs btn-default animalDelete" title="Delete selection" tabindex="-1">
-                            <i aria-hidden="true" class="fa fa-trash"></i>
-                            <span class="sr-only">Delete selection</span>
-                        </button>
-                    </td>
-                </tr>
+                    <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                        <div class="col-md-4 text-md-end d-sm-none d-md-block">Actions</div>
+                    </g:if>
+                    </div>
+                </div>
+                {{#selectedAnimals}}
+                <div class="list-group-item px-0 border-start-0 border-end-0 mt-1" data-item-index="{{index}}">
+                    <div class="row g-2 align-items-start">
+                        <div class="col-12 col-lg-8 col-md-6 col-xl-6 classificationRow">
+                            <div class="animalName">{{name}}</div>
+                            <div class="classificationComments">{{comment}}</div>
+                            <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                                <input type="hidden" name="numAnimals" data-validate-type="speciesOnly" data-default="{{curval}}" value="{{curval}}">
+                            </g:if>
+                        </div>
+                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesWithCount}">
+                        <div class="col-12 col-sm-6 col-md-2 col-xl-3">
+                            <label for="numAnimals" class="form-label visually-hidden">Number of Animals</label>
+                            <div class="input-group input-group-sm animalNum">
+                                <button type="button" class="btn btn-outline-secondary animalCount animalCountMinus" title="Decrease count by 1" tabindex="-1">
+                                    <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Decrease count by 1</span>
+                                </button>
+                                <input type="number"
+                                       name="numAnimals"
+                                       id="numAnimals"
+                                       min="0" max="100"
+                                       data-default="{{curval}}"
+                                       data-validate-type="speciesWithCount"
+                                       value="{{curval}}"
+                                       class="form-control numAnimals text-center"
+                                       tabindex="-1"/>
+                                <button type="button" class="btn btn-outline-secondary animalCount animalCountPlus" title="Increase count by 1" tabindex="-1">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Increase count by 1</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-2 col-xl-3 text-md-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button"
+                                        class="btn btn-light btn-sm border editCommentButton"
+                                        title="Add a comment">
+                                    <i class="bi bi-chat-dots-fill" tabindex="-1" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Add a comment</span>
+                                </button>
+                                <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
+                                    <i aria-hidden="true" class="bi bi-x-lg"></i>
+                                    <span class="visually-hidden">Delete selection</span>
+                                </button>
+                            </div>
+                        </div>
+                        </g:if>
+                        <g:if test="${AutoValidationType.fromString(viewParams.autoValidationType as String) == AutoValidationType.speciesOnly}">
+                        <div class="col-12 col-md-4 text-md-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button"
+                                        class="btn btn-light btn-sm border editCommentButton"
+                                        title="Add a comment">
+                                    <i class="bi bi-chat-dots-fill" tabindex="-1" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Add a comment</span>
+                                </button>
+                                <button type="button" class="btn btn-light border btn-sm animalDelete" title="Delete selection" tabindex="-1">
+                                    <i aria-hidden="true" class="bi bi-x-lg"></i>
+                                    <span class="visually-hidden">Delete selection</span>
+                                </button>
+                            </div>
+                        </div>
+                        </g:if>
+                        <div class="col-12 editClassificationComments" style="display: none;">
+                            <label for="{{index}}-comment" class="visually-hidden">Comment on the {{name}} you found</label>
+                            <div class="d-flex gap-2 align-items-start mt-2">
+                                <textarea id="{{index}}-comment" class="form-control p-1" rows="2">{{comment}}</textarea>
+                                <button type="button" aria-expanded="false" class="btn btn-secondary saveCommentButton flex-shrink-0" tabindex="-1" style="display:none;">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 {{/selectedAnimals}}
-            </table>
+            </div>
         </script>
 
         <script id="input-template" type="text/x-mustache-template">
@@ -290,47 +334,55 @@
         </script>
 
         <script id="detail-template" type="text/x-mustache-template">
-            <div class="detail-animal" >
-                <div id="ct-full-image-carousel" data-interval="0" class="carousel slide" data-item-index="{{itemIndex}}">
-                    <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}"
-                          data-container="body"
-                          aria-selected="{{animal.isSelected}}"
-                          data-validation-type="${viewParams.autoValidationType}"
-                          title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}">
-                        <i class="fa fa-check"></i>
-                    </span>
-                    <span class="ws-full-image-carousel-close">&times;</span>
-                    <ol class="carousel-indicators">
-                        {{#animal.images}}
-                        <li class="{{active}}" data-target="#ct-full-image-carousel" data-slide-to="{{idx}}"></li>
-                        {{/animal.images}}
-                    </ol>
-                    <div class="carousel-inner" data-container="body">
-                        {{#animal.images}}
-                        <div class="item {{active}}">
-                            <cl:sizedImage prefix="wildlifespotter" name="{{hash}}" width="804" height="550" format="jpg" alt="{{animal.vernacularName}}" template="true"/>
+            <div class="detail-animal mx-auto d-flex flex-column align-items-center">
+                <div class="detail-animal-carousel">
+                    <div id="ct-full-image-carousel" data-bs-interval="false" class="carousel slide" data-item-index="{{itemIndex}}">
+                        <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}"
+                              data-container="body"
+                              aria-selected="{{animal.isSelected}}"
+                              data-validation-type="${viewParams.autoValidationType}"
+                              title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        </span>
+                        <span class="ws-full-image-carousel-close">&times;</span>
+                        <div class="carousel-indicators">
+                            {{#animal.images}}
+                            <button type="button" data-bs-target="#ct-full-image-carousel" class="{{active}}" aria-current="{{ariaCurrent}}" data-bs-slide-to="{{idx}}" aria-label="Slide {{idxLabel}}"></button>
+                            {{/animal.images}}
                         </div>
-                        {{/animal.images}}
-                        %{--  display placeholder if animal.images is empty --}%
-                        {{^animal.images}}
-                        <div class="item active">
-                            <cl:wsPlaceholderImage width="804" height="550" alt="{{animal.vernacularName}}"/>
+                        <div class="carousel-inner" data-container="body">
+                            {{#animal.images}}
+                            <div class="carousel-item {{active}}">
+                                <cl:sizedImage class="d-block w-100" prefix="wildlifespotter" name="{{hash}}" width="804" height="550" format="jpg" alt="{{animal.vernacularName}}" template="true"/>
+                            </div>
+                            {{/animal.images}}
+                            %{--  display placeholder if animal.images is empty --}%
+                            {{^animal.images}}
+                            <div class="carousel-item active">
+                                <cl:wsPlaceholderImage class="d-block w-100" width="804" height="550" alt="{{animal.vernacularName}}"/>
+                            </div>
+                            {{/animal.images}}
                         </div>
-                        {{/animal.images}}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#ct-full-image-carousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#ct-full-image-carousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
                     </div>
-                    <a class="carousel-control left" href="#ct-full-image-carousel" data-slide="prev">
-                        <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
-                        <span class="sr-only">Previous</span>
-                    </a>
-                    <a class="carousel-control right" href="#ct-full-image-carousel" data-slide="next">
-                        <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
-                        <span class="sr-only">Next</span>
-                    </a>
                 </div>
-                <div class="description">
-                    <h4 class="title">{{animal.vernacularName}}{{#animal.scientificName}} <span class="scientific-name">({{animal.scientificName}})</span>{{/animal.scientificName}}</h4>
-                    <h4 class="features"><g:message code="wildlifespotter.detail.features" default="Distinguishing features"/></h4>
-                    <div class="featurestext">{{{animal.description}}}</div>
+                <div class="description mt-3">
+                    <div class="card mb-2">
+                        <div class="card-header">
+                            <h4 class="title">{{animal.vernacularName}}{{#animal.scientificName}} <span class="scientific-name">({{animal.scientificName}})</span>{{/animal.scientificName}}</h4>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="features"><g:message code="wildlifespotter.detail.features" default="Distinguishing features"/></h4>
+                            <div class="featurestext">{{{animal.description}}}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </script>
@@ -342,11 +394,10 @@
                     <li><strong>{{name}}:</strong><span>{{value}}</span></li>
                     {{/categories}}
                 </ul>
-                <a role="button" tabindex="-1" class="text clearall">Clear all</a>
             </div>
         </script>
 
-        <asset:javascript src="transcribe/wildlifespotter" asset-defer=""/>
+        <asset:javascript src="transcribe/wildlifespotter.js" asset-defer=""/>
         <asset:script type="text/javascript">
             var imgPrefix = "<cl:imageUrlPrefix type="wildlifespotter" />";
             var wsParams = <cl:json value="${wsParams}"/>;

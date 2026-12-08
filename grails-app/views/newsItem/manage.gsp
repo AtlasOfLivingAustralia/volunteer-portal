@@ -5,11 +5,6 @@
     <g:set var="entityName" value="${message(code: 'newsItem.label', default: 'News Item')}" />
     <title><cl:pageTitle title="${g.message(code:"newsItem.manage.label", default:"Manage News Items")}" /></title>
 
-    <style>
-    .btn, .custom-search-input {
-        border-radius: 4px !important;
-    }
-    </style>
 </head>
 
 <body class="admin">
@@ -20,54 +15,46 @@
         ]
     %>
 
-    <a class="btn btn-success" href="${createLink(action: "create")}">
-        Add News Item
+    <a class="btn btn-primary" href="${createLink(action: "create")}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add News Item
     </a>
 
 </cl:headerContent>
 <div class="container" role="main">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <g:select class="form-control statusFilter" name="statusFilter" from="${statusFilterList}"
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="News Items" placeholder="Search news items..." />
+
+                </div>
+                <div class="col-md-5">
+                    <g:select class="form-select statusFilter" name="statusFilter" from="${statusFilterList}"
                               optionKey="key" optionValue="value"
                               value="${params?.statusFilter}" noSelection="['':'- Filter by Status -']" />
                 </div>
-                <div class="col-md-4">
-                    <div class="custom-search-input body">
-                        <div class="input-group">
-                            <input type="text" id="searchbox" class="form-control input-lg" value="${params.q}" placeholder="Search News Items..."/>
-                            <span class="input-group-btn">
-                                <button id="btnSearch" class="btn btn-info btn-lg" type="button">
-                                    <i class="glyphicon glyphicon-search"></i>
-                                </button>
-                            </span>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-md-4">
-                    <a class="btn btn-default bs3"
+                <div class="col-md-1 text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
                        href="${createLink(controller: 'newsItem', action: 'manage')}">Reset</a>
                 </div>
 
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${newsItemCount ?: 0} News Items found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: newsItemCount ?: 0, format: '###,###')} News Items found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover admin-data-table">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top admin-data-table">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="title"
                                               title="${message(code: 'newsItem.title.label')}"
                                               params="${params}"/>
 
-                            <g:sortableColumn property="status"
+                            <g:sortableColumn property="status" class="text-center"
                                               title="${message(code: 'newsItem.status.label')}"
                                               params="${params}"/>
 
@@ -80,24 +67,29 @@
                             <g:sortableColumn property="createdBy" params="${params}"
                                               title="${message(code: 'newsItem.createdBy.label')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${newsItemList}" status="i" var="newsItem">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" data-news-item-id="${newsItem.id}">
                                 <td style="vertical-align: middle; width: 45%;">
-                                    ${fieldValue(bean: newsItem, field: "title")}
+                                    <g:link action="edit" id="${newsItem.id}" title="Edit News Item" alt="Edit">
+                                        ${fieldValue(bean: newsItem, field: "title")}
+                                    </g:link>
                                 </td>
 
                                 <!-- status -->
-                                <td style="vertical-align: middle; text-align: right;">
+                                <td class="text-center">
                                     <g:if test="${!newsItem.isActive}">
-                                        <i class="fa fa-eye-slash newsItem-status" title="Inactive"></i>
+                                        <web:badge badge="inactive" class="me-1">Inactive</web:badge>
                                     </g:if>
+                                    <g:else>
+                                        <web:badge badge="success" class="me-1">Active</web:badge>
+                                    </g:else>
                                     <g:if test="${newsItem.dateExpires < new Date()}">
-                                        <i class="fa fa-calendar-times-o newsItem-status" title="Expired"></i>
+                                        <web:badge badge="expired" class="border border-danger me-1">Expired</web:badge>
                                     </g:if>
                                 </td>
 
@@ -107,27 +99,22 @@
 
                                 <td style="vertical-align: middle; white-space: nowrap;">${newsItem.createdBy.displayName}</td>
 
-                                <td style="white-space: nowrap;">
-                                <!-- Toggle Status -->
-                                    <g:if test="${!newsItem.isActive}">
-                                        <a class="btn btn-xs btn-default toggle-news-item-status" alt="Activate" title="Activate News Item"><i class="fa fa-toggle-off"></i></a>
-                                    </g:if>
-                                    <g:else>
-                                        <a class="btn btn-xs btn-default toggle-news-item-status" alt="Deactivate" title="Deactivate News Item"><i class="fa fa-toggle-on"></i></a>
-                                    </g:else>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="News Item Actions">
+                                        <!-- Toggle Status -->
+                                        <g:if test="${!newsItem.isActive}">
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Activate" title="Activate News Item" aria-label="Activate News Item"><i class="bi bi-toggle-off" aria-hidden="true"></i></a>
+                                        </g:if>
+                                        <g:else>
+                                            <a class="btn btn-sm btn-light border toggle-news-item-status" alt="Deactivate" title="Deactivate News Item" aria-label="Deactivate News Item"><i class="bi bi-toggle-on" aria-hidden="true"></i></a>
+                                        </g:else>
 
-                                <!-- Edit -->
-                                    <g:link action="edit" id="${newsItem.id}" title="Edit News Item" alt="Edit">
-                                        <span class="btn btn-xs btn-default edit-news-item">
-                                            <i class="fa fa-pencil"></i>
-                                        </span>
-                                    </g:link>
-
-                                <!-- Delete -->
-                                    <button role="button" class="btn btn-danger btn-xs delete-news-item"
-                                            data-news-item-title="${newsItem.title}"
-                                            data-href="${createLink(controller: "newsItem", action: "delete", id: newsItem.id)}"
-                                            title="Delete News Item"><i class="fa fa-trash"></i></button>
+                                        <!-- Delete -->
+                                        <button role="button" class="btn btn-sm btn-danger delete-news-item"
+                                                data-news-item-title="${newsItem.title}"
+                                                data-href="${createLink(controller: "newsItem", action: "delete", id: newsItem.id)}"
+                                                title="Delete News Item" aria-label="Delete News Item"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>
@@ -162,12 +149,10 @@
             var $this = $(this);
             var href = $this.attr('data-href');
             var name = $this.attr('data-news-item-title');
-            let warningText = "<b>Warning:</b><br/>Are you sure you wish to delete the news item titled: " + name
-                + "?<br/>This action is permanent!"
-            bootbox.confirm(warningText, function(result) {
-                if (result) {
-                    $.postGo(href);
-                }
+            let warningText = "Are you sure you wish to delete the news item titled: " + name
+                + "? This action is permanent!";
+            bvp.confirm(warningText, function() {
+                $.postGo(href);
             });
         });
 

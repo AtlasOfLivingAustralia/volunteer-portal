@@ -1,0 +1,133 @@
+/*
+ * Background colours
+ */
+.bg-black {
+  background-color: #000;
+}
+
+.bg-bronze {
+    background-color: #CE8946;
+}
+
+.bg-digivol {
+  background-color: $brand-color;
+}
+
+.bg-light-subtle {
+    background-color: #F5F5F5;
+}
+
+.bg-primary {
+    background-color: $brand-primary !important;
+}
+
+.bg-secondary-subtle {
+    background-color: #e2e3e5;
+}
+
+.bg-primary-subtle {
+    background-color: #f3faff;
+}
+
+.bg-transparent {
+    background-color: transparent !important;
+}
+
+.bg-success-subtle {
+    background-color: #B9E7CFFF;
+}
+
+.bg-danger-subtle {
+    background-color: #f8d7da;
+}
+
+.bg-body-tertiary {
+    background-color: #f5f5f5;
+}
+
+/*
+ * Text colours
+ */
+.text-bg-success {
+    background-color: #5cb85c;
+    color: white;
+}
+
+.text-bg-secondary {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.text-secondary-emphasis {
+    color: #2b2f32;
+}
+
+.text-bg-info {
+    background-color: #17a2b8;
+    color: #000000;
+}
+
+.text-primary {
+    color: $brand-primary !important;
+}
+
+.text-warning {
+    color: #ffc107;
+}
+
+.text-bg-light {
+    background-color: #f8f9fa;
+    color: #000000;
+}
+
+.text-base {
+    color: $body-copy;
+}
+
+/*
+ * Border colours
+ */
+.border-purple {
+    border: 1px solid $purple !important;
+}
+
+.border-validated, .border-answered {
+    border: 1px solid $brand-success !important;
+}
+
+.border-transcribed, .border-announcement {
+    border: 1px solid $purple !important;
+}
+
+.border-saved, .border-question {
+    border: 1px solid $orange !important;
+}
+
+.border-in-progress, .border-discussion {
+    border: 1px solid $link-color !important;
+}
+
+.border-orange {
+    border: 1px solid $orange !important;
+}
+
+.border-red {
+    border: 1px solid $brand-danger !important;
+}
+
+.border-primary {
+    border: 1px solid $btn-primary-bg !important;
+}
+
+.border-success-subtle {
+    border: 1px solid #d1e7dd !important;
+}
+
+.border-primary-subtle {
+    border: 1px solid #f3faff !important;
+}
+
+.border-danger-subtle {
+    border: 1px solid #f5c2c7 !important;
+}
+

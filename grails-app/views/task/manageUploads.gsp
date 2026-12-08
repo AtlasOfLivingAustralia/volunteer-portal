@@ -6,18 +6,11 @@
     <title><cl:pageTitle title="${g.message(code:"task.manage.upload.label", default:"Manage Task Uploads")}" /></title>
 
     <style>
-        .btn, .custom-search-input {
-            border-radius: 5px;
-        }
-
         .task-error-count {
             padding-left: 0.6rem;
             padding-right: 0.6rem;
         }
 
-        .task-descriptor-table {
-            font-size: 1.2rem;
-        }
         .task-descriptor-institution {
             font-size: 0.8rem;
             font-style: italic;
@@ -41,11 +34,11 @@
 
 <div class="container" role="main">
 
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-6">
-                    <g:select class="form-control institutionFilter"
+                    <g:select class="form-select institutionFilter"
                               name="institutionFilter"
                               from="${institutionList}"
                               optionKey="id"
@@ -53,30 +46,21 @@
                               noSelection="['':'- Filter by Institution -']" />
                 </div>
                 <div class="col-md-6">
-                    <div class="custom-search-input body">
-                        <div class="input-group">
-                            <input type="text" id="searchbox" class="form-control input-lg" value="${params.q}" placeholder="Search Expedition Name..."/>
-                            <span class="input-group-btn">
-                                <button id="btnSearch" class="btn btn-info btn-lg" type="button">
-                                    <i class="glyphicon glyphicon-search"></i>
-                                </button>
-                            </span>
-                        </div>
-                    </div>
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Task Images" placeholder="Search task images..." />
                 </div>
 
             </div>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${taskListCount ?: 0} Tasks found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: taskListCount ?: 0, format: '###,###')} Tasks found</web:badge>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover task-descriptor-table">
-                        <thead>
-                            <tr>
+                    <table class="table table-hover align-middle border-top task-descriptor-table">
+                        <thead class="table-light">
+                            <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <g:sortableColumn property="id"
                                                   title="${message(code: 'task.id.label')}"
                                                   params="${params}"/>
@@ -97,10 +81,10 @@
                                                   title="${message(code: 'task.manage.dateUpdated.label')}"
                                                   params="${params}"/>
 
-                                <th></th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${taskList}" status="i" var="taskUpload">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" taskId="${taskUpload.id}">
                                 <td>${taskUpload.id}</td>
@@ -117,20 +101,22 @@
                                 <td class="row-centered">${taskUpload.retriesRemaining}</td>
                                 <td><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
                                 <td class="text-nowrap">
-                                    <button role="button" class="btn btn-warning btn-xs action-button task-error-count"
+                                    <button role="button" class="btn btn-sm btn-warning action-button task-error-count fw-semibold"
                                             data-task-id="${taskUpload.id}"
                                             data-href="${createLink(controller: "task", action: "taskDescriptorErrors", id: taskUpload.id)}"
                                             data-external-id="${taskUpload.externalIdentifier}"
-                                            title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">${taskUpload.errorCount}</button>
+                                            title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">
+                                        ${taskUpload.errorCount}
+                                    </button>
 
-                                    <button role="button" class="btn btn-xs action-button reset-task-descriptor"
+                                    <button role="button" class="btn btn-sm btn-light border action-button reset-task-descriptor"
                                         data-href="${createLink(controller: "task", action: "resetTaskDescriptorRetries", id: taskUpload.id, params: params)}"
-                                        title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}"><i class="fa fa-refresh"></i></button>
+                                        title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}" aria-label="${message(code: 'task.manage.resetRetries.label', default: 'Reset Retries')}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
 
-                                    <button role="button" class="btn btn-danger btn-xs action-button delete-task-descriptor"
+                                    <button role="button" class="btn btn-sm btn-danger action-button delete-task-descriptor"
                                             data-image-name="${taskUpload.externalIdentifier}"
                                             data-href="${createLink(controller: "task", action: "deleteTaskDescriptor", id: taskUpload.id, params: params)}"
-                                            title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}"><i class="fa fa-trash"></i></button>
+                                            title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}" aria-label="${message(code: 'task.manage.delete.label', default: 'Delete Queued Task')}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                 </td>
                             </tr>
                         </g:each>
@@ -138,13 +124,12 @@
                     </table>
 
                     <div class="col-md-4">
-                        <button role="button" class="btn btn-primary" id="btnDeleteAllTasks"
+                        <button role="button" class="btn btn-danger" id="btnDeleteAllTasks"
                             data-href="${createLink(controller: 'task', action: 'deleteTaskDescriptorList', params: params)}">Delete All Listed Tasks</button>
                     </div>
 
-                    <div class="pagination">
-                        <g:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
-                    </div>
+                    <cl:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
+
                 </div>
             </div>
 
@@ -155,20 +140,18 @@
 
 </div>
 
-<div id="taskErrorsModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<div id="taskErrorsModal" class="modal fade" tabindex="-1" role="dialog" style="max-height: 90vh;" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Task Descriptor Errors</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close align-self-start" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center"><em>Loading…</em></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -218,34 +201,39 @@ jQuery(function($) {
             encodeURIComponent(q);
     }
 
-    function bindConfirm(selector, messageFn) {
+    function bindConfirm(selector, safe, messageFn) {
+        if (safe === undefined) {
+            safe = false;
+        }
         $(selector).click(function(e) {
             var href = $(this).data('href');
             var name = $(this).data('imageName');
-            bootbox.confirm(messageFn(name), function(result) {
-                if (result) {
+            if (safe) {
+                bvp.confirmSafe(messageFn(name), function() {
                     $.postGo(href);
-                }
-            });
+                });
+            } else {
+                bvp.confirm(messageFn(name), function() {
+                    $.postGo(href);
+                });
+            }
         });
     }
 
-    bindConfirm('.delete-task-descriptor', function(name) {
+    bindConfirm('.delete-task-descriptor', false, function(name) {
       return 'Are you sure you wish to delete the task descriptor (image upload) for "' + name + '"?';
     });
 
-    bindConfirm('.reset-task-descriptor', function() {
+    bindConfirm('.reset-task-descriptor', true, function() {
       return 'Are you sure you wish to reset the retries remaining for this task descriptor (image upload)?';
     });
 
     $('#btnDeleteAllTasks').click(function(e) {
         var $this = $(this);
         var href = $this.data('href');
-        bootbox.confirm("Are you sure you wish to delete ALL the listed task descriptors (image uploads)?", function(result) {
-            if (result) {
-                let idListParams = {taskDescriptorIds: getTaskDescriptorIds()};
-                $.postGo(href, idListParams);
-            }
+        bvp.confirm("Are you sure you wish to delete ALL the listed task descriptors (image uploads)?", function() {
+            let idListParams = {taskDescriptorIds: getTaskDescriptorIds()};
+            $.postGo(href, idListParams);
         });
     });
 
@@ -267,7 +255,8 @@ jQuery(function($) {
         var $modal = $('#taskErrorsModal');
         $modal.find('.modal-title').text('Errors for Task ' + externalId);
         $modal.find('.modal-body').html('<div class="text-center"><em>Loading…</em></div>');
-        $modal.modal('show');
+        // $modal.modal('show');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('taskErrorsModal')).show();
 
         $.get(href, function(html) {
             // expect server to return an HTML fragment
@@ -287,7 +276,7 @@ jQuery(function($) {
             readMoreText: 'Show',
             readLessText: 'Hide',
             readMoreBtnPosition: 'after',
-            readMoreBtnAdditionalClasses: 'btn btn-hollow grey btn-sm'
+            readMoreBtnAdditionalClasses: 'btn btn-sm btn-outline-secondary'
         });
     }
 

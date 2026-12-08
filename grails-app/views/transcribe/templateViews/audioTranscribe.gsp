@@ -13,8 +13,8 @@
             <g:set var="viewParams" value="${template.viewParams}" />
             <div class="row">
                 <div id="ct-image-span" class="col-sm-6">
-                    <div id="ct-image-well" class="panel panel-default">
-                        <div class="panel-body">
+                    <div id="ct-image-well" class="card">
+                        <div class="card-body">
                             <g:each in="${taskInstance.multimedia}" var="multimedia" status="i">
                                 <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('audio/')}">
                                     <g:audioWaveViewer multimedia="${multimedia}" waveColour="${taskInstance.project.institution?.themeColour}"/>
@@ -22,10 +22,10 @@
                             </g:each>
                         </div>
                     </div>
-                    <div class="panel panel-default">
-                        <div class="panel-heading"><h3 class="panel-title">Classification Status:</h3></div>
-                        <div class="panel-body">
-                            <div id="classification-status-no-animals-selected" class="form-horizontal">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Classification Status:</h3></div>
+                        <div class="card-body">
+                            <div id="classification-status-no-animals-selected">
                                 <div class="form-group">
                                     <div class="col-sm-12">
                                         <div class="checkbox">
@@ -48,14 +48,14 @@
                                 </div>
                             </div>
                             <div id="classification-status-animals-selected" style="display: none;"></div>
-                            <div class="text-right">
+                            <div class="text-end">
                                 <g:if test="${!validator}">
                                     <button type="button" id="btnSave"
                                             class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.short.label', default: 'Submit')}</button>
                                 </g:if>
                                 <g:else>
                                     <button type="button" id="btnValidate"
-                                            class="btn btn-success bvp-submit-button ${validator ? '' : 'hidden'}">
+                                            class="btn btn-success bvp-submit-button ${validator ? '' : 'd-none'}">
                                         ${message(code: 'default.button.validate.label', default: 'Submit validation')}
                                     </button>
                                 </g:else>
@@ -69,19 +69,19 @@
                             <div id="ct-animals-present" class="ct-item active">
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <div class="btn-toolbar">
+                                        <div class="btn-toolbar gap-2">
                                             <div class="btn-group">
                                                 <input id="ct-search-input" type="text" class="form-control input-sm"
                                                        style="margin-bottom: 0; height: 34px;"
                                                        placeholder="${message(code: 'default.input.keywordSearch.placeholder', default: "Search by keyword")}">
                                             </div>
                                             <g:each var="cat" in="${wsParams.categories}" status="i">
-                                                <div class="btn-group category-filter">
-                                                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name} <span class="caret"></span></button>
-                                                    <ul class="dropdown-menu">
+                                                <div class="dropdown category-filter">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" id="categoryDropdownMenuButton${i}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-idx="$i">${cat.name}</button>
+                                                    <ul class="dropdown-menu" aria-labelledby="categoryDropdownMenuButton${i}">
                                                         <g:each var="entry" in="${cat.entries}" status="j">
                                                             <li>
-                                                                <a role="button" tabindex="-1" data-cat-idx="${i}" data-entry-idx="${j}">
+                                                                <a role="button" tabindex="-1" data-cat-idx="${i}" data-entry-idx="${j}" class="dropdown-item">
                                                                     <g:if test="${entry.hash}">
                                                                         <img src="${cl.imageUrlPrefix(type: 'wildlifespotter', name: "${entry.hash}.${entry.ext?:'png'}")}" height="100" width="100" title="${entry.name}">
                                                                     </g:if>
@@ -95,9 +95,10 @@
 
                                                 </div>
                                             </g:each>
-                                            <div class="btn-group pull-right" role="group" aria-label="...">
-                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id])}" aria-label="Display items as grid" class="btn btn-default btn-xs ${params.mode == 'list' ? '' : 'active'}"><i class="glyphicon glyphicon-th-large "></i></a>
-                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id, mode:'list'])}" aria-label="Display items as list" class="btn btn-default btn-xs ${params.mode != 'list' ? '' : 'active'}"><i class="glyphicon glyphicon-th-list"></i></a>
+                                            <a href="#" class="btn btn-sm btn-secondary" id="clear-filter">Clear filter</a>
+                                            <div class="btn-group btn-group-sm float-end" role="group" aria-label="display-mode">
+                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id])}" aria-label="Display items as grid" class="btn btn-sm btn-outline-secondary ${params.mode == 'list' ? '' : 'active'}"><i class="bi bi-grid-fill" aria-hidden="true"></i></a>
+                                                <a href="${createLink(controller: pageController, action: pageAction, params:[id: params.id, mode:'list'])}" aria-label="Display items as list" class="btn btn-sm btn-outline-secondary ${params.mode != 'list' ? '' : 'active'}"><i class="bi bi-list-ul" aria-hidden="true"></i></a>
                                             </div>
                                         </div>
                                         <div id="ct-animals-no-filter">
@@ -107,7 +108,7 @@
                                         </div>
                                         <div id="ct-animals-filter" style="display: none;">
                                         </div>
-                                        <p class="sr-only">Click 'i' for more information about each animal</p>
+                                        <p class="visually-hidden">Click 'i' for more information about each animal</p>
                                         %{--, or press the 'i' key on your keyboard--}%
                                     </div>
                                 </div>
@@ -233,12 +234,12 @@
                     <div>
                         <div class="classificationRow">
                             <div class="animalName">{{name}} <i>({{scientificName}})</i></div>
-                            <button type="button" class="btn btn-mini btn-default animalDelete pull-right" tabindex="-1"><i aria-hidden="true" class="fa fa-close"></i><span class="sr-only">Delete selection</span></button>
-                            <button type="button" aria-expanded="false" class="btn btn-link saveCommentButton pull-right" tabindex="-1" style="display:none;">Save Comment</button>
-                            <button type="button" aria-expanded="false" class="btn btn-link editCommentButton pull-right" tabindex="-1">Add Comment</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary animalDelete float-end" tabindex="-1"><i aria-hidden="true" class="bi bi-x-lg"></i><span class="visually-hidden">Delete selection</span></button>
+                            <button type="button" aria-expanded="false" class="btn btn-sm btn-outline-secondary saveCommentButton float-end" tabindex="-1" style="display:none;">Save Comment</button>
+                            <button type="button" aria-expanded="false" class="btn btn-sm btn-outline-secondary editCommentButton float-end" tabindex="-1">Add Comment</button>
                         </div>
                         <div class="classificationComments">{{comment}}</div>
-                        <div class="editClassificationComments" style="display: none;"><label class="sr-only">Comment on the {{name}} you found</label><textarea id="{{index}}-comment" class="form-control" rows="1">{{comment}}</textarea></div>
+                        <div class="editClassificationComments" style="display: none;"><label class="visually-hidden">Comment on the {{name}} you found</label><textarea id="{{index}}-comment" class="form-control" rows="1">{{comment}}</textarea></div>
                     </div>
                 </li>
                 {{/selectedAnimals}}
@@ -252,11 +253,11 @@
         <script id="detail-template" type="text/x-mustache-template">
             <div class="detail-animal" >
                 <div id="ct-full-image-carousel" data-interval="0" class="carousel slide" data-item-index="{{itemIndex}}">
-                    <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}" data-container="body" aria-selected="{{animal.isSelected}}" title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}"><i class="fa fa-check"></i></span>
+                    <span class="ws-selector ws-selected ws-selected-large {{animal.selected}}" data-container="body" aria-selected="{{animal.isSelected}}" title="${g.message(code: 'wildlifespotter.widget.badge.title', args: ['{{animal.vernacularName}}'])}"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
                     <span class="ws-full-image-carousel-close">&times;</span>
                     <ol class="carousel-indicators">
                         {{#animal.images}}
-                        <li class="{{active}}" data-target="#ct-full-image-carousel" data-slide-to="{{idx}}"></li>
+                        <li class="{{active}}" data-bs-target="#ct-full-image-carousel" data-slide-to="{{idx}}"></li>
                         {{/animal.images}}
                     </ol>
                     <div class="carousel-inner" data-container="body">
@@ -287,7 +288,9 @@
                         {{#animal.audio}}
                         %{-- do a list, then put URL in data attr or something. Write JS method to pull URL from attr and load wavesurfer... --}%
                         <div class="row" style="padding-bottom: 0.5em;">
-                            <div class="col-sm-1"><a class="btn btn-next audio-sample-detail-play" data-action-play="{{hash}}"><i class="fa fa-2x fa-play-circle-o"></i></a></div>
+                            <div class="col-sm-1">
+                                <a class="btn btn-link audio-sample-detail-play" data-action-play="{{hash}}" aria-label="Play audio sample"><i class="bi icon-2x bi-play-circle" aria-hidden="true"></i></a>
+                            </div>
                             <div class="col-sm-4 audio-sample-detail" style="border-radius: 4px; border: 1px solid #ddd;"
                                  data-play-link="{{hash}}"
                                  data-audio-file='<cl:audioUrl prefix="audiotranscribe" name="{{hash}}" format="{{ext}}" template="true"/>'></div>
@@ -306,11 +309,11 @@
                     <li><strong>{{name}}:</strong><span>{{value}}</span></li>
                     {{/categories}}
                 </ul>
-                <a role="button" tabindex="-1" class="text clearall">Clear all</a>
+%{--                <a role="button" tabindex="-1" class="text clearall">Clear all</a>--}%
             </div>
         </script>
 
-        <asset:javascript src="transcribe/audiotranscribe" asset-defer=""/>
+        <asset:javascript src="transcribe/audiotranscribe.js" asset-defer=""/>
         <script src="https://unpkg.com/wavesurfer.js"></script>
 
         <asset:script type="text/javascript">

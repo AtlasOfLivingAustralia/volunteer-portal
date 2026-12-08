@@ -1,7 +1,7 @@
 //= encoding UTF-8
 //  assume jquery
 //  assume underscore
-//  assume bootbox
+//  assume bvp
 //= require mustache
 //= require dotdotdot
 //= require transitionend
@@ -231,7 +231,8 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
         }
 
         // clear all filters
-        $('#ct-animals-filter').on('click', 'a.clearall', function () {
+        $('#clear-filter').on('click', function (event) {
+            event.preventDefault();
             for (var cat in categoryFilters) {
                 delete categoryFilters[cat];
             }
@@ -281,7 +282,10 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
             //var carousel = $('#ct-full-image-carousel');
             var carousel = detail.find('.carousel');
             carousel.carousel({interval: false});
-            detail.find('[title]').tooltip();
+            //detail.find('[title]').tooltip();
+            detail.find('[title]').each(function () {
+                new bootstrap.Tooltip(this);
+            });
 
             switchCtPage('#ws-dynamic-container');
 
@@ -333,18 +337,21 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
         function togglePlayButton(e, forceStopped) {
             if (forceStopped === undefined || forceStopped === null) forceStopped = false;
             var $this = $(e);
-            var pause = '<i class="fa fa-2x fa-pause-circle-o"></i>';
-            var play = '<i class="fa fa-2x fa-play-circle-o"></i>';
+            var pause = '<i class="bi icon-2x bi-pause-circle" aria-hidden="true"></i>';
+            var play = '<i class="bi icon-2x bi-play-circle" aria-hidden="true"></i>';
             if (forceStopped) {
                 $this.empty();
                 $this.append(play);
+                $this.attr('aria-label', 'Play audio sample');
             } else {
                 if ($this.html() === play) {
                     $this.empty();
                     $this.append(pause);
+                    $this.attr('aria-label', 'Pause audio sample');
                 } else {
                     $this.empty();
                     $this.append(play);
+                    $this.attr('aria-label', 'Play audio sample');
                 }
             }
         }
@@ -364,7 +371,7 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
 
             // var $ctqn = $('#ct-questions-nav');
             // $ctqn.find('button.active').removeClass('active');
-            // $ctqn.find('button[data-target="'+to+'"]').addClass('active');
+            // $ctqn.find('button[data-bs-target="'+to+'"]').addClass('active');
 
             var summary = to == '#ct-animals-summary';
             $('#btnNext').toggleClass('hidden', summary);
@@ -557,7 +564,7 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
         submitRequiresConfirmation = true;
         postValidationFunction = function (validationResults) {
             console.log("I'm in the audio validation.");
-            if (validationResults.errorList.length > 0) bootbox.alert("<h3>Invalid selection</h3><ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li>");
+            if (validationResults.errorList.length > 0) bvp.alert("<ul><li>" + _.pluck(validationResults.errorList, 'message').join('</li><li>') + "</li></ul>");
         };
 
         transcribeWidgets.addBeforeSubmitHook(function (e) {
@@ -570,7 +577,10 @@ function wildlifespotter(wsParams, imagePrefix, recordValues, placeholders) {
         syncSelections();
 
         // enable tooltips
-        $('[title]').tooltip();
+        //$('[title]').tooltip();
+        $('[title]').each(function() {
+            new bootstrap.Tooltip(this);
+        });
 
         // Build wave forms
         addSampleWaveforms(AUDIO_LIST);

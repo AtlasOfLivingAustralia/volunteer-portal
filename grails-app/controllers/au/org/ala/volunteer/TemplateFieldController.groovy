@@ -37,12 +37,12 @@ class TemplateFieldController {
                      args: [message(code: 'templateField.label', default: 'TemplateField'), params.id]) as String
             redirect(action: "list")
         } else {
-            def validationRules = [""]
-            def ruleList = ValidationRule.list(order:'name')*.name
-            validationRules.addAll(ruleList)
-
-            return [templateFieldInstance: templateField, validationRules: validationRules]
+            return editModel(templateField)
         }
+    }
+
+    private Map editModel(TemplateField templateField) {
+        [templateFieldInstance: templateField, validationRules: [""] + ValidationRule.list(order: 'name')*.name]
     }
 
     @Transactional
@@ -56,10 +56,10 @@ class TemplateFieldController {
             if (params.version) {
                 def version = params.version.toLong()
                 if (templateField.version > version) {
-                    templateField.errors.rejectValue("version", "default.optimistic.locking.failure",
+                    templateField.errors.reject("default.optimistic.locking.failure",
                             [message(code: 'templateField.label', default: 'TemplateField')] as Object[],
                             "Another user has updated this TemplateField while you were editing")
-                    render(view: "edit", model: [templateFieldInstance: templateField])
+                    render(view: "edit", model: editModel(templateField))
                     return
                 }
             }
@@ -70,7 +70,7 @@ class TemplateFieldController {
                          args: [message(code: 'templateField.label', default: 'TemplateField'), templateField.fieldType.label ]) as String
                 redirect(controller: 'template', action: "manageFields", id: templateField.template.id)
             } else {
-                render(view: "edit", model: [templateFieldInstance: templateField])
+                render(view: "edit", model: editModel(templateField))
             }
         } else {
             flash.message = message(code: 'default.not.found.message',

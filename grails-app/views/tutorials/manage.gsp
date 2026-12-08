@@ -7,16 +7,6 @@
     <title><cl:pageTitle title="${g.message(code:"tutorial.manage.label", default:"Manage Tutorials")}" /></title>
 
     <style>
-        .btn, .custom-search-input {
-            border-radius: 4px !important;
-        }
-
-        .btn-secondary {
-            color: white;
-            background-color: #5d8ab1 !important;
-            border-color: #2e6da4 !important;
-        }
-
         .tutorial-status {
             padding-left: 0.2rem;
             padding-right: 0.2rem;
@@ -33,34 +23,34 @@
     %>
 
     <cl:ifAdmin>
-        <a class="btn btn-success" href="${createLink(action: "create")}">
-            Add Tutorial
+        <a class="btn btn-primary" href="${createLink(action: "create")}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Tutorial
         </a>
         <cl:ifSiteAdmin>
-        <g:if test="${params.admin}">
-        <a class="btn btn-secondary" href="${createLink(controller: 'tutorials', action: "manage")}">
-            Back to Tutorials
+        <g:if test="${digivolTutorials}">
+        <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage")}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Tutorials
         </a>
         </g:if>
         <g:else>
-        <a class="btn btn-secondary" href="${createLink(controller: 'tutorials', action: "manage", params: ['admin': true])}">
-            Admin Tutorials
+        <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'tutorials', action: "manage", params: [digivolTutorials: true])}">
+            DigiVol Tutorial List
         </a>
         </g:else>
         </cl:ifSiteAdmin>
     </cl:ifAdmin>
 </cl:headerContent>
 <div class="container" role="main">
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <p>
                 This page is your expedition management console. It lists all expeditions within your institution, displaying
                 information such as active and archive status and disk usage.<br/>
-                <a data-toggle="collapse" href="#collapseInformation" aria-expanded="false"
+                <a data-bs-toggle="collapse" href="#collapseInformation" aria-expanded="false"
                    aria-controls="collapseInformation">Click here for more information</a>.
             </p>
             <div class="collapse" id="collapseInformation">
-                <div class="panel panel-default panel-body">
+                <div class="card card-body">
                     <p>
                         This tool provides useful information about the tutorial and allows you to perform a number of
                         functions on your tutorial.
@@ -88,59 +78,53 @@
         </div>
     </div>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
             <g:if test="${!params.migrate}">
-            <div class="row">
-                <div class="col-md-4">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Tutorials" placeholder="Search tutorials..." />
 
-                    <g:select class="form-control institutionFilter" name="institutionFilter" from="${institutionList}"
+
+                </div>
+                <div class="col-md-6">
+                    <g:select class="form-select institutionFilter" name="institutionFilter" from="${institutionList}"
                               optionKey="id"
                               value="${params?.institutionFilter}" noSelection="['':'- Filter by Institution -']" />
 
-                </div>
-                <div class="col-md-3">
 
-                    <g:select class="form-control statusFilter" name="statusFilter" from="${statusFilterList}"
+                </div>
+            </div>
+            <div class="row g-2" style="margin-top: 8px;">
+                <div class="col-md-6">
+
+                    <g:select class="form-select statusFilter" name="statusFilter" from="${statusFilterList}"
                               optionKey="key" optionValue="value"
                               value="${params?.statusFilter}" noSelection="['':'- Filter by Status -']" />
-
-                </div>
-                <div class="col-md-3">
-                    <div class="custom-search-input body">
-                        <div class="input-group">
-                            <input type="text" id="searchbox" class="form-control input-lg" value="${params.q}" placeholder="Search Tutorial Name..."/>
-                            <span class="input-group-btn">
-                                <button id="btnSearch" class="btn btn-info btn-lg" type="button">
-                                    <i class="glyphicon glyphicon-search"></i>
-                                </button>
-                            </span>
-                        </div>
-                    </div>
                 </div>
 
-                <div class="col-md-2">
-                    <a class="btn btn-default bs3"
-                       href="${createLink(controller: 'tutorials', action: 'manage', params: [reset: true])}">Reset</a>
+                <div class="col-md-6 text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="${createLink(controller: 'tutorials', action: 'manage', params: [reset: true, digivolTutorials: digivolTutorials])}">Reset</a>
                 </div>
 
             </div>
             </g:if>
-            <div class="row">
+            <div class="row mb-2">
                 <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    ${tutorialListSize ?: 0} Tutorials found.
+                    <web:badge badge="default" class="me-1">${formatNumber(number: tutorialListSize ?: 0, format: '###,###')} Tutorials found</web:badge>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'tutorial.name.label')}"
                                               params="${params}"/>
 
-                            <g:sortableColumn property="status"
+                            <g:sortableColumn property="status" class="text-center"
                                               title="${message(code: 'tutorial.status.label')}"
                                               params="${params}"/>
 
@@ -150,66 +134,69 @@
                             <g:sortableColumn property="lastUpdated" params="${params}"
                                               title="${message(code: 'tutorial.lastUpdated.label')}"/>
 
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
 
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${tutorialList}" status="i" var="tutorial">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" data-tutorial-id="${tutorial.id}">
                                 <td style="vertical-align: middle; width: 65%;">
-                                    <cl:tutorialLink tutorial="${tutorial}" hideLinkIcon="true">${fieldValue(bean: tutorial, field: "name")}</cl:tutorialLink>
+                                    <g:set var="editParams" value="[migrate: params.migrate ?: false]"/>
+                                    <cl:ifSiteAdmin>
+                                        <g:if test="${digivolTutorials}">
+                                            <g:set var="editParams" value="[digivolTutorials: true, migrate: params.migrate ?: false]"/>
+                                        </g:if>
+                                    </cl:ifSiteAdmin>
+                                    <g:link action="edit" id="${tutorial.id}" title="Edit Tutorial" alt="Edit" params="${editParams}">
+                                        ${fieldValue(bean: tutorial, field: "name")}
+                                    </g:link>
                                 </td>
 
-                                <td style="vertical-align: middle; text-align: right;">
+                                <td class="text-nowrap">
                                     <g:if test="${!tutorial.isActive}">
-                                        <i class="fa fa-eye-slash tutorial-status" title="Inactive"></i>
+                                        <web:badge badge="inactive" class="me-1">Inactive</web:badge>
                                     </g:if>
                                     <g:if test="${tutorial.projects.size() > 0}">
-                                        <i class="fa fa-file-text tutorial-status" title="Has been linked to an expedition"></i>
+                                        <web:badge badge="tutorial-linked" class="me-1">Linked</web:badge>
                                     </g:if>
+                                    <g:else>
+                                        <web:badge badge="no-tutorial" class="border border-danger me-1">Not Linked</web:badge>
+                                    </g:else>
                                 </td>
 
                                 <td style="vertical-align: middle; white-space: nowrap;"><g:formatDate type="date" style="medium" date="${tutorial.dateCreated}"/></td>
 
                                 <td style="vertical-align: middle; white-space: nowrap;"><g:formatDate type="date" style="medium" date="${tutorial.lastUpdated}"/></td>
 
-                                <td style="white-space: nowrap;">
-                                <!-- Toggle Status -->
-                                    <g:if test="${!tutorial.isActive}">
-                                        <a class="btn btn-xs btn-default toggle-tutorial-status" alt="Activate" title="Activate Tutorial"><i class="fa fa-toggle-off"></i></a>
-                                    </g:if>
-                                    <g:else>
-                                        <a class="btn btn-xs btn-default toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial"><i class="fa fa-toggle-on"></i></a>
-                                    </g:else>
-
-                                <!-- Edit -->
-                                    <g:set var="editParams" value="[migrate: params.migrate ?: false]"/>
-                                    <cl:ifSiteAdmin>
-                                        <g:if test="${params.admin}">
-                                            <g:set var="editParams" value="[admin: true, migrate: params.migrate ?: false]"/>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Tutorial Actions">
+                                        <!-- Toggle Status -->
+                                        <g:if test="${!tutorial.isActive}">
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Activate" title="Activate Tutorial" aria-label="Activate Tutorial"><i class="bi bi-toggle-off" aria-hidden="true"></i></a>
                                         </g:if>
-                                    </cl:ifSiteAdmin>
-                                    <g:link action="edit" id="${tutorial.id}" title="Edit Tutorial" alt="Edit" params="${editParams}">
-                                        <span class="btn btn-xs btn-default edit-tutorial">
-                                            <i class="fa fa-pencil"></i>
-                                        </span>
-                                    </g:link>
+                                        <g:else>
+                                            <a class="btn btn-sm btn-light border toggle-tutorial-status" alt="Deactivate" title="Deactivate Tutorial" aria-label="Deactivate Tutorial"><i class="bi bi-toggle-on" aria-hidden="true"></i></a>
+                                        </g:else>
 
-                                <!-- Delete -->
-                                    <button role="button" class="btn btn-danger btn-xs delete-tutorial"
-                                            data-tutorial-name="${tutorial.name}"
-                                            data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id)}"
-                                            title="Delete Tutorial"><i class="fa fa-trash"></i></button>
+                                        <!-- View PDF -->
+                                        <a class="btn btn-sm btn-light border" target="_blank" alt="View Tutorial" title="View Tutorial" aria-label="View Tutorial"
+                                            href="<cl:tutorialLink tutorial="${tutorial}" linkOnly="true"/>"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+
+                                        <!-- Delete -->
+                                        <button role="button" class="btn btn-danger btn-sm delete-tutorial"
+                                                data-tutorial-name="${tutorial.name}"
+                                                data-href="${createLink(controller: "tutorials", action: "delete", id: tutorial.id, params: [digivolTutorials: digivolTutorials])}"
+                                                title="Delete Tutorial" aria-label="Delete Tutorial"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    </div>
                                 </td>
                             </tr>
                         </g:each>
                         </tbody>
                     </table>
 
-                    <div class="pagination">
-                        <g:paginate total="${tutorialListSize ?: 0}" action="manage" params="${params}"/>
-                    </div>
+                    <cl:paginate total="${tutorialListSize ?: 0}" action="manage" params="${params}"/>
+
                 </div>
             </div>
         </div>
@@ -237,12 +224,10 @@
             var $this = $(this);
             var href = $this.attr('data-href');
             var name = $this.attr('data-tutorial-name');
-            let warningText = "<b>Warning:</b><br/>Are you sure you wish to delete the tutorial titled: " + name
-                + "?<br/>This action is permanent!"
-            bootbox.confirm(warningText, function(result) {
-                if (result) {
-                    $.postGo(href);
-                }
+            let warningText = "Are you sure you wish to delete the tutorial titled: " + name
+                + "? This action is permanent!";
+            bvp.confirm(warningText, function() {
+                $.postGo(href);
             });
         });
 
@@ -258,25 +243,23 @@
         });
 
         $('.statusFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?institutionFilter=${params.institutionFilter}&q=${params.q}&statusFilter=" + filter;
-            window.location = url;
+            updateFilter('statusFilter', $(this).val());
         });
 
         $('.institutionFilter').change(function() {
-            let filter = $(this).val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?q=${params.q}&statusFilter=${params.statusFilter}&institutionFilter=" + filter;
-            window.location = url;
+            updateFilter('institutionFilter', $(this).val());
         });
 
         function doTutorialSearch() {
-            var q = $("#searchbox").val();
-            var url = "${createLink(controller: 'tutorials', action: 'manage')}" +
-                "?institutionFilter=${params.institutionFilter}&statusFilter=${params.statusFilter}&q=" +
-                encodeURIComponent(q);
-            window.location = url;
+            updateFilter('q', $("#searchbox").val());
+        }
+
+        function updateFilter(name, value) {
+            const query = new URLSearchParams(window.location.search);
+            query.set(name, value);
+            query.delete('offset');
+            query.delete('reset');
+            window.location = "${createLink(controller: 'tutorials', action: 'manage')}?" + query.toString();
         }
 
         $(".toggle-tutorial-status").click(function (e) {
@@ -298,6 +281,7 @@
             let institution = params.get('institutionFilter');
             let q = params.get('q');
             let statusFilter = params.get('statusFilter');
+            let digivolTutorials = params.get('digivolTutorials');
 
             let paramString = "", s = false;
             if (institution) {
@@ -310,6 +294,10 @@
             }
             if (statusFilter) {
                 paramString += (s ? "&" : "") + "statusFilter=" + statusFilter;
+                s = true;
+            }
+            if (digivolTutorials) {
+                paramString += (s ? "&" : "") + "digivolTutorials=" + digivolTutorials;
             }
             return paramString;
         }

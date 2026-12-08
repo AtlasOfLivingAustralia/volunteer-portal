@@ -18,38 +18,39 @@
             ]
         %>
 
-        <a href="${createLink(controller: 'picklist', action: 'create')}" class="btn btn-success">Create a new Picklist</a>
+        <a href="${createLink(controller: 'picklist', action: 'create')}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Create a new Picklist
+        </a>
     </cl:headerContent>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
+    <div class="card">
+        <div class="card-body">
 
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                        <tr>
+                    <table class="table table-hover align-middle border-top">
+                        <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="id" title="${message(code: 'picklist.id.label', default: 'Id')}"/>
                             <g:sortableColumn property="name" title="${message(code: 'picklist.name.label', default: 'Name')}"/>
-                            <th></th>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="fs-7">
                         <g:each in="${picklistInstanceList}" var="picklistInstance">
                             <tr>
                                 <td><g:link action="show"
                                             id="${picklistInstance.id}">${picklistInstance.id}</g:link></td>
                                 <td>${picklistInstance.uiLabel}</td>
-                                <td><g:link class="btn btn-default" controller="picklist" action="show"
-                                            id="${picklistInstance.id}">View</g:link></td>
+                                <td><g:link class="btn btn-sm btn-light border" controller="picklist" action="show" title="View Picklist"
+                                            id="${picklistInstance.id}" aria-label="View Picklist"><i class="bi bi-eye-fill" aria-hidden="true"></i></g:link></td>
                             </tr>
                         </g:each>
                         </tbody>
                     </table>
 
-                    <div class="pagination">
-                        <g:paginate total="${picklistInstanceTotal}"/>
-                    </div>
+                    <cl:paginate total="${picklistInstanceTotal}"/>
+
                 </div>
             </div>
         </div>

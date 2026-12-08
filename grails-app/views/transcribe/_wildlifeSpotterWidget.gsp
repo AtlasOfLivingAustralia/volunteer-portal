@@ -22,8 +22,8 @@
                     <g:set var="audioSample" value="${piItem.audio[0]}" />
                     <cl:audioSample prefix="audiotranscribe" name="${audioSample.hash}" format="${audioSample.ext}"/>
                 </g:if>
-                <span class="ws-selected"><i class="fa fa-check"></i></span>
-                <span class="ws-info" data-container="body"><i class="fa fa-info-circle"></i></span>
+                <span class="ws-selected"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <span class="ws-info" data-container="body"><i class="bi bi-info-circle-fill" aria-hidden="true"></i></span>
             </g:if>
                 %{--</g:if>--}%
             <!-- ${piItem} -->

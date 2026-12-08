@@ -6,10 +6,10 @@
     </head>
     <content tag="templateView">
     <div class="container-fluid">
-        <div class="row">
+        <div class="row mb-3">
             <div class="col-md-8">
-                <div class="panel panel-default">
-                    <div class="panel-body">
+                <div class="card">
+                    <div class="card-body">
                     <g:set var="multimedia" value="${taskInstance.multimedia.first()}"/>
                     <g:imageViewer multimedia="${multimedia}"/>
                 </div>
@@ -17,33 +17,43 @@
         </div>
 
         <div class="col-md-4">
-            <div class="panel panel-default">
-                <div class="panel-body">
+            <div class="card mb-3">
+                <div class="card-body">
                     <div id="taskMetadata">
                         <div id="institutionLogo"></div>
 
                         <div class="transcribeSectionHeaderLabel">Specimen Information</div>
-                        <ul>
-                            <li><span class="metaDataLabel">Institution:</span> <span
-                                    id="institutionCode">${recordValues?.get(0)?.institutionCode}</span></li>
-                            <li><span class="metaDataLabel">Expedition:</span> ${taskInstance?.project?.name}</li>
-                            <li><span class="metaDataLabel">Catalogue No.:</span> ${recordValues?.get(0)?.catalogNumber}
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Institution:</span>
+                                <span class="fw-mono text-end" id="institutionCode">${recordValues?.get(0)?.institutionCode}</span>
                             </li>
-                            <li><span class="metaDataLabel">Taxa:</span> ${recordValues?.get(0)?.scientificName}</li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Expedition:</span>
+                                <span class="text-end">${taskInstance?.project?.name}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Catalogue No.:</span>
+                                <span class="fw-mono text-end">${recordValues?.get(0)?.catalogNumber}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Taxa:</span>
+                                <span class="text-end">${recordValues?.get(0)?.scientificName}</span>
+                            </li>
                             <g:hiddenField name="recordValues.0.basisOfRecord" class="basisOfRecord"
                                            id="recordValues.0.basisOfRecord"
                                            value="${recordValues?.get(0)?.basisOfRecord ?: TemplateField.findByFieldTypeAndTemplate(DarwinCoreField.basisOfRecord, template)?.defaultValue}"/>
                         </ul>
 
-                        <span>
-                            <button type="button" class="btn btn-info btnCopyFromPreviousTask" href="#task_selector"
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2 btnCopyFromPreviousTask" href="#task_selector"
                                     style="">Copy values from a previous task</button>
-                            <a href="#" class="btn btn-default btn-xs fieldHelp"
-                               title="Clicking this button will allow you to select a previously transcribed task to copy values from"><i
-                                    class="fa fa-question help-container"></i></a>
-                        </span>
+                            <cl:helpText customStyle="margin-top: 0.8rem;">
+                                Clicking this button will allow you to select a previously transcribed task to copy values from
+                            </cl:helpText>
+                        </div>
 
-                        <div style="display: none;">
+                        <div class="mb-3" style="display: none;">
                             <div id="task_selector">
                                 <div id="task_selector_content">
                                 </div>
@@ -54,27 +64,28 @@
                 </div>
             </div>
 
-            <div class="panel panel-default">
-                <div class="panel-body">
+            <div class="card mb-3">
+                <div class="card-body">
                     <g:set var="allTextField"
                            value="${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.occurrenceRemarks)}"/>
-                    <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span> &ndash; Record exactly what appears in the labels so we have a searchable reference for them
-                    <a href="#" class="btn btn-default btn-xs fieldHelp"
-                       title='${allTextField?.helpText ?: "Transcribe all text as it appears in the labels"}'><i
-                            class="fa fa-question help-container"></i></a>
+                    <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. ${allTextField?.label ?: "Transcribe All Text"}</span>
+                    <i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> Record exactly what appears in the labels so we have a searchable reference for them
+                    <cl:helpText>
+                        ${allTextField?.helpText ?: "Transcribe all text as it appears in the labels"}
+                    </cl:helpText>
                     <g:textArea class="col-md-12" name="recordValues.0.occurrenceRemarks"
                                 value="${recordValues?.get(0)?.occurrenceRemarks}" id="recordValues.0.occurrenceRemarks"
                                 rows="6" cols="42"/>
-                    <div>
-                        <button type="button" class="insert-symbol-button" symbol="&deg;"
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary insert-symbol-button" symbol="&deg;"
                                 title="Insert a degree symbol"></button>
-                        <button type="button" class="insert-symbol-button" symbol="&#39;"
+                        <button type="button" class="btn btn-sm btn-outline-secondary insert-symbol-button" symbol="&#39;"
                                 title="Insert an apostrophe (minutes) symbol"></button>
-                        <button type="button" class="insert-symbol-button" symbol="&quot;"
+                        <button type="button" class="btn btn-sm btn-outline-secondary insert-symbol-button" symbol="&quot;"
                                 title="Insert a quote (seconds) symbol"></button>
-                        <button type="button" class="insert-symbol-button" symbol="&#x2642;"
+                        <button type="button" class="btn btn-sm btn-outline-secondary insert-symbol-button" symbol="&#x2642;"
                                 title="Insert the male gender symbol"></button>
-                        <button type="button" class="insert-symbol-button" symbol="&#x2640;"
+                        <button type="button" class="btn btn-sm btn-outline-secondary insert-symbol-button" symbol="&#x2640;"
                                 title="Insert the female gender symbol"></button>
                     </div>
                 </div>
@@ -82,9 +93,9 @@
         </div>
     </div>
 
-    <div class="panel panel-default transcribeSection">
-        <div class="panel-body">
-            <div class="row transcribeSectionHeader">
+    <div class="card mb-3 transcribeSection">
+        <div class="card-body">
+            <div class="row mb-3 transcribeSectionHeader">
                 <div class="col-md-12">
                     <span class="transcribeSectionHeaderLabel"><g:sectionNumber />. Collection Event</span> &ndash; a collecting event is a unique combination of who (collector), when (date) and where (locality) a specimen was collected
                     <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
@@ -92,9 +103,7 @@
             </div>
 
             <div class="transcribeSectionBody">
-
-                <div class="row">
-
+                <div class="row mb-3">
                     <div class="col-md-6">
                         <g:renderFieldBootstrap fieldType="${DarwinCoreField.verbatimLocality}"
                                                 recordValues="${recordValues}" task="${taskInstance}"
@@ -112,8 +121,8 @@
 
                 </div>
 
-                <div class="row">
-                    <div class="col-md-2">
+                <div class="row mb-3">
+                    <div class="col-md-2 mt-2 fw-semibold">
                         ${TemplateField.findByTemplateAndFieldType(template, DarwinCoreField.recordedBy)?.label ?: "Collector(s)"}
                     </div>
 
@@ -121,11 +130,12 @@
                         <div class="row">
                             <g:each in="${0..3}" var="idx">
                                 <div class="col-md-3">
+                                    <label for="recordValues.${idx}.recordedBy" class="visually-hidden">Collector ${idx + 1}</label>
                                     <input type="text" name="recordValues.${idx}.recordedBy" maxlength="200"
                                            class="form-control recordedBy autocomplete"
                                            id="recordValues.${idx}.recordedBy"
                                            value="${recordValues[idx]?.recordedBy?.encodeAsHTML()}"/>&nbsp;
-                                <g:hiddenField name="recordValues.${idx}.recordedByID" class="recordedByID"
+                                    <g:hiddenField name="recordValues.${idx}.recordedByID" class="recordedByID"
                                                id="recordValues.${idx}.recordedByID"
                                                value="${recordValues[idx]?.recordedByID?.encodeAsHTML()}"/>
                                 </div>
@@ -144,7 +154,9 @@
     <g:renderFieldCategorySection category="${FieldCategory.location}" task="${taskInstance}"
                                   recordValues="${recordValues}" title="Interpreted Location"
                                   description="Use the mapping tool before attempting to enter values manually">
-        <button type="button" class="btn btn-small btn-info" id="btnGeolocate">Mapping tool <i class="fa fa-map-pin"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnGeolocate">
+            <asset:image src="digivol-map-marker.svg" class="btn-icon-svg" alt=""/> Mapping tool
+        </button>
     </g:renderFieldCategorySection>
 
     <g:renderFieldCategorySection category="${FieldCategory.miscellaneous}" task="${taskInstance}"

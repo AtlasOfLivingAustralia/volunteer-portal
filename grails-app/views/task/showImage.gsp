@@ -33,7 +33,7 @@
 <div class="container-fluid">
     <div id="imageViewerHeader">
         <div class="row">
-            <div class="col-xs-12">
+            <div class="col-12">
                 <h4>${taskInstance?.project?.featuredLabel} - ${taskInstance?.externalIdentifier}</h4>
                 <cl:messages/>
             </div>
@@ -42,25 +42,25 @@
         <div class="row" style="margin-bottom: 10px">
 
             <div class="col-sm-9" id="journalPageButtons">
-                <button class="btn btn-default btn-small" id="showPreviousJournalPage"
+                <button class="btn btn-sm btn-outline-secondary" id="showPreviousJournalPage"
                         title="displays page in new window" ${prevTask ? '' : 'disabled="true"'}>
-                    <asset:image src="left_arrow.png"/> show previous
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Show previous
                 </button>
-                <button class="btn btn-default btn-small" id="showNextJournalPage"
+                <button class="btn btn-sm btn-outline-secondary" id="showNextJournalPage"
                         title="displays page in new window" ${nextTask ? '' : 'disabled="true"'}>
-                    show next <asset:image src="right_arrow.png"/>
+                    Show next <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
-                <button class="btn btn-default btn-small" id="rotateImage" title="Rotate the page 180 degrees">
-                    Rotate&nbsp;<asset:image src="rotate.png"/>
+                <button class="btn btn-sm btn-outline-secondary" id="rotateImage" title="Rotate the page 180 degrees">
+                    Rotate&nbsp;<i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                 </button>
-                <button class="btn btn-default btn-small" id="closeWindow" title="Close this window">
-                    Close
+                <button class="btn btn-sm btn-secondary" id="closeWindow" title="Close this window">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> Close
                 </button>
             </div>
 
             <div class="col-sm-3">
                 <g:if test="${sequenceNumber >= 0}">
-                    <span class="pull-right label label-info">Sequence number: ${sequenceNumber}</span>
+                    <web:badge badge="neutral" class="float-end">Sequence number: ${sequenceNumber}</web:badge>
                 </g:if>
             </div>
 
@@ -69,8 +69,8 @@
 
     <div class="row">
         <div class="col-sm-12">
-            <div id="imageWell" class="panel panel-default">
-                <div class="panel-body">
+            <div id="imageWell" class="card">
+                <div class="card-body">
                     <g:each in="${taskInstance?.multimedia}" var="multimedia" status="i">
                         <g:if test="${!multimedia.mimeType || multimedia.mimeType.startsWith('image/')}">
                             <g:imageViewer multimedia="${multimedia}" hidePinImage="${true}"

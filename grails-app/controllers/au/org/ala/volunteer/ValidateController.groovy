@@ -2,6 +2,7 @@ package au.org.ala.volunteer
 
 import com.google.common.base.Stopwatch
 import grails.converters.JSON
+import grails.gorm.transactions.Transactional
 
 //import java.util.concurrent.TimeUnit
 
@@ -16,12 +17,19 @@ class ValidateController {
     private static final int SAVE_TYPE_BACKGROUND = 1
     private static final int SAVE_TYPE_PROGRESS = 2
 
+    @Transactional
     def task() {
         def task = Task.get(params.long('id'))
         def currentUser = userService.currentUserId
         userService.registerCurrentUser()
 
         if (task) {
+            if (task.project.archived) {
+                log.debug("Project ${task.project.id} is archived. Redirecting to project index page.")
+                flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+                redirect(controller: "project", action: "index", id: task.project.id)
+                return
+            }
 
             if (auditService.isTaskLockedForValidation(task)) {
                 def lastView = auditService.getLastViewForTask(task)
@@ -40,6 +48,7 @@ class ValidateController {
             def isReadonly = false
 
             def project = Project.findById(task.project.id)
+            project.tutorials?.size()
             Template template = Template.findById(project.template.id)
             log.debug("Loading task for validation - project: [${project?.id}], task: [${task.id}], user: [${currentUser}]")
 
@@ -226,6 +235,13 @@ class ValidateController {
 
         if (!userService.isValidator(project) || !project) {
             render(view: '/notPermitted')
+            return
+        }
+
+        if (project && project.archived) {
+            log.debug("Project ${project.id} is archived. Redirecting to project index page.")
+            flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
+            redirect(controller: "project", action: "index", id: project.id)
             return
         }
 

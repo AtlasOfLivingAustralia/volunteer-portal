@@ -42,6 +42,10 @@ class InstitutionMessageController {
             params.max = (params.max ?: 20)
             params.offset = (params.offset ?: 0)
 
+            if (!params.institution && institutionList.size() > 0) {
+                params.institution = institutionList.first().id
+            }
+
             Institution institutionFilter = (params.institution ? Institution.get(params.long('institution')) :
                     institutionList.first() as Institution)
             def messageListDetails = institutionMessageService.getMessagesForInstitution(institutionFilter, params)
