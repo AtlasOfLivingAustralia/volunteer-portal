@@ -1421,7 +1421,7 @@ class ProjectService implements EventPublisher {
      */
     private def tagProjectLastUpdated(Project project) {
         project.lastUpdated = new Date()
-        project.save(flush: true)
+        project.save(flush: true, failOnError: true)
     }
 
     /**
