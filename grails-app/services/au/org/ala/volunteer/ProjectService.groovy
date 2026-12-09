@@ -796,6 +796,8 @@ class ProjectService implements EventPublisher {
         File directory = featuredImageDirectory(projectInstance)
         Files.createDirectories(directory.toPath())
         File file = Files.createTempFile(directory.toPath(), 'expedition-image-', '.tmp').toFile()
+        boolean published = false
+        Exception failure = null
         try {
             file.withOutputStream { it << inputStream }
 
@@ -826,14 +828,31 @@ class ProjectService implements EventPublisher {
 
             File destination = new File(directory, "expedition-image.${expectedExt}")
             Files.move(file.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            published = true
             String otherExt = expectedExt == 'jpg' ? 'png' : 'jpg'
             Files.deleteIfExists(new File(directory, "expedition-image.${otherExt}").toPath())
             tagProjectLastUpdated(projectInstance)
         } catch (Exception ex) {
+            if (published) {
+                log.error("Featured image was published but cleanup or timestamp update failed for $projectInstance", ex)
+                failure = new FeaturedImagePublishedException("Featured image was published, but cleanup or timestamp update failed for project ${projectInstance.id}.", ex)
+                throw failure
+            }
             log.error("Could not check and resize expedition image for $projectInstance", ex)
-            throw new IllegalArgumentException("Could not check and resize expedition image for project ${projectInstance.id}: ${ex.message}", ex)
+            failure = new IllegalArgumentException("Could not check and resize expedition image for project ${projectInstance.id}: ${ex.message}", ex)
+            throw failure
         } finally {
-            Files.deleteIfExists(file.toPath())
+            if (!published) {
+                try {
+                    Files.deleteIfExists(file.toPath())
+                } catch (IOException cleanupFailure) {
+                    if (failure) {
+                        failure.addSuppressed(cleanupFailure)
+                    } else {
+                        throw cleanupFailure
+                    }
+                }
+            }
         }
     }
 

@@ -1002,6 +1002,12 @@ class ProjectController {
                     f.inputStream.withCloseable {
                         projectService.setFeaturedImage(project, it)
                     }
+                } catch (FeaturedImagePublishedException ex) {
+                    project.attach()
+                    flash.message = "The image was published, but cleanup or the cache update failed. The previous image may still appear, and the copyright text was not saved. Please contact an administrator."
+                    log.error(ex.message, ex)
+                    render(view: 'editBannerImageSettings', model: [projectInstance:project])
+                    return
                 } catch (Exception ex) {
                     project.attach()
                     flash.message = "Failed to upload image: " + ex.message

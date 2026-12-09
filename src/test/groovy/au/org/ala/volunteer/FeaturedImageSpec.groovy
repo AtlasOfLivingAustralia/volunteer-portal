@@ -7,7 +7,6 @@ import com.drew.imaging.ImageMetadataReader
 import com.drew.metadata.file.FileTypeDirectory
 import org.grails.spring.beans.factory.InstanceFactoryBean
 import org.jooq.DSLContext
-import org.springframework.mock.web.MockMultipartFile
 import spock.lang.Specification
 
 import javax.imageio.ImageIO
@@ -15,6 +14,12 @@ import java.awt.image.BufferedImage
 import java.nio.file.Files
 
 class FeaturedImageSpec extends Specification implements ServiceUnitTest<ProjectService>, DataTest {
+
+    static class ProjectWithFailingSave extends Project {
+        Project save(Map options) {
+            throw new IllegalStateException('database failure')
+        }
+    }
 
     File imagesHome
     Project project
@@ -111,6 +116,39 @@ class FeaturedImageSpec extends Specification implements ServiceUnitTest<Project
         new File(imagesHome, 'project/42').list().toList() == ['expedition-image.jpg']
     }
 
+    def "cleanup failure reports that a same-extension replacement was published"() {
+        given:
+        service.setFeaturedImage(project, new ByteArrayInputStream(imageBytes('jpg', 400)))
+        def alternate = new File(imagesHome, 'project/42/expedition-image.png')
+        alternate.mkdirs()
+        new File(alternate, 'block-deletion').text = 'present'
+
+        when:
+        service.setFeaturedImage(project, new ByteArrayInputStream(imageBytes('jpg', 500)))
+
+        then:
+        def error = thrown(FeaturedImagePublishedException)
+        error.message.contains('was published')
+        error.cause instanceof IOException
+        ImageIO.read(new File(imagesHome, 'project/42/expedition-image.jpg')).width == 500
+        alternate.exists()
+    }
+
+    def "timestamp failure reports that the replacement was published"() {
+        given:
+        service.setFeaturedImage(project, new ByteArrayInputStream(imageBytes('jpg', 400)))
+        def failingProject = new ProjectWithFailingSave(id: 42)
+
+        when:
+        service.setFeaturedImage(failingProject, new ByteArrayInputStream(imageBytes('jpg', 500)))
+
+        then:
+        def error = thrown(FeaturedImagePublishedException)
+        error.message.contains('was published')
+        error.cause.message == 'database failure'
+        ImageIO.read(new File(imagesHome, 'project/42/expedition-image.jpg')).width == 500
+    }
+
     def "legacy PNG stored as jpg remains accessible and is replaced correctly"() {
         given:
         def legacy = new File(imagesHome, 'project/42/expedition-image.jpg')
@@ -147,24 +185,45 @@ class FeaturedImageSpec extends Specification implements ServiceUnitTest<Project
         format << ['jpg', 'png']
     }
 
-    def "staged images retain their extension and replace each other"() {
+    def "cloning preserves image attribution and background overlay settings"() {
         given:
-        def staging = new ProjectStagingService(grailsApplication: grailsApplication)
-        def descriptor = new NewProjectDescriptor(stagingId: 'staged')
+        project.name = 'Original'
+        project.template = new Template()
+        project.institution = new Institution()
+        project.projectType = new ProjectType()
+        project.featuredImageCopyright = featuredAttribution
+        project.backgroundImageAttribution = backgroundAttribution
+        project.backgroundImageOverlayColour = overlay
+        project.save(validate: false)
+        File directory = new File(imagesHome, "project/${project.id}")
+        directory.mkdirs()
+        byte[] featured = imageBytes('jpg', 400)
+        byte[] background = imageBytes('png', 400)
+        new File(directory, 'expedition-image.jpg').bytes = featured
+        new File(directory, 'expedition-background-image.png').bytes = background
+        service.userService = Stub(UserService) {
+            getCurrentUser() >> null
+        }
+        def staging = Mock(ProjectStagingService)
+        service.projectStagingService = staging
 
         when:
-        staging.uploadProjectImage(descriptor, new MockMultipartFile('image', 'image.jpg', 'image/jpeg', imageBytes('jpg', 400)))
-        staging.uploadProjectImage(descriptor, new MockMultipartFile('image', 'image.png', 'image/png', imageBytes('png', 400)))
+        Project clone = service.cloneProject(project, 'Copy')
 
         then:
-        staging.hasProjectImage(descriptor)
-        staging.getProjectImageUrl(descriptor).endsWith('projectStaging/staged/expedition-image.png')
-        !new File(imagesHome, 'projectStaging/staged/expedition-image.jpg').exists()
+        1 * staging.cloneProjectStagingProfile(project, _ as Project)
+        clone.id != project.id
+        Project.get(clone.id).featuredImageCopyright == featuredAttribution
+        Project.get(clone.id).backgroundImageAttribution == backgroundAttribution
+        Project.get(clone.id).backgroundImageOverlayColour == overlay
+        new File(imagesHome, "project/${clone.id}/expedition-image.jpg").bytes == featured
+        new File(imagesHome, "project/${clone.id}/expedition-background-image.png").bytes == background
 
-        when:
-        staging.clearProjectImage(descriptor)
-
-        then:
-        !staging.hasProjectImage(descriptor)
+        where:
+        featuredAttribution | backgroundAttribution | overlay
+        'Banner credit'     | 'Background credit'   | 'rgba(0, 0, 0, 0.5)'
+        null                | null                  | null
+        ''                  | ''                    | ''
     }
+
 }

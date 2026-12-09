@@ -76,4 +76,28 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
         'jpg'     | 'image/jpeg'
         'png'     | 'image/png'
     }
+
+    def "featured image upload reports a post-publication failure without claiming the upload failed"() {
+        given:
+        def project = new Project(name: 'Test').save(validate: false)
+        def projectService = Mock(ProjectService)
+        controller.projectService = projectService
+        params.id = project.id.toString()
+        params.featuredImageCopyright = 'New attribution'
+        request.addFile(new MockMultipartFile('featuredImage', 'image.jpg', 'image/jpeg', 'image bytes'.bytes))
+
+        when:
+        controller.uploadFeaturedImage()
+
+        then:
+        1 * projectService.isAdminForProject(project) >> true
+        1 * projectService.setFeaturedImage(project, _) >> {
+            throw new FeaturedImagePublishedException('Published', new IOException('cleanup failed'))
+        }
+        0 * projectService.saveProject(_)
+        view == '/project/editBannerImageSettings'
+        flash.message.contains('image was published')
+        flash.message.contains('copyright text was not saved')
+        !flash.message.contains('Failed to upload')
+    }
 }
