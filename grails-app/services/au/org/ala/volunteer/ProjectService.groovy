@@ -825,7 +825,7 @@ class ProjectService implements EventPublisher {
             }
 
             File destination = new File(directory, "expedition-image.${expectedExt}")
-            Files.move(file.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            Files.move(file.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
             String otherExt = expectedExt == 'jpg' ? 'png' : 'jpg'
             Files.deleteIfExists(new File(directory, "expedition-image.${otherExt}").toPath())
             tagProjectLastUpdated(projectInstance)
