@@ -37,7 +37,8 @@ class FeaturedImageSpec extends Specification implements ServiceUnitTest<Project
         service.grailsLinkGenerator = Stub(LinkGenerator) {
             resource(_) >> '/banners/default-expedition-large.jpg'
         }
-        project = new Project()
+        project = new Project(name: 'Test expedition', template: new Template(),
+                institution: new Institution(), projectType: new ProjectType())
         project.id = 42
     }
 
