@@ -327,11 +327,12 @@ class ReportRequestService {
         for (int offset = 0; offset < counts.size(); offset += REPORT_BATCH_SIZE) {
             List batch = counts.subList(offset, Math.min(offset + REPORT_BATCH_SIZE, counts.size()))
             Map usersById = loadAllUsers(batch.collect { it[0] }).collectEntries { [(it.id): it] }
-            List<Map> users = batch.collect { entry ->
+            List<Map> users = batch.findAll { usersById.containsKey(it[0]) }.collect { entry ->
                 Map user = usersById[entry[0]]
                 user.transcribedCount = entry[1]
                 user
             }
+            if (!users) continue
             def details = getUserDetails(users*.userId)
             def activity = loadUserActivity(users*.userId)
             for (Map user : users) {
@@ -554,7 +555,7 @@ class ReportRequestService {
     }
 
     @NotTransactional
-    Map getUserDetails(List<String> userIds) {
+    def getUserDetails(List<String> userIds) {
         try {
             return authService.getUserDetailsById(userIds, true)
         } catch (Exception e) {
