@@ -1456,7 +1456,7 @@ class ProjectService implements EventPublisher {
 
     private File findFeaturedImage(Project project) {
         File directory = featuredImageDirectory(project)
-        ['jpg', 'png'].collect { new File(directory, "expedition-image.${it}") }.find { it.exists() }
+        ['jpg', 'png'].collect { new File(directory, "expedition-image.${it}") }.find { it.isFile() }
     }
 
     /**
