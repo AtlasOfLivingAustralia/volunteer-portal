@@ -1,7 +1,6 @@
 //= require compile/resumable/1.1.2/resumable.js
 //= require compile/spark-md5/3.0.0/spark-md5.js
 //= require mustache
-//= require bvp-common
 //= require_self
 
 function digivolStageFiles (config, self) {

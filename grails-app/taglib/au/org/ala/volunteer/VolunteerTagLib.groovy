@@ -424,9 +424,7 @@ class VolunteerTagLib {
 
             mb.button(attributes) {
                 span(class: 'help-container') {
-                    i(class: 'bi bi-question-lg', 'aria-hidden': 'true') {
-                        mkp.yieldUnescaped('')
-                    }
+                    mb.img(src: resource(dir: 'images', file: 'info-square-open.svg'), class: 'field-help-icon', alt: '', 'aria-hidden': 'true')
                 }
             }
         } else {

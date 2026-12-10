@@ -52,7 +52,8 @@
                                 </li>
                             </ul>
 
-                            <p><strong>Important:</strong> <code>__</code> in the filename are two underscore characters.
+                            <p>
+                                <strong>Important:</strong> <code>__</code> in the filename are two underscore characters.
                             </p>
 
                             <div>

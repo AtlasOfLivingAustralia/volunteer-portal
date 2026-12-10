@@ -1,11 +1,6 @@
-<div class="form-group">
-    <label class="form-label fw-semibold col-md-3" for="fieldType">Field type</label>
-
-    <div class="col-md-6">
-        <g:select class="fieldType form-select" name="fieldType" from="${au.org.ala.volunteer.FieldDefinitionType.values()}"
-                  value="${fieldDefinition?.fieldDefinitionType}"/>
-    </div>
-    <div class="col-md-3">
+<div class="mb-3">
+    <label class="form-label fw-semibold col-md-3" for="fieldType">
+        Field type
         <cl:helpText position="left" customClass="upload-images-tooltip">
             <ul>
                 <li><code>NameRegex</code> extracts part of the filename out using a <em>regular expression</em> and a capturing group.
@@ -18,46 +13,36 @@
                 <li><code>SequenceGroupId</code> assigns images into groups based on the time they were taken.  Should correspond to a trigger event for a camera trap expedition.</li>
             </ul>
         </cl:helpText>
-    </div>
+    </label>
+    <g:select class="fieldType form-select" name="fieldType" from="${au.org.ala.volunteer.FieldDefinitionType.values()}"
+              value="${fieldDefinition?.fieldDefinitionType}"/>
 </div>
 
 <div id="formatBlock">
-    <div class="form-group">
+    <div class="mb-3">
         <label class="form-label fw-semibold col-md-3" for="definition" id="formatLabel">Definition/Value</label>
+        <g:textField name="definition" value="${fieldDefinition?.format}" class="form-control"/>
 
-        <div class="col-md-6">
-            <g:textField name="definition" value="${fieldDefinition?.format}" class="form-control"/>
-
-            <g:if test="${hasDataFile && dataFileColumns}">
-                <g:select name="dataFileColumn" from="${dataFileColumns}" value="${fieldDefinition?.format}" class="form-select"/>
-            </g:if>
-        </div>
+        <g:if test="${hasDataFile && dataFileColumns}">
+            <g:select name="dataFileColumn" from="${dataFileColumns}" value="${fieldDefinition?.format}" class="form-select"/>
+        </g:if>
     </div>
 </div>
 
-<div class="form-group">
+<div class="mb-3">
     <label class="form-label fw-semibold col-md-3" for="fieldName">Field name</label>
-
-    <div class="col-md-6">
-        <g:select name="fieldName" from="${au.org.ala.volunteer.DarwinCoreField.values().sort({ it.name() })}"
-                  value="${fieldDefinition?.fieldName}" class="form-select"/>
-    </div>
+    <g:select name="fieldName" from="${au.org.ala.volunteer.DarwinCoreField.values().sort({ it.name() })}"
+              value="${fieldDefinition?.fieldName}" class="form-select"/>
 </div>
 
-<div class="form-group">
+<div class="mb-3">
     <label class="form-label fw-semibold col-md-3" for="recordIndex">Index (optional)</label>
-
-    <div class="col-md-6">
         <g:textField name="recordIndex" value="${fieldDefinition?.recordIndex}" class="form-control"/>
-    </div>
 </div>
 
-<div class="form-group">
-
-    <div class="col-md-offset-3 col-md-9">
-        <button class="btn btn-secondary" id="btnCancelEditFieldDefinition">Cancel</button>
-        <button class="btn btn-primary" id="btnSaveFieldDefinition">Save</button>
-    </div>
+<div class="mb-3 text-end">
+    <button class="btn btn-secondary" id="btnCancelEditFieldDefinition">Cancel</button>
+    <button class="btn btn-primary" id="btnSaveFieldDefinition">Save</button>
 </div>
 
 <script>
@@ -93,15 +78,15 @@
         $("#definition").css("display", "block");
         $("#dataFileColumn").css("display", "none");
 
-        if (fieldType == 'Sequence' || fieldType == 'SequenceGroupId') {
+        if (fieldType === 'Sequence' || fieldType === 'SequenceGroupId') {
             $("#formatBlock").css('display', 'none');
         } else {
             $("#formatBlock").css('display', 'block');
-            if (fieldType == 'NameRegex') {
+            if (fieldType === 'NameRegex') {
                 $("#formatLabel").html("Expression")
-            } else if (fieldType == 'NamePattern') {
+            } else if (fieldType === 'NamePattern') {
                 $("#formatLabel").html("Pattern")
-            } else if (fieldType == 'DataFileColumn') {
+            } else if (fieldType === 'DataFileColumn') {
                 $("#formatLabel").html("Column (leave blank to use field name)")
                 <g:if test="${hasDataFile && dataFileColumns}">
                 $("#definition").css("display", "none");

@@ -1,4 +1,5 @@
 <%@ page import="groovy.json.StringEscapeUtils" %>
+<g:set var="helpIconUrl" value="${resource(dir: 'images', file: 'info-square.svg')}"/>
 <g:if test="${!entriesField}">
     <div class="alert alert-danger">
         No entriesField defined. Each template will require a specific field defined to capture the number of entries. Please consult with the <g:message
@@ -116,7 +117,7 @@
         return '<button type="button" id="help-' + suffix + '" class="fieldHelp btn btn-link btn-sm p-0 align-baseline text-secondary ms-1" data-bs-toggle="tooltip" title="' + escapeHtml(title) + '"' +
             ' placement="' + escapeHtml(placement) + '"' +
             (customClass ? ' customClass="' + escapeHtml(customClass) + '"' : '') +
-            ' aria-label="Field help for this field"><span class="help-container"><i class="bi bi-question-lg" aria-hidden="true"></i></span></button>';
+            ' aria-label="Field help for this field"><span class="help-container"><img src="${helpIconUrl}" class="field-help-icon" alt="" aria-hidden="true"></span></button>';
     }
 
     function shouldUseInlineRadio(options) {
