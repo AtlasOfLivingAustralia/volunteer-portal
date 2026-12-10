@@ -1,6 +1,6 @@
 package au.org.ala.volunteer
 
-import com.google.common.base.Stopwatch
+import grails.gorm.transactions.NotTransactional
 import grails.gorm.transactions.Transactional
 import groovy.time.TimeCategory
 import groovy.util.logging.Slf4j
@@ -9,8 +9,6 @@ import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.ZoneId
-
-import static grails.async.Promises.waitAll
 
 @Slf4j
 @Transactional
@@ -29,6 +27,7 @@ class ReportRequestService {
 
     static final String REPORT_NAME_USER = "user"
     static final String REPORT_NAME_PROJECT_SUMMARY = "project-summary"
+    static final int REPORT_BATCH_SIZE = 250
 
     /**
      * Returns the report directory name. See setting <code>images.home</code>
@@ -127,34 +126,42 @@ class ReportRequestService {
     /**
      * Job execute method, processing pending report generation requests
      */
-    @Transactional
+    @NotTransactional
     def processPendingReportRequests() {
         log.debug("ReportRequestService: Process Pending Report Requests")
         def dir = new File(reportDirectory)
-        if (!dir.exists()) {
-            dir.mkdirs()
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new IOException("Cannot create report directory: ${dir}")
         }
+        def pendingReports = loadPendingReports()
+        if (!pendingReports) return
+        def report = pendingReports.first()
+        log.info("Running Report: ${report.printReportParams()}")
+        switch(report.reportName) {
+            case REPORT_NAME_USER:
+                log.debug("Loading User report")
+                userReport(report)
+                break
+            case REPORT_NAME_PROJECT_SUMMARY:
+                log.debug("Loading Project Summary report")
+                projectSummaryReport(report)
+                break
+            default:
+                throw new IllegalArgumentException("Unknown report: ${report.reportName}")
+        }
+        completeReport(report.id)
+    }
 
-        def pendingReports = ReportRequest.findAllByDateCompletedIsNull(sort: "dateCreated", order: "asc")
-        // Get the first one only.
-        if (pendingReports.size() > 0) {
-            def report = pendingReports?.first()
-            if (report) {
-                log.info("Running Report: ${report.printReportParams()}")
-                report.dateCompleted = new Date()
-                report.save(flush: true, failOnError: true)
+    @Transactional
+    List<ReportRequest> loadPendingReports() {
+        ReportRequest.findAllByDateCompletedIsNull([sort: "dateCreated", order: "asc", max: 1])
+    }
 
-                switch(report.reportName) {
-                    case REPORT_NAME_USER:
-                        log.debug("Loading User report")
-                        userReport(report)
-                        break
-                    case REPORT_NAME_PROJECT_SUMMARY:
-                        log.debug("Loading Project Summary report")
-                        projectSummaryReport(report)
-                        break
-                }
-            }
+    @Transactional
+    void completeReport(Long reportId) {
+        ReportRequest.get(reportId).with {
+            dateCompleted = new Date()
+            save(flush: true, failOnError: true)
         }
     }
 
@@ -215,7 +222,7 @@ class ReportRequestService {
         def fileName = getReportFilename(reportRequest, 'csv')
         def filePath = createFilePath(fileName)
         def csvFile = new File(filePath)
-        return csvFile.exists() ? fileName : null
+        return reportRequest.dateCompleted && csvFile.exists() ? fileName : null
     }
 
     /**
@@ -238,12 +245,6 @@ class ReportRequestService {
         def filePath = createFilePath(fileName)
         def csvFile = new File(filePath)
 
-        if (csvFile.exists()) {
-            // Stop, another process may be writing to the file, so don't continue.
-            log.warn("Picked up an existing file for this report.")
-            csvFile.delete()
-        }
-
         csvFile
     }
 
@@ -251,6 +252,7 @@ class ReportRequestService {
      * Generates a user report for a given set of parameters.
      * @param reportRequest the report request to generate
      */
+    @NotTransactional
     def userReport(ReportRequest reportRequest) {
         log.debug("User report running...")
         def csvFile = setupFile(reportRequest)
@@ -262,201 +264,99 @@ class ReportRequestService {
         use (TimeCategory) {
             endDate = endDate + 23.hour + 59.minute + 59.second
         }
-        def labelFilter = params.labelFilter != "null" ? Label.findById(params.labelFilter as Long) : null
-        log.debug("Params: startDate: ${startDate}, endDate: ${endDate}, labelFilter: ${labelFilter}")
+        Long labelId = params.labelFilter && params.labelFilter != "null" ? params.labelFilter as Long : null
 
-        FileWriter fileWriter = new FileWriter(csvFile)
-        def writer = new PrintWriter(fileWriter)
-        def csvWriter
-        def report = []
-
-        if (!labelFilter) {
-            csvWriter = new CSVHeadingsWriter(writer, allUserReportColumnsDef)
+        csvFile.withWriter('UTF-8') { writer ->
+            def csvWriter = new CSVHeadingsWriter(writer, labelId ? taggedUserReportColumnsDef : allUserReportColumnsDef)
             csvWriter.writeHeadings()
-
-            // Old user report/All users
-            def asyncCounts = Task.async.withStatelessSession {
-                getTaskCounts()
+            if (labelId) {
+                writeTaggedUsers(csvWriter, labelId, startDate, endDate)
+            } else {
+                writeAllUsers(csvWriter)
             }
-
-            def asyncLastActivities = ViewedTask.async.withStatelessSession {
-                def sw2 = Stopwatch.createStarted()
-                def lastActivities = taskService.getUserActivity()
-                sw2.stop()
-                log.debug("UserReport viewedTasks took ${sw2.toString()}")
-                lastActivities
-            }
-
-            def asyncProjectCounts = Transcription.async.withStatelessSession {
-                def sw4 = Stopwatch.createStarted()
-                def projectCounts = taskService.getProjectTranscriptionCounts()
-                sw4.stop()
-                log.debug("UserReport projectCounts took ${sw4.toString()}")
-                projectCounts
-            }
-
-            def sw3 = Stopwatch.createStarted()
-            def asyncUserDetails = User.async.task {
-                getUserDetails(labelFilter)
-            }
-            sw3.stop()
-            log.debug("UserReport user details took ${sw3.toString()}")
-
-            def asyncResults = waitAll(asyncCounts, asyncLastActivities, asyncProjectCounts, asyncUserDetails)
-
-            // transform raw results into map(id -> count)
-            def validateds = asyncResults[0].vs
-            def transcribeds = asyncResults[0].ts
-
-            def lastActivities = asyncResults[1]
-            def projectCounts = asyncResults[2]
-
-            def users = asyncResults[3].users as List<User>
-            def serviceResults = asyncResults[3].results
-
-            final realAdminRole = 'ROLE_ADMIN'
-            final adminRole = CASRoles.ROLE_ADMIN
-            final validatorRole = CASRoles.ROLE_VALIDATOR
-
-            def sw5 = Stopwatch.createStarted()
-            for (User user: users) {
-                def id = user.userId
-                def transcribedCount = transcribeds[id] ?: 0
-                def validatedCount = validateds[id] ?: 0
-                def lastActivity = lastActivities[id]
-                def projectCount = projectCounts[id]?: 0
-
-                def serviceResult = serviceResults?.users?.get(id)
-                def location = (serviceResult?.city && serviceResult?.state) ? "${serviceResult?.city}, ${serviceResult?.state}" : (serviceResult?.city ?: (serviceResult?.state ?: ''))
-
-                //def userRoles = user.userRoles
-                def userRoles = UserRole.findAllByUser(user)
-                def roleObjs = userRoles*.role
-                def roles = (roleObjs*.name + serviceResult?.roles).toSet()
-                def isAdmin = !roles.intersect([realAdminRole, adminRole]).isEmpty()
-                def isAlaValidator = !roles.intersect([validatorRole]).isEmpty()
-                def isValidator = !roles.intersect([BVPRole.VALIDATOR]).isEmpty()
-                def isForumModerator = !roles.intersect([BVPRole.FORUM_MODERATOR]).isEmpty()
-                def isInstitutionAdmin = !roles.intersect([BVPRole.INSTITUTION_ADMIN]).isEmpty()
-
-                report.add([serviceResult?.userId ?: id,
-                            serviceResult?.userName ?: user.email,
-                            serviceResult?.displayName ?: user.displayName,
-                            serviceResult?.organisation ?: user.organisation ?: '',
-                            location,
-                            transcribedCount,
-                            validatedCount,
-                            lastActivity,
-                            projectCount,
-                            user.created,
-                            isAdmin,
-                            isInstitutionAdmin,
-                            isAlaValidator,
-                            isValidator,
-                            isForumModerator])
-            }
-            sw5.stop()
-            log.debug("UserReport generate report took ${sw5}")
-
-            sw5.reset().start()
-            // Sort by the transcribed count
-            report.sort({ row1, row2 -> row2[5] - row1[5]})
-            sw5.stop()
-            log.debug("UserReport sort took ${sw5.toString()}")
-
-        } else {
-
-            csvWriter = new CSVHeadingsWriter(writer, taggedUserReportColumnsDef)
-            csvWriter.writeHeadings()
-
-            def asyncTranscribeTimes = Transcription.async.withStatelessSession {
-                getTranscribeTimes(startDate, endDate)
-            }
-
-            def asyncTasks = Transcription.async.withStatelessSession {
-                getTranscriptions(startDate, endDate)
-            }
-
-            def sw3 = Stopwatch.createStarted()
-            def asyncUserDetails = User.async.task {
-                getUserDetails(labelFilter)
-            }
-            sw3.stop()
-            log.debug("UserReport user details took ${sw3.toString()}")
-
-            def asyncResults = waitAll(asyncTranscribeTimes, asyncTasks, asyncUserDetails)
-            def transcribeTimes = asyncResults[0]
-            def transcriptionList = asyncResults[1] as List<Transcription>
-            def users = asyncResults[2].users as List<User>
-            def serviceResults = asyncResults[2].results
-
-            def reportUsers = []
-
-            def sw5 = Stopwatch.createStarted()
-            for (User user : users) {
-                def id = user.userId
-                def transcribeTime = transcribeTimes ? (transcribeTimes[id] ?: 0) : 0
-                transcribeTime = (transcribeTime / 60 / 60)
-                DecimalFormat df = new DecimalFormat("#.00")
-                transcribeTime = df.format(transcribeTime)
-                def serviceResult = serviceResults?.users?.get(id)
-                def userTranscriptionList = transcriptionList.findAll { t ->
-                    t.fullyTranscribedBy == id
-                }
-
-                reportUsers.add([
-                        id               : serviceResult?.userId ?: id,
-                        displayName      : serviceResult?.displayName ?: user.displayName,
-                        email            : serviceResult?.userName ?: user.email,
-                        transcribeTime   : transcribeTime,
-                        transcriptionList: userTranscriptionList
-                ])
-            }
-
-            log.debug("Report Users: ${reportUsers}")
-            reportUsers.each { user ->
-
-                log.debug("${user}")
-                def userInfo = []
-                userInfo.addAll([user['id'],
-                                 user['displayName'],
-                                 user['email'],
-                                 user['transcribeTime']])
-
-                if (user.transcriptionList.size() > 0) {
-                    user.transcriptionList.each { Transcription tx ->
-                        def row = []
-                        row.addAll(userInfo)
-                        def txGet = Transcription.get(tx.id)
-                        def project = txGet.project
-                        def institution = project.institution
-                        def task = txGet.task
-                        row.addAll([institution.name,
-                                    project.name,
-                                    task.id,
-                                    txGet.dateFullyTranscribed])
-                        report.add(row)
-                    }
-                } else {
-                    def row = []
-                    row.addAll(userInfo)
-                    row.addAll([NO_DATA, NO_DATA, NO_DATA, NO_DATA])
-                    report.add(row)
-                }
-            }
-
-            sw5.stop()
-            log.debug("UserReport generate report took ${sw5}")
         }
-
-        log.debug("Writing report to file:")
-        for (def row : report) {
-            log.debug("${row}")
-            csvWriter << row
-        }
-
-        writer.close()
         log.debug("User report completed.")
+    }
+
+    @NotTransactional
+    void writeTaggedUsers(CSVHeadingsWriter writer, Long labelId, Date startDate, Date endDate) {
+        long lastUserId = 0
+        while (true) {
+            List<Map> users = loadTaggedUsers(labelId, lastUserId)
+            if (!users) break
+            def details = getUserDetails(users*.userId)
+            def times = loadTranscribeTimes(users*.userId, startDate, endDate)
+            for (Map user : users) {
+                def remote = details?.users?.get(user.userId)
+                def userInfo = [remote?.userId ?: user.userId,
+                                remote?.displayName ?: user.displayName,
+                                remote?.userName ?: user.email,
+                                new DecimalFormat("#.00").format((times[user.userId] ?: 0) / 3600)]
+                long lastTranscriptionId = 0
+                boolean hasTranscriptions = false
+                while (true) {
+                    List rows = loadTranscriptions(user.userId, startDate, endDate, lastTranscriptionId)
+                    if (!rows) break
+                    for (def row : rows) {
+                        writer << userInfo + row[1..4]
+                    }
+                    hasTranscriptions = true
+                    lastTranscriptionId = rows.last()[0] as Long
+                }
+                if (!hasTranscriptions) {
+                    writer << userInfo + [NO_DATA, NO_DATA, NO_DATA, NO_DATA]
+                }
+            }
+            lastUserId = users.last().id as Long
+        }
+    }
+
+    @NotTransactional
+    void writeAllUsers(CSVHeadingsWriter writer) {
+        // Keep only sort keys across batches, not user profiles or CSV rows.
+        List counts = []
+        long lastId = 0
+        while (true) {
+            List ids = loadUserIds(lastId)
+            if (!ids) break
+            Map transcribed = loadTranscriptionCounts(ids.collect { it[1] })
+            counts.addAll(ids.collect { [it[0], transcribed[it[1]] ?: 0L] })
+            lastId = ids.last()[0] as Long
+        }
+        counts.sort { a, b -> (b[1] <=> a[1]) ?: (a[0] <=> b[0]) }
+        for (int offset = 0; offset < counts.size(); offset += REPORT_BATCH_SIZE) {
+            List batch = counts.subList(offset, Math.min(offset + REPORT_BATCH_SIZE, counts.size()))
+            Map usersById = loadAllUsers(batch.collect { it[0] }).collectEntries { [(it.id): it] }
+            List<Map> users = batch.findAll { usersById.containsKey(it[0]) }.collect { entry ->
+                Map user = usersById[entry[0]]
+                user.transcribedCount = entry[1]
+                user
+            }
+            if (!users) continue
+            def details = getUserDetails(users*.userId)
+            def activity = loadUserActivity(users*.userId)
+            for (Map user : users) {
+                def remote = details?.users?.get(user.userId)
+                def location = (remote?.city && remote?.state) ? "${remote.city}, ${remote.state}" :
+                        (remote?.city ?: remote?.state ?: '')
+                def roles = ((activity.roles[user.userId] ?: []) + (remote?.roles ?: [])).toSet()
+                writer << [remote?.userId ?: user.userId,
+                           remote?.userName ?: user.email,
+                           remote?.displayName ?: user.displayName,
+                           remote?.organisation ?: user.organisation ?: '',
+                           location,
+                           user.transcribedCount,
+                           activity.validated[user.userId] ?: 0,
+                           activity.lastActive[user.userId],
+                           activity.projects[user.userId] ?: 0,
+                           user.created,
+                           roles.any { it in ['ROLE_ADMIN', CASRoles.ROLE_ADMIN] },
+                           roles.contains(BVPRole.INSTITUTION_ADMIN),
+                           roles.contains(CASRoles.ROLE_VALIDATOR),
+                           roles.contains(BVPRole.VALIDATOR),
+                           roles.contains(BVPRole.FORUM_MODERATOR)]
+            }
+        }
     }
 
     /**
@@ -468,7 +368,7 @@ class ReportRequestService {
 
         def csvFile = setupFile(reportRequest)
         def projects
-        def user = reportRequest.requestUser
+        def user = User.get(reportRequest.requestUser.id)
         def userLevel = UserService.USER_LEVEL_USER
         if (reportRequest.reportParams != null) {
             userLevel = reportRequest.reportParams.get("userLevel")
@@ -493,16 +393,12 @@ class ReportRequestService {
             [project: project, summary: summary, dates: dates[project.id]]
         }
 
-        FileWriter fileWriter = new FileWriter(csvFile)
-        def writer = new PrintWriter(fileWriter)
-        def csvWriter = new CSVHeadingsWriter(writer, projectSummaryColumnsDef)
-
-        for (def row : data) {
-            log.debug("row: ${row}")
-            csvWriter << row
+        csvFile.withWriter('UTF-8') { writer ->
+            def csvWriter = new CSVHeadingsWriter(writer, projectSummaryColumnsDef)
+            for (def row : data) {
+                csvWriter << row
+            }
         }
-
-        writer.close()
         log.debug("Project Summary report completed.")
     }
 
@@ -578,96 +474,93 @@ class ReportRequestService {
         reportNames
     }
 
-    /**
-     * Retrieves transcription and validation counts for all users.
-     * @return a Map containing the results of a transcription count query and a validation count query.
-     */
-    private def getTaskCounts() {
-        def sw1 = Stopwatch.createStarted()
-        def vs = (Task.withCriteria {
-            projections {
-                groupProperty('fullyValidatedBy')
-                count('id')
-            }
-        }).collectEntries { [(it[0]): it[1]] }
-
-        def ts = (Transcription.withCriteria {
-            projections {
-                groupProperty('fullyTranscribedBy')
-                count('id')
-            }
-        }).collectEntries { [(it[0]): it[1]] }
-        sw1.stop()
-
-        log.debug("User counts took ${sw1.toString()}")
-        [vs: vs, ts: ts]
+    @Transactional(readOnly = true)
+    List<Map> loadTaggedUsers(Long labelId, Long lastId) {
+        User.executeQuery('''
+            select new map(u.id as id, u.userId as userId, u.email as email, u.displayName as displayName)
+            from User u join u.labels l
+            where l.id = :labelId and u.id > :lastId
+            order by u.id
+        ''', [labelId: labelId, lastId: lastId], [max: REPORT_BATCH_SIZE])
     }
 
-    /**
-     * Retrieves transcribe times for users within a given date range.
-     * @param startDate the starting date of the range
-     * @param endDate the end date of the range
-     * @return a list of maps containing the user ID (from Transcription.fullyTranscribedBy) and the total transcibing
-     * time in seconds.
-     */
-    private def getTranscribeTimes(Date startDate, Date endDate) {
-        def transcribeTimes = (Transcription.withCriteria {
-            and {
-                isNotNull ('dateFullyTranscribed')
-                ge ('dateFullyTranscribed', startDate)
-                le ('dateFullyTranscribed', endDate)
-            }
-            projections {
-                groupProperty('fullyTranscribedBy')
-                sum('timeToTranscribe')
-            }
-        }).collectEntries { [(it[0]): it[1]] }
-
-        log.debug("Times: ${transcribeTimes}")
-        transcribeTimes
+    @Transactional(readOnly = true)
+    List loadUserIds(Long lastId) {
+        User.executeQuery('''
+            select u.id, u.userId from User u where u.id > :lastId order by u.id
+        ''', [lastId: lastId], [max: REPORT_BATCH_SIZE])
     }
 
-    /**
-     * Returns a list of transcriptions between a given date range.
-     * @param startDate the starting date of the range
-     * @param endDate the end date of the range
-     * @return a list of transcriptions.
-     */
-    private def getTranscriptions(Date startDate, Date endDate) {
-        def sw1 = Stopwatch.createStarted()
+    @Transactional(readOnly = true)
+    Map loadTranscriptionCounts(List<String> userIds) {
+        Transcription.executeQuery('''
+            select t.fullyTranscribedBy, count(t.id) from Transcription t
+            where t.fullyTranscribedBy in (:userIds) group by t.fullyTranscribedBy
+        ''', [userIds: userIds]).collectEntries { [(it[0]): it[1]] }
+    }
 
-        def transcriptionList = Transcription.withCriteria {
-            and {
-                isNotNull ('dateFullyTranscribed')
-                ge ('dateFullyTranscribed', startDate)
-                le ('dateFullyTranscribed', endDate)
-            }
+    @Transactional(readOnly = true)
+    List<Map> loadAllUsers(List<Long> ids) {
+        User.executeQuery('''
+            select new map(u.id as id, u.userId as userId, u.email as email,
+                u.displayName as displayName, u.organisation as organisation, u.created as created)
+            from User u where u.id in (:ids)
+        ''', [ids: ids])
+    }
+
+    @Transactional(readOnly = true)
+    Map loadUserActivity(List<String> userIds) {
+        def validated = Task.executeQuery('''
+            select t.fullyValidatedBy, count(t.id) from Task t
+            where t.fullyValidatedBy in (:userIds) group by t.fullyValidatedBy
+        ''', [userIds: userIds]).collectEntries { [(it[0]): it[1]] }
+        def lastActive = ViewedTask.executeQuery('''
+            select v.userId, to_timestamp(max(v.lastView)/1000) from ViewedTask v
+            where v.userId in (:userIds) group by v.userId
+        ''', [userIds: userIds]).collectEntries { [(it[0]): it[1]] }
+        def projects = Transcription.executeQuery('''
+            select t.fullyTranscribedBy, count(distinct t.project.id) from Transcription t
+            where t.fullyTranscribedBy in (:userIds) group by t.fullyTranscribedBy
+        ''', [userIds: userIds]).collectEntries { [(it[0]): it[1]] }
+        def roles = UserRole.executeQuery('''
+            select distinct r.user.userId, r.role.name from UserRole r
+            where r.user.userId in (:userIds)
+        ''', [userIds: userIds]).groupBy { it[0] }.collectEntries { id, rows ->
+            [(id): rows.collect { it[1] }]
         }
-        sw1.stop()
-        log.debug("User counts took ${sw1.toString()}")
-
-        transcriptionList
+        [validated: validated, lastActive: lastActive, projects: projects, roles: roles]
     }
 
-    /**
-     * Returns a list of users and user details from the ALA auth service.
-     * @param labelFilter optional label filter
-     * @return A list of user objects and corresponding user info from the auth service.
-     */
-    private def getUserDetails(Label labelFilter = null) {
-        def users
-        if (labelFilter) {
-            users = labelFilter.userList.toList()
-        } else {
-            users = User.list()
-        }
-        def serviceResults = [:]
+    @Transactional(readOnly = true)
+    Map loadTranscribeTimes(List<String> userIds, Date startDate, Date endDate) {
+        Transcription.executeQuery('''
+            select t.fullyTranscribedBy, sum(t.timeToTranscribe) from Transcription t
+            where t.fullyTranscribedBy in (:userIds)
+                and t.dateFullyTranscribed >= :startDate and t.dateFullyTranscribed <= :endDate
+            group by t.fullyTranscribedBy
+        ''', [userIds: userIds, startDate: startDate, endDate: endDate])
+                .collectEntries { [(it[0]): it[1]] }
+    }
+
+    @Transactional(readOnly = true)
+    List loadTranscriptions(String userId, Date startDate, Date endDate, Long lastId) {
+        Transcription.executeQuery('''
+            select t.id, i.name, p.name, t.task.id, t.dateFullyTranscribed
+            from Transcription t join t.project p left join p.institution i
+            where t.fullyTranscribedBy = :userId and t.id > :lastId
+                and t.dateFullyTranscribed >= :startDate and t.dateFullyTranscribed <= :endDate
+            order by t.id
+        ''', [userId: userId, startDate: startDate, endDate: endDate, lastId: lastId],
+                [max: REPORT_BATCH_SIZE])
+    }
+
+    @NotTransactional
+    def getUserDetails(List<String> userIds) {
         try {
-            serviceResults = authService.getUserDetailsById(users*.userId, true)
+            return authService.getUserDetailsById(userIds, true)
         } catch (Exception e) {
             log.warn("couldn't get user details from web service", e)
+            return [:]
         }
-
-        [users: users, results: serviceResults]
     }
 }
