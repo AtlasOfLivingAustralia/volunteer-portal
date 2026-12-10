@@ -767,20 +767,18 @@ class ProjectService implements EventPublisher {
      */
     def copyExpeditionImages(Project sourceProject, Project destinationProject) {
         try {
-            def bannerFilePath = "${grailsApplication.config.getProperty('images.home', String)}/project/${sourceProject.id}/expedition-image.jpg"
-            def bannerFile = new File(bannerFilePath)
+            def bannerFile = findFeaturedImage(sourceProject)
             def bgFilePath = getBackgroundImage(sourceProject, false)
             log.info("bg file path: ${bgFilePath}")
-            def bgFile = new File(bgFilePath)
+            def bgFile = bgFilePath ? new File(bgFilePath) : null
 
-            if (bannerFile.exists()) {
-                def destinationBannerFilePath = "${grailsApplication.config.getProperty('images.home', String)}/project/${destinationProject.id}/expedition-image.jpg"
-                def destinationBannerFile = new File(destinationBannerFilePath)
+            if (bannerFile) {
+                def destinationBannerFile = new File(featuredImageDirectory(destinationProject), bannerFile.name)
                 destinationBannerFile.getParentFile().mkdirs()
                 Files.copy(bannerFile.toPath(), destinationBannerFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
 
-            if (bgFile.exists()) {
+            if (bgFile?.exists()) {
                 def destinationBgFilePath = "${grailsApplication.config.getProperty('images.home', String)}/project/${destinationProject.id}/expedition-background-image"
                 destinationBgFilePath = destinationBgFilePath + (bgFilePath.contains("expedition-background-image.jpg") ? ".jpg" : ".png")
                 def destinationBgFile = new File(destinationBgFilePath)
@@ -794,47 +792,67 @@ class ProjectService implements EventPublisher {
         }
     }
 
-    def checkAndResizeExpeditionImage(Project projectInstance) {
+    void setFeaturedImage(Project projectInstance, InputStream inputStream) {
+        File directory = featuredImageDirectory(projectInstance)
+        Files.createDirectories(directory.toPath())
+        File file = Files.createTempFile(directory.toPath(), 'expedition-image-', '.tmp').toFile()
+        boolean published = false
+        Exception failure = null
         try {
-            def filePath = "${grailsApplication.config.getProperty('images.home', String)}/project/${projectInstance.id}/expedition-image.jpg"
-            def file = new File(filePath)
-            if (!file.exists()) {
-                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} does not exist at path ${filePath}")
-            }
+            file.withOutputStream { it << inputStream }
 
-            // Check actual file type
             def imageMetadata = ImageMetadataReader.readMetadata(file)
             def fileTypeDir = imageMetadata.getFirstDirectoryOfType(FileTypeDirectory)
             String actualMime = fileTypeDir?.getString(FileTypeDirectory.TAG_DETECTED_FILE_MIME_TYPE)
             String expectedExt = fileTypeDir?.getString(FileTypeDirectory.TAG_EXPECTED_FILE_NAME_EXTENSION)
-
-            // Allow jpeg or png
             if ((actualMime != "image/jpeg" || expectedExt != "jpg") && (actualMime != "image/png" || expectedExt != "png")) {
-                log.info("Featured image for project ${projectInstance.id} is not a JPEG or PNG. Actual mime type: ${actualMime}, expected extension: ${expectedExt}. Deleting file.")
-                file.delete()
-                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} is not a JPEG or PNG. Actual mime type: ${actualMime}, expected extension: ${expectedExt}. File deleted.")
+                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} is not a JPEG or PNG. Actual mime type: ${actualMime}, expected extension: ${expectedExt}.")
             }
 
-            // Now check image size...
             def image = ImageIO.read(file)
+            if (!image) {
+                throw new IllegalArgumentException("Featured image for project ${projectInstance.id} could not be decoded.")
+            }
             log.info("Checking Featured image for project ${projectInstance.id}: Dimensions ${image.width} x ${image.height}")
             if (image.width > 600) {
                 log.info "Image is not the correct size. Scaling width to 600px..."
                 image = ImageUtils.scaleWidth(image, 600)
                 log.info "Saving new dimensions ${image.width} x ${image.height}"
-                ImageIO.write(image, "jpg", file)
+                if (!ImageIO.write(image, expectedExt, file)) {
+                    throw new IllegalArgumentException("Could not write ${expectedExt} featured image for project ${projectInstance.id}")
+                }
                 log.info "Done."
             } else {
                 log.info "Image Ok. No scaling required."
             }
 
-            // Update project lastUpdated
+            File destination = new File(directory, "expedition-image.${expectedExt}")
+            Files.move(file.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            published = true
+            String otherExt = expectedExt == 'jpg' ? 'png' : 'jpg'
+            Files.deleteIfExists(new File(directory, "expedition-image.${otherExt}").toPath())
             tagProjectLastUpdated(projectInstance)
-
-            return true
         } catch (Exception ex) {
+            if (published) {
+                log.error("Featured image was published but cleanup or timestamp update failed for $projectInstance", ex)
+                failure = new FeaturedImagePublishedException("Featured image was published, but cleanup or timestamp update failed for project ${projectInstance.id}.", ex)
+                throw failure
+            }
             log.error("Could not check and resize expedition image for $projectInstance", ex)
-            throw new IllegalArgumentException("Could not check and resize expedition image for project ${projectInstance.id}: ${ex.message}", ex)
+            failure = new IllegalArgumentException("Could not check and resize expedition image for project ${projectInstance.id}: ${ex.message}", ex)
+            throw failure
+        } finally {
+            if (!published) {
+                try {
+                    Files.deleteIfExists(file.toPath())
+                } catch (IOException cleanupFailure) {
+                    if (failure) {
+                        failure.addSuppressed(cleanupFailure)
+                    } else {
+                        throw cleanupFailure
+                    }
+                }
+            }
         }
     }
 
@@ -1403,7 +1421,7 @@ class ProjectService implements EventPublisher {
      */
     private def tagProjectLastUpdated(Project project) {
         project.lastUpdated = new Date()
-        project.save(flush: true)
+        project.save(flush: true, failOnError: true)
     }
 
     /**
@@ -1432,31 +1450,36 @@ class ProjectService implements EventPublisher {
         }
     }
 
+    private File featuredImageDirectory(Project project) {
+        new File("${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}")
+    }
+
+    private File findFeaturedImage(Project project) {
+        File directory = featuredImageDirectory(project)
+        ['jpg', 'png'].collect { new File(directory, "expedition-image.${it}") }.find { it.isFile() }
+    }
+
     /**
-     * Gets the projects featured image url.
-     * @param project the project to search
-     * @return the String url of the image file or a default base image if none exists. Returns null if project is not provided.
+     * Gets the project's featured image URL, or a default image if none exists.
+     * Returns null if project is not provided.
      */
     String getFeaturedImage(Project project) {
         if (!project) return null
         // Check to see if there is a feature image for this expedition by looking in its project directory.
         // If one exists, use it, otherwise use a default image...
-        def localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
-        def file = new File(localPath)
-        if (!file.exists()) {
+        def file = findFeaturedImage(project)
+        if (!file) {
             return grailsLinkGenerator.resource(file: '/banners/default-expedition-large.jpg')
         } else {
             def urlPrefix = grailsApplication.config.getProperty('images.urlPrefix', String)
             def infix = urlPrefix.endsWith('/') ? '' : '/'
-            return "${grailsApplication.config.getProperty('server.url', String)}/${urlPrefix}${infix}project/${project.id}/expedition-image.jpg"
+            return "${grailsApplication.config.getProperty('server.url', String)}/${urlPrefix}${infix}project/${project.id}/${file.name}"
         }
     }
 
     boolean hasFeaturedImage(Project project) {
         if (!project) return false
-        def localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
-        def file = new File(localPath)
-        return file.exists()
+        return findFeaturedImage(project) != null
     }
 
     void deleteFeaturedImage(Project project) {
@@ -1464,10 +1487,9 @@ class ProjectService implements EventPublisher {
             throw new IllegalArgumentException("Delete featured image - project must be provided")
         }
 
-        String localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
-        File file = new File(localPath)
-        if (file.exists()) {
-            file.delete()
+        File directory = featuredImageDirectory(project)
+        for (String extension : ['jpg', 'png']) {
+            Files.deleteIfExists(new File(directory, "expedition-image.${extension}").toPath())
         }
     }
 
@@ -1478,11 +1500,9 @@ class ProjectService implements EventPublisher {
      */
     def getFeaturedImageMetadata(Project project) {
         if (!project) return null
-        def localPath = "${grailsApplication.config.getProperty('images.home', String)}/project/${project.id}/expedition-image.jpg"
-        log.debug("Getting featured image metadata for project ${project.id} at path ${localPath}")
-        def file = new File(localPath)
-
-        return ImageUtils.getImageMetadata(file)
+        def file = findFeaturedImage(project)
+        log.debug("Getting featured image metadata for project ${project.id} at path ${file}")
+        return file ? ImageUtils.getImageMetadata(file) : null
 
 //        if (!file.exists()) {
 //            return null
