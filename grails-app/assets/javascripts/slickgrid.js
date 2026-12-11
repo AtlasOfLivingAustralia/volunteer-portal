@@ -99,20 +99,16 @@
     var defaultValue;
 
     this.init = function () {
-      var widget = "<select class='editor-text'><option value=''></option>";
-      for (var i = 0; i < options.length; ++i) {
-        var value = options[i];
-        widget += "<option value='" + value + "'>" + value + "</option>";
-      }
-      widget += "</select>";
-
-      $input = $(widget);
+      $input = $("<select class='editor-text'><option value=''></option></select>");
+      $.each(options, function (i, value) {
+        $("<option>").val(value).text(value).appendTo($input);
+      });
       $input.appendTo(args.container);
       $input.focus().select();
     };
 
     this.destroy = function () {
-      $input.autocomplete("destroy");
+      $input.remove();
     };
 
     this.focus = function () {
@@ -163,7 +159,7 @@
 
     // This function performs the lookup for the autocomplete
     this.autocompleteSource = function(request, response) {
-      var url = BVP_JS_URLS.picklistAutocompleteUrl + "?taskId=" + taskId + "&picklist=" + fieldName + "&q=" + request.term;
+      var url = BVP_JS_URLS.picklistAutocompleteUrl + "?taskId=" + taskId + "&picklist=" + encodeURIComponent(fieldName) + "&q=" + encodeURIComponent(request.term);
       $.ajax(url).done(function(data) {
         var rows = new Array();
         if (data.autoCompleteList) {
@@ -203,6 +199,7 @@
 
     this.destroy = function () {
       $input.autocomplete("destroy");
+      $input.remove();
     };
 
     this.focus = function () {
