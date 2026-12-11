@@ -143,7 +143,7 @@
 
             <%
                 // Maps a field type to a SlickGrid editor closure reference
-                def editorExpr = { FieldType fieldType, long taskId, DarwinCoreField darwinCoreField ->
+                def editorExpr = { FieldType fieldType, long taskId, DarwinCoreField darwinCoreField, String fieldTypeClassifier ->
                     switch (fieldType) {
                         case FieldType.textarea:
                             return "Slick.Editors.LongText"
@@ -154,7 +154,7 @@
                         case FieldType.checkbox:
                             return "BVP.SlickGrid.Checkbox"
                         case FieldType.select:
-                            def items = picklistService.getPicklistItemsForProject(darwinCoreField, taskInstance.project)
+                            def items = picklistService.getPicklistItemsForProject(darwinCoreField, taskInstance.project, fieldTypeClassifier)
                             def options = items.collect { '"' + StringEscapeUtils.escapeJavaScript(it.value) + '"' }
                             return "BVP.SlickGrid.Select([${options.join(',')}])"
                         default:
@@ -211,7 +211,7 @@
                 <g:set var="fieldValue"
                value="${StringEscapeUtils.escapeJavaScript(recordValues?.get(i)?.get(field.fieldType.name())?.encodeAsHTML()?.replaceAll('\\\'', '&#39;')?.replaceAll('\\\\', '\\\\\\\\'))}"/>
                 <g:set var="fieldHelpText" value="${StringEscapeUtils.escapeJavaScript(field.helpText)}"/>
-                <g:set var="slickEditor" value="${editorExpr(field.type, taskInstance?.id ?: -1, field.fieldType)}"/>
+                <g:set var="slickEditor" value="${editorExpr(field.type, taskInstance?.id ?: -1, field.fieldType, field.fieldTypeClassifier)}"/>
                 <g:set var="validationRuleName" value="${field.validationRule}"/>
                 <g:set var="formatter" value=""/>
                 <g:set var="cssClass" value=""/>
@@ -219,7 +219,7 @@
                 <g:set var="formatter" value="BVP.SlickGrid.Checkmark"/>
                 <g:set var="cssClass" value="checkbox-cell"/>
                 </g:if>
-                {'id':'${fieldName}', 'name':'${fieldLabel}', 'field':'${fieldName}', editor: ${slickEditor}, validator: makeValidator('${validationRuleName}'), formatter: ${formatter ?: 'null'}, cssClass: "${cssClass ?: ''}" }<g:if
+                {'id':'${fieldName}', 'name':'${fieldLabel}', 'field':'${fieldName}', editor: ${raw(slickEditor)}, validator: makeValidator('${validationRuleName}'), formatter: ${formatter ?: 'null'}, cssClass: "${cssClass ?: ''}" }<g:if
             test="${fieldIndex < fieldList.size() - 1}">,</g:if>
                 </g:each>
             ];

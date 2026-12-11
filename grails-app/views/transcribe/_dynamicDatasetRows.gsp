@@ -29,7 +29,7 @@
             <g:set var="fieldValue" value="${recordValues?.get(i)?.get(field.fieldType.name())?.encodeAsHTML()?.replaceAll('\\\'', '&#39;')?.replaceAll('\\\\', '\\\\\\\\')}"/>
             <g:set var="helpMarkup"><g:if test="${field.helpText}"><cl:helpText placement="${fieldIndex == 0 ? 'left' : 'auto'}">${field.helpText}</cl:helpText></g:if></g:set>
             <g:set var="picklistOptions"
-                   value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project)?.collect { it.value } ?: []) : []}"/>
+                   value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project, field.fieldTypeClassifier)?.collect { it.value } ?: []) : []}"/>
             {
                 "name": "${fieldName.encodeAsJavaScript()}",
                 "label": "${fieldLabel.encodeAsJavaScript()}",
@@ -272,7 +272,7 @@
         <g:set var="fieldName" value="${field.fieldType.name()}"/>
         <g:set var="helpMarkup"><g:if test="${field.helpText}"><cl:helpText placement="${fieldIndex == 0 ? 'left' : 'auto'}">${field.helpText}</cl:helpText></g:if></g:set>
         <g:set var="picklistOptions"
-               value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project)?.collect { it.value } ?: []) : []}"/>
+               value="${(field.type?.toString() in ['select', 'radio'] && taskInstance?.project) ? (picklistServiceBean?.getPicklistItemsForProject(field.fieldType, taskInstance.project, field.fieldTypeClassifier)?.collect { it.value } ?: []) : []}"/>
                 {
                     "name": "${fieldName.encodeAsJavaScript()}",
                     "label": "${fieldLabel.encodeAsJavaScript()}",

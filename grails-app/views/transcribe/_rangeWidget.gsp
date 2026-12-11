@@ -1,12 +1,10 @@
-<%@ page import="au.org.ala.volunteer.DarwinCoreField; au.org.ala.volunteer.Task; au.org.ala.volunteer.PicklistItem; au.org.ala.volunteer.Picklist" %>
+<%@ page import="au.org.ala.volunteer.DarwinCoreField" %>
 <%
     def values = ["", "Metres", "Feet"]
-    def picklist = Picklist.findByName(DarwinCoreField.measurementUnit.toString())
-    if (picklist) {
-        def items = PicklistItem.findAllByPicklistAndInstitutionCode(picklist, ((Task) taskInstance).project.picklistInstitutionCode ?: null)
-        if (items) {
-            values = [""] + items*.value
-        }
+    def picklistService = grailsApplication.mainContext.getBean('picklistService')
+    def items = picklistService.getPicklistItemsForProject(DarwinCoreField.measurementUnit, taskInstance.project, field.fieldTypeClassifier)
+    if (items) {
+        values = [""] + items*.value
     }
 %>
 <div class="row unitRangeWidget form-group ${cssClass}" targetField="${field.fieldType}">

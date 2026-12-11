@@ -293,7 +293,7 @@ class TranscribeTagLib {
                 )
                 break;
             case FieldType.select:
-                def options = picklistService.getPicklistItemsForProject(field.fieldType, taskInstance.project)
+                def options = picklistService.getPicklistItemsForProject(field.fieldType, taskInstance.project, field.fieldTypeClassifier)
                 if (options) {
                     w = g.select(
                         name: widgetName,
@@ -309,7 +309,7 @@ class TranscribeTagLib {
                     break
                 }
             case FieldType.radio:
-                def options = picklistService.getPicklistItemsForProject(field.fieldType, taskInstance.project)
+                def options = picklistService.getPicklistItemsForProject(field.fieldType, taskInstance.project, field.fieldTypeClassifier)
                 def labels = options*.value
                 if (options) {
                     w = g.radioGroup(

@@ -131,11 +131,13 @@ class PicklistService {
         return false
     }
     
-    List getPicklistItemsForProject(DarwinCoreField picklistField, Project project) {
+    List getPicklistItemsForProject(DarwinCoreField picklistField, Project project, String fieldTypeClassifier = null) {
+        log.debug("getPicklistItemsForProject: picklistField=${picklistField}, project=${project}")
         def results = []
 
         if (picklistField && project) {
-            def pl = Picklist.findByName(picklistField.toString())
+            def pl = Picklist.findByNameAndFieldTypeClassifier(picklistField.toString(), fieldTypeClassifier ?: null)
+            log.debug("getPicklistItemsForProject: picklist=${pl}")
             if (pl) {
                 if (project.picklistInstitutionCode) {
                     results = PicklistItem.findAllByPicklistAndInstitutionCode(pl, project.picklistInstitutionCode)
@@ -145,6 +147,7 @@ class PicklistService {
             }
         }
 
+        log.debug("getPicklistItemsForProject: results=${results}")
         return results
     }
 }
