@@ -38,7 +38,7 @@
                   value="${projectInstance?.picklistInstitutionCode}"/>
 
         <blockquote class="text-muted small">
-            <i class="bi bi-info-lg me-2" aria-hidden="true">A picklist is a list of items a volunteer can select from when transcribing tasks. You can have a picklist for specified DwC fields or fields with classifiers.</i>
+            <i class="bi bi-info-lg me-2" aria-hidden="true"></i> A picklist is a list of items a volunteer can select from when transcribing tasks. You can have a picklist for specified DwC fields or fields with classifiers.
         </blockquote>
 
     </div>

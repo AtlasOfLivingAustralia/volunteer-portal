@@ -34,8 +34,8 @@
 }
 
 .badge--inactive {
-	background-color: #fcdab4;
-	color: $orange;
+	background-color: #fff3cd;
+	color: #664d03;
 }
 
 .badge--no-tutorial, .badge--expired, .badge--unassigned {
@@ -61,7 +61,7 @@
 
 .badge--question, .badge-paused, .badge--saved {
 	background-color: #ffa5a5;
-	color: #fd1a1a;
+	color: #212529;
 }
 
 .badge--answered {
