@@ -109,9 +109,8 @@ class FrontPageController implements EventPublisher {
                         return
                     }
 
-                    def allowedMimeTypes = ['image/jpeg', 'image/png']
-                    if (!allowedMimeTypes.contains(heroImageFile.getContentType())) {
-                        flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    if (!UploadValidation.image(heroImageFile)) {
+                        flash.message = UploadValidation.INVALID_IMAGE
                         redirect(action: 'edit')
                         return
                     }
@@ -147,10 +146,9 @@ class FrontPageController implements EventPublisher {
         if (userService.isAdmin()) {
             Map<String, List<MultipartFile>> fileMap = request.multiFileMap
             try {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                def invalidImage = fileMap.values().flatten().find { !allowedMimeTypes.contains(it.getContentType()) }
+                def invalidImage = fileMap.values().flatten().find { !UploadValidation.image(it) }
                 if (invalidImage) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    flash.message = UploadValidation.INVALID_IMAGE
                     redirect(action: 'edit')
                     return
                 }

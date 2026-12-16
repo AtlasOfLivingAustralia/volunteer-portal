@@ -6,6 +6,16 @@
 function digivolStats(config) {
     var stats = angular.module('stats', ['digivol']);
 
+    // This widget shares the page URL with native section links, not Angular routes.
+    stats.config(['$locationProvider', '$anchorScrollProvider', function ($locationProvider, $anchorScrollProvider) {
+        $locationProvider.html5Mode({
+            enabled: true,
+            requireBase: false,
+            rewriteLinks: false
+        });
+        $anchorScrollProvider.disableAutoScrolling();
+    }]);
+
     stats.controller('StatsCtrl', [
         '$scope', '$http', '$log',
         function ($scope, $http, $log) {
@@ -111,4 +121,3 @@ function digivolStats(config) {
         }
     ]);
 }
-

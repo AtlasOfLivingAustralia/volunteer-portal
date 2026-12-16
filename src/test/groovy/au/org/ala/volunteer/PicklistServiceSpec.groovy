@@ -10,6 +10,24 @@ class PicklistServiceSpec extends Specification implements ServiceUnitTest<Pickl
         mockDomains(Picklist, PicklistItem)
     }
 
+    void "finds distinct picklists for a collection code in field and classifier order"() {
+        given:
+        def country = new Picklist(name: 'country').save(failOnError: true)
+        def classified = new Picklist(name: 'country', fieldTypeClassifier: 'survey').save(failOnError: true)
+        def other = new Picklist(name: 'scientificName').save(failOnError: true)
+        new PicklistItem(picklist: country, institutionCode: 'ABC', value: 'one').save(failOnError: true)
+        new PicklistItem(picklist: country, institutionCode: 'ABC', value: 'two').save(failOnError: true)
+        new PicklistItem(picklist: classified, institutionCode: 'ABC', value: 'three').save(failOnError: true)
+        new PicklistItem(picklist: other, institutionCode: 'XYZ', value: 'four').save(failOnError: true)
+        new PicklistItem(picklist: other, value: 'global').save(failOnError: true)
+
+        expect:
+        service.findPicklistsByInstitutionCode('ABC')*.uiLabel == ['country', 'country (survey)']
+        service.findPicklistsByInstitutionCode('XYZ')*.uiLabel == ['scientificName']
+        service.findPicklistsByInstitutionCode('empty') == []
+        service.findPicklistsByInstitutionCode(null)*.uiLabel == ['scientificName']
+    }
+
     void "picklist lookup matches the classifier and institution code"() {
         given:
         ['survey', null, 'other'].each { picklistClassifier ->

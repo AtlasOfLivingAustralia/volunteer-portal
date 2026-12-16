@@ -8,6 +8,9 @@ import org.springframework.mock.web.MockMultipartFile
 //import grails.test.mixin.TestFor
 import spock.lang.Specification
 
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+
 //@TestFor(ProjectController)
 //@Mock(Project)
 class ProjectControllerSpec extends Specification implements ControllerUnitTest<ProjectController>, DataTest {
@@ -50,6 +53,62 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
             view == "/notPermitted"
     }
 
+
+    def "picklist settings show lists only for the saved collection code"() {
+        given:
+        def project = new Project(name: 'Test', picklistInstitutionCode: code).save(validate: false)
+        controller.projectService = Stub(ProjectService) {
+            isAdminForProject(_) >> true
+        }
+        def picklists = [new Picklist(name: 'country', fieldTypeClassifier: 'survey')]
+        def picklistService = Mock(PicklistService)
+        controller.picklistService = picklistService
+        params.id = project.id.toString()
+
+        when:
+        def result = controller.editPicklistSettings()
+
+        then:
+        1 * picklistService.getInstitutionCodes() >> ['', null, '  ', 'ABC', 'XYZ']
+        lookupCount * picklistService.findPicklistsByInstitutionCode('ABC') >> picklists
+        result.savedCollectionCode == code
+        result.availablePicklists == (code ? picklists : [])
+        result.picklistInstitutionCodes == ['ABC', 'XYZ']
+
+        where:
+        code  | lookupCount
+        'ABC' | 1
+        null  | 0
+    }
+
+    def "failed picklist update retains details for the previously saved code"() {
+        given:
+        def project = new Project(name: 'Test', picklistInstitutionCode: 'ABC').save(validate: false)
+        controller.projectService = Stub(ProjectService) {
+            isAdminForProject(_) >> true
+            doesTemplateSupportMultiTranscriptions(_) >> true
+            saveProject(_) >> false
+        }
+        def picklists = [new Picklist(name: 'country')]
+        controller.picklistService = Stub(PicklistService) {
+            getInstitutionCodes() >> ['', 'ABC', 'XYZ']
+            findPicklistsByInstitutionCode('ABC') >> picklists
+        }
+        params.id = project.id.toString()
+        params.formType = Project.EDIT_SECTION_PICKLIST
+        params.picklistInstitutionCode = 'XYZ'
+        request.method = 'POST'
+
+        when:
+        controller.updatePicklistSettings()
+
+        then:
+        view == '/project/editPicklistSettings'
+        model.savedCollectionCode == 'ABC'
+        model.availablePicklists == picklists
+        model.picklistInstitutionCodes == ['ABC', 'XYZ']
+    }
+
     def "featured image upload passes the file to the project service"() {
         given:
         def project = new Project(name: 'Test').save(validate: false)
@@ -57,7 +116,8 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
         controller.projectService = projectService
         params.id = project.id.toString()
         params.featuredImageCopyright = 'Attribution'
-        request.addFile(new MockMultipartFile('featuredImage', "image.${extension}", mimeType, 'image bytes'.bytes))
+        def bytes = imageBytes(extension)
+        request.addFile(new MockMultipartFile('featuredImage', "image.${extension}", mimeType, bytes))
 
         when:
         controller.uploadFeaturedImage()
@@ -65,7 +125,7 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
         then:
         1 * projectService.isAdminForProject(project) >> true
         1 * projectService.setFeaturedImage(project, _) >> { Project p, InputStream input ->
-            assert input.bytes == 'image bytes'.bytes
+            assert input.bytes == bytes
         }
         1 * projectService.saveProject(project)
         project.featuredImageCopyright == 'Attribution'
@@ -84,7 +144,7 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
         controller.projectService = projectService
         params.id = project.id.toString()
         params.featuredImageCopyright = 'New attribution'
-        request.addFile(new MockMultipartFile('featuredImage', 'image.jpg', 'image/jpeg', 'image bytes'.bytes))
+        request.addFile(new MockMultipartFile('featuredImage', 'image.jpg', 'image/jpeg', imageBytes('jpg')))
 
         when:
         controller.uploadFeaturedImage()
@@ -99,5 +159,11 @@ class ProjectControllerSpec extends Specification implements ControllerUnitTest<
         flash.message.contains('image was published')
         flash.message.contains('copyright text was not saved')
         !flash.message.contains('Failed to upload')
+    }
+
+    private static byte[] imageBytes(String format) {
+        def output = new ByteArrayOutputStream()
+        assert ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), format, output)
+        output.toByteArray()
     }
 }

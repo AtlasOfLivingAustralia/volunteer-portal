@@ -36,12 +36,19 @@
                 <div class="col-md-6">
                     <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Users" placeholder="Search users..." />
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-3">
                     <g:select class="form-select labelFilter" name="labelFilter" from="${userLabels}"
                               optionKey="id"
                               optionValue="value"
                               value="${params?.labelFilter}"
                               noSelection="['':'- Filter by Tag -']" />
+                </div>
+                <div class="col-md-2">
+                    <g:select class="form-select scoreFilter" name="scoreFilter"
+                              value="${params?.scoreFilter}"
+                              from="${['withScore': 'With transcription score', 'noScore': 'No transcription score']}"
+                              optionKey="key" optionValue="value"
+                              noSelection="['':'All users']" />
                 </div>
                 <div class="col-md-1 text-end">
                     <a class="btn btn-sm btn-outline-secondary"
@@ -72,13 +79,13 @@
 %{--                                              params="${params}"/>--}%
                             <g:sortableColumn style="text-align: center" property="transcribedCount"
                                               title="${message(code: 'user.recordsTranscribedCount.label', default: 'Tasks completed')}"
-                                              params="${[q: params.q]}"/>
+                                              params="${params}"/>
                             <g:sortableColumn style="text-align: center" property="validatedCount"
                                               title="${message(code: 'user.transcribedValidatedCount.label', default: 'Tasks validated')}"
-                                              params="${[q: params.q]}"/>
+                                              params="${params}"/>
                             <g:sortableColumn style="text-align: center" property="created"
                                               title="${message(code: 'user.created.label', default: 'A volunteer since')}"
-                                              params="${[q: params.q]}"/>
+                                              params="${params}"/>
                             <th><span class="visually-hidden">Actions</span></th>
                         </tr>
 
@@ -134,7 +141,7 @@
 <asset:script type="text/javascript">
 $(function($) {
     const BASE_URL = "${createLink(controller: 'user', action: 'adminList')}";
-    const PAGE_PARAMS = ['labelFilter', 'q', 'sort', 'order', 'max', 'offset'];
+    const PAGE_PARAMS = ['labelFilter', 'scoreFilter', 'q', 'sort', 'order', 'max', 'offset'];
 
     $('.doLink').click(function(event) {
         event.stopPropagation(); // Prevent row click event from firing
@@ -151,6 +158,10 @@ $(function($) {
 
     $('.labelFilter').change(function() {
         window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'labelFilter': $(this).val()});
+    });
+
+    $('.scoreFilter').change(function() {
+        window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'scoreFilter': $(this).val()});
     });
 
     $("#searchbox").keydown(function(e) {

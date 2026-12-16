@@ -158,6 +158,23 @@ class UserController {
                     }
                 }
             }
+            if (params.scoreFilter == 'withScore') {
+                or {
+                    gt('transcribedCount', 0)
+                    gt('validatedCount', 0)
+                }
+            } else if (params.scoreFilter == 'noScore') {
+                and {
+                    or {
+                        le('transcribedCount', 0)
+                        isNull('transcribedCount')
+                    }
+                    or {
+                        le('validatedCount', 0)
+                        isNull('validatedCount')
+                    }
+                }
+            }
         }
 
         userList = User.createCriteria().list(params) {

@@ -652,18 +652,25 @@ class AjaxController {
 
     def resumableUploadImage(ResumableUploadCommand cmd) {
         def allowedMimeTypes = ['image/jpeg', 'image/gif', 'image/png', 'text/plain']
-        resumableUploadFile(cmd, allowedMimeTypes)
+        cmd.invalidFileMessage = UploadValidation.INVALID_STAGED_IMAGE
+        resumableUploadFile(cmd, allowedMimeTypes, { File file -> UploadValidation.stagedImage(file, cmd.filename, cmd.type) })
     }
 
     def resumableUploadAudio(ResumableUploadCommand cmd) {
         def allowedMimeTypes = ['audio/aac', 'audio/wav', 'audio/mpeg', 'audio/x-m4a', 'audio/ogg', 'audio/vnd.dlna.adts']
-        resumableUploadFile(cmd, allowedMimeTypes)
+        cmd.invalidFileMessage = UploadValidation.INVALID_AUDIO
+        resumableUploadFile(cmd, allowedMimeTypes, { File file -> UploadValidation.stagedAudio(file, cmd.filename, cmd.type) })
     }
 
-    def resumableUploadFile(ResumableUploadCommand cmd, def allowedMimeTypes) {
+    private def resumableUploadFile(ResumableUploadCommand cmd, def allowedMimeTypes, Closure<Boolean> validateFile) {
         if (cmd.hasErrors()) {
             log.error("Resumable params are not valid {}", cmd)
             return render(status: SC_BAD_REQUEST, text: "Params aren't valid")
+        }
+
+        if (!cmd.filename || cmd.filename in ['.', '..'] || cmd.filename.contains('/') || cmd.filename.contains('\\') ||
+                !(cmd.identifier ==~ /[A-Za-z0-9_-]+/)) {
+            return render(status: SC_BAD_REQUEST, text: 'Upload failed: invalid file name or upload identifier.')
         }
 
         if (!allowedMimeTypes.contains(cmd.type)) {
@@ -685,7 +692,7 @@ class AjaxController {
             try {
                 def resumableStream = getResumableStream()
                 if (resumableStream != null) {
-                    def chunkCheck = cmd.uploadAndCheckChunk(resumableStream)
+                    def chunkCheck = cmd.uploadAndCheckChunk(resumableStream, validateFile)
                     if (chunkCheck) {
                         render status: SC_CREATED, text: ''
                     } else {
@@ -694,15 +701,21 @@ class AjaxController {
                 } else {
                     render status: SC_BAD_REQUEST, text: 'No file part found'
                 }
+            } catch (ResumableUploadCommand.InvalidUploadException e) {
+                render status: SC_BAD_REQUEST, text: e.message
             } catch (e) {
                 log.error("Couldn't save uploaded chunk {}", cmd, e)
                 render status: SC_INTERNAL_SERVER_ERROR, text: "Couldn't save uploaded chunk ${cmd.filename}:${cmd.resumableChunkNumber}"
             }
         } else if (request.method == 'GET') {
-            if (cmd.isChunkComplete()) {
-                render(status: SC_NO_CONTENT, text: '')
-            } else {
-                render(status: SC_NOT_FOUND, text: '')
+            try {
+                if (cmd.isChunkComplete(validateFile)) {
+                    render(status: SC_NO_CONTENT, text: '')
+                } else {
+                    render(status: SC_NOT_FOUND, text: '')
+                }
+            } catch (ResumableUploadCommand.InvalidUploadException e) {
+                render status: SC_BAD_REQUEST, text: e.message
             }
         }
     }

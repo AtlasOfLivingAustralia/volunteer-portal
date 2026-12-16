@@ -141,6 +141,9 @@ function digivolStageFiles (config, self) {
         fileType: (config.isAudioProject) ? audioFileTypes : imageFileTypes,
         fileTypeErrorCallback: function (file, errorCount) {
             console.log("fileTypeErrorCallback", file, errorCount);
+            bvp.alert(config.isAudioProject
+                ? "Choose an AAC, WAV, MP3, M4A or OGG audio file."
+                : "Choose a JPEG, PNG or GIF image, or a text shadow file.");
         },
         preprocessFile: function (file) {
             // console.log('preprocessFile', file);
@@ -188,7 +191,8 @@ function digivolStageFiles (config, self) {
         } else {
             console.log("file error", arguments);
             errors.push(file);
-            bvp.alert("There was an error uploading " + file.fileName + ".  Please try uploading it again and if the error persists please contact DigiVol support.");
+            bvp.alert(bvp.htmlEscape(message && message.indexOf("Upload failed:") === 0 ? message :
+                "There was an error uploading " + file.fileName + ".  Please try uploading it again and if the error persists please contact DigiVol support."));
         }
     });
     r.on('complete', function () {

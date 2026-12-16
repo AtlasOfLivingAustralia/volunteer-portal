@@ -1,7 +1,7 @@
 <%@ page import="au.org.ala.volunteer.Institution" %>
 <input type="hidden" name="entry" value="${entry}" />
 
-<div class="row g-2">
+<div class="g-2">
     <div class="mb-3 form-group required">
         <label class="form-label fw-semibold" for="name">
             <g:message code="institution.name.label" default="Name"/>
@@ -69,7 +69,7 @@
 <g:if test="${entry == 'CREATE' || (mode == 'edit' && institutionInstance?.isApproved)}">
     <div class="mb-3 form-check">
         <g:checkBox name="displayContact" class="form-check-input ${hasErrors(bean: institutionInstance, field: 'displayContact', 'is-invalid')}" value="${institutionInstance?.displayContact}" />
-        <label class="form-check-label" for="displayContact">
+        <label class="form-check-label fw-semibold" for="displayContact">
             <g:message code="institution.displayContact.label" default="Display Contact Details"/>
         </label>
         <cl:fieldError bean="${institutionInstance}" field="displayContact"/>
@@ -109,7 +109,7 @@
     <g:if test="${mode == 'edit' && institutionInstance?.isApproved}">
         <div class="mb-3 form-check">
             <g:checkBox name="isInactive" class="form-check-input ${hasErrors(bean: institutionInstance, field: 'isInactive', 'is-invalid')}" value="${institutionInstance?.isInactive}" />
-            <label class="form-check-label" for="isInactive">
+            <label class="form-check-label fw-semibold" for="isInactive">
                 <g:message code="institution.isInactive.label" default="Inactive"/>
             </label>
             <cl:fieldError bean="${institutionInstance}" field="isInactive"/>

@@ -62,9 +62,8 @@ class PicklistController {
                 redirect(action: "manage", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
                 return
             }
-            def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
-            if (!allowedMimeTypes.contains(f.getContentType())) {
-                flash.message = "The file must be one of: ${allowedMimeTypes}"
+            if (!UploadValidation.csv(f)) {
+                flash.message = UploadValidation.INVALID_CSV
                 redirect(action: "manage", params: [picklistId: picklist.id, institutionCode: institutionCode ?: ''])
                 return
             }
@@ -94,7 +93,7 @@ class PicklistController {
             String selectedInstitutionCode = params.containsKey('institutionCode')
                     ? (params.institutionCode?.toString() == COLLECTION_CODE_NO_SELECTION_VALUE ? COLLECTION_CODE_NO_SELECTION_VALUE : (institutionCode ?: ''))
                     : null
-            [picklistInstanceList: findPicklistsByInstitutionCode(institutionCode),
+            [picklistInstanceList: picklistService.findPicklistsByInstitutionCode(institutionCode),
              collectionCodeOptions: buildCollectionCodeOptions(),
              collectionCodeNoSelectionValue: COLLECTION_CODE_NO_SELECTION_VALUE,
              institutionCode: selectedInstitutionCode]
@@ -110,7 +109,7 @@ class PicklistController {
         }
 
         String institutionCode = normalizeInstitutionCodeParam(params.institutionCode?.toString())
-        def picklists = findPicklistsByInstitutionCode(institutionCode)
+        def picklists = picklistService.findPicklistsByInstitutionCode(institutionCode)
         render([picklists: picklists.collect { [id: it.id, uiLabel: it.uiLabel] }] as JSON)
     }
 
@@ -285,7 +284,7 @@ class PicklistController {
             csvdata = sw.toString()
         }
         render(view: "manage", model: [picklistData: csvdata,
-                                       picklistInstanceList: findPicklistsByInstitutionCode(institutionCode),
+                                       picklistInstanceList: picklistService.findPicklistsByInstitutionCode(institutionCode),
                                        name: picklist?.name,
                                        id: picklist?.id,
                                        institutionCode: institutionCode ?: '',
@@ -426,28 +425,6 @@ class PicklistController {
     def addCollectionCodeFragment() {
         if (!userService.isInstitutionAdmin()) {
             render(view: '/notPermitted')
-        }
-    }
-
-    private List<Picklist> findPicklistsByInstitutionCode(String institutionCode) {
-        def criteria = PicklistItem.createCriteria()
-        List<Picklist> picklists = criteria.list {
-            if (institutionCode) {
-                eq('institutionCode', institutionCode)
-            } else {
-                isNull('institutionCode')
-            }
-            projections {
-                distinct('picklist')
-            }
-        } as List<Picklist>
-
-        picklists.sort { Picklist a, Picklist b ->
-            String aName = a?.name ?: ''
-            String bName = b?.name ?: ''
-            int byName = aName <=> bName
-            if (byName != 0) return byName
-            (a?.fieldTypeClassifier ?: '') <=> (b?.fieldTypeClassifier ?: '')
         }
     }
 

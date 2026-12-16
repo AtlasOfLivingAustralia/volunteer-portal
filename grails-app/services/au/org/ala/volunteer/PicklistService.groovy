@@ -103,6 +103,25 @@ class PicklistService {
         return codes
     }
 
+    List<Picklist> findPicklistsByInstitutionCode(String institutionCode) {
+        def criteria = PicklistItem.createCriteria()
+        List<Picklist> picklists = criteria.list {
+            if (institutionCode) {
+                eq('institutionCode', institutionCode)
+            } else {
+                isNull('institutionCode')
+            }
+            projections {
+                distinct('picklist')
+            }
+        } as List<Picklist>
+
+        picklists.sort { Picklist a, Picklist b ->
+            int byName = (a.name ?: '') <=> (b.name ?: '')
+            byName != 0 ? byName : (a.fieldTypeClassifier ?: '') <=> (b.fieldTypeClassifier ?: '')
+        }
+    }
+
     boolean addCollectionCode(String code) {
         List<String> codes = settingsService.getSetting(SettingDefinition.PicklistCollectionCodes) as List<String>
 

@@ -5,6 +5,9 @@ import grails.testing.web.controllers.ControllerUnitTest
 import org.springframework.mock.web.MockMultipartFile
 import spock.lang.Specification
 
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+
 class LandingPageAdminControllerSpec extends Specification implements ControllerUnitTest<LandingPageAdminController>, DataTest {
 
     def setup() {
@@ -89,7 +92,9 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         controller.fileUploadService = fileUploadService
         params.id = landingPage.id.toString()
         params.actionParam = 'save-hero'
-        request.addFile(new MockMultipartFile('heroImage', 'hero.png', 'image/png', 'image-bytes'.bytes))
+        def image = new ByteArrayOutputStream()
+        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), 'png', image)
+        request.addFile(new MockMultipartFile('heroImage', 'hero.png', 'image/png', image.toByteArray()))
 
         when:
         controller.uploadImage()
@@ -116,7 +121,7 @@ class LandingPageAdminControllerSpec extends Specification implements Controller
         then:
         0 * fileUploadService.uploadImage(_, _)
         LandingPage.get(landingPage.id).landingPageImage == 'existing.png'
-        flash.message == 'Image must be one of: [image/jpeg, image/png]'
+        flash.message == UploadValidation.INVALID_IMAGE
         response.redirectedUrl == "/admin/landingPage/editImage/${landingPage.id}"
     }
 

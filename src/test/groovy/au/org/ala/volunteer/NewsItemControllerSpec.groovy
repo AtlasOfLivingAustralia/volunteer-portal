@@ -2,6 +2,7 @@ package au.org.ala.volunteer
 
 import grails.testing.gorm.DomainUnitTest
 import grails.testing.web.controllers.ControllerUnitTest
+import org.springframework.mock.web.MockMultipartFile
 import spock.lang.*
 
 import javax.servlet.http.HttpServletResponse
@@ -73,6 +74,29 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
         then:
         response.redirectedUrl == '/newsItem/manage'
         flash.message.contains("created")
+    }
+
+    void "save rejects a disguised image before creating the news item"() {
+        given:
+        controller.userService = Stub(UserService) {
+            isSiteAdmin() >> true
+        }
+        controller.newsItemService = Mock(NewsItemService)
+        params.title = 'News item'
+        params.content = 'News content'
+        params.imageCaption = 'Caption'
+        params.dateExpiresPicker = '15/10/2023'
+        params.isActive = true
+        request.addFile(new MockMultipartFile('newsItemThumb', 'image.png', 'image/png', '<html>payload</html>'.bytes))
+
+        when:
+        controller.save()
+
+        then:
+        0 * controller.newsItemService._
+        NewsItem.count() == 0
+        flash.message == UploadValidation.INVALID_IMAGE
+        view == '/newsItem/create'
     }
 
     void "save should reject dateExpiresPicker when format is not dd/MM/yyyy"() {
@@ -339,8 +363,6 @@ class NewsItemControllerSpec extends Specification implements ControllerUnitTest
         DateConstants.DATE_FORMAT_SHORT = originalDateFormat
     }
 }
-
-
 
 
 

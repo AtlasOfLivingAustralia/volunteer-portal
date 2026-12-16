@@ -29,36 +29,30 @@
                     checked="${projectInstance.showMap}"/>
         <label for="showMap" class="form-check-label fw-semibold">Show the map on the expedition landing page</label>
     </div>
-
-    <div class="alert alert-warning">
-        Position the map to how you would like it to appear on the project home page
-    </div>
-
     <div class="row">
         <div class="col-12">
-            <div class="img-thumbnail thumbnail">
+            <div class="img-thumbnail thumbnail mb-1">
                 <div id="recordsMap"></div>
             </div>
+            <blockquote class="small">
+                <i class="bi bi-info-lg me-2" aria-hidden="true"></i> Position the map to how you would like it to appear on the expedition home page
+            </blockquote>
         </div>
         <div class="col-12">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold" for="mapZoomLevel">Zoom</label>
-                    <input type="range" class="form-range" min="1" max="20" step="1" name="mapZoomLevel" id="mapZoomLevel"
-                           value="${initZoom}"/>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold" for="mapLatitude">Center Latitude</label>
-                    <g:textField name="mapLatitude" class="form-control" value="${initLatitude}"/>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold" for="mapLongitude">Center Longitude</label>
-                    <g:textField name="mapLongitude" class="form-control" value="${initLongitude}"/>
-                </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="mapZoomLevel">Zoom</label>
+                <input type="range" class="form-range" min="1" max="20" step="1" name="mapZoomLevel" id="mapZoomLevel"
+                       value="${initZoom}"/>
+            </div>
 
             <div class="mb-3">
+                <label class="form-label fw-semibold" for="mapLatitude">Center Latitude</label>
+                <g:textField name="mapLatitude" class="form-control" value="${initLatitude}"/>
+            </div>
 
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="mapLongitude">Center Longitude</label>
+                <g:textField name="mapLongitude" class="form-control" value="${initLongitude}"/>
             </div>
         </div>
     </div>

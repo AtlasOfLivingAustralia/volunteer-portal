@@ -410,28 +410,6 @@ class InstitutionAdminController {
         render(view: 'uploadInstitutionImageFragment', model: [institutionInstance: institution, imageType: 'banner'])
     }
 
-    def uploadLogoImageFragment() {
-        def institution = Institution.get(params.int("id"))
-        if (!userService.isSiteAdmin() && !userService.isInstitutionAdmin(institution)) {
-            log.error("Admin access requested by ${userService.getCurrentUser()}, failed security check, redirecting.")
-            flash.message = "You do not have permission to view this page"
-            render(view: '/notPermitted')
-            return
-        }
-        render(view: 'uploadInstitutionImageFragment', model: [institutionInstance: institution, imageType: 'logo'])
-    }
-
-    def uploadInstitutionImageFragment() {
-        def institution = Institution.get(params.int("id"))
-        if (!userService.isSiteAdmin() && !userService.isInstitutionAdmin(institution)) {
-            log.error("Admin access requested by ${userService.getCurrentUser()}, failed security check, redirecting.")
-            flash.message = "You do not have permission to view this page"
-            render(view: '/notPermitted')
-            return
-        }
-        [institutionInstance: institution, imageType: 'main']
-    }
-
     def clearLogoImage(Institution institutionInstance) {
         if (!userService.isSiteAdmin() && !userService.isInstitutionAdmin(institutionInstance)) {
             log.error("Admin access requested by ${userService.getCurrentUser()}, failed security check, redirecting.")
@@ -493,9 +471,8 @@ class InstitutionAdminController {
                 MultipartFile f = ((MultipartHttpServletRequest) request).getFile('imagefile')
 
                 if (f != null && f.size > 0) {
-                    def allowedMimeTypes = ['image/jpeg', 'image/png']
-                    if (!allowedMimeTypes.contains(f.getContentType())) {
-                        flash.message = "Image must be one of: ${allowedMimeTypes}"
+                    if (!UploadValidation.image(f)) {
+                        flash.message = UploadValidation.INVALID_IMAGE
                     } else {
                         boolean result
                         switch (imageType) {
@@ -515,7 +492,7 @@ class InstitutionAdminController {
                         if (result) {
                             flash.message = "Image uploaded"
                         } else {
-                            flash.message = "Failed to upload image. Unknown error!"
+                            flash.message = "Failed to upload image. Please try again."
                         }
                     }
                 } else {

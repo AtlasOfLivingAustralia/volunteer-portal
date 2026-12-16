@@ -73,7 +73,7 @@
                 <div class="form-check">
                     <g:set var="initIsActive" value="${newsItem?.isActive}"/>
                     <g:checkBox name="isActive" id="isActive" class="form-check-input" checked="${initIsActive}"/>
-                    <label class="form-check-label" for="isActive">Is Active</label>
+                    <label class="form-check-label fw-semibold" for="isActive">Is Active</label>
                 </div>
             </div>
 
@@ -96,7 +96,7 @@
                     <label class="form-label fw-semibold" for="newsItemThumb">Image Thumbnail</label>
                     <div class="news-image-row">
                         <img src="<cl:newsItemThumbUrl newsItemId="${newsItem.id}"/>" class="img-fluid img-thumbnail w-200" alt="News Item Thumbnail" />
-                        <button role="button" class="btn btn-outline-danger btn-sm thumbnail-admin-remove-button d-block"
+                        <button role="button" type="button" class="btn btn-outline-danger btn-sm thumbnail-admin-remove-button d-block"
                                 data-href="${createLink(controller: "newsItem", action: "clearImage", id: newsItem.id)}"
                                 title="Clear Image">Remove image</button>
                     </div>
@@ -167,7 +167,7 @@
         });
 
     <cl:ifNewsItemHasThumb newsItemId="${newsItem.id}">
-        $('.news-image-remove-btn').click(function(e) {
+        $('.thumbnail-admin-remove-button').click(function(e) {
             e.preventDefault();
             var href = $(this).data('href');
             bvp.confirm("Are you sure you want to remove this image? This action will not save any changes to news item content.", function() {

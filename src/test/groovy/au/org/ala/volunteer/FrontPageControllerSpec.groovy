@@ -2,7 +2,11 @@ package au.org.ala.volunteer
 
 import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
+import org.springframework.mock.web.MockMultipartFile
 import spock.lang.Specification
+
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
 
 class FrontPageControllerSpec extends Specification implements ControllerUnitTest<FrontPageController>, DataTest {
 
@@ -59,5 +63,37 @@ class FrontPageControllerSpec extends Specification implements ControllerUnitTes
         view == '/frontPage/edit'
         model.frontPage.errors.hasFieldErrors('numberOfContributors')
         !response.redirectedUrl
+    }
+
+    void "front page hero rejects disguised images"() {
+        given:
+        controller.fileUploadService = Mock(FileUploadService)
+        params['save-hero'] = 'Upload'
+        request.addFile(new MockMultipartFile('heroImage', 'image.png', 'image/png', '<html>payload</html>'.bytes))
+
+        when:
+        controller.uploadHeroImage()
+
+        then:
+        0 * controller.fileUploadService._
+        flash.message == UploadValidation.INVALID_IMAGE
+        response.redirectedUrl == '/frontPage/edit'
+    }
+
+    void "front page logo batch rejects all files when one is invalid"() {
+        given:
+        controller.fileUploadService = Mock(FileUploadService)
+        def image = new ByteArrayOutputStream()
+        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), 'png', image)
+        request.addFile(new MockMultipartFile('logos', 'valid.png', 'image/png', image.toByteArray()))
+        request.addFile(new MockMultipartFile('logos', 'invalid.png', 'image/png', '<html>payload</html>'.bytes))
+
+        when:
+        controller.addLogoImage()
+
+        then:
+        0 * controller.fileUploadService._
+        flash.message == UploadValidation.INVALID_IMAGE
+        response.redirectedUrl == '/frontPage/edit'
     }
 }

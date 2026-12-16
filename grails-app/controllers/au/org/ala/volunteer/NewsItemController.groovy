@@ -159,25 +159,26 @@ class NewsItemController {
             return
         }
 
+        MultipartFile image = request instanceof MultipartHttpServletRequest ? request.getFile('newsItemThumb') : null
+        if (image && !image.empty && !UploadValidation.image(image)) {
+            flash.message = UploadValidation.INVALID_IMAGE
+            render view: 'create', model: [newsItem: newsItem, defaultEndDate: datePickerRanges.endDate, defaultStartDate: datePickerRanges.startDate]
+            return
+        }
+
         newsItem.save(flush: true, failOnError: true)
 
         // optional thumbnail upload handling
         if (request instanceof MultipartHttpServletRequest) {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('newsItemThumb')
             if (f != null && f.size > 0) {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                def result = newsItemService.uploadImage(newsItem.id, f)
+                if (!result) {
+                    flash.message = "Error uploading image"
+                    redirect(action: 'create', params: params)
+                    return
                 } else {
-                    // Upload image
-                    def result = newsItemService.uploadImage(newsItem.id, f)
-                    if (!result) {
-                        flash.message = "Error uploading image"
-                        redirect(action: 'create', params: params)
-                        return
-                    } else {
-                        log.debug("Image uploaded successfully: ${result}")
-                    }
+                    log.debug("Image uploaded successfully: ${result}")
                 }
             }
         }
@@ -196,6 +197,7 @@ class NewsItemController {
         render view: 'edit', model: [newsItem: NewsItem.get(id), defaultEndDate: datePickerRanges.endDateStr, defaultStartDate: datePickerRanges.startDateStr]
     }
 
+    @Transactional
     def clearImage(NewsItem newsItem) {
         if (!userService.isSiteAdmin()) {
             flash.message = "You do not have permission to view this page"
@@ -250,6 +252,13 @@ class NewsItemController {
             return
         }
 
+        MultipartFile image = request instanceof MultipartHttpServletRequest ? request.getFile('newsItemThumb') : null
+        if (image && !image.empty && !UploadValidation.image(image)) {
+            flash.message = UploadValidation.INVALID_IMAGE
+            render view: 'edit', model: [newsItem: newsItem, defaultEndDate: datePickerRanges.endDate, defaultStartDate: datePickerRanges.startDate]
+            return
+        }
+
         log.debug("Attempting to update news item: ${newsItem.id}, title: ${newsItem.title}")
         newsItem.save(flush: true)
 
@@ -258,10 +267,7 @@ class NewsItemController {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('newsItemThumb')
             if (f != null && f.size > 0) {
                 log.debug("Processing uploaded file: ${f.originalFilename}, size: ${f.size}, content type: ${f.contentType}")
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
-                } else if (newsItemService.getImageUrl(newsItem.id) != null) {
+                if (newsItemService.getImageUrl(newsItem.id) != null) {
                     flash.message = "Image already exists, please clear it before uploading a new one."
                 } else {
                     // Upload image

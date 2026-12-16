@@ -8,14 +8,9 @@
 
 <body>
 
-<content tag="pageTitle">Expedition background image</content>
+<content tag="pageTitle">Expedition Background Image</content>
 
 <content tag="adminButtonBar"></content>
-
-<div class="alert alert-info">
-    For best results and to preserve quality, it is recommend that the background image has a <strong>resolution</strong> of at least <strong>2 megapixels</strong> (eg: 1920 x 1080). The system won't accept images bigger than 512KB though.<br/>
-    <strong>The darker the image the better!</strong>
-</div>
 
 <cl:hasProjectBackgroundImage project="${projectInstance}">
 <div class="text-center">
@@ -26,7 +21,7 @@
 </cl:hasProjectBackgroundImage>
 <cl:hasNoProjectBackgroundImage project="${projectInstance}">
     <div class="alert alert-info">
-        No background image uploaded yet.
+        No background image uploaded.
     </div>
 </cl:hasNoProjectBackgroundImage>
 
@@ -38,6 +33,15 @@
     <div class="mb-3">
         <label class="form-label fw-semibold" for="backgroundImage">Background Image</label>
         <input type="file" class="form-control" name="backgroundImage" id="backgroundImage" accept="image/jpeg,image/png"/>
+        <div class="form-text text-muted">
+            <g:message code="file.upload.allowed.image.types" default="Allowed file types: JPEG, PNG." args="['JPEG, PNG', '1MB']"/>
+        </div>
+        <blockquote class="small">
+            <i class="bi bi-info-lg me-2" aria-hidden="true"></i> For best results and to preserve quality, it is recommended
+            that the background image has a <strong>resolution</strong> of at least <strong>2 megapixels</strong> (eg: 1920 x 1080).
+            <br/>
+            <strong class="ms-4">The darker the image the better!</strong>
+        </blockquote>
     </div>
 
     <div class="mb-3">
