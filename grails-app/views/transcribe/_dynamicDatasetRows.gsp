@@ -147,7 +147,7 @@
                 html += ' checked';
             }
             html += '>';
-            html += '<label class="form-check-label" for="' + optionId + '">' + escapedOption + '</label>';
+            html += '<label class="form-check-label fw-semibold" for="' + optionId + '">' + escapedOption + '</label>';
             html += '</div>';
         }
         html += '</div>';

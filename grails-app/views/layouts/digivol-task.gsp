@@ -234,7 +234,7 @@
                 <div class="form-check">
                     <div class="col-sm-offset-1 col-sm-11">
                         <div class="checkbox">
-                            <label class="form-check-label">
+                            <label class="form-check-label fw-semibold">
                                 <input id="submit-dont-confirm" class="form-check-input" name="dont-confirm" type="checkbox"> Don't ask me again
                             </label>
                         </div>

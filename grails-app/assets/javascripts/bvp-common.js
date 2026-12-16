@@ -441,7 +441,7 @@ let bvp = {};
         if (!pageParams) {
             pageParams = ['q'];
         }
-        const q = encodeURIComponent($("#" + searchBoxId).val());
+        const q = $("#" + searchBoxId).val();
         let url = searchUrl;
         url = lib.getNewLink(url, window.location.search, pageParams, {q: q});
         console.log(url);

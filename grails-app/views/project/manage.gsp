@@ -189,8 +189,8 @@
                                             </web:badge>
                                         </g:if>
                                         <g:if test="${projectInstance.project.inactive}">
-                                            <web:badge badge="inactive" class="border border-warning-subtle">
-                                                <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Inactive
+                                            <web:badge badge="inactive">
+                                                <i class="bi bi-eye-slash me-1" aria-hidden="true"></i> Inactive
                                             </web:badge>
                                         </g:if>
                                             <g:if test="${projectInstance.project.tutorials.size() == 0}">

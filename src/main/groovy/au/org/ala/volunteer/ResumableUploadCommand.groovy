@@ -11,7 +11,12 @@ import groovy.util.logging.Slf4j
 @Slf4j
 class ResumableUploadCommand implements Validateable {
 
+    static class InvalidUploadException extends RuntimeException {
+        InvalidUploadException(String message) { super(message) }
+    }
+
     def stagingService
+    String invalidFileMessage = UploadValidation.INVALID_STAGED_IMAGE
 
     long projectId
 
@@ -106,7 +111,7 @@ class ResumableUploadCommand implements Validateable {
      *
      * @return True if this chunk already exists on the server
      */
-    boolean isChunkComplete() {
+    boolean isChunkComplete(Closure<Boolean> validateFile = null) {
 
         def c = completeChunkFile
         def f = new File(path)
@@ -117,7 +122,7 @@ class ResumableUploadCommand implements Validateable {
 
             def result = calculatedChecksum == checksum
             if (result) {
-                checkCompleteFile()
+                checkCompleteFile(validateFile)
             }
 
             return result
@@ -128,7 +133,7 @@ class ResumableUploadCommand implements Validateable {
             def checksum = stringParam(completeChecksum)
             log.debug("checksums calculated: {}, received: {}", calculatedChecksum, checksum)
 
-            return calculatedChecksum == checksum
+            return calculatedChecksum == checksum && (!validateFile || validateFile(f))
         }
 
         return false
@@ -140,7 +145,7 @@ class ResumableUploadCommand implements Validateable {
      * @param inputStream The inputstream containing this chunk
      * @return Whether the MD5 hash of the input stream matches this MD5 hash
      */
-    boolean uploadAndCheckChunk(InputStream inputStream) {
+    boolean uploadAndCheckChunk(InputStream inputStream, Closure<Boolean> validateFile = null) {
         File chunkFile = uploadChunkPath
 
         def stream = new HashingInputStream(Hashing.md5(), inputStream)
@@ -157,7 +162,7 @@ class ResumableUploadCommand implements Validateable {
         def result = calculatedChecksum == checksum
         if (result) {
             Files.move(chunkFile, completeChunkFile)
-            checkCompleteFile()
+            checkCompleteFile(validateFile)
         }
 
         return result
@@ -167,26 +172,32 @@ class ResumableUploadCommand implements Validateable {
      * Check whether the whole file this chunk belongs to is complete and, if so,
      * complete it
      */
-    def checkCompleteFile() {
+    def checkCompleteFile(Closure<Boolean> validateFile = null) {
 
         def srcs = (1..resumableTotalChunks).collect { i -> new File(chunkDir, chunkFilenameForItem(i)) }
         def complete = srcs.every { it.exists() }
 
         if (complete) {
-            def dest = File.createTempFile(filename, null)
+            def dest = File.createTempFile('staged-upload-', null)
 
-            def calculatedCompleteChecksum = IOUtils.combineFilesAndMd5(dest, srcs)
-            def completeChecksum = stringParam(completeChecksum)
-            log.debug("checking calculatedCompleteChecksum {} against completeChecksum {}", calculatedCompleteChecksum, completeChecksum)
-            if (calculatedCompleteChecksum != completeChecksum) {
-                log.error("Checksums don't match calculatedCompleteChecksum {} against completeChecksum {}", calculatedCompleteChecksum, completeChecksum)
+            try {
+                def calculatedCompleteChecksum = IOUtils.combineFilesAndMd5(dest, srcs)
+                def completeChecksum = stringParam(completeChecksum)
+                log.debug("checking calculatedCompleteChecksum {} against completeChecksum {}", calculatedCompleteChecksum, completeChecksum)
+                if (calculatedCompleteChecksum != completeChecksum) {
+                    throw new InvalidUploadException('Upload failed: file checksum does not match.')
+                }
+                if (validateFile && !validateFile(dest)) {
+                    throw new InvalidUploadException(invalidFileMessage)
+                }
+                def finalDest = new File(path)
+                if (finalDest.exists()) finalDest.delete()
+                Files.move(dest, finalDest)
+                log.debug("Successfully uploaded {} for project {}", filename, projectId)
+            } finally {
+                if (dest.exists()) dest.delete()
+                srcs.each { it.delete() }
             }
-            def finalDest = new File(path)
-            if (finalDest.exists()) finalDest.delete()
-            Files.move(dest, finalDest)
-            srcs.each { it.delete() }
-
-            log.debug("Successfully uploaded {} for project {}", filename, projectId)
         }
     }
 }

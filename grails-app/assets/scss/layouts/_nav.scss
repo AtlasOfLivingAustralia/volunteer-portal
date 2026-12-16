@@ -13,6 +13,27 @@
 	background-color: white !important;
 }
 
+#aboutScrollspyNav .nav-pills .nav-link {
+	color: $link-color;
+
+	&:hover, &:focus {
+		color: $link-hover-color;
+	}
+
+	&.active {
+		color: $btn-primary-color;
+		background-color: $btn-primary-bg;
+
+		&:hover, &:focus {
+			background-color: $btn-primary-hover-bg;
+		}
+
+		&:active {
+			background-color: $btn-primary-active-bg;
+		}
+	}
+}
+
 .condensed-navbar {
 	background-color: transparent !important;
 	border-top-width: 3px;

@@ -231,7 +231,7 @@ var TemplateConfigController = ['$http', '$log', '$timeout', '$window', 'Upload'
             hashable.hash = resp.data.hash;
             hashable.ext = resp.data.format;
         }, function (resp) {
-            bvp.alert("Image upload failed");
+            bvp.alert(bvp.htmlEscape(resp.data && resp.data.error ? resp.data.error : "Upload failed. Please try again."));
             $log.error('Error status: ' + resp.status);
         }, function (evt) {
             var progressPercentage = parseInt(100.0 * evt.loaded / evt.total);

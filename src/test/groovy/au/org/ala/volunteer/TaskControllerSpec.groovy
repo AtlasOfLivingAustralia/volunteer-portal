@@ -4,6 +4,7 @@ import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
 import groovy.util.logging.Slf4j
 import org.grails.datastore.mapping.query.api.BuildableCriteria
+import org.springframework.mock.web.MockMultipartFile
 import software.amazon.awssdk.core.ResponseInputStream
 import software.amazon.awssdk.services.s3.model.GetObjectResponse
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request
@@ -50,6 +51,28 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         def baos = new ByteArrayOutputStream()
         ImageIO.write(bufferedImage, "jpg", baos)
         return baos.toByteArray()
+    }
+
+    void "#action rejects disguised CSV before replacing staged data"() {
+        given:
+        mockDomain(Project)
+        def project = new Project(name: 'Test').save(validate: false)
+        controller.projectService = Stub(ProjectService) {
+            isAdminForProject(project) >> true
+        }
+        controller.stagingService = Mock(StagingService)
+        params.projectId = project.id
+        request.addFile(new MockMultipartFile('dataFile', 'data.csv', 'text/csv', '<html>payload</html>'.bytes))
+
+        when:
+        controller."${action}"()
+
+        then:
+        0 * controller.stagingService.uploadDataFile(_, _)
+        flash.message == UploadValidation.INVALID_CSV
+
+        where:
+        action << ['uploadStagingDataFile', 'uploadTaskDataFile']
     }
 
     void "imageDownload returns 200 when multimedia exists and S3 is enabled"() {

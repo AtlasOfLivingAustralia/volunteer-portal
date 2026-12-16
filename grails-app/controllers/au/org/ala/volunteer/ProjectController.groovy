@@ -28,7 +28,7 @@ class ProjectController {
                       'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
                       'Twenty']
 
-    public static final int MAX_BACKGROUND_SIZE = 512 * 1024
+    public static final int MAX_BACKGROUND_SIZE = 1024 * 1024
 
     def taskService
     def fieldService
@@ -641,11 +641,18 @@ class ProjectController {
                      args: [message(code: 'project.label', default: 'Project'), params.long('id')]) as String
             redirect(action: "list")
         } else {
-            def picklistInstitutionCodes = [""]
-            picklistInstitutionCodes.addAll(picklistService.getInstitutionCodes())
-
-            return [projectInstance: project, picklistInstitutionCodes: picklistInstitutionCodes ]
+            return picklistSettingsModel(project, project.picklistInstitutionCode)
         }
+    }
+
+    private Map picklistSettingsModel(Project project, String savedCollectionCode) {
+        def picklistInstitutionCodes = picklistService.getInstitutionCodes().findAll { it?.trim() }
+        [
+            projectInstance: project,
+            picklistInstitutionCodes: picklistInstitutionCodes,
+            savedCollectionCode: savedCollectionCode,
+            availablePicklists: savedCollectionCode ? picklistService.findPicklistsByInstitutionCode(savedCollectionCode) : []
+        ]
     }
 
     private def getCommonEditSettings(def params) {
@@ -932,8 +939,9 @@ class ProjectController {
         }
 
         if (project) {
+            String savedCollectionCode = project.picklistInstitutionCode
             if (!saveProjectSettingsFromParams(project, params)) {
-                render(view: "editPicklistSettings", model: [projectInstance: project])
+                render(view: "editPicklistSettings", model: picklistSettingsModel(project, savedCollectionCode))
             } else {
                 redirect(action:'editPicklistSettings', id: project.id)
             }
@@ -982,18 +990,16 @@ class ProjectController {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('featuredImage')
             
             if (f != null && f.size > 0) {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
-                    render(view: 'editBannerImageSettings', model: [projectInstance:project])
-                    return
-                }
-
                 // disallow images larger than 512KB
                 def MAX_EXPEDITION_SIZE = 512 * 1024
                 if (f.size >= MAX_EXPEDITION_SIZE) {
                     flash.message = "Image size cannot be bigger than 512 KB (half a MB)"
+                    render(view: 'editBannerImageSettings', model: [projectInstance:project])
+                    return
+                }
+
+                if (!UploadValidation.image(f)) {
+                    flash.message = UploadValidation.INVALID_IMAGE
                     render(view: 'editBannerImageSettings', model: [projectInstance:project])
                     return
                 }
@@ -1035,15 +1041,14 @@ class ProjectController {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('backgroundImage')
 
             if (f != null && f.size > 0) {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                if (f.size >= MAX_BACKGROUND_SIZE) {
+                    flash.message = "Image size cannot be bigger than 1 MB"
                     render(view: 'editBackgroundImageSettings', model: [projectInstance:project])
                     return
                 }
 
-                if (f.size >= MAX_BACKGROUND_SIZE) {
-                    flash.message = "Image size cannot be bigger than 512 KB (half a MB)"
+                if (!UploadValidation.image(f)) {
+                    flash.message = UploadValidation.INVALID_IMAGE
                     render(view: 'editBackgroundImageSettings', model: [projectInstance:project])
                     return
                 }

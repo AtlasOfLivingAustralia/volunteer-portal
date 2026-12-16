@@ -274,7 +274,7 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
 
         then:
         0 * controller.templateFieldService.importFieldsFromCSV(_, _)
-        flash.message == 'The file must be one of: [text/plain, text/csv, application/octet-stream, application/vnd.ms-excel]'
+        flash.message == UploadValidation.INVALID_CSV
         response.redirectedUrl?.startsWith('/template/manageFields')
     }
 
@@ -288,7 +288,28 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
 
         then:
         response.status == 400
-        response.json.error == 'The file must be one of: [image/jpeg, image/png]'
+        response.json.error == UploadValidation.INVALID_IMAGE
+    }
+
+    def "uploadSpotterFile rejects disguised #type files"() {
+        given:
+        institutionAdmin = true
+        controller.fileUploadService = Mock(FileUploadService)
+        params.fileType = type
+        request.addFile(new MockMultipartFile('animal', filename, mimeType, '<html>payload</html>'.bytes))
+
+        when:
+        controller.uploadSpotterFile()
+
+        then:
+        0 * controller.fileUploadService._
+        response.status == 400
+        response.json.error == expected
+
+        where:
+        type     | filename    | mimeType     | expected
+        'image'  | 'image.png' | 'image/png'  | UploadValidation.INVALID_IMAGE
+        'audio'  | 'audio.mp3' | 'audio/mpeg' | UploadValidation.INVALID_AUDIO
     }
 
     private void postOrder(Object payload) {

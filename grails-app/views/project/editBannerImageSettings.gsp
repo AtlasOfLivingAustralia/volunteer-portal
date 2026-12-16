@@ -7,26 +7,22 @@
 
 <body>
 
-<content tag="pageTitle">Expedition image</content>
+<content tag="pageTitle">Expedition Image</content>
 
 <content tag="adminButtonBar">
 </content>
 
-<div class="alert alert-info">
-    For best results and to preserve quality, it is recommend that the expedition image aspect ratio sits anywhere between <strong>3:2</strong> and <strong>4:3</strong> with a minimum of <strong>600px width</strong>.
-</div>
-
 <div class="mb-3 text-center">
     <div class="thumbnail display-inline-block">
         <cl:featuredImage project="${projectInstance}" class="img-fluid" style="width: 600px;"/>
-        <div class="caption">
+        <figcaption class="figure-caption my-2">
             <cl:ifProjectHasFeaturedImage project="${projectInstance}">
-                <g:message code="image.attribution.prefix" /> - ${projectInstance.featuredImageCopyright}
+                <g:message code="image.attribution.prefix" default="Image"/> - ${projectInstance.featuredImageCopyright}
             </cl:ifProjectHasFeaturedImage>
             <cl:ifProjectHasNoFeaturedImage project="${projectInstance}">
-                <g:message code="image.placeholder.label" />
+                <g:message code="image.placeholder.label" default="Placeholder Image"/>
             </cl:ifProjectHasNoFeaturedImage>
-        </div>
+        </figcaption>
     </div>
 </div>
 <cl:ifProjectHasFeaturedImage project="${projectInstance}">
@@ -46,8 +42,11 @@
         <label class="form-label fw-semibold" for="featuredImage">Upload Image</label>
         <input type="file" class="form-control" name="featuredImage" id="featuredImage" accept="image/jpeg,image/png"/>
         <div class="form-text text-muted">
-            Allowed file types: JPEG, PNG. Maximum file size: 512KB (half a MB).
+            <g:message code="file.upload.allowed.image.types" default="Allowed file types: JPEG, PNG." args="['JPEG, PNG', '512KB (half a MB)']"/>
         </div>
+        <blockquote class="small">
+            <i class="bi bi-info-lg me-2" aria-hidden="true"></i> For best results and to preserve quality, it is recommend that the expedition image aspect ratio sits anywhere between <strong>3:2</strong> and <strong>4:3</strong> with a minimum of <strong>600px width</strong>.
+        </blockquote>
     </div>
 
     <div class="mb-3">

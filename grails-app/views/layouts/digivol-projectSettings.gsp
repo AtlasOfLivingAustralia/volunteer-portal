@@ -41,10 +41,10 @@
                                 title="General Settings"/>
                         <cl:settingsMenuItem
                                 href="${createLink(controller: 'project', action: 'editBannerImageSettings', id: projectInstance.id)}"
-                                title="Expedition image"/>
+                                title="Expedition Image"/>
                         <cl:settingsMenuItem
                                 href="${createLink(controller: 'project', action: 'editBackgroundImageSettings', id: projectInstance.id)}"
-                                title="Expedition background image"/>
+                                title="Expedition Background Image"/>
                         <cl:settingsMenuItem
                                 href="${createLink(controller: 'project', action: 'editPicklistSettings', id: projectInstance.id)}"
                                 title="Picklists"/>
@@ -56,7 +56,7 @@
                                 title="Map"/>
                         <cl:settingsMenuItem
                                 href="${createLink(controller: 'project', action: 'editTutorialLinksSettings', id: projectInstance.id)}"
-                                title="Tutorial Info"/>
+                                title="Tutorial Information"/>
                     </ul>
                 </div>
 

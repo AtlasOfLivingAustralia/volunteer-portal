@@ -165,10 +165,9 @@ class TutorialsController {
 
             if (f && !f.empty) {
                 log.debug("file: ${f}")
-                def allowedMimeTypes = ['application/pdf']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
+                if (!UploadValidation.pdf(f)) {
                     log.debug("Uploaded tutorial  is an invalid file type")
-                    flash.message = "The file must be one of the following file types: ${allowedMimeTypes}"
+                    flash.message = UploadValidation.INVALID_PDF
                     redirect(action: 'edit', id: tutorial.id)
                     return
                 }
@@ -300,10 +299,9 @@ class TutorialsController {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('tutorialFile')
 
             if (f) {
-                def allowedMimeTypes = ['application/pdf']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
+                if (!UploadValidation.pdf(f)) {
                     log.debug("Uploaded tutorial  is an invalid file type")
-                    flash.message = "The file must be one of the following file types: ${allowedMimeTypes}"
+                    flash.message = UploadValidation.INVALID_PDF
                     redirect(action: 'create', params: params)
                     return
                 }

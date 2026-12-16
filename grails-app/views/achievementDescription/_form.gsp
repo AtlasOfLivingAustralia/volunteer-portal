@@ -233,8 +233,11 @@ jQuery(function($) {
 
         r.fail(function ( jqXHR, textStatus, errorThrown ) {
             $uploadProgress.addClass('d-none');
-            announceUploadStatus('Badge image upload failed.');
-            bvp.alert("Upload failed.");
+            const message = jqXHR.responseJSON && jqXHR.responseJSON.error
+                ? jqXHR.responseJSON.error : 'Upload failed. Please try again.';
+            announceUploadStatus(message);
+            bvp.alert(bvp.htmlEscape(message));
+            event.target.innerHTML = 'Upload';
             console.log(errorThrown);
         });
     }

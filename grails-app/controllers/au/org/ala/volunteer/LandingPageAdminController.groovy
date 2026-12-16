@@ -149,9 +149,8 @@ class LandingPageAdminController {
             log.debug("Saving hero image for landing page: ${landingPage}")
             def imageFile = request.getFile('heroImage')
             if (imageFile && !imageFile.empty) {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                if (!allowedMimeTypes.contains(imageFile.getContentType())) {
-                    flash.message = "Image must be one of: ${allowedMimeTypes}"
+                if (!UploadValidation.image(imageFile)) {
+                    flash.message = UploadValidation.INVALID_IMAGE
                     redirect(action: "editImage", params: ['id': landingPage.id])
                     return
                 }

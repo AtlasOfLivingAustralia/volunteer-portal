@@ -22,7 +22,7 @@
                                     <div class="form-check d-inline-block">
                                         <g:checkBox class="form-check-input" name="recordValues.0.interesting"
                                                     checked="${recordValues[0]?.interesting == 'true'}"/>
-                                        <label class="form-check-label" for="recordValues.0.interesting">${message(code: 'cameratrap.interesting.label', default: 'This image is particularly interesting')}</label>
+                                        <label class="form-check-label fw-semibold" for="recordValues.0.interesting">${message(code: 'cameratrap.interesting.label', default: 'This image is particularly interesting')}</label>
                                     </div>
                                 </div>
                             </div>

@@ -3,9 +3,13 @@ package au.org.ala.volunteer
 import grails.gsp.PageRenderer
 import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
+import org.springframework.mock.web.MockMultipartFile
 
 //import grails.test.mixin.*
 import spock.lang.*
+
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
 
 //@TestFor(InstitutionAdminController)
 //@Mock([Institution, Project])
@@ -195,5 +199,100 @@ class InstitutionAdminControllerSpec extends Specification implements Controller
             Institution.count() == 0
             response.redirectedUrl == '/admin/institutions/index'
             flash.message != null
+    }
+
+    void "valid #format image uploads as institution #imageType"() {
+        given:
+        populateValidParams(params)
+        def institution = new Institution(params).save(flush: true, failOnError: true)
+        def file = new MockMultipartFile('imagefile', "image.${format}", mimeType, imageBytes(format))
+        def institutionService = Mock(InstitutionService)
+        controller.institutionService = institutionService
+        params.id = institution.id
+        params.imageType = imageType
+        request.addFile(file)
+
+        when:
+        controller.uploadInstitutionImage()
+
+        then:
+        1 * institutionService."${method}"(institution, file) >> true
+        flash.message == 'Image uploaded'
+        response.redirectedUrl == "/admin/institutions/${imageType == 'logo' ? 'logo' : 'edit'}/${institution.id}"
+
+        where:
+        format | mimeType     | imageType | method
+        'png'  | 'image/png'  | 'logo'    | 'uploadLogoImage'
+        'jpg'  | 'image/jpeg' | 'banner'  | 'uploadBannerImage'
+        'png'  | 'image/png'  | 'main'    | 'uploadImage'
+        'jpg'  | 'image/jpeg' | 'logo'    | 'uploadLogoImage'
+    }
+
+    void "invalid image content is rejected for institution #imageType"() {
+        given:
+        populateValidParams(params)
+        def institution = new Institution(params).save(flush: true, failOnError: true)
+        def institutionService = Mock(InstitutionService)
+        controller.institutionService = institutionService
+        params.id = institution.id
+        params.imageType = imageType
+        request.addFile(new MockMultipartFile('imagefile', filename, mimeType, bytes))
+
+        when:
+        controller.uploadInstitutionImage()
+
+        then:
+        0 * institutionService._
+        flash.message == 'Upload failed: please choose a valid JPEG or PNG image. Renaming a file does not change its format.'
+        response.redirectedUrl == "/admin/institutions/${imageType == 'logo' ? 'logo' : 'edit'}/${institution.id}"
+
+        where:
+        imageType | filename    | mimeType          | bytes
+        'logo'    | 'image.png' | 'image/png'       | '<html>not an image</html>'.bytes
+        'banner'  | 'image.jpg' | 'image/jpeg'      | imageBytes('png')
+        'main'    | 'image.png' | 'image/png'       | imageBytes('gif')
+        'logo'    | 'image.png' | 'image/png'       | Arrays.copyOf(imageBytes('png'), 30)
+        'banner'  | 'image.gif' | 'image/gif'       | imageBytes('gif')
+    }
+
+    void "empty image upload prompts the user to select a file"() {
+        given:
+        populateValidParams(params)
+        def institution = new Institution(params).save(flush: true, failOnError: true)
+        params.id = institution.id
+        params.imageType = 'logo'
+        request.addFile(new MockMultipartFile('imagefile', '', 'image/png', new byte[0]))
+
+        when:
+        controller.uploadInstitutionImage()
+
+        then:
+        flash.message == 'Please select a file!'
+        response.redirectedUrl == "/admin/institutions/logo/${institution.id}"
+    }
+
+    void "storage failure reports that the image was not uploaded"() {
+        given:
+        populateValidParams(params)
+        def institution = new Institution(params).save(flush: true, failOnError: true)
+        def institutionService = Mock(InstitutionService)
+        controller.institutionService = institutionService
+        params.id = institution.id
+        params.imageType = 'logo'
+        request.addFile(new MockMultipartFile('imagefile', 'logo.png', 'image/png', imageBytes('png')))
+
+        when:
+        controller.uploadInstitutionImage()
+
+        then:
+        1 * institutionService.uploadLogoImage(institution, _) >> false
+        flash.message == 'Failed to upload image. Please try again.'
+        response.redirectedUrl == "/admin/institutions/logo/${institution.id}"
+    }
+
+    private static byte[] imageBytes(String format) {
+        def output = new ByteArrayOutputStream()
+        assert ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), format, output)
+        output.toByteArray()
     }
 }

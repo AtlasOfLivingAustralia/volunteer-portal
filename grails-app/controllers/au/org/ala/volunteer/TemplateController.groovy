@@ -592,9 +592,8 @@ class TemplateController {
         if (!f || f.isEmpty()) {
             flash.message = "File missing or invalid. Make sure you select an upload file first!"
         } else {
-            def allowedMimeTypes = ['text/plain', 'text/csv', 'application/octet-stream', 'application/vnd.ms-excel']
-            if (!allowedMimeTypes.contains(f.getContentType())) {
-                flash.message = "The file must be one of: ${allowedMimeTypes}"
+            if (!UploadValidation.csv(f)) {
+                flash.message = UploadValidation.INVALID_CSV
                 redirect(action:'manageFields', params:[id: params.id])
                 return
             }
@@ -761,8 +760,9 @@ class TemplateController {
             def allowedMimeTypes = fileType == "audiotranscribe" ?
                     ['audio/aac', 'audio/wav', 'audio/mpeg', 'audio/x-m4a', 'audio/ogg', 'audio/vnd.dlna.adts'] :
                     ['image/jpeg', 'image/png']
-            if (!allowedMimeTypes.contains(upload.getContentType())) {
-                render([ error: "The file must be one of: ${allowedMimeTypes}" ] as JSON, status: SC_BAD_REQUEST)
+            if (!allowedMimeTypes.contains(upload.getContentType()) ||
+                    (fileType == 'wildlifespotter' ? !UploadValidation.image(upload) : !UploadValidation.audio(upload))) {
+                render([ error: fileType == 'wildlifespotter' ? UploadValidation.INVALID_IMAGE : UploadValidation.INVALID_AUDIO ] as JSON, status: SC_BAD_REQUEST)
                 return
             }
 

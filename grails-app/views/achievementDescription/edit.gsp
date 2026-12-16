@@ -15,7 +15,7 @@
 
     <form class="d-inline-block">
         <div class="form-check form-switch form-switch-lg">
-            <label class="form-check-label" id="switchLgLabel" for="switchLg">${achievementDescriptionInstance?.enabled ? 'Enabled' : 'Disabled'}</label>
+            <label class="form-check-label fw-semibold" id="switchLgLabel" for="switchLg">${achievementDescriptionInstance?.enabled ? 'Enabled' : 'Disabled'}</label>
             <input class="form-check-input" type="checkbox" name="enabled" role="switch" id="switchLg" ${achievementDescriptionInstance?.enabled ? 'checked="checked"' : ''}>
         </div>
     </form>
@@ -33,7 +33,7 @@
             id="${achievementDescriptionInstance?.id}" method="delete">
     </g:form>
     <content tag="pageFooter">
-        <g:actionSubmit class="save btn btn-primary" action="update"
+        <g:actionSubmit class="save btn btn-primary" onclick="document.getElementById('achievementEditForm').submit();" name="update"
                         value="${message(code: 'default.button.update.label', default: 'Update')}"/>
         <button type="button" class="btn btn-danger ms-2" id="deleteButton">Delete</button>
     </content>

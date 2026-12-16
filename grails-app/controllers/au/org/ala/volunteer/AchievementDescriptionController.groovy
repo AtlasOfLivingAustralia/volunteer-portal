@@ -188,9 +188,8 @@ class AchievementDescriptionController {
             MultipartFile f = ((MultipartHttpServletRequest) request).getFile('imagefile')
 
             if (f != null && f.size > 0) {
-                def allowedMimeTypes = ['image/jpeg', 'image/png']
-                if (!allowedMimeTypes.contains(f.getContentType())) {
-                    json.put("error", "Image must be one of: ${allowedMimeTypes}")
+                if (!UploadValidation.image(f)) {
+                    json.put("error", UploadValidation.INVALID_IMAGE)
                     status = BAD_REQUEST
                 } else {
 //                    boolean result

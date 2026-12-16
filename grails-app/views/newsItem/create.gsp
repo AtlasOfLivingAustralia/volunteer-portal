@@ -56,7 +56,7 @@
                     <div class="form-check">
                         <g:set var="initIsActive" value="${params?.isActive ?: true}"/>
                         <g:checkBox name="isActive" id="isActive" class="form-check-input" checked="${initIsActive}"/>
-                        <label class="form-check-label" for="isActive">Is Active</label>
+                        <label class="form-check-label fw-semibold" for="isActive">Is Active</label>
                     </div>
                     <blockquote class="small">
                         <i class="bi bi-info-lg me-1" aria-hidden="true"></i> Active news items will be visible to all users. The newest active news item will be displayed on the home page.

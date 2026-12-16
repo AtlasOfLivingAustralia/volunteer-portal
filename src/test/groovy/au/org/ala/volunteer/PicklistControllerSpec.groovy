@@ -25,7 +25,7 @@ class PicklistControllerSpec extends Specification implements ControllerUnitTest
         }
 
         controller.userService = userServiceStub
-        controller.picklistService = Stub(PicklistService) {
+        controller.picklistService = Spy(PicklistService) {
             replaceItems(_, _, _) >> {}
         }
         String.metaClass.toCsvReader = { ->
@@ -66,9 +66,26 @@ class PicklistControllerSpec extends Specification implements ControllerUnitTest
         controller.uploadCsvFile()
 
         then:
-        flash.message == 'The file must be one of: [text/plain, text/csv, application/octet-stream, application/vnd.ms-excel]'
+        flash.message == UploadValidation.INVALID_CSV
         response.redirectedUrl.startsWith('/picklist/manage?')
         response.redirectedUrl.contains("picklistId=${existing.id}")
+    }
+
+    def "uploadCsvFile rejects disguised HTML before replacing picklist items"() {
+        given:
+        institutionAdmin = true
+        def existing = new Picklist(name: 'scientificName').save(validate: false, flush: true)
+        controller.picklistService = Mock(PicklistService)
+        request.addFile(new MockMultipartFile('picklistFile', 'items.csv', 'text/csv', '<html>payload</html>'.bytes))
+        params.picklistId = existing.id.toString()
+
+        when:
+        controller.uploadCsvFile()
+
+        then:
+        0 * controller.picklistService.replaceItems(_, _, _)
+        flash.message == UploadValidation.INVALID_CSV
+        response.redirectedUrl.startsWith('/picklist/manage?')
     }
 
     def "uploadCsvFile rejects missing files"() {

@@ -39,13 +39,14 @@ class WebUtilTagLib {
         def badgeClasses = [
             default: 'badge--neutral border border-secondary',
             light  : 'badge--light border border-secondary',
-            info   : 'badge--lightblue border-info',
-            success: 'badge--validated border-validated',
-            warning: 'badge--inactive border-warning-subtle',
-            primary: 'badge--primary border-primary',
-            keyword: 'badge-keyword border-red',
-            project: 'badge-project border-primary',
-            danger : 'bg-danger border-danger',
+            info   : 'badge--lightblue border border-info',
+            success: 'badge--validated border border-validated',
+            warning: 'badge--inactive border border-warning-subtle',
+            inactive: 'badge--inactive border border-warning-subtle',
+            primary: 'badge--primary border border-primary',
+            keyword: 'badge-keyword border border-red',
+            project: 'badge-project border border-primary',
+            danger : 'bg-danger border border-danger',
         ]
         def classes = ['badge']
         if (badgeType && !defaultBadge) {

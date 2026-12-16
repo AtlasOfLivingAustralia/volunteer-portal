@@ -34,8 +34,8 @@
 }
 
 .badge--inactive {
-	background-color: #ffb137;
-	color: #212529;
+	background-color: #fff3cd;
+	color: #664d03;
 }
 
 .badge--no-tutorial, .badge--expired, .badge--unassigned {
@@ -52,11 +52,6 @@
 	color: $purple;
 }
 
-.badge--saved {
-	background-color: $orange-light;
-	color: $orange;
-}
-
 .badge--validated {
 	background-color: $green-light;
 	color: $brand-success;
@@ -64,9 +59,9 @@
 
 /* Forum topic types — semantic, same vocabulary as task status */
 
-.badge--question, .badge-paused {
-	background-color: $orange-light;
-	color: $orange;
+.badge--question, .badge-paused, .badge--saved {
+	background-color: #ffa5a5;
+	color: #212529;
 }
 
 .badge--answered {

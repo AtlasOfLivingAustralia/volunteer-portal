@@ -3,6 +3,8 @@ package au.org.ala.volunteer
 import grails.testing.gorm.DataTest
 import grails.testing.web.controllers.ControllerUnitTest
 import org.springframework.mock.web.MockMultipartFile
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
 import spock.lang.Specification
 
 class TutorialsControllerSpec extends Specification implements ControllerUnitTest<TutorialsController>, DataTest {
@@ -409,7 +411,12 @@ class TutorialsControllerSpec extends Specification implements ControllerUnitTes
         params.institutionId = digivol ? '' : allowed.id
         params.name = 'New tutorial'
         request.method = 'POST'
-        request.addFile(new MockMultipartFile('tutorialFile', 'tutorial.pdf', 'application/pdf', 'pdf'.bytes))
+        def pdf = new ByteArrayOutputStream()
+        new PDDocument().withCloseable { document ->
+            document.addPage(new PDPage())
+            document.save(pdf)
+        }
+        request.addFile(new MockMultipartFile('tutorialFile', 'tutorial.pdf', 'application/pdf', pdf.toByteArray()))
 
         when:
         controller.save()
@@ -426,6 +433,25 @@ class TutorialsControllerSpec extends Specification implements ControllerUnitTes
         false     | false
         true      | false
         true      | true
+    }
+
+    def "disguised PDF is rejected before creating a tutorial"() {
+        given:
+        def allowed = institution('Allowed')
+        controller.userService = userService(false, [allowed])
+        controller.tutorialService = Mock(TutorialService)
+        params.institutionId = allowed.id
+        params.name = 'New tutorial'
+        request.method = 'POST'
+        request.addFile(new MockMultipartFile('tutorialFile', 'tutorial.pdf', 'application/pdf', '<html>payload</html>'.bytes))
+
+        when:
+        controller.save()
+
+        then:
+        0 * controller.tutorialService._
+        Tutorial.count() == 0
+        flash.message == UploadValidation.INVALID_PDF
     }
 
     def "users without institution administration access cannot create tutorials"() {

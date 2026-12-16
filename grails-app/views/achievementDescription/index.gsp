@@ -46,6 +46,9 @@
                             <g:sortableColumn property="name" mapping="achievementDescription"
                                               title="${message(code: 'achievementDescription.name.label', default: 'Name')}"/>
 
+                            <g:sortableColumn property="type" mapping="achievementDescription"
+                                              title="${message(code: 'achievementDescription.type.label', default: 'Type')}"/>
+
                             <g:sortableColumn width="10%" property="enabled" mapping="achievementDescription"
                                               title="${message(code: 'achievementDescription.enabled.label', default: 'Status')}"/>
 
@@ -61,7 +64,7 @@
                         </thead>
                         <tbody class="fs-7">
                         <g:each in="${achievementDescriptionInstanceList}" status="i" var="achievementDescriptionInstance">
-                            <tr class="${(i % 2) == 0 ? 'even' : 'odd'}">
+                            <tr>
                                 <td style="vertical-align: middle;">
                                     <h4><g:link action="edit"
                                                 id="${achievementDescriptionInstance.id}">${fieldValue(bean: achievementDescriptionInstance, field: "name")}</g:link></h4>
@@ -69,6 +72,12 @@
                                     <div>
                                         <p class="small text-muted">${fieldValue(bean: achievementDescriptionInstance, field: "description")}</p>
                                     </div>
+                                </td>
+
+                                <td class="text-monospace small align-middle">
+                                    <web:badge badge="neutral">
+                                        <g:message code="achievementDescription.type.${achievementDescriptionInstance.type}" default="${achievementDescriptionInstance.type}"/>
+                                    </web:badge>
                                 </td>
 
                                 <td class="align-middle text-center enabled-status" style="vertical-align: middle;">

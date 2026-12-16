@@ -196,9 +196,9 @@
                 <div class="col-sm-3">
                     <h3>How can I volunteer</h3>
                     <ul>
-                        <li><g:link controller="about" fragment="registering">Become an Online Volunteer</g:link></li>
-                        <li><g:link controller="about" fragment="transcribing">How to get started</g:link></li>
-                        <li><g:link controller="about" fragment="what-happens-next">What happens next</g:link></li>
+                        <li><g:link controller="about" fragment="how-can-i-help">Become an Online Volunteer</g:link></li>
+                        <li><g:link controller="about" fragment="how-can-i-help">How to get started</g:link></li>
+                        <li><g:link controller="about" fragment="how-can-i-help">What happens next</g:link></li>
                         <li><g:link controller="about" fragment="examples">Examples</g:link></li>
                     </ul>
                 </div>
