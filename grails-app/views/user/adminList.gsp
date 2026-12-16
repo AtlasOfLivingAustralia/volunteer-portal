@@ -161,7 +161,7 @@ $(function($) {
     });
 
     $('.scoreFilter').change(function() {
-        window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'scoreFilter': $(this).val()});
+        window.location = bvp.getNewLink(BASE_URL, window.location.search, PAGE_PARAMS, {'scoreFilter': $(this).val(), 'offset': null});
     });
 
     $("#searchbox").keydown(function(e) {

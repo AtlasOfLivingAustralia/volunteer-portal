@@ -254,6 +254,7 @@ class NewsItemController {
 
         MultipartFile image = request instanceof MultipartHttpServletRequest ? request.getFile('newsItemThumb') : null
         if (image && !image.empty && !UploadValidation.image(image)) {
+            transactionStatus.setRollbackOnly()
             flash.message = UploadValidation.INVALID_IMAGE
             render view: 'edit', model: [newsItem: newsItem, defaultEndDate: datePickerRanges.endDate, defaultStartDate: datePickerRanges.startDate]
             return

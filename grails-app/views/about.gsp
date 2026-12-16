@@ -242,7 +242,7 @@
 %{--                        <p>--}%
 %{--                            <asset:image src="digivol-example.png" class="img-fluid"/>--}%
 %{--                        </p>--}%
-                        <div id="bvp-example-screens" class="carousel carousel-dark slide" data-bs-ride="carousel">
+                        <div id="bvp-example-screens" class="carousel carousel-dark slide" data-bs-interval="false">
                             <div class="carousel-indicators">
                                 <button type="button" data-bs-target="#bvp-example-screens" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                                 <button type="button" data-bs-target="#bvp-example-screens" data-bs-slide-to="1" aria-label="Slide 2"></button>
