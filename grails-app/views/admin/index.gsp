@@ -2,15 +2,15 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <content tag="pageType">admin-portal</content>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="home"/>
     <g:set var="entityName" value="${message(code: 'user.label')}"/>
     <title><cl:pageTitle title="${g.message(code:"admin.label", default:"Administration")}" /></title>
 </head>
 
-<body class="admin-portal">
+<body>
 
-<cl:headerContent title="${message(code: 'default.admin.label', default: 'Administration')}" selectedNavItem="bvpadmin" hideTitle="${true}">
+<cl:adminHeaderContent hideTitle="${true}" hideCrumbs="${true}">
     <!-- Header & Quick Actions -->
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3 border-bottom">
         <div>
@@ -29,10 +29,9 @@
             </a>
         </div>
     </div>
-</cl:headerContent>
+</cl:adminHeaderContent>
 
-<main>
-    <div class="container">
+    <div>
         <!-- Instant Filter Bar -->
         <div class="row mb-4 justify-content-between g-2">
             <div class="col-md-6 col-lg-4">
@@ -292,27 +291,7 @@
             </div>
 
         </div>
-        <!-- Build & Version Footer Row -->
-        <footer class="bg-body border-top py-2 px-4 mt-3">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-body-secondary">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="fw-semibold text-body">Version <g:meta name="info.app.version" /></span>
-                    <span>built <cl:buildDate/></span>
-                    <span class="badge text-bg-success text-uppercase">${grails.util.Environment.current}</span>
-                    <a href="https://github.com/AtlasOfLivingAustralia/volunteer-portal/commit/${g.meta(name: 'info.git.commit')}" class="text-decoration-none">
-                        <span class="font-monospace user-select-all" title="Git commit SHA">
-                            sha: <span class="d-none d-sm-inline"><g:meta name="info.git.commit" /></span><span class="d-inline d-sm-none">${g.meta(name: 'info.git.commit').substring(0, 8)}</span>
-                        </span>
-                    </a>
-                </div>
-                <div>
-                    <a href="${createLink(controller: 'admin', action: 'tools')}" class="text-decoration-none text-body-secondary">System Tools</a>
-                </div>
-            </div>
-        </footer>
-
     </div>
-</main>
 
 
 

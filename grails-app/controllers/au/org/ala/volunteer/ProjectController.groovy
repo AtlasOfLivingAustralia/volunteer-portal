@@ -465,6 +465,11 @@ class ProjectController {
             }
         }
 
+        if (params.shortDescription && params.shortDescription.length() > 500) {
+            project.errors.rejectValue("shortDescription", "project.shortDescription.toolong",
+                    "Short description must be less than 500 characters.")
+        }
+
         if (project.errors.hasErrors()) {
             def institutionList = (userService.isSiteAdmin() ? Institution.listApproved([sort: 'name', order: 'asc']) : userService.getAdminInstitutionList())
             def projectTypes = projectTypeService.getEnabledProjectTypes(project.projectType)

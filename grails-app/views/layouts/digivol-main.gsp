@@ -37,7 +37,7 @@
 
         <div id="navbar" class="collapse navbar-collapse">
             <div class="custom-search-input">
-                <g:form controller="project" action="list" method="GET" >
+                <g:form controller="project" action="list" method="GET">
                     <div class="input-group">
                         <g:textField name="q" class="form-control header-search-input" placeholder="Search e.g. Bivalve" />
                         <button class="btn" id="header-search" type="submit" aria-label="Search">

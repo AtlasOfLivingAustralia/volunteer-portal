@@ -10,6 +10,51 @@ class VolunteerTagLibSpec extends Specification implements TagLibUnitTest<Volunt
     def setup() {
         mockTagLib(WebUtilTagLib)
         mockTagLib(AlertTagLib)
+        tagLib.metaClass.getSitemesh = { ->
+            [captureContent: { attrs, body ->
+                request.setAttribute('capturedTag', attrs.tag)
+                body()
+            }]
+        }
+    }
+
+    void "admin header captures breadcrumbs, title and body"() {
+        when:
+        def html = applyTemplate('''
+            <cl:adminHeaderContent title="${title}" crumbLabel="Edit">
+                <% pageScope.crumbs = [[link: '/settings?a=1&b=2', label: 'Settings & tools']] %>
+                <a href="/action">Action</a>
+            </cl:adminHeaderContent>
+        ''', [title: 'Edit <setting>'])
+
+        then:
+        request.getAttribute('capturedTag') == 'admin-header'
+        html.contains("<nav aria-label='breadcrumb'>")
+        html.contains("<ol class='breadcrumb small mb-3'>")
+        html.contains("href='/admin/index'")
+        html.contains('Settings &amp; tools')
+        html.contains('/settings?a=1&amp;b=2')
+        html.contains("aria-current='page'>Edit</li>")
+        html.contains('Edit &lt;setting&gt;')
+        html.contains('<a href="/action">Action</a>')
+    }
+
+    void "admin header supports numbered breadcrumbs and hiding title and breadcrumbs"() {
+        when:
+        def html = applyTemplate('''
+            <cl:adminHeaderContent title="Edit" breadcrumb1="${[link: '/settings', label: 'Settings']}"/>
+        ''')
+        def hidden = applyTemplate('''
+            <cl:adminHeaderContent title="Edit" hideTitle="${true}" hideCrumbs="${true}"/>
+        ''')
+
+        then:
+        html.contains("href='/settings'")
+        html.contains('>Settings</a>')
+        html.contains("aria-current='page'>Edit</li>")
+        html.contains('>Edit</h1>')
+        !hidden.contains('<nav')
+        !hidden.contains('<h1')
     }
 
     void "spinner uses an animated decorative Bootstrap icon"() {

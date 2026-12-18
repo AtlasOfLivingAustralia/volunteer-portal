@@ -34,11 +34,11 @@
 }
 
 .bg-success-subtle {
-    background-color: #B9E7CFFF;
+    background-color: $success-subtle;
 }
 
 .bg-danger-subtle {
-    background-color: #f8d7da;
+    background-color: $danger-subtle;
 }
 
 .bg-body-tertiary {
@@ -49,8 +49,8 @@
  * Text colours
  */
 .text-bg-success {
-    background-color: #5cb85c;
-    color: white;
+    background-color: $success-subtle;
+    color: $success-subtle-foreground;
 }
 
 .text-bg-secondary {
@@ -84,6 +84,19 @@
     color: $body-copy;
 }
 
+.text-danger-emphasis {
+    color: $danger-subtle-foreground    ;
+}
+
+.text-success-emphasis {
+    color: $success-subtle-foreground;
+}
+
+.text-body-secondary {
+    --bs-text-opacity: 1;
+    color: var(--bs-secondary-color)!important;
+}
+
 /*
  * Border colours
  */
@@ -92,7 +105,7 @@
 }
 
 .border-validated, .border-answered {
-    border: 1px solid $brand-success !important;
+    border: 1px solid $success-subtle-border !important;
 }
 
 .border-transcribed, .border-announcement {
@@ -120,7 +133,7 @@
 }
 
 .border-success-subtle {
-    border: 1px solid #d1e7dd !important;
+    border: 1px solid $success-subtle-border !important;
 }
 
 .border-primary-subtle {
@@ -128,7 +141,7 @@
 }
 
 .border-danger-subtle {
-    border: 1px solid #f1aeb5 !important;
+    border: 1px solid $danger-subtle-border !important;
 }
 
 .border-warning-subtle {

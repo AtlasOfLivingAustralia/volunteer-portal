@@ -321,6 +321,80 @@
 	}
 }
 
+/* NEW ADMIN */
+
+/* Top bar */
+.dv-topbar { border-bottom: 3px solid var(--brand-primary); }
+.dv-brand {
+	display: flex; align-items: center; padding: .75rem 1.25rem;
+	background-color: #000000; /*var(--brand-primary);*/
+	color: #fff;
+	font-size: 1.35rem; font-weight: 700; text-decoration: none;
+}
+.dv-brand:hover, .dv-brand:focus { color: #fff; }
+.dv-topbar .nav-link { padding: .5rem; color: #343a40; }
+.dv-topbar .nav-link:hover, .dv-topbar .nav-link:focus { color: #b23f1d; }
+.dv-topbar .nav-link.active { color: #b23f1d; font-weight: 600; }
+
+/* Sidebar: off-canvas below 992px */
+.dv-sidebar.offcanvas { width: 270px; }
+.dv-sidebar .nav-link { padding: .25rem .5rem; }
+.dv-sidebar .nav-link:not(.active):not(.text-danger) { color: #212529; }
+.dv-sidebar .nav-link:not(.active):hover { background-color: #f1f3f5; }
+.dv-sidebar .nav-link.dv-home:not(.active) { color: $link-color; }
+.dv-nav-heading {
+	padding: 0 .5rem; margin-bottom: .25rem; color: #6c757d;
+	font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* Sidebar: always visible from 992px.
+   Bootstrap 5.0.2 has no .offcanvas-lg (added in 5.2), so this does its job. */
+@media (min-width: 992px) {
+	.dv-sidebar.offcanvas {
+		position: static; z-index: auto; flex-shrink: 0;
+		visibility: visible !important; transform: none; transition: none;
+	}
+	.dv-sidebar .offcanvas-header { display: none; }
+	.dv-sidebar .offcanvas-body { overflow: visible; }
+}
+
+/* Lets wide tables scroll inside the page instead of stretching it */
+.dv-main {
+	min-width: 0;
+}
+
+.dv-main section {
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+.dv-table {
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.project-manage-progress {
+	display: grid;
+	grid-template-columns: 5.2rem minmax(40px, 1fr) 2.7rem;
+	gap: .5rem;
+	align-items: center;
+	font-size: .8rem;
+	line-height: 1.5;
+}
+
+.project-manage-progress .progress {
+	height: 6px;
+	margin-bottom: 0;
+}
+
+.dv-table.table-hover > tbody > tr:hover .project-manage-progress .progress {
+	background-color: #d3d8dc;
+}
+
+.tnum {
+	font-variant-numeric: tabular-nums;
+}
+
 @media (min-width: $screen-sm) and (max-width: $screen-lg) {
 	.a-feature {
 		&.expedition {
@@ -1188,6 +1262,10 @@ blockquote p {
 }
 
 /* Tooltips */
+.project-manage-tooltip {
+	pointer-events: none;
+}
+
 $tooltip-widths: (
 	'sm': 200px,
 	'md': 350px,

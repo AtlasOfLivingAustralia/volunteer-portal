@@ -24,7 +24,7 @@ form {
 }
 
 .form-control {
-  padding: 5px 8px;
+  padding: 6px 8px;
 }
 
 // Selects must size like text inputs. Bootstrap gives .form-select its own
@@ -34,7 +34,7 @@ form {
 // the arrow overlaps the text. -moz-padding-start is Bootstrap's Firefox
 // correction and outranks `padding` there, so it has to follow too.
 .form-select {
-  padding: 5px 28px 5px 8px;
+  padding: 6px 28px 6px 8px;
   -moz-padding-start: calc(8px - 3px);
   background-position: right 8px center;
 }
@@ -46,11 +46,11 @@ form {
 // ::-webkit-file-upload-button as an alias, and this file loads after
 // bootstrap.css, so it wins the cascade for both.
 .form-control::file-selector-button {
-  margin: -5px -8px;
+  margin: -6px -8px;
   margin-inline-end: 8px;
   // Keep the file selector button flush with the parent control height.
-  height: calc(100% + 10px);
-  padding: 5px 8px;
+  height: calc(100% + 12px);
+  padding: 6px 8px;
   color: $black;
   background-color: $background-grey;
   border-inline-end: 1px solid $input-border;

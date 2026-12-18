@@ -70,6 +70,17 @@ class VolunteerTagLib {
         out << '</div>'
     }
 
+    def hasError = { attrs ->
+        String field = attrs.field?.toString()
+        if (!field) return
+
+        def errors = attrs.bean?.errors?.getFieldErrors(field)
+        log.debug("hasError: bean=${attrs.bean}, field=${field}, errors=${errors}")
+        if (!errors) return
+
+        out << 'is-invalid'
+    }
+
     def globalErrors = { attrs ->
         def errors = attrs.bean?.errors?.globalErrors
         if (!errors) return
@@ -679,6 +690,68 @@ class VolunteerTagLib {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Captures the header for the admin layout. The body may contain header actions and set
+     * pageScope.crumbs. Additional crumbs (or breadcrumb1, breadcrumb2, ...) should omit
+     * the automatically added Admin link.
+     *
+     * @attr title The page title
+     * @attr description The page description (optional)
+     * @attr crumbLabel The current breadcrumb label (defaults to title)
+     * @attr hideTitle Hide the page title
+     * @attr hideCrumbs Hide the breadcrumbs
+     */
+    def adminHeaderContent = { attrs, body ->
+        def bodyContent = body.call()
+        def crumbList = pageScope.crumbs ?: []
+        if (!crumbList) {
+            int keyIndex = 1
+            Map crumb
+            while (crumb = attrs.getAt("breadcrumb${keyIndex++}")) {
+                crumbList << crumb
+            }
+        }
+        def crumbLabel = attrs.crumbLabel ?: attrs.title
+
+        sitemesh.captureContent(tag: 'admin-header') {
+            def mb = new MarkupBuilder(out)
+            if (!attrs.hideCrumbs) {
+                mb.nav('aria-label': 'breadcrumb') {
+                    ol(class: 'breadcrumb small mb-3') {
+                        li(class: 'breadcrumb-item') {
+                            a(href: createLink(controller: 'admin', action: 'index')) {
+                                mkp.yield('Admin')
+                            }
+                        }
+                        crumbList.each { crumb ->
+                            li(class: 'breadcrumb-item') {
+                                a(href: crumb.link) {
+                                    mkp.yield(crumb.label)
+                                }
+                            }
+                        }
+                        if (crumbLabel) {
+                            li(class: 'breadcrumb-item active', 'aria-current': 'page') {
+                                mkp.yield(crumbLabel)
+                            }
+                        }
+                    }
+                }
+            }
+            if (!attrs.hideTitle && attrs.title) {
+                mb.h1(class: 'h3 mb-4') {
+                    mkp.yield(attrs.title)
+                }
+                if (attrs.description) {
+                    mb.p(class: 'text-body-secondary mb-0') {
+                        mkp.yield(attrs.description)
+                    }
+                }
+            }
+            mb.mkp.yieldUnescaped(bodyContent)
         }
     }
 
@@ -1868,15 +1941,14 @@ function notify() {
         def formGroupClasses = attrs.formGroupClasses ?: "input-group float-start"
         def value = attrs.value ?: ""
         mb.div(class: formGroupClasses) {
-            span(class: "input-group-text bg-white border-end-0 text-muted") {
+            span(class: "input-group-text bg-white") {
                 mkp.yieldUnescaped("<i class=\"bi bi-search\" aria-hidden=\"true\"></i>")
             }
-            label(class: "visually-hidden", for: id) {
-                mkp.yieldUnescaped("Search " + searchWhat)
-            }
-            input(type: "search", class: "form-control border-start-0", id: id, name: id, placeholder: placeholder, value: value)
+            input(type: "search", class: "form-control", id: id, name: id, placeholder: placeholder, value: value)
         }
-
+        mb.label(class: "visually-hidden", for: id) {
+            mkp.yieldUnescaped("Search " + searchWhat)
+        }
     }
 
     /**

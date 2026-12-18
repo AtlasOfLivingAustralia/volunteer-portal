@@ -39,8 +39,8 @@
 }
 
 .badge--no-tutorial, .badge--expired, .badge--unassigned {
-	background-color: #ffffff;
-	color: #ff3333;
+	background-color: $danger-subtle;
+	color: $danger-subtle-foreground;
 }
 
 .badge--in-progress {
@@ -53,8 +53,8 @@
 }
 
 .badge--validated {
-	background-color: $green-light;
-	color: $brand-success;
+	background-color: $success-subtle;
+	color: $success-subtle-foreground;
 }
 
 /* Forum topic types — semantic, same vocabulary as task status */
@@ -65,8 +65,8 @@
 }
 
 .badge--answered {
-	background-color: $green-light;
-	color: $brand-success;
+	background-color: $success-subtle;
+	color: $success-subtle-foreground;
 }
 
 .badge--announcement {

@@ -355,10 +355,13 @@ class UserService {
     @Cacheable(value = 'UserHasValidator', key = { "${user ? (user.id ? user.id.toString() : '-1') : '-1'}-${projectId ?: '-1'}-${projectInstitutionId ?: '-1'}" })
     boolean userHasValidatorRole(User user, Long projectId, Long projectInstitutionId = null) {
         if (user) {
-
             if (hasCasRole(user, CASRoles.ROLE_VALIDATOR) || hasCasRole(user, CASRoles.ROLE_ADMIN)) {
                 log.debug("[userHasValidatorRole]: User has CAS Validator role/CAS Site Admin, granting validator.")
                 return true
+            }
+
+            if (projectInstitutionId == null) {
+                projectInstitutionId = Project.get(projectId)?.institution?.id
             }
 
             def validatorRole = Role.findByNameIlike(BVPRole.VALIDATOR)

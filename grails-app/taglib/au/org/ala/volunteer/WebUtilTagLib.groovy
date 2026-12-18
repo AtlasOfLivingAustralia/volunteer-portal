@@ -37,16 +37,17 @@ class WebUtilTagLib {
         }
 
         def badgeClasses = [
-            default: 'badge--neutral border border-secondary',
-            light  : 'badge--light border border-secondary',
-            info   : 'badge--lightblue border border-info',
-            success: 'badge--validated border border-validated',
-            warning: 'badge--inactive border border-warning-subtle',
-            inactive: 'badge--inactive border border-warning-subtle',
-            primary: 'badge--primary border border-primary',
-            keyword: 'badge-keyword border border-red',
-            project: 'badge-project border border-primary',
-            danger : 'bg-danger border border-danger',
+            'default': 'badge--neutral border border-secondary',
+            'light'  : 'badge--light border border-secondary',
+            'info'   : 'badge--lightblue border border-info',
+            'success': 'badge--validated border border-validated',
+            'warning': 'badge--inactive border border-warning-subtle',
+            'inactive': 'badge--inactive border border-warning-subtle',
+            'primary': 'badge--primary border border-primary',
+            'keyword': 'badge-keyword border border-red',
+            'project': 'badge-project border border-primary',
+            'danger' : 'bg-danger border border-danger',
+            'danger-subtle': 'bg-danger-subtle text-danger-emphasis border border-danger-subtle'
         ]
         def classes = ['badge']
         if (badgeType && !defaultBadge) {
@@ -68,5 +69,9 @@ class WebUtilTagLib {
         out << '>'
         out << content
         out << "</${element}>"
+    }
+
+    def requiredStar = { attrs, body ->
+        out << '<span class="text-danger ms-1" title="Required field" aria-hidden="true">*</span>'
     }
 }
