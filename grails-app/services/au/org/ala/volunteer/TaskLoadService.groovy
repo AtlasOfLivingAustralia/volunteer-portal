@@ -661,6 +661,10 @@ class TaskLoadService implements EventPublisher {
                 statuses.each { status ->
                     // Manually roll back singly failed job
                     // Media byte objects rollback to be performed outside db transaction context
+                    if (!failedUploadTasks.containsKey(status.taskDescriptorRecord.externalIdentifier)) {
+                        failedUploadTasks[status.taskDescriptorRecord.externalIdentifier] = status.projectId
+                    }
+
                     try {
                         log.info("Rolling back byte objects {}", status)
 
@@ -682,10 +686,6 @@ class TaskLoadService implements EventPublisher {
 
                         if (mediaUrl && multimediaId && taskId && statusProjectId) {
                             taskService.rollbackMultimediaTransaction(mediaUrl, statusProjectId, taskId, multimediaId)
-                        }
-
-                        if (!failedUploadTasks.containsKey(status.taskDescriptorRecord.externalIdentifier)) {
-                            failedUploadTasks[status.taskDescriptorRecord.externalIdentifier] = status.projectId
                         }
                     } catch (e) {
                         log.error("Caught exception rolling back {}", status, e)
@@ -892,38 +892,30 @@ class TaskLoadService implements EventPublisher {
 
         // DONE
 
-        // Any failed tasks we roll back any created database records here
-        // Media byte objects rollback to be performed outside db transaction context
+        // Roll back failed task records without depending on file cleanup.
+        // A database cleanup failure must abort the transaction; byte objects are cleaned up after commit.
         sw.reset().start()
         failedStatuses(jobsStatuses) { statuses ->
             statuses.each { status ->
                 // Manually roll back single failed job
                 log.info("Rolling back {} with message", status)
 
-                try {
-                    def extraFields = status.extraFieldRecords.findAll { it.id }
-                    if (extraFields) {
-                        create.batchDelete(extraFields).execute()
-                    }
+                def extraFields = status.extraFieldRecords.findAll { it.id }
+                if (extraFields) {
+                    create.batchDelete(extraFields).execute()
+                }
 
-                    def mediaRecords = status.mediaRecords.findAll { it.multimediaRecord.id }
-                    if (mediaRecords) {
-                        create.batchDelete(mediaRecords*.multimediaRecord).execute()
-                    }
+                def mediaRecords = status.mediaRecords.findAll { it.multimediaRecord.id }
+                if (mediaRecords) {
+                    create.batchDelete(mediaRecords*.multimediaRecord).execute()
+                }
 
-                    if (status.mediaLoadStatus.multimediaRecord.id) {
-                        taskService.rollbackMultimediaTransaction(status.taskDescriptorRecord.imageUrl, status.projectId, status.taskId, status.mediaLoadStatus.multimediaRecord.id)
-                        create.executeDelete(status.mediaLoadStatus.multimediaRecord)
-                    }
+                if (status.mediaLoadStatus.multimediaRecord?.id) {
+                    create.executeDelete(status.mediaLoadStatus.multimediaRecord)
+                }
 
-                    if (status.taskRecord.id) {
-                        create.executeDelete(status.taskRecord)
-                    }
-                } catch (e) {
-                    log.error("Caught exception rolling back LoadStatus for ${status.taskDescriptorRecord.externalIdentifier}", e)
-                    status.failures.add(new LoadStatusFailure(
-                            message: e.getMessage(),
-                            stacktrace: ExceptionUtils.getStackTraceAsString(e)))
+                if (status.taskRecord?.id) {
+                    create.executeDelete(status.taskRecord)
                 }
 
                 saveLoadStatusFail(create, status)
