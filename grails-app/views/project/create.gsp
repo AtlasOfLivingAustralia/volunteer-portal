@@ -33,14 +33,6 @@
     </div>
 </cl:adminHeaderContent>
 
-%{--<g:hasErrors bean="${projectInstance}">--}%
-%{--    <g:render template="/common/notificationAlert"--}%
-%{--              model="[attachedBean: projectInstance, style: 'danger', initiallyVisible: true,--}%
-%{--                      alertTitle: message(code: 'default.not.updated.message', default: 'Expedition could not be updated', args: [entityName, projectInstance?.name]),--}%
-%{--                      alertDescription: message(code: 'default.alert.description.error',--}%
-%{--                              default: 'There were errors with saving your Expedition. Please review the errors below and try again.', args: [entityName])]"/>--}%
-%{--</g:hasErrors>--}%
-
 <cl:globalErrors bean="${projectInstance}"/>
 
 
@@ -97,7 +89,6 @@
                                 <label class="form-label fw-semibold" for="shortDescription">Short description</label>
                                 <span class="small text-body-secondary tnum"><span id="count_message">0 / 500</span></span>
                             </div>
-%{--                            <g:textField class="form-control" name="shortDescription" value="${params?.shortDescription}" />--}%
                             <g:textArea name="shortDescription"
                                         class="form-control ${cl.hasError(bean: projectInstance, field: 'shortDescription')}"
                                         value="${params?.shortDescription}" rows="7" />
@@ -141,56 +132,6 @@
         </div>
 
     </g:form>
-
-%{--    <div class="card shadow-sm mb-4">--}%
-%{--        <g:form action="save">--}%
-%{--            <div class="card-body">--}%
-%{--                <div class="row g-2">--}%
-%{--                    <div class="mb-3 form-group required">--}%
-%{--                        <label class="form-label fw-semibold" for="institutionId">Expedition institution</label>--}%
-%{--                        <g:select class="form-select" name="institutionId" id="institutionId" from="${institutionList}"--}%
-%{--                                  optionKey="id" value="${params?.institutionId}" noSelection="['':'- Select an Institution -']" required="required" />--}%
-
-%{--                        <div id="institution-link-icon" class="mt-2 text-muted text-start">--}%
-%{--                            <i class="bi bi-house-fill" aria-hidden="true"></i> <a id="institution-link" href="${createLink(controller: 'institution',--}%
-%{--                                action: 'index', id: params?.institutionId)}" target="_blank">Institution Page</a>--}%
-%{--                        </div>--}%
-%{--                    </div>--}%
-
-%{--                    <div class="mb-3 form-group required">--}%
-%{--                        <label class="form-label fw-semibold" for="name">Expedition name</label>--}%
-%{--                        <g:textField class="form-control" name="name" value="${params?.name}" required="required"/>--}%
-%{--                    </div>--}%
-
-%{--                    <div class="mb-3">--}%
-%{--                        <label class="form-label fw-semibold" for="shortDescription">Short description</label>--}%
-%{--                        <g:textField class="form-control" name="shortDescription" value="${params?.shortDescription}" />--}%
-%{--                    </div>--}%
-
-%{--                    <div class="mb-3">--}%
-%{--                        <label class="form-label fw-semibold" for="description">Long description</label>--}%
-%{--                            <g:textArea name="description" class="mce form-control" value="${params?.description}" rows="10" />--}%
-%{--                    </div>--}%
-
-%{--                    <div class="mb-3 form-group required">--}%
-%{--                        <label class="form-label fw-semibold" for="template">Template</label>--}%
-%{--                        <g:select name="template" from="${[]}" id="template" required="required"--}%
-%{--                                  class="form-select" value="${params?.template}" noSelection="['':'- Select a Template -']"/>--}%
-%{--                    </div>--}%
-
-%{--                    <div class="mb-3 form-group required">--}%
-%{--                        <label class="form-label fw-semibold" for="projectType">Expedition type</label>--}%
-%{--                        <g:select name="projectType" from="${projectTypes}" optionValue="label" optionKey="id"--}%
-%{--                                  class="form-select"  value="${params?.projectType}" noSelection="['':'- Select a Project type -']" required="required"/>--}%
-%{--                    </div>--}%
-%{--                </div>--}%
-%{--            </div>--}%
-%{--            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">--}%
-%{--                <g:submitButton name="create" class="save btn btn-primary"--}%
-%{--                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>--}%
-%{--            </div>--}%
-%{--        </g:form>--}%
-%{--    </div>--}%
 </div>
 
 <asset:javascript src="tinymce-simple" asset-defer="" />
