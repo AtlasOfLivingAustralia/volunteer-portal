@@ -34,6 +34,9 @@ cache:
   - $HOME/.gradle/caches/
   - $HOME/.gradle/wrapper/
 before_install:
+  - sudo rm -f /usr/share/keyrings/redis-archive-keyring.gpg /etc/apt/keyrings/redis-archive-keyring.gpg
+  - curl -fsSL https://packages.redis.io/keys/deb | sudo gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+  - echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
   - sudo apt-get update
   - sudo cp travis/pg_hba.conf /etc/postgresql/15/main/pg_hba.conf 
   - sudo -u postgres sed -i -e 's/^port.*/port = 5432/' /etc/postgresql/15/main/postgresql.conf
