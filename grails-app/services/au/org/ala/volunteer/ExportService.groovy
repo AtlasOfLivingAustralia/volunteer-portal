@@ -667,10 +667,12 @@ class ExportService {
             (jsonMapValues["dwc:Taxon"] as Map).remove("clazz")
 
             // Add Occurrence ID and associated media
-            def multimedia = task.multimedia.first()
+            def multimedia = task.multimedia ? task.multimedia.first() : null
             jsonMapValues["dwc:Occurrence"].occurrenceId = "${task.id}"
-            jsonMapValues["dwc:Occurrence"].associatedMedia.image = multimediaService.getImageUrl(multimedia)
-            jsonMapValues["dwc:Occurrence"].associatedMedia.thumb = multimediaService.getImageThumbnailUrl(multimedia, true)
+            if (multimedia) {
+                jsonMapValues["dwc:Occurrence"].associatedMedia.image = multimediaService.getImageUrl(multimedia)
+                jsonMapValues["dwc:Occurrence"].associatedMedia.thumb = multimediaService.getImageThumbnailUrl(multimedia, true)
+            }
 
             // Remove empty fields
             jsonMapValues.each { jKey, component ->

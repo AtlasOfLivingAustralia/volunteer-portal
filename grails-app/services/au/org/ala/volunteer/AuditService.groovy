@@ -23,6 +23,12 @@ class AuditService {
         return task.isLockedForTranscription(userId, timeout)
     }
 
+    boolean hasCurrentTranscriptionView(Task task, String userId) {
+        def latest = task.viewedTasks.findAll { it.userId == userId }.max { it.lastView ?: 0L }
+        long timeout = grailsApplication.config.getProperty('viewedTask.timeout', Long).longValue()
+        latest && !latest.skipped && latest.lastView && latest.lastView > System.currentTimeMillis() - timeout
+    }
+
     boolean isTaskLockedForValidation(Task task) {
         ViewedTask lastView = getLastViewForTask(task)
         String currentUser = userService.currentUserId

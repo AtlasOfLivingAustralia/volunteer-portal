@@ -328,7 +328,7 @@ class VolunteerStatsService {
             } else if (topic instanceof TaskForumTopic) {
                 def task = ((TaskForumTopic) topic).task
                 forumName = task.project.name
-                thumbnail = multimediaService.getImageThumbnailUrlForDisplay(task.multimedia?.first())
+                thumbnail = task.multimedia ? multimediaService.getImageThumbnailUrlForDisplay(task.multimedia.first()) : null
                 forumUrl = grailsLinkGenerator.link(controller: 'forum', action: 'projectForum', params: [projectId: task.project.id])
             } else {
                 forumName = "General Discussion"
@@ -468,7 +468,7 @@ class VolunteerStatsService {
             sw2.reset().start()
             def thumbnails = thumbnailLists.collect { LatestTranscribersTask t ->
                 def task = Task.findById (t.taskId)
-                [id: t.id, thumbnailUrl: multimediaService.getImageThumbnailUrlForDisplay(task.multimedia?.first())]
+                [id: t.id, thumbnailUrl: task.multimedia ? multimediaService.getImageThumbnailUrlForDisplay(task.multimedia.first()) : null]
             }
             log.debug("Took ${sw2.stop().elapsed(MILLISECONDS)}ms to compile thumbnail info for user ${userId}")
 

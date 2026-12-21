@@ -23,7 +23,7 @@
     <div class="container">
         <g:set var="projectId" value="${session[ForumController.SESSION_KEY_PROJECT_ID]}" />
 
-        <g:if test="${taskInstance}">
+        <g:if test="${taskInstance?.multimedia}">
 
         <div class="card border-0 shadow-sm bg-dark overflow-hidden text-center mb-4 position-relative group">
             <!-- Main Subject Image Asset View -->

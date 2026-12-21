@@ -97,7 +97,8 @@
                                         <div class="col-sm-12">
                                             <span class="transcribeSectionHeaderLabel"><g:if
                                                     test="${!template.viewParams.hideSectionNumbers}"><g:sectionNumber />. </g:if>Notes</span>
-                                            <span class="small text-muted"><i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i> Record any comments here that may assist in validating this task</span>
+                                            <span class="small text-muted"><i class="bi bi-info-lg ms-2 me-1" aria-hidden="true"></i>
+                                                ${template.viewName == 'externalTranscribe' ? 'Record any comments about this task' : 'Record any comments here that may assist in validating this task'}</span>
                                             <a style="float:right" class="closeSectionLink" href="#">Shrink</a>
                                         </div>
                                     </div>
@@ -188,7 +189,7 @@
                                     </g:if>
                                     <g:else>
                                         <button type="button" id="btnSave"
-                                                class="btn btn-primary bvp-submit-button">${message(code: 'default.button.save.label', default: 'Submit for validation')}</button>
+                                                class="btn btn-primary bvp-submit-button">${template.viewName == 'externalTranscribe' ? 'Submit completed task' : message(code: 'default.button.save.label', default: 'Submit for validation')}</button>
                                         <button type="button" id="btnSavePartial"
                                                 class="btn btn-secondary bvp-submit-button">${message(code: 'default.button.save.partial.label', default: 'Save unfinished record')}</button>
                                         <button type="button" class="btn btn-outline-danger bvp-submit-button"
@@ -641,7 +642,7 @@
 
             var height = $("#image-container").height();
 
-            $.ajax("${createLink(controller: 'transcribe', action: 'imageViewerFragment', params: [multimediaId: taskInstance.multimedia?.first()?.id])}&height=" + height +"&rotate=" + imageRotation).done(function(html) {
+            $.ajax("${createLink(controller: 'transcribe', action: 'imageViewerFragment', params: [multimediaId: taskInstance.multimedia ? taskInstance.multimedia.first().id : null])}&height=" + height +"&rotate=" + imageRotation).done(function(html) {
                 $("#image-parent-container").replaceWith(html);
                 setupPanZoom();
             });

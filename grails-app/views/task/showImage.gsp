@@ -143,7 +143,7 @@ function rotateImage() {
 
         var height = $("#image-container").height();
 
-        $.ajax("${createLink(controller: 'transcribe', action: 'imageViewerFragment', params: [multimediaId: taskInstance?.multimedia?.first()?.id])}&height=" + height +"&rotate=" + imageRotation + "&hideShowInOtherWindow=true&hidePinImage=true").done(function(html) {
+        $.ajax("${createLink(controller: 'transcribe', action: 'imageViewerFragment', params: [multimediaId: taskInstance?.multimedia ? taskInstance.multimedia.first().id : null])}&height=" + height +"&rotate=" + imageRotation + "&hideShowInOtherWindow=true&hidePinImage=true").done(function(html) {
                         $("#image-parent-container").replaceWith(html);
                         setupPanZoom();
                     });

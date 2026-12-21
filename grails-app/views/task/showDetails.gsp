@@ -72,11 +72,14 @@
                                 </g:if>
                             </g:each>
                         </g:if>
-                        <g:else>
+                        <g:elseif test="${taskInstance.multimedia}">
                         <div class="imageDiv">
-                            <g:set var="multimedia" value="${taskInstance?.multimedia?.first()}"/>
+                            <g:set var="multimedia" value="${taskInstance.multimedia.first()}"/>
                             <g:imageViewer multimedia="${multimedia}"/>
                         </div>
+                        </g:elseif>
+                        <g:else>
+                            <p class="p-3">This task is edited in an external interface.</p>
                         </g:else>
 
                         <g:set var="archivedProject" value="${taskInstance?.project?.archived}"/>

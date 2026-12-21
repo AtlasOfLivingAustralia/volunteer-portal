@@ -18,6 +18,20 @@
 </cl:headerContent>
 
 <div class="container task-staging">
+    <g:if test="${projectInstance.template?.viewName == 'externalTranscribe'}">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4>Create an external editor task</h4>
+                <p>Enter the task identifier provided by the external editor. No image is required.</p>
+                <g:form action="createExternalTask" method="post">
+                    <g:hiddenField name="projectId" value="${projectInstance.id}"/>
+                    <label for="externalIdentifier" class="form-label">External identifier</label>
+                    <g:textField name="externalIdentifier" class="form-control mb-2" maxlength="255" required="required"/>
+                    <g:submitButton name="create" class="btn btn-primary" value="Create external task"/>
+                </g:form>
+            </div>
+        </div>
+    </g:if>
     <div class="card">
         <div class="card-body">
             <div class="row">

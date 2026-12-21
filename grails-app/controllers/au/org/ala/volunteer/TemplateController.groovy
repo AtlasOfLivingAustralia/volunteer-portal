@@ -20,6 +20,7 @@ class TemplateController {
     def templateFieldService
     def templateService
     def fileUploadService
+    def externalEditorService
 
     def index() {
         redirect(action: "list", params: params)
@@ -69,7 +70,8 @@ class TemplateController {
         }
         def templateInstance = new Template()
         templateInstance.author = userService.currentUserId
-        return [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()]
+        return [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews(),
+                externalProviders: externalEditorService.providers().keySet().sort()]
     }
 
     @Transactional
@@ -80,10 +82,21 @@ class TemplateController {
         }
         params.author = userService.currentUserId
         def templateInstance = new Template(params)
+        if (templateInstance.viewName == ExternalEditorService.VIEW_NAME) {
+            templateInstance.viewParams = [externalProvider: params.externalProvider as String]
+            if (!externalEditorService.isConfigured(params.externalProvider as String)) {
+                templateInstance.errors.rejectValue('viewParams', 'external.provider.invalid', 'Select an approved external provider.')
+                render(view: "create", model: [templateInstance: templateInstance,
+                        availableViews: templateService.getAvailableTemplateViews(),
+                        externalProviders: externalEditorService.providers().keySet().sort()])
+                return
+            }
+        }
         if (Template.DISABLED_VIEWS.contains(templateInstance.viewName)) {
             templateInstance.errors.rejectValue("viewName", "default.invalid.label",
                     "This template view is disabled and cannot be used.")
-            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews(),
+                    externalProviders: externalEditorService.providers().keySet().sort()])
             return
         }
         if (templateInstance.save(flush: true)) {
@@ -93,7 +106,8 @@ class TemplateController {
         } else {
             flash.message = message(code: 'default.not.created.message',
                     args: [message(code: 'template.label', default: 'Template'), templateInstance.name]) as String
-            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews()])
+            render(view: "create", model: [templateInstance: templateInstance, availableViews: templateService.getAvailableTemplateViews(),
+                    externalProviders: externalEditorService.providers().keySet().sort()])
         }
     }
 
@@ -130,6 +144,7 @@ class TemplateController {
             projectUsageList[institutionName].add(project)
         }
         [templateInstance: template, availableViews: templateService.getAvailableTemplateViews(template.viewName),
+         externalProviders: externalEditorService.providers().keySet().sort(),
          projectUsageList: projectUsageList, fields: TemplateField.findAllByTemplate(template).sort { it.displayOrder }]
     }
 
@@ -177,6 +192,12 @@ class TemplateController {
                 }
             }
             template.viewParams = newViewParams
+            if (template.viewName == ExternalEditorService.VIEW_NAME) {
+                template.viewParams.externalProvider = params.externalProvider as String
+                if (!externalEditorService.isConfigured(params.externalProvider as String)) {
+                    template.errors.rejectValue('viewParams', 'external.provider.invalid', 'Select an approved external provider.')
+                }
+            }
 
             if (!template.hasErrors() && template.save(flush: true)) {
                 flash.message = message(code: 'default.updated.message',

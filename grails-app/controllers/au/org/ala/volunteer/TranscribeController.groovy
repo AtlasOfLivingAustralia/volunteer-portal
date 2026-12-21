@@ -22,8 +22,10 @@ class TranscribeController {
     def multimediaService
     def groovyPageRenderer
     def projectService
+    def externalEditorService
+    def externalTranscriptionService
 
-    static allowedMethods = [saveTranscription: "POST"]
+    static allowedMethods = [saveTranscription: "POST", launchExternalEditor: "POST"]
 
     def index() {
         if (params.id) {
@@ -86,6 +88,10 @@ class TranscribeController {
             if (task.isFullyTranscribed && !task.hasBeenTranscribedByUser(currentUserId) && !isAdmin) {
                 isReadonly = "readonly"
             }
+            if (externalEditorService.isExternal(project.template) &&
+                    (task.isFullyTranscribed || task.hasBeenTranscribedByUser(currentUserId))) {
+                isReadonly = "readonly"
+            }
 
             log.debug("Loading task for transcription - project: [${project.id}], task: [${task.id}], user: [${currentUserId}]")
 
@@ -100,6 +106,9 @@ class TranscribeController {
             response.setDateHeader(HEADER_EXPIRES, 1L)
             response.setHeader(HEADER_CACHE_CONTROL, "no-cache")
             response.addHeader(HEADER_CACHE_CONTROL, "no-store")
+            if (externalEditorService.isExternal(project.template)) {
+                response.setHeader('Referrer-Policy', 'no-referrer')
+            }
 
             // Background saving of tasks for specimens and fieldnotes.
             boolean enableBackgroundSave = (task.project.projectType.name == ProjectType.PROJECT_TYPE_FIELDNOTES ||
@@ -117,7 +126,7 @@ class TranscribeController {
                     prevTask: adjacentTasks.prev,
                     sequenceNumber: adjacentTasks.sequenceNumber,
                     complete: params.complete,
-                    thumbnail: multimediaService.getImageThumbnailUrl(task.multimedia.first(), true),
+                    thumbnail: task.multimedia ? multimediaService.getImageThumbnailUrl(task.multimedia.first(), true) : null,
                     pageController: 'transcribe',
                     pageAction: 'task',
                     mode: params.mode ?: '',
@@ -127,6 +136,29 @@ class TranscribeController {
             render(view: 'templateViews/' + project.template.viewName, model: model)
         } else {
             redirect(view: 'list', controller: "task")
+        }
+    }
+
+    def launchExternalEditor() {
+        Task task = Task.get(params.long('id'))
+        String currentUser = userService.currentUserId
+        response.setHeader(HEADER_CACHE_CONTROL, 'no-store')
+        response.setHeader('Referrer-Policy', 'no-referrer')
+        if (!task || !currentUser || !externalEditorService.isExternal(task.project.template) ||
+                task.project.archived || task.isFullyTranscribed || task.hasBeenTranscribedByUser(currentUser) ||
+                !auditService.hasCurrentTranscriptionView(task, currentUser) ||
+                (auditService.isTaskLockedForTranscription(task, currentUser) &&
+                        !userService.isAdmin() && !userService.isInstitutionAdmin(task.project.institution))) {
+            render status: 403, contentType: 'application/json', text: ([message: 'This task is not available for editing.'] as JSON)
+            return
+        }
+        try {
+            String editorUrl = externalEditorService.launch(task.project.template.viewParams?.externalProvider,
+                    task.externalIdentifier, currentUser)
+            render([editorUrl: editorUrl] as JSON)
+        } catch (ExternalEditorException e) {
+            log.warn("External editor launch failed for task ${task.id}: ${e.message}")
+            render status: 502, contentType: 'application/json', text: ([message: 'The editor could not open. Reload this task to try again.'] as JSON)
         }
     }
 
@@ -252,6 +284,11 @@ class TranscribeController {
             log.debug("${(saveType == 1 ? "Auto-saving" : "Saving")} transcription for user: [${currentUser}]")
             def taskInstance = Task.get(params.long('id'))
 
+            if (taskInstance && externalEditorService.isExternal(taskInstance.project.template) && markTranscribed) {
+                submitExternalTask(taskInstance, currentUser, currentUserObj)
+                return
+            }
+
             // Check if the user has actually viewed this task (remote transcription spam protection)
             def currentViews = taskInstance.viewedTasks.findAll {view ->
                 return (view.userId == currentUser)
@@ -369,6 +406,51 @@ class TranscribeController {
             } else {
                 redirect(view: '../index')
             }
+        }
+    }
+
+    private void submitExternalTask(Task task, String currentUser, User currentUserObj) {
+        if (request.method != 'POST' || task.project.archived ||
+                !auditService.hasCurrentTranscriptionView(task, currentUser) ||
+                (auditService.isTaskLockedForTranscription(task, currentUser) &&
+                        !userService.isAdmin() && !userService.isInstitutionAdmin(task.project.institution))) {
+            flash.message = 'This task is not available for submission.'
+            redirect(action: 'task', id: task.id, params: [mode: params.mode ?: ''])
+            return
+        }
+
+        String providerId = task.project.template.viewParams?.externalProvider
+        String externalId = task.externalIdentifier
+        try {
+            if (!externalEditorService.complete(providerId, externalId, currentUser)) {
+                flash.message = 'Please complete and save your work in the external editor before submitting.'
+                redirect(action: 'task', id: task.id, params: [mode: params.mode ?: ''])
+                return
+            }
+        } catch (ExternalEditorException e) {
+            log.warn("External editor progress failed for task ${task.id}: ${e.message}")
+            flash.message = 'Could not check the external editor. Please try submitting again.'
+            redirect(action: 'task', id: task.id, params: [mode: params.mode ?: ''])
+            return
+        }
+
+        Map recordValues = (params.recordValues as Map) ?: [:]
+        WebUtils.cleanRecordValues(recordValues)
+        String error = externalTranscriptionService.complete(task.id, externalId, providerId, currentUser,
+                recordValues, params.getInt('timeTaken', null), request.remoteAddr)
+        if (error && error != 'already-complete') {
+            flash.message = error
+            redirect(action: 'task', id: task.id, params: [mode: params.mode ?: ''])
+            return
+        }
+        if (!error) {
+            welcomeUser(currentUserObj)
+        }
+        if (params.getBoolean('skipNextAction', false)) {
+            redirect(action: 'showNextFromProject', id: task.project.id,
+                    params: [prevId: task.id, prevUserId: currentUser, complete: task.id, mode: params.mode ?: ''])
+        } else {
+            redirect(action: 'showNextAction', id: task.id, params: [mode: params.mode ?: ''])
         }
     }
 

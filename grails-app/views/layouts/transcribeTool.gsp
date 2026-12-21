@@ -34,7 +34,7 @@
 
 <div id="toolContent" class="toolContent">
 
-    <g:if test="${taskInstance}">
+    <g:if test="${taskInstance?.multimedia}">
         <div id="currentTaskHeader">
             <h3>Image from current task</h3>
         </div>

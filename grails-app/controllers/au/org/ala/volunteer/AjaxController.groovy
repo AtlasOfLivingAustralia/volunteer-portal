@@ -331,7 +331,7 @@ class AjaxController {
                     'locality' { findValue(it.fieldValues, 'locality')}
                     'transcribers' { it.task.transcriptions*.fullyTranscribedBy.join(',') }
                     'eventDate' { findValue(it.fieldValues, 'eventDate') }
-                    'associatedMedia' { multimediaService.getImageUrl((Multimedia) it.task?.multimedia?.first()) }
+                    'associatedMedia' { multimediaService.getImageUrl(it.task?.multimedia ? it.task.multimedia.first() as Multimedia : null) }
                     'occurrenceId' { createLink(controller: 'task', action: 'show', id: it?.task?.id, absolute: true ) }
                 }
 

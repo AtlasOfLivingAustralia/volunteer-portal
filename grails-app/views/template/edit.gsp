@@ -105,6 +105,12 @@
                 <div class="mb-3" id="row-view-params-form" style="display: none;">
                 </div>
 
+                <div class="mb-3">
+                    <label for="externalProvider" class="form-label fw-semibold">External provider (for externalTranscribe only)</label>
+                    <g:select name="externalProvider" from="${externalProviders}" noSelection="${['': 'Select a provider']}"
+                              value="${templateInstance?.viewParams?.externalProvider}" class="form-select"/>
+                </div>
+
                 <div id="row-view-params-json" class="mb-3">
                     <label class="form-label fw-semibold" for="viewParamsJSON">
                         <g:message code="template.viewparams.label" default="Template View Parameters:"/>

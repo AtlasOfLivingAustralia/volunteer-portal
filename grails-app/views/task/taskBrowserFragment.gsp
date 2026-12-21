@@ -39,7 +39,7 @@
 </style>
 
 <div>
-    <g:if test="${taskInstance}">
+    <g:if test="${taskInstance?.multimedia}">
         <div id="current_task_header">
             <h3>Image from current task</h3>
         </div>

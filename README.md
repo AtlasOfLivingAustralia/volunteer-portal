@@ -4,6 +4,8 @@ The [Atlas of Living Australia], in collaboration with the [Australian Museum], 
 to harness the power of online volunteers (also known as crowdsourcing) to digitise biodiversity data that is locked 
 up in biodiversity collections, field notebooks and survey sheets.
 
+For configuring an embedded external transcription editor, see [external transcription editors](doc/external-transcription.md).
+
 ## Running
 
 The ansible inventories are currently out of date.  You can run DigiVol manually by using gradle to build:

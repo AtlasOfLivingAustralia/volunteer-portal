@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 
 class TaskController {
 
-    static allowedMethods = [save: "POST", update: "POST", delete: "POST", viewTask: "POST"]
+    static allowedMethods = [save: "POST", update: "POST", delete: "POST", viewTask: "POST", createExternalTask: "POST"]
     public static final String PROJECT_LIST_STATE_SESSION_KEY = "project.admin.list.state"
     public static final String PROJECT_LIST_LAST_PROJECT_ID_KEY = "project.admin.list.lastProjectId"
     public static final String VIEW_TASK_LIST_ADMIN = 'adminList'
@@ -339,7 +339,7 @@ class TaskController {
                         nextTask: adjacentTasks.next,
                         prevTask: adjacentTasks.prev,
                         sequenceNumber: adjacentTasks.sequenceNumber,
-                        thumbnail: multimediaService.getImageThumbnailUrl(task.multimedia.first(), true)
+                        thumbnail: task.multimedia ? multimediaService.getImageThumbnailUrl(task.multimedia.first(), true) : null
                 ]
                 render(view: '/transcribe/templateViews/' + template.viewName, model: model)
             }
@@ -510,6 +510,30 @@ class TaskController {
              dataFileUrl:stagingService.dataFileUrl(project),
              isAudioProject: isAudioProject]
         }
+    }
+
+    @Transactional
+    def createExternalTask() {
+        Project project = Project.get(params.long('projectId'))
+        if (!project || !projectService.isAdminForProject(project)) {
+            render(view: '/notPermitted')
+            return
+        }
+        project = Project.lock(project.id)
+        String externalId = params.externalIdentifier?.trim()
+        if (project.archived || project.template?.viewName != ExternalEditorService.VIEW_NAME) {
+            flash.message = 'External tasks can only be created for an active external editor expedition.'
+        } else if (!externalId || externalId in ['.', '..'] || externalId.size() > 255) {
+            flash.message = 'Enter a valid external identifier of at most 255 characters.'
+        } else if (Task.findByExternalIdentifierAndProject(externalId, project)) {
+            flash.message = 'A task with this external identifier already exists in this expedition.'
+        } else {
+            Task task = new Task(project: project, externalIdentifier: externalId, created: new Date())
+            task.addTranscription()
+            task.save(flush: true, failOnError: true)
+            flash.message = 'External task created.'
+        }
+        redirect(action: 'staging', params: [projectId: project.id])
     }
 
     def stagedImages() {

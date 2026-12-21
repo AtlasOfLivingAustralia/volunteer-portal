@@ -44,6 +44,12 @@
                     </g:else>
                     <cl:fieldError bean="${templateInstance}" field="viewName"/>
                 </div>
+                <div class="mb-3">
+                    <label for="externalProvider" class="form-label fw-semibold">External provider (for externalTranscribe only)</label>
+                    <g:select name="externalProvider" from="${externalProviders}" noSelection="${['': 'Select a provider']}"
+                              value="${templateInstance?.viewParams?.externalProvider}" class="form-select"/>
+                    <cl:fieldError bean="${templateInstance}" field="viewParams"/>
+                </div>
             </div>
             <div class="card-footer bg-light d-flex justify-content-start py-3">
                 <g:submitButton name="create" class="btn btn-primary"

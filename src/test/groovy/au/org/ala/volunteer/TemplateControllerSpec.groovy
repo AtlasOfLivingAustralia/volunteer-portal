@@ -25,6 +25,9 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
         }
 
         controller.userService = userServiceStub
+        controller.externalEditorService = Stub(ExternalEditorService) {
+            providers() >> [:]
+        }
         controller.templateService = Stub(TemplateService) {
             getTemplatePermissions(_) >> { [canEdit: canEdit] }
             getAvailableTemplateViews() >> ['available']
@@ -45,6 +48,35 @@ class TemplateControllerSpec extends Specification implements ControllerUnitTest
         view == '/template/create'
         model.templateInstance.errors.hasFieldErrors('name')
         model.availableViews == ['available']
+    }
+
+    def "external template creation only accepts approved providers"() {
+        given:
+        institutionAdmin = true
+        controller.externalEditorService = Stub(ExternalEditorService) {
+            providers() >> [approved: [:]]
+            isConfigured('approved') >> true
+        }
+        params.name = 'External'
+        params.viewName = ExternalEditorService.VIEW_NAME
+        params.externalProvider = provider
+        request.method = 'POST'
+
+        when:
+        controller.save()
+
+        then:
+        (Template.count() == 1) == accepted
+        if (accepted) {
+            assert Template.list().first().viewParams.externalProvider == 'approved'
+        } else {
+            assert model.templateInstance.errors.hasFieldErrors('viewParams')
+        }
+
+        where:
+        provider   | accepted
+        'approved' | true
+        'unknown'  | false
     }
 
     def "stale template edits retain their model and report a global error"() {

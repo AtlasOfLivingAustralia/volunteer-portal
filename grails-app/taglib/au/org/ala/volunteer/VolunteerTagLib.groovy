@@ -809,7 +809,7 @@ class VolunteerTagLib {
 
         if (task) {
             def url = "", fullUrl = ''
-            final Multimedia mm = task.multimedia?.first()
+            final Multimedia mm = task.multimedia ? task.multimedia.first() : null
             if (mm != null) {
                 if (s3Service.isS3Enabled() && mm.filePath?.startsWith(S3Service.S3_PREFIX)) {
                     url = g.createLink(
@@ -835,16 +835,14 @@ class VolunteerTagLib {
                 }
             }
 
-            def imageExists = true
-            try {
+            def imageExists = false
+            if (mm) try {
                 // URL encode the fullUrl to handle spaces and special characters
                 //def connection = new URL(URLEncoder.encode(fullUrl, "UTF-8")).openConnection()
                 def connection = new URL(fullUrl).openConnection()
                 connection.setRequestMethod("HEAD")
                 connection.connect()
-                if (connection.responseCode != 200) {
-                    imageExists = false
-                }
+                imageExists = connection.responseCode == 200
             } catch (Exception e) {
                 log.error("Error checking task image URL: ${e.message}")
                 imageExists = false

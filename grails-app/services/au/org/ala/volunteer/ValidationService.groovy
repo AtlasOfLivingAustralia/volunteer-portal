@@ -100,6 +100,9 @@ class ValidationService {
     }
 
     private boolean shouldAutoValidate(Task task) {
+        if (task.project.template?.viewName == ExternalEditorService.VIEW_NAME) {
+            return false
+        }
         if (task.fullyValidatedBy) {  // Check this first as it doesn't require a query.
             log.debug("shouldAutoValidate: Task already validated")
             return false

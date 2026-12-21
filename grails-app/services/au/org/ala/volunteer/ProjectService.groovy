@@ -889,7 +889,7 @@ class ProjectService implements EventPublisher {
 
         if (project) {
             Task task = taskService.getArbitraryTaskFromProject(project)
-            if (task?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
+            if (task?.multimedia && task.multimedia.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
                 try {
                     sizeInBytes = s3Service.calculateTotalSizeForProject(projectId)
                     log.debug("Project [${project.name}] disk usage from S3: ${sizeInBytes}")
@@ -924,7 +924,7 @@ class ProjectService implements EventPublisher {
         // Get first task, if its image is in S3, get info from S3 Service
         try {
             def firstTask = taskService.getArbitraryTaskFromProject(project)
-            if (firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
+            if (firstTask?.multimedia && firstTask.multimedia.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
                 def s3Size = s3Service.calculateTotalSizeForPrefix("${project.id}/")
                 project.sizeInBytes = s3Size
                 project.save(flush: true, failOnError: true)
@@ -1045,7 +1045,7 @@ class ProjectService implements EventPublisher {
         }
         def removalSuccess = false
         def firstTask = taskService.getArbitraryTaskFromProject(project)
-        if (firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
+        if (firstTask?.multimedia && firstTask.multimedia.first()?.filePath?.startsWith(S3Service.S3_PREFIX)) {
             s3Service.deleteForPrefix("${project.id}/")
             s3Service.delete("${project.id}")
             removalSuccess = true
@@ -1674,7 +1674,7 @@ class ProjectService implements EventPublisher {
         if (!project) return false
         def firstTask = taskService.getArbitraryTaskFromProject(project)
         def sw = Stopwatch.createStarted()
-        def isUsingS3 = firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)
+        def isUsingS3 = firstTask?.multimedia && firstTask.multimedia.first()?.filePath?.startsWith(S3Service.S3_PREFIX)
         log.debug("isProjectUsingS3: ${isUsingS3} (took ${sw.stop().elapsed(MILLISECONDS)} ms)")
         return isUsingS3
     }

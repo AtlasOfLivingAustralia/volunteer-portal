@@ -24,6 +24,11 @@ class ValidateController {
         userService.registerCurrentUser()
 
         if (task) {
+            if (task.project.template?.viewName == ExternalEditorService.VIEW_NAME) {
+                flash.message = 'Validation is not available for external editor tasks.'
+                redirect(controller: 'task', action: 'showDetails', id: task.id)
+                return
+            }
             if (task.project.archived) {
                 log.debug("Project ${task.project.id} is archived. Redirecting to project index page.")
                 flash.message = "This expedition has been archived. You cannot transcribe or validate tasks for this expedition."
@@ -126,6 +131,11 @@ class ValidateController {
             render(view: '/notPermitted')
             return
         }
+        if (taskInstance.project.template?.viewName == ExternalEditorService.VIEW_NAME) {
+            flash.message = 'Validation is not available for external editor tasks.'
+            redirect(controller: 'task', action: 'showDetails', id: taskInstance.id)
+            return
+        }
 
         def currentUser = userService.currentUserId
 
@@ -171,6 +181,15 @@ class ValidateController {
                 render(view: '/notPermitted')
             }
 
+            return
+        }
+        if (taskInstance.project.template?.viewName == ExternalEditorService.VIEW_NAME) {
+            if (saveType == SAVE_TYPE_BACKGROUND) {
+                render([success: false, message: 'Validation is not available for external editor tasks.', status: 403] as JSON)
+            } else {
+                flash.message = 'Validation is not available for external editor tasks.'
+                redirect(controller: 'task', action: 'showDetails', id: taskInstance.id)
+            }
             return
         }
 
@@ -235,6 +254,12 @@ class ValidateController {
 
         if (!userService.isValidator(project) || !project) {
             render(view: '/notPermitted')
+            return
+        }
+
+        if (project.template?.viewName == ExternalEditorService.VIEW_NAME) {
+            flash.message = 'Validation is not available for external editor tasks.'
+            redirect(controller: 'project', action: 'index', id: project.id)
             return
         }
 
