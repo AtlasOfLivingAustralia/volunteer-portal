@@ -1,8 +1,10 @@
 <%@ page import="au.org.ala.volunteer.Institution" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
+<!DOCTYPE html>
 <html>
 <head>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
+    <meta name="layout" content="digivol-admin">
+    <meta name="admin-nav" content="task-uploads">
     <title><cl:pageTitle title="${g.message(code:"task.manage.upload.label", default:"Manage Task Uploads")}" /></title>
 
     <style>
@@ -23,21 +25,21 @@
     </style>
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'task.manage.upload.label', default: 'Manage Task Uploads')}" selectedNavItem="bvpadmin">
-    <%
-        pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
-        ]
-    %>
-</cl:headerContent>
+<body>
+<cl:adminHeaderContent title="${message(code: 'task.manage.upload.label', default: 'Manage Task Uploads')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'task.manage.upload.label', default: 'Manage Task Uploads')}</h1>
+            <p class="text-body-secondary mb-0">Review queued task images and manage upload retries or errors.</p>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
-<div class="container" role="main">
-
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
+<div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <div class="row mb-2 g-2">
+                <div class="col-lg-6">
                     <g:select class="form-select institutionFilter"
                               name="institutionFilter"
                               from="${institutionList}"
@@ -45,41 +47,36 @@
                               value="${params?.institutionFilter}"
                               noSelection="['':'- Filter by Institution -']" />
                 </div>
-                <div class="col-md-6">
+                <div class="col-lg-6">
                     <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Task Images" placeholder="Search task images..." />
                 </div>
-
             </div>
-            <div class="row mb-2">
-                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+            <div class="row">
+                <div class="col-12">
                     <web:badge badge="default" class="me-1">${formatNumber(number: taskListCount ?: 0, format: '###,###')} Tasks found</web:badge>
                 </div>
             </div>
+        </div>
 
-            <div class="row">
-                <div class="col-md-12 table-responsive">
-                    <table class="table table-hover align-middle border-top task-descriptor-table">
+        <div class="table-responsive">
+                    <table class="table table-hover align-middle border-top mb-0 task-descriptor-table" style="table-layout: fixed; width: 100%;">
                         <thead class="table-light">
                             <tr class="fs-7 text-uppercase text-muted border-bottom">
-                                <g:sortableColumn property="id"
-                                                  title="${message(code: 'task.id.label')}"
-                                                  params="${params}"/>
-
-                                <g:sortableColumn property="project"
-                                                  title="${message(code: 'project.name.label')}"
-                                                  params="${params}"/>
-
-                                <g:sortableColumn property="externalIdentifier"
+                                <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="externalIdentifier"
                                                   title="${message(code: 'task.externalIdentifier.label')}"
-                                                  params="${params}"/>
+                                                  params="${params}"/></th>
 
-                                <g:sortableColumn property="retriesRemaining"
+                                <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="project"
+                                                  title="${message(code: 'project.name.label')}"
+                                                  params="${params}"/></th>
+
+                                <th scope="col"><cl:sortTableByColumn property="retriesRemaining"
                                                   title="${message(code: 'task.manage.retriesRemaining.label')}"
-                                                  params="${params}"/>
+                                                  params="${params}"/></th>
 
-                                <g:sortableColumn property="dateUpdated"
+                                <th scope="col"><cl:sortTableByColumn property="dateUpdated"
                                                   title="${message(code: 'task.manage.dateUpdated.label')}"
-                                                  params="${params}"/>
+                                                  params="${params}"/></th>
 
                                 <th><span class="visually-hidden">Actions</span></th>
                             </tr>
@@ -87,19 +84,34 @@
                         <tbody class="fs-7">
                         <g:each in="${taskList}" status="i" var="taskUpload">
                             <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" taskId="${taskUpload.id}">
-                                <td>${taskUpload.id}</td>
-                                <td>
-                                    <g:link controller="project" action="show" id="${taskUpload.projectId}">
-                                        ${taskUpload.project}
-                                    </g:link> <cl:archivedOrInactiveProjectWarning archived="${taskUpload.projectIsArchived}"
-                                                                                   inactive="${taskUpload.projectIsInactive}"/><br/>
+                                <td style="width: 33%;">
+                                    <span class="d-block text-truncate fw-semibold" title="${taskUpload.externalIdentifier}">${taskUpload.externalIdentifier}</span>
+                                    <span class="d-block fs-8 text-body-secondary fw-mono" title="Task ID">${taskUpload.id}</span>
+                                </td>
+                                <td style="width: 33%; max-width: 33%;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <g:link controller="project" action="show" id="${taskUpload.projectId}"
+                                                class="flex-grow-1 text-truncate fw-semibold text-decoration-none"
+                                                style="min-width: 0;"
+                                                title="${taskUpload.project}">
+                                            ${taskUpload.project}
+                                        </g:link>
+                                        <g:if test="${taskUpload.projectIsArchived}">
+                                            <web:badge badge="archived">Archived</web:badge>
+                                        </g:if>
+                                        <g:if test="${taskUpload.projectIsInactive}">
+                                            <web:badge badge="inactive">Inactive</web:badge>
+                                        </g:if>
+                                        <g:else>
+                                            <web:badge badge="success">Active</web:badge>
+                                        </g:else>
+                                    </div>
                                     <g:if test="${!params.institutionFilter}">
-                                    <span class="task-descriptor-institution">(${taskUpload.institution})</span>
+                                        <span class="task-descriptor-institution">(${taskUpload.institution})</span>
                                     </g:if>
                                 </td>
-                                <td>${taskUpload.externalIdentifier}</td>
                                 <td class="row-centered">${taskUpload.retriesRemaining}</td>
-                                <td><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
+                                <td class="text-nowrap"><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
                                 <td class="text-nowrap">
                                     <button role="button" class="btn btn-sm btn-warning action-button task-error-count fw-semibold"
                                             data-task-id="${taskUpload.id}"
@@ -123,21 +135,13 @@
                         </tbody>
                     </table>
 
-                    <div class="col-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 px-3 py-3">
                         <button role="button" class="btn btn-danger" id="btnDeleteAllTasks"
                             data-href="${createLink(controller: 'task', action: 'deleteTaskDescriptorList', params: params)}">Delete All Listed Tasks</button>
+                        <cl:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
                     </div>
-
-                    <cl:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
-
-                </div>
-            </div>
-
-
-
         </div>
     </div>
-
 </div>
 
 <div id="taskErrorsModal" class="modal fade" tabindex="-1" role="dialog" style="max-height: 90vh;" aria-hidden="true">
