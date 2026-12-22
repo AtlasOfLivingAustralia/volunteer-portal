@@ -1,53 +1,60 @@
 //= require mustache
 //= require_self
 function loadProgress(config) {
-    var first = true;
+    var baseline = null;
+    var previousRemaining = null;
     var lastChange = null;
-    var lastRemaining = -1;
     var endTime = null;
-    (function poll() {
-        setTimeout(function() {
 
-            $.ajax(
-                {
-                    url: config.loadProgressUrl,
-                    success: function(data) {
-                        if (lastRemaining !== data.count) {
-                            var now = new Date();
-                            if (lastChange != null) {
-                                var ms = now.getTime() - lastChange.getTime();
+    function poll() {
+        $.ajax({
+            url: config.loadProgressUrl,
+            dataType: 'json',
+            success: function (data) {
+                var remaining = data.count - data.errorCount;
+                var now = new Date();
 
-                                // var seconds = dif;
-                                var msRemaining = (ms / (lastRemaining - data.count)) * data.count;
-                                endTime = new Date(now.getTime() + msRemaining);
-                            }
+                if (baseline === null || (previousRemaining !== null && remaining > previousRemaining)) {
+                    baseline = remaining;
+                    lastChange = now;
+                    endTime = null;
+                } else if (remaining < previousRemaining) {
+                    var elapsed = now.getTime() - lastChange.getTime();
+                    endTime = new Date(now.getTime() + elapsed / (previousRemaining - remaining) * remaining);
+                    lastChange = now;
+                }
 
-                            lastChange = now;
-                        }
+                previousRemaining = remaining;
+                data.remaining = remaining;
+                data.hasBaseline = baseline > 0;
+                data.progressPercent = baseline > 0 ? Math.round((baseline - remaining) * 100 / baseline) : 0;
+                data.hasErrors = data.errorCount > 0;
+                data.statusMessage = remaining > 0 ? 'Loading tasks' :
+                    (data.hasErrors ? 'Loading finished with errors' : 'No tasks currently loading');
+                data.finishEstimate = remaining > 0 ? (endTime && endTime > now ? formatTime(endTime) : 'Calculating...') : 'Not applicable';
+                data.timeStartedFormatted = data.timeStarted ? formatTime(new Date(data.timeStarted)) : 'Not available';
+                mu.updateTemplate(document.getElementById('load-progress'), 'load-progress-template', data);
+                $('#load-progress-error').addClass('d-none');
+            },
+            error: function () {
+                $('#load-progress-error').removeClass('d-none');
+            },
+            complete: function () {
+                setTimeout(poll, 15000);
+            }
+        });
+    }
 
-                        lastRemaining = data.count - data.errorCount;
-
-                        data.finishEstimate = lastRemaining === 0 ? ('All tasks loaded' + (data.errorCount > 0 ? ' (with errors)' : '')) : (endTime ? formatTime(endTime) : null);
-                        data.timeStartedFormatted = formatTime(data.timeStarted ? new Date(data.timeStarted) : new Date());
-                        mu.updateTemplate(document.getElementById('load-progress'), 'load-progress-template', data);
-                    },
-                    dataType: "json",
-                    complete: poll
-                });
-
-        }, first ? 0 : 30000);
-        first = false;
-    })();
+    poll();
 }
 
-// Helper function to pad single digits
 function pad(n) {
     return n < 10 ? '0' + n : n;
 }
 
 function formatTime(date) {
     return date.getFullYear() + '-' +
-        pad(date.getMonth() + 1) + '-' + // months are 0-based
+        pad(date.getMonth() + 1) + '-' +
         pad(date.getDate()) + ' ' +
         pad(date.getHours()) + ':' +
         pad(date.getMinutes()) + ':' +

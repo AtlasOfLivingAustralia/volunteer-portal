@@ -75,6 +75,69 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         action << ['uploadStagingDataFile', 'uploadTaskDataFile']
     }
 
+    void "#action rejects changes to the external identifier definition"() {
+        given:
+        mockDomain(Project)
+        mockDomain(ProjectStagingProfile)
+        mockDomain(StagingFieldDefinition)
+        def project = new Project(name: 'Test').save(validate: false)
+        def profile = new ProjectStagingProfile(project: project).save(validate: false)
+        def field = new StagingFieldDefinition(profile: profile, fieldName: 'externalIdentifier',
+                fieldDefinitionType: FieldDefinitionType.NameRegex, format: '^(.*)$').save(validate: false)
+        controller.projectService = Stub(ProjectService) {
+            isAdminForProject(project) >> true
+        }
+        params.projectId = project.id
+        params.fieldDefinitionId = field.id
+        params.fieldName = 'catalogNumber'
+        params.fieldType = 'Literal'
+        params.fmt = 'changed'
+        params.newFieldType = 'Literal'
+        params.newFieldFormat = 'changed'
+
+        when:
+        controller."${action}"()
+
+        then:
+        response.status == 403
+        StagingFieldDefinition.get(field.id).fieldName == 'externalIdentifier'
+        StagingFieldDefinition.get(field.id).fieldDefinitionType == FieldDefinitionType.NameRegex
+        StagingFieldDefinition.get(field.id).format == '^(.*)$'
+
+        where:
+        action << ['editStagingFieldFragment', 'saveFieldDefinition', 'updateFieldDefinitionType',
+                   'updateFieldDefinitionFormat', 'deleteFieldDefinition']
+    }
+
+    void "saveFieldDefinition rejects creating or renaming a field to externalIdentifier"() {
+        given:
+        mockDomain(Project)
+        mockDomain(ProjectStagingProfile)
+        mockDomain(StagingFieldDefinition)
+        def project = new Project(name: 'Test').save(validate: false)
+        def profile = new ProjectStagingProfile(project: project).save(validate: false)
+        def field = new StagingFieldDefinition(profile: profile, fieldName: 'catalogNumber').save(validate: false)
+        controller.projectService = Stub(ProjectService) {
+            isAdminForProject(project) >> true
+        }
+        params.projectId = project.id
+        if (rename) {
+            params.fieldDefinitionId = field.id
+        }
+        params.fieldName = 'externalIdentifier'
+
+        when:
+        controller.saveFieldDefinition()
+
+        then:
+        response.status == 403
+        StagingFieldDefinition.count() == 1
+        StagingFieldDefinition.get(field.id).fieldName == 'catalogNumber'
+
+        where:
+        rename << [false, true]
+    }
+
     void "imageDownload returns 200 when multimedia exists and S3 is enabled"() {
         given:
         def prefix = "project123/task456/"

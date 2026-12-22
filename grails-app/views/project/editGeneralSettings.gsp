@@ -7,6 +7,7 @@
     <meta name="admin-nav" content="expeditions">
     <title><cl:pageTitle title="Edit Expedition ${projectInstance.name}"/></title>
     <asset:stylesheet src="label-autocomplete"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
     <style>
         #shortDescription { resize: none; }
     </style>
@@ -16,7 +17,6 @@
 <cl:adminHeaderContent title="Edit Expedition" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'project', action: 'manage'), label: message(code: 'default.project.manage', default: 'Manage Expeditions')],
                 [link: createLink(controller: 'project', action: 'index', id: projectInstance.id), label: projectInstance.name]
         ]
@@ -162,6 +162,8 @@
 
 <asset:javascript src="label-autocomplete" asset-defer=""/>
 <asset:javascript src="tinymce-simple" asset-defer=""/>
+<asset:javascript src="template-select.js" asset-defer=""/>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
 <asset:script type="text/javascript">
 
     function setProjectDefaults() {
@@ -250,6 +252,11 @@
         }
         countCharacters();
         $('#shortDescription').on('input', countCharacters);
+    });
+</asset:script>
+<asset:script type="text/javascript" asset-defer="">
+    jQuery(function () {
+        initTemplateSelect('#template');
     });
 </asset:script>
 </body>

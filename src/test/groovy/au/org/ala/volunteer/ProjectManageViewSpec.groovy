@@ -62,11 +62,22 @@ class ProjectManageViewSpec extends Specification implements TagLibUnitTest<Volu
         def styles = new File('grails-app/assets/scss/modules/_components.scss').text
 
         expect:
-        template.contains("container: 'body'")
-        template.contains('boundary: document.body')
         template.contains("customClass: 'project-manage-tooltip'")
+        template.contains('popperConfig: config => ({')
         template.contains("name: 'computeStyles', options: { adaptive: false }")
         styles.contains('.project-manage-tooltip {\n\tpointer-events: none;')
-        (template =~ /<span class="btn-group" tabindex="0" role="button" aria-disabled="true"[^>]*data-bs-toggle="tooltip"/).count == 3
+        (template =~ /<span class="btn-group[^"]*" tabindex="0" role="button" aria-disabled="true"[^>]*data-bs-toggle="tooltip"/).count == 3
+    }
+
+    void "expedition and institution names are constrained and truncatable"() {
+        given:
+        def template = new File('grails-app/views/project/manage.gsp').text
+
+        expect:
+        template.contains('min-width: 1100px; table-layout: fixed;')
+        template.contains('<th scope="col" style="width: 33%;">')
+        template.contains('class="d-block fw-semibold text-truncate text-decoration-none"')
+        template.contains('class="d-flex fs-8 text-body-secondary text-nowrap tnum mt-1"')
+        template.contains('class="fw-mono text-truncate" style="min-width: 0;" title="${projectInstance.project.institution.name}"')
     }
 }

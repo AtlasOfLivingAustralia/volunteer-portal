@@ -1,144 +1,148 @@
-<%@ page import="au.org.ala.volunteer.FieldDefinitionType; au.org.ala.volunteer.Project" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <title><g:message code="admin.label" default="Administration"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="expeditions">
+    <title><cl:pageTitle title="Stage Tasks ${projectInstance.name}"/></title>
 </head>
 
-<body class="admin">
+<body>
 
-<cl:headerContent title="Expedition Task Staging" selectedNavItem="bvpadmin">
+<cl:adminHeaderContent title="Edit Expedition" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'project', action: 'index', id: projectInstance.id), label: projectInstance.featuredLabel],
-                [link: createLink(controller: 'project', action: 'editTaskSettings', id: projectInstance.id), label: "Edit Expedition"]
+                [link: createLink(controller: 'project', action: 'manage'), label: message(code: 'default.project.manage', default: 'Manage Expeditions')],
+                [link: createLink(controller: 'project', action: 'index', id: projectInstance.id), label: projectInstance.name]
         ]
     %>
-</cl:headerContent>
+    <g:render template="/project/settingsHeader" model="[projectInstance: projectInstance]"/>
+</cl:adminHeaderContent>
 
-<div class="container task-staging">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-3">
-                    <h4><span class="numberCircle">1</span>&nbsp;Upload Task Files</h4>
+<cl:globalErrors bean="${projectInstance}"/>
 
-                    <p>
-                        Upload your <g:if test="${isAudioProject}">audio samples</g:if><g:else>images</g:else> to the staging area
-                    </p>
-                    <g:if test="${!isAudioProject}">
-                    <p>
-                        In addition to task files, you can also upload auxiliary data files that can contain additional data that should
-                        be attached to individual tasks (e.g. OCR text)
-                        <cl:helpText markdown="${false}" placement="left" customClass="upload-images-tooltip">
-                            <p>
-                                Image filenames should be of the form <code>&lt;filename&gt;.jpg</code>
-                                <br/>
-                                Example: image01.jpg
-                            </p>
+<div class="row g-3 mb-4">
+    <div class="col-xl-8">
+        <section class="card shadow-sm h-100">
+            <h2 class="card-header bg-body-tertiary d-flex align-items-center justify-content-between fs-6 mb-0">
+                <span class="fw-semibold"><i class="bi bi-images me-1 text-primary" aria-hidden="true"></i>Staging &amp; data configuration</span>
+                <span class="text-body-secondary small">Steps 1–3</span>
+            </h2>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold"><span class="badge rounded-pill text-bg-primary me-1">1</span>Upload task files</div>
+                        <div class="text-body-secondary small mt-1">
+                            Upload your <g:if test="${isAudioProject}">audio samples</g:if><g:else>images</g:else> to the staging area.
+                            <g:if test="${!isAudioProject}">
+                                You can also upload auxiliary text files (e.g. OCR text) to attach data to individual tasks.
+                                <cl:helpText markdown="${false}" placement="left" customClass="upload-images-tooltip">
+                                    <p>
+                                        Image filenames should be of the form <code>&lt;filename&gt;.jpg</code>
+                                        <br/>Example: image01.jpg
+                                    </p>
+                                    <p>Text files must match the following pattern:</p>
+                                    <code>&lt;imageFilename&gt;__&lt;DwC field name&gt;__&lt;record index&gt;.txt</code>
+                                    where:
+                                    <ul>
+                                        <li><code>imageFilename</code> matches exactly the name of an image file already uploaded, including its extension</li>
+                                        <li><code>DwC field name</code> is the name of the field populated with the file contents</li>
+                                        <li><code>record index</code> is the index when a field can contain multiple values (defaults to 0)</li>
+                                    </ul>
+                                    <p><strong>Important:</strong> <code>__</code> in the filename means two underscore characters.</p>
+                                    <p>For example, <code>image01.jpg__occurrenceRemarks__0.txt</code> populates <em>occurrenceRemarks</em> for image01.jpg.</p>
+                                </cl:helpText>
+                            </g:if>
+                            <g:else>
+                                Note: AAC files will be renamed to *.mp3 due to file format requirements.
+                            </g:else>
+                        </div>
+                    </div>
+                    <button type="button" id="btnSelectImages" class="btn btn-outline-primary btn-sm flex-shrink-0">
+                        <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Select files
+                    </button>
+                </div>
 
-                            <p>
-                                Text files must match the following pattern:
-                            </p>
-                            <code>&lt;imageFilename&gt;__&lt;DwC field name&gt;__&lt;record index&gt;.txt</code>
-                            where:
-                            <ul>
-                                <li><code>imageFilename</code> matches exactly the name of an image file already uploaded, including the file extension
-                                </li>
-                                <li><code>DwC field name</code> is the name of the field which should be populated with the contents of the file
-                                </li>
-                                <li><code>record index</code> is the field index if the same field name can contain multiple values. (defaults to 0 if omitted)
-                                </li>
-                            </ul>
+                <div id="upload-progress"></div>
 
-                            <p>
-                                <strong>Important:</strong> <code>__</code> in the filename are two underscore characters.
-                            </p>
-
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-7">
+                        <div class="d-flex flex-column align-items-start gap-2">
                             <div>
-                                <p>
-                                    For example, assuming an image file has been staged with the name <code>image01.jpg</code>:
-                                    <br/>
-                                    The contents of <code>image01.jpg__occurrenceRemarks__0.txt</code> will populate the <em>occurrenceRemarks</em> field at index 0
-                                </p>
+                                <div class="fw-semibold small">
+                                    <span class="badge rounded-pill text-bg-secondary me-1">2</span>
+                                    Upload data file
+                                    <span class="badge text-bg-light border text-body-secondary ms-1">Optional</span>
+                                </div>
+                                <div class="text-body-secondary small">CSV file with extra task data or template field values.</div>
                             </div>
-                        </cl:helpText>
-                    </p>
-                    </g:if>
-                    <g:else>
-                        <p>
-                            Note: AAC files will be renamed to *.mp3 due to file format requirements.
-                        </p>
-                    </g:else>
-                </div>
-            
-                <div class="col-md-3">
-                    <h4><span class="numberCircle">2</span>&nbsp;Upload datafile (Optional)</h4>
-                    <p>
-                        Upload a csv file containing extra data to attach to each task. This can also be used for prepopulating fields within your template.
-                    </p>
-                </div>
-            
-                <div class="col-md-3">
-                    <h4><span class="numberCircle">3</span>&nbsp;Configure columns (Optional)</h4>
-                    <p>
-                        Add and configure columns in the table below to pre-populate data in your tasks.
-                        <cl:helpText>
-                            <p>Pre-populated field values can be derived from the image filename, or portions thereof, or can also be read from a separate csv datafile keyed by the image filename.</p>
-        
-                            <p><strong>Note:</strong> Only data displayed in the staged images table will be loaded</p>
-                        </cl:helpText>
-                    </p>
-                </div>
+                            <g:if test="${hasDataFile}">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Data file actions">
+                                    <a class="btn btn-outline-secondary" href="${dataFileUrl}" target="_blank">
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>View data file
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger" id="btnClearDataFile">
+                                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Clear
+                                    </button>
+                                </div>
+                            </g:if>
+                            <g:else>
+                                <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0"
+                                        id="btnUploadDataFile"
+                                        <g:if test="${isAudioProject}">disabled="disabled" title="Not applicable for audio expeditions"</g:if>>
+                                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Upload data file
+                                </button>
+                            </g:else>
+                        </div>
+                    </div>
 
-                <div class="col-md-3">
-                    <h4><span class="numberCircle">4</span>&nbsp;Create tasks</h4>
-                    Review the staged images table, and create the tasks.
+                    <div class="col-lg-5">
+                        <div class="d-flex flex-column align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold small">
+                                    <span class="badge rounded-pill text-bg-secondary me-1">3</span>
+                                    Configure columns
+                                    <span class="badge text-bg-light border text-body-secondary ms-1">Optional</span>
+                                </div>
+                                <div class="text-body-secondary small">
+                                    Pre-populate fields in your template.
+                                    <cl:helpText>
+                                        <p>Pre-populated field values can be derived from the image filename, or portions thereof, or read from a CSV data file keyed by the image filename.</p>
+                                        <p><strong>Note:</strong> Only data displayed in the staged images table will be loaded.</p>
+                                    </cl:helpText>
+                                </div>
+                            </div>
+                            <button type="button" class="btnAddFieldDefinition btn btn-outline-secondary btn-sm flex-shrink-0"
+                                    <g:if test="${isAudioProject}">disabled="disabled" title="Not applicable for audio expeditions"</g:if>>
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add column
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="row">
-                <div class="col-md-3" style="text-align: center">
-                    <button id="btnSelectImages" class="btn btn-sm btn-outline-secondary">Select files</button>
-                </div>
-
-                <div class="col-md-3" style="text-align: center">
-                    <g:if test="${hasDataFile}">
-                        <button class="btn btn-sm btn-warning" id="btnClearDataFile">Clear data file</button>
-                        <a class="btn btn-sm btn-outline-secondary" href="${dataFileUrl}" target="_blank">View data file</a>
-                    </g:if>
-                    <g:else>
-                        <button class="btn btn-sm btn-outline-secondary"
-                                id="btnUploadDataFile"
-                            <g:if test="${isAudioProject}">disabled="disabled" title="No applicable for Audio expeditions"</g:if>
-                                >
-                            <i class="bi bi-upload" aria-hidden="true"></i>&nbsp;Upload data file
-                        </button>
-                    </g:else>
-                </div>
-
-                <div class="col-md-3" style="text-align: center">
-                    <button class="btnAddFieldDefinition btn btn-sm btn-outline-secondary"
-                        <g:if test="${isAudioProject}">disabled="disabled" title="No applicable for Audio expeditions"</g:if>
-                        >
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add column</button>
-                </div>
-
-                <div class="col-md-3" style="text-align: center">
-                    <button id="btnLoadTasks" class="btn btn-sm btn-primary"
-                            style="margin-left: 10px">Create tasks from staged <g:if test="${isAudioProject}">audio</g:if><g:else>images</g:else></button>
-                </div>
-            </div>
-
-            <hr/>
-
-            <div id="upload-progress"></div>
-            <div id="stagedImages">
-                <g:include controller="task" action="stagedImages" />
-            </div>
-        </div>
+        </section>
     </div>
+
+    <div class="col-xl-4">
+        <section class="card shadow-sm h-100 border-primary-subtle">
+            <h2 class="card-header bg-body-tertiary d-flex align-items-center justify-content-between fs-6 mb-0">
+                <span class="fw-semibold"><span class="badge rounded-pill text-bg-primary me-1">4</span>Create tasks</span>
+            </h2>
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <p class="text-body-secondary small mb-0">
+                    Review the staged <g:if test="${isAudioProject}">audio samples</g:if><g:else>images</g:else> and mapped values below, then create tasks from the staged set.
+                </p>
+                <button type="button" id="btnLoadTasks" class="btn btn-primary w-100">
+                    <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                    Create tasks from staged <g:if test="${isAudioProject}">audio</g:if><g:else>images</g:else>
+                </button>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="stagedImages">
+    <g:include controller="task" action="stagedImages"/>
 </div>
 <script id="upload-progress-tmpl" type="text/x-handlebars">
 <div id="upload-progress">

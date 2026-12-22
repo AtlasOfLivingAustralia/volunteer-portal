@@ -7,13 +7,13 @@
     <meta name="admin-nav" content="expedition-create">
     <g:set var="entityName" value="${message(code: 'project.name.label', default: 'Expedition')}"/>
     <title><cl:pageTitle title="${g.message(code: "default.create.label", args: [entityName])}" /></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css">
 </head>
 
 <body>
 <cl:adminHeaderContent title="${message(code: 'default.create.label', args: [entityName])}" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'project', action: 'manage'), label: message(code: 'default.project.manage', default: 'Manage projects')]
         ]
     %>
@@ -112,6 +112,9 @@
                                       class="form-select ${cl.hasError(bean: projectInstance, field: 'template')}"
                                       value="${params?.template}" noSelection="['':'- Select a Template -']"/>
                             <cl:fieldError bean="${projectInstance}" field="template"/>
+                            <div id="template-load-error" class="text-danger small mt-1" role="alert" hidden>
+                                Unable to load templates. Please select the institution again.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -135,43 +138,79 @@
 </div>
 
 <asset:javascript src="tinymce-simple" asset-defer="" />
-<asset:script type="text/javascript">
+<asset:javascript src="template-select.js" asset-defer="" />
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
+<asset:script type="text/javascript" asset-defer="">
     let validForm = true;
 
     $(document).ready(function() {
-        function loadTemplatesOnError() {
-            const templateId = ${(params?.institutionId ?: 0)};
-            if (templateId > 0) {
-                // Update institution Home page link
-                updateInstitutionLink(templateId);
-                getTemplatesForInstitution(templateId);
-            }
-        }
-
-        loadTemplatesOnError();
+        const templateSelect = initTemplateSelect('#template');
+        const initialTemplate = '${params.long('template') ?: ''}';
+        let templateRequest;
+        let requestVersion = 0;
+        templateSelect.lock();
 
         function updateInstitutionLink(institutionId) {
-            // Update institution Home page link
             let url = "${createLink(controller: 'institution', action: 'index')}";
-            url = url + "/" + institutionId;
-            $('#institution-link').attr('href', url);
+            $('#institution-link').attr('href', institutionId ? url + "/" + institutionId : '#');
+        }
+
+        function getTemplatesForInstitution(institutionId, selectedTemplate) {
+            const version = ++requestVersion;
+            if (templateRequest) templateRequest.abort();
+            templateSelect.clear();
+            templateSelect.clearOptions();
+            templateSelect.clearOptionGroups();
+            templateSelect.lock();
+            $('#template-load-error').prop('hidden', true);
+
+            if (!institutionId) return;
+
+            const url = "${createLink(controller: 'template', action: 'templatesForInstitution')}/" + institutionId;
+            templateRequest = $.get({url: url, dataType: 'json'})
+                .done(function (data) {
+                    if (version !== requestVersion) return;
+                    const categories = new Set();
+                    data.forEach(function (row) {
+                        const template = row.template;
+                        if (!categories.has(row.category)) {
+                            templateSelect.addOptionGroup(row.category, {label: getTemplateCategory(row.category)});
+                            categories.add(row.category);
+                        }
+                        const statuses = [];
+                        if (template.isGlobal) statuses.push('Global');
+                        if (template.isHidden) statuses.push('Hidden');
+                        if (row.unassigned) statuses.push('Unassigned');
+                        templateSelect.addOption({
+                            value: String(template.id),
+                            text: template.name,
+                            viewName: template.viewName || '',
+                            status: statuses.join(', '),
+                            selectionOrder: String(template.id) === selectedTemplate ? 0 : 1,
+                            optgroup: row.category
+                        });
+                    });
+                    if (selectedTemplate && templateSelect.options[selectedTemplate]) {
+                        templateSelect.setValue(selectedTemplate);
+                    }
+                    templateSelect.unlock();
+                })
+                .fail(function (xhr, status) {
+                    if (version === requestVersion && status !== 'abort') {
+                        $('#template-load-error').prop('hidden', false);
+                    }
+                });
         }
 
         $('#institutionId').change(function() {
-            // Update institution Home page link
             updateInstitutionLink(this.value);
-
-            // Update Template select list
-            getTemplatesForInstitution(this.value);
+            getTemplatesForInstitution(this.value, '');
         });
 
+        const institutionId = $('#institutionId').val();
+        if (institutionId) getTemplatesForInstitution(institutionId, initialTemplate);
         countCharacters();
-
-        $('#shortDescription').keyup(function() {
-            // const text_length = $('#shortDescription').val().length;
-            // $('#count_message').html(text_length + ' / ' + shortDescMax);
-            countCharacters();
-        });
+        $('#shortDescription').keyup(countCharacters);
     });
 
     function countCharacters() {
@@ -187,40 +226,6 @@
             $('#count_message').removeClass('text-danger');
             validForm = true;
         }
-    }
-
-    function getTemplatesForInstitution(institutionId) {
-        //console.log(institutionId);
-        const url = "${createLink(controller: 'template', action: 'templatesForInstitution')}/" + institutionId;
-        //console.log(url);
-        $.get({
-            url: url,
-            dataType: 'json'
-        }).done(function(data) {
-            //console.log(data)
-            buildTemplateSelect(data);
-        });
-    }
-
-    function buildTemplateSelect(data) {
-        const selectedTemplate = ${(params?.template ?: 0)};
-        let templateList = "";
-        const noSelection = '<option value>- Select a Template -</option>';
-        let currentCategory = "";
-        $.each(data, function(idx, t) {
-            // console.log(t);
-            if (currentCategory !== t.category) {
-                if (templateList.length > 0) templateList += '</optGroup>';
-                templateList += "<optgroup label='" + getTemplateCategory(t.category) + "'>";
-                currentCategory = t.category;
-            }
-
-            templateList += "<option value='" + t.template.id + "'" + (selectedTemplate === t.template.id ? " selected='selected'" : "") +
-                ">" + t.template.name + (t.template.isHidden ? ' (HIDDEN)' : '') + "</option>";
-
-        });
-        $('#template').empty()
-            .append(noSelection + templateList);
     }
 
     function getTemplateCategory(categoryCode) {

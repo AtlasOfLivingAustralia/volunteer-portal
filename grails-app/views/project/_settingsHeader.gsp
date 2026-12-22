@@ -18,6 +18,7 @@
         </div>
         <g:if test="${projectInstance.createdBy}">
             <p class="small text-muted mb-0">
+                ${projectInstance.institution.name} |
                 Created by <g:link controller="user" action="show" id="${projectInstance.createdBy.id}">${projectInstance.createdBy.displayName}</g:link>
                 on <g:formatDate date="${projectInstance.dateCreated}" format="d MMMM yyyy"/>
             </p>
@@ -71,10 +72,11 @@
         [action: 'editMapSettings', label: 'Map'],
         [action: 'editTutorialLinksSettings', label: 'Tutorial Information']
 ]}"/>
+<g:set var="isTaskSettingsPage" value="${(controllerName == 'task' && actionName in ['staging', 'loadTaskData']) || (controllerName == 'project' && actionName == 'loadProgress')}"/>
 <ul class="nav nav-tabs mb-4" aria-label="Expedition settings">
     <g:each in="${settingsTabs}" var="tab">
         <li class="nav-item">
-            <g:if test="${actionName == tab.action}">
+            <g:if test="${actionName == tab.action || (tab.action == 'editTaskSettings' && isTaskSettingsPage)}">
                 <g:link controller="project" action="${tab.action}" id="${projectInstance.id}" class="nav-link active" aria-current="page">${tab.label}</g:link>
             </g:if>
             <g:else>

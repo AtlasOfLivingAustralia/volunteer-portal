@@ -16,14 +16,14 @@ class WebUtilTagLibSpec extends Specification implements TagLibUnitTest<WebUtilT
 
         where:
         type           | modifier
-        'success'      | 'badge--validated border-validated'
-        'warning'      | 'badge--inactive border-warning-subtle'
-        'primary'      | 'badge--primary border-primary'
+        'success'      | 'badge--validated border border-validated'
+        'warning'      | 'badge--inactive border border-warning-subtle'
+        'primary'      | 'badge--primary border border-primary'
         'archived'     | 'badge--archived'
         'answered'     | 'badge--answered'
         'green'        | 'badge--green'
-        'keyword'      | 'badge-keyword border-red'
-        'project'      | 'badge-project border-primary'
+        'keyword'      | 'badge-keyword border border-red'
+        'project'      | 'badge-project border border-primary'
         '{{status}}'   | 'badge--{{status}}'
     }
 

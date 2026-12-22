@@ -243,8 +243,7 @@ class TemplateService {
         sql.eachRow(query, [institutionId: institution?.id]) { row ->
             Template template = Template.get(row.id as long)
             if (concise) {
-                // Only put the id, name and flags into the map.
-                results.add([template: template.getTemplateMap(), category: row.category])
+                results.add([template: template.getTemplateMap(), category: row.category, unassigned: row.num_projects == 0])
             } else {
                 results.add([template: template, category: row.category])
             }

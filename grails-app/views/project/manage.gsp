@@ -92,7 +92,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle border-top mb-3 dv-table" style="width: 100%; min-width: 860px;">
+            <table class="table table-hover align-middle border-top mb-3 dv-table" style="width: 100%; min-width: 1100px; table-layout: fixed;">
                 <thead class="table-light">
                 <tr class="fs-7 text-uppercase text-body-secondary">
                     <th scope="col" style="width: 33%;">
@@ -102,10 +102,10 @@
                         </span>
                     </th>
                     <th scope="col" class="text-center text-no-wrap me-1" style="width: 7%;"><cl:sortTableByColumn property="numTasks" title="${message(code: 'project.numTasks.label')}" params="${params}" /></th>
-                    <th scope="col" style="width: 15%;"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
-                    <th scope="col" style="width: 20%;">Progress</th>
-                    <th scope="col" class="text-end" style="width: 11%;"><cl:sortTableByColumn property="sizeInBytes" title="${message(code: 'project.manage.size.label')}" params="${params}" /></th>
-                    <th scope="col" class="text-end" style="width: 21%;"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col" style="width: 13%;"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
+                    <th scope="col" style="width: 22%;">Progress</th>
+                    <th scope="col" class="text-end" style="width: 9%;"><cl:sortTableByColumn property="sizeInBytes" title="${message(code: 'project.manage.size.label')}" params="${params}" /></th>
+                    <th scope="col" class="text-end" style="width: 16%;"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -113,11 +113,16 @@
                         <tr data-project-id="${projectInstance.project.id}">
                             <!-- Name + metadata stacked -->
                             <td class="ps-3">
-                                <g:link action="edit" class="fw-semibold text-decoration-none" id="${projectInstance.project.id}" title="${projectInstance.project.name}">${fieldValue(bean: projectInstance.project, field: "name")}</g:link>
-%{--                                        <a href="#" class="fw-semibold text-decoration-none">ECOCEAN Whale Shark Expedition 2</a>--}%
-                                <div class="fs-8 text-body-secondary tnum mt-1">
-                                    <span class="fw-mono" title="Expedition ID">${projectInstance.project.id}</span> ·
-                                    <span class="fw-mono" title="Date Created"><g:formatDate date="${projectInstance.project.dateCreated}" format="${DateConstants.DATE_FORMAT_SHORT_REV}"/></span>
+                                <g:link action="edit" class="d-block fw-semibold text-truncate text-decoration-none" id="${projectInstance.project.id}" title="${projectInstance.project.name}">${fieldValue(bean: projectInstance.project, field: "name")}</g:link>
+                                <div class="d-flex fs-8 text-body-secondary text-nowrap tnum mt-1">
+                                    <span class="flex-shrink-0">
+                                        <span class="fw-mono" title="Expedition ID">${projectInstance.project.id}</span> ·
+                                        <span class="fw-mono" title="Date Created"><g:formatDate date="${projectInstance.project.dateCreated}" format="${DateConstants.DATE_FORMAT_SHORT_REV}"/></span>
+                                    </span>
+                                    <g:if test="${institutionList.size() > 1 && params.institutionFilter == null}">
+                                        <span class="flex-shrink-0">&nbsp;·&nbsp;</span>
+                                        <span class="fw-mono text-truncate" style="min-width: 0;" title="${projectInstance.project.institution.name}">${projectInstance.project.institution.name}</span>
+                                    </g:if>
                                 </div>
                             </td>
 

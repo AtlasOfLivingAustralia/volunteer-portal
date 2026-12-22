@@ -1615,16 +1615,24 @@ function notify() {
             if (category != row.category) {
                 category = row.category
                 if (output.length() > 0) output += "</optgroup>"
-                output += "<optgroup label='${getTemplateCategory(category)}'>"
+                output += "<optgroup label='${HtmlUtils.htmlEscape(getTemplateCategory(category))}'>"
             }
 
-            if (!template.isHidden || userService.isSiteAdmin()) {
-                output += "<option value='${template.id}' ${(attrs.currentTemplateId == template.id ? 'selected' : '')}>${template}${(attrs.currentTemplateId == template.id ? ' (Current)' : '')}</option>"
-            } else if (template.isHidden && attrs.currentTemplateId == template.id) {
-                output += "<option value='${template.id}' selected>${template} (Current)</option>"
+            boolean current = attrs.currentTemplateId == template.id
+            if (!template.isHidden || userService.isSiteAdmin() || current) {
+                def viewName = HtmlUtils.htmlEscape(template.viewName ?: '')
+                def statuses = []
+                if (current) statuses << 'Current'
+                if (template.isGlobal) statuses << 'Global'
+                if (template.isHidden) statuses << 'Hidden'
+                if (template.projects?.size() == 0) statuses << 'Unassigned'
+                def status = HtmlUtils.htmlEscape(statuses.join(', '))
+                def label = HtmlUtils.htmlEscape(template.name)
+                output += "<option value='${template.id}' data-view-name='${viewName}' data-status='${status}' data-selection-order='${current ? 0 : 1}'${current ? " selected='selected'" : ''}>${label}</option>"
             }
         }
 
+        if (output) output += "</optgroup>"
         out << output
     }
 

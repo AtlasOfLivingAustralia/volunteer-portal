@@ -7,7 +7,10 @@ class PicklistSettingsViewSpec extends Specification implements TagLibUnitTest<W
 
     void "renders the saved collection code and its picklists"() {
         given:
-        def template = new File('grails-app/views/project/editPicklistSettings.gsp').text
+        def view = new File('grails-app/views/project/editPicklistSettings.gsp').text
+        def template = '<section class="card shadow-sm">' +
+                view.split('<section class="card shadow-sm">', 2)[1].split('</section>', 2)[0] +
+                '</section>'
         def picklists = [
             new Picklist(name: 'country'),
             new Picklist(name: 'scientificName', fieldTypeClassifier: 'survey')
@@ -34,7 +37,10 @@ class PicklistSettingsViewSpec extends Specification implements TagLibUnitTest<W
 
     void "renders a warning without a saved collection and an empty state without picklists"() {
         given:
-        def template = new File('grails-app/views/project/editPicklistSettings.gsp').text
+        def view = new File('grails-app/views/project/editPicklistSettings.gsp').text
+        def template = '<section class="card shadow-sm">' +
+                view.split('<section class="card shadow-sm">', 2)[1].split('</section>', 2)[0] +
+                '</section>'
 
         when:
         def html = applyTemplate(template, [

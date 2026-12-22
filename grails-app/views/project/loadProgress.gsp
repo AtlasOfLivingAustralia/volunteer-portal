@@ -2,67 +2,88 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title><g:message code="default.application.name"/> - Atlas of Living Australia</title>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="expeditions">
+    <title><cl:pageTitle title="Task Loading Progress ${projectInstance.name}"/></title>
 </head>
 
-<body class="admin">
+<body>
 
-<cl:headerContent title="${message(code: "default.progress.label", default: "Task Loading Progress")}" selectedNavItem="bvpadmin">
+<cl:adminHeaderContent title="Edit Expedition" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'project', action: 'index', id: projectInstance.id), label: projectInstance.name ?: 'Project'],
-                [link: createLink(controller: 'project', action: 'editTaskSettings', id: projectInstance.id), label: 'Tasks']
+                [link: createLink(controller: 'project', action: 'manage'), label: message(code: 'default.project.manage', default: 'Manage Expeditions')],
+                [link: createLink(controller: 'project', action: 'index', id: projectInstance.id), label: projectInstance.name]
         ]
     %>
-</cl:headerContent>
+    <g:render template="/project/settingsHeader" model="[projectInstance: projectInstance]"/>
+</cl:adminHeaderContent>
 
-<div class="container task-staging">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="alert alert-info">
-                        <p>Staged tasks are loaded in batches of ${grailsApplication.config.getProperty('digivol.ingest.queue.size', Integer, 200)} at a time and share a queue with all other projects.  If there are
-                        other projects loading at the same time you may not see any progress on your project for a while.</p>
-                    </div>
-                    <div id="load-progress">
-                    </div>
-                </div>
-            </div>
+<cl:globalErrors bean="${projectInstance}"/>
+
+<section class="card shadow-sm">
+    <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="fs-6 fw-bold mb-0">Task loading progress</h2>
+        <g:link controller="project" action="editTaskSettings" id="${projectInstance.id}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Task Settings
+        </g:link>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            Staged tasks are loaded in batches of ${grailsApplication.config.getProperty('digivol.ingest.queue.size', Integer, 200)} at a time and share a queue with all other projects. If other projects are loading at the same time, you may not see progress on your project for a while.
+        </div>
+        <div id="load-progress-error" class="alert alert-danger d-none" role="alert">
+            Unable to update task loading progress. Retrying in 15 seconds.
+        </div>
+        <div id="load-progress" aria-live="polite">
+            <p class="text-muted mb-0">Loading progress...</p>
         </div>
     </div>
-</div>
+</section>
+
 <script id="load-progress-template" type="text/x-handlebars">
-    <div id="load-progress">
-        <h2>Task load progress</h2>
-        <table class="table">
+    <div id="load-progress" aria-live="polite">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <span class="fw-bold">{{statusMessage}}</span>
+            {{#hasBaseline}}<span>{{progressPercent}}%</span>{{/hasBaseline}}
+        </div>
+        <div class="progress mb-2" role="progressbar" aria-label="Task processing progress since this page was opened"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{progressPercent}}">
+            <div class="progress-bar{{#hasErrors}} bg-warning{{/hasErrors}}" style="width: {{progressPercent}}%"></div>
+        </div>
+        <p class="small text-muted">Progress is measured from the first status received while this page is open and resets if the queue grows. Processed tasks include failures.</p>
+        <table class="table mb-0">
             <tr>
-                <td>Queued tasks remaining</td>
-                <td><b><span id="total_records">{{count}}</span></b></td>
+                <th scope="row">Tasks remaining</th>
+                <td>{{remaining}}</td>
             </tr>
             <tr>
-                <td>Time started</td>
-                <td><b><span id="time_started">{{timeStartedFormatted}}</span></b></td>
+                <th scope="row">Time started</th>
+                <td>{{timeStartedFormatted}}</td>
             </tr>
             <tr>
-                <td>Estimated time of completion</td>
-                <td><b><span id="estimated_time_end">{{#finishEstimate}}{{finishEstimate}}{{/finishEstimate}}{{^finishEstimate}}Calculating...{{/finishEstimate}}</span></b></td>
+                <th scope="row">Estimated time of completion</th>
+                <td>{{finishEstimate}}</td>
             </tr>
             <tr>
-                <td>Tasks being retried</td>
-                <td><b><span id="error_count">{{retryCount}}</span></b></td>
+                <th scope="row">Tasks being retried</th>
+                <td>{{retryCount}}</td>
             </tr>
             <tr>
-                <td>Errors</td>
-                <td><b><span id="error_count">{{errorCount}}</span></b></td>
+                <th scope="row" class="align-middle">Errors</th>
+                <cl:ifSiteAdmin>
+                    <td class="d-flex justify-content-between align-items-center">
+                        {{errorCount}}
+                        <a href="${createLink(controller: 'task', action: 'manageProjectTaskUploads')}" class="btn btn-outline-secondary btn-sm ms-2">
+                            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>View errors
+                        </a>
+                    </td>
+                </cl:ifSiteAdmin>
+                <cl:ifNotSiteAdmin>
+                    <td>{{errorCount}}</td>
+                </cl:ifNotSiteAdmin>
             </tr>
         </table>
-
-        {{^lastRemaining}}
-        <g:link controller="project" action="edit" id="${projectInstance.id}">Back to settings</g:link>
-        {{/lastRemaining}}
     </div>
 </script>
 

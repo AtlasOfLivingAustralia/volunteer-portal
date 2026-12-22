@@ -1552,6 +1552,10 @@ table.task-table {
 	}
 }
 
+.card-body > .twitter-typeahead {
+	display: block !important;
+}
+
 #digivol-stats {
 	padding: 0;
 	margin: 0;

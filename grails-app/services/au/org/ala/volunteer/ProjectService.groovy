@@ -1674,7 +1674,7 @@ class ProjectService implements EventPublisher {
         if (!project) return false
         def firstTask = taskService.getArbitraryTaskFromProject(project)
         def sw = Stopwatch.createStarted()
-        def isUsingS3 = firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX)
+        def isUsingS3 = firstTask?.multimedia?.size() > 0 ? firstTask?.multimedia?.first()?.filePath?.startsWith(S3Service.S3_PREFIX) : false
         log.debug("isProjectUsingS3: ${isUsingS3} (took ${sw.stop().elapsed(MILLISECONDS)} ms)")
         return isUsingS3
     }

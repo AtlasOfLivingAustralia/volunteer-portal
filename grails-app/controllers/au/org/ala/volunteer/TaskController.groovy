@@ -523,7 +523,8 @@ class TaskController {
 
         cache false
         def images = stagingService.buildTaskMetaDataList(project)
-        render template:'stagedImages', model: [images: images, profile: profile]
+        boolean isAudioProject = project.projectType.name == ProjectType.PROJECT_TYPE_AUDIO
+        render template:'stagedImages', model: [images: images, profile: profile, isAudioProject: isAudioProject]
     }
 
     def editStagingFieldFragment() {
@@ -534,6 +535,10 @@ class TaskController {
         }
 
         def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
+        if (fieldDefinition?.fieldName == 'externalIdentifier') {
+            render status: 403, text: 'The external identifier cannot be edited.'
+            return
+        }
         def hasDataFile = stagingService.projectHasDataFile(project)
         def dataFileColumns = []
         if (hasDataFile) {
@@ -680,6 +685,11 @@ class TaskController {
         }
 
         def fieldName = params.fieldName
+        def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
+        if (fieldName == 'externalIdentifier' || fieldDefinition?.fieldName == 'externalIdentifier') {
+            render status: 403, text: 'The external identifier cannot be edited.'
+            return
+        }
         if (project && fieldName) {
 
             def fieldType = (params.fieldType as FieldDefinitionType) ?: FieldDefinitionType.Literal
@@ -687,7 +697,6 @@ class TaskController {
             def recordIndex = params.int("recordIndex") ?: 0
             def profile = ProjectStagingProfile.findByProject(project)
 
-            def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
             if (fieldDefinition) {
                 // this is a 'save', not a 'create'
                 fieldDefinition.fieldName = fieldName
@@ -715,6 +724,10 @@ class TaskController {
         }
 
         def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
+        if (fieldDefinition?.fieldName == 'externalIdentifier') {
+            render status: 403, text: 'The external identifier cannot be edited.'
+            return
+        }
         String newFieldType = params.newFieldType
         if (project && fieldDefinition && newFieldType) {
             fieldDefinition.fieldDefinitionType = newFieldType
@@ -732,6 +745,10 @@ class TaskController {
         }
 
         def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
+        if (fieldDefinition?.fieldName == 'externalIdentifier') {
+            render status: 403, text: 'The external identifier cannot be edited.'
+            return
+        }
         String newFieldFormat = params.newFieldFormat
         if (project && fieldDefinition && newFieldFormat) {
             fieldDefinition.format = newFieldFormat
@@ -749,6 +766,10 @@ class TaskController {
         }
 
         def fieldDefinition = StagingFieldDefinition.get(params.int("fieldDefinitionId"))
+        if (fieldDefinition?.fieldName == 'externalIdentifier') {
+            render status: 403, text: 'The external identifier cannot be edited.'
+            return
+        }
         if (project && fieldDefinition) {
             fieldDefinition.delete(flush: true)
         }
