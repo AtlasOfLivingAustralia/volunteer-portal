@@ -369,12 +369,12 @@ processResources {
         filter(ReplaceTokens, tokens: [
                 'info.build.ci' : envProp('CI', 'false'),
                 'info.build.date' : new Date().toString(),
-                'info.build.jdk' : envProp('TRAVIS_JDK_VERSION', System.getProperty('java.version')),
-                'info.build.number' : envProp('TRAVIS_BUILD_NUMBER'),
-                'info.git.branch' : envProp('TRAVIS_BRANCH', { gitBranch() }),
-                'info.git.commit' : envProp('TRAVIS_COMMIT', { gitSha() }),
-                'info.git.slug' : envProp('TRAVIS_REPO_SLUG'),
-                'info.git.tag' : envProp('TRAVIS_TAG'),
+                'info.build.jdk' : System.getProperty('java.version'),
+                'info.build.number' : envProp('GITHUB_RUN_NUMBER'),
+                'info.git.branch' : envProp('GITHUB_HEAD_REF', { envProp('GITHUB_REF_NAME', { gitBranch() }) }),
+                'info.git.commit' : envProp('GITHUB_SHA', { gitSha() }),
+                'info.git.slug' : envProp('GITHUB_REPOSITORY'),
+                'info.git.tag' : System.getenv('GITHUB_REF_TYPE') == 'tag' ? envProp('GITHUB_REF_NAME') : 'UNKNOWN',
                 'info.git.timestamp' : gitTimestamp()
         ])
     }
@@ -386,8 +386,8 @@ publishing {
             name 'Nexus'
             url "https://nexus.ala.org.au/content/repositories/${project.version.endsWith('-SNAPSHOT') ? 'snapshots' : 'releases' }"
             credentials {
-                username = System.getenv('TRAVIS_DEPLOY_USERNAME')
-                password = System.getenv('TRAVIS_DEPLOY_PASSWORD')
+                username = System.getenv('NEXUS_DEPLOY_USERNAME')
+                password = System.getenv('NEXUS_DEPLOY_PASSWORD')
             }
         }
     }
