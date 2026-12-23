@@ -36,4 +36,5 @@ node_modules
 
 /target
 /bin
-/.github
+/.github/*
+!/.github/workflows/
