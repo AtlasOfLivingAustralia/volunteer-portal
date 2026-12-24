@@ -406,7 +406,8 @@
 
     function applyReadOnlyIfRequired() {
     <g:if test="${isReadonly}">
-        $(":input").not('.skip,.comment-control :input').hover(function(e){alert('You do not have permission to edit this task.')}).attr('disabled','disabled').attr('readonly','readonly');
+        $(":input").not('.skip,.comment-control :input').attr('disabled','disabled').attr('readonly','readonly');
+        bvp.alert('You do not have permission to edit this task.');
     </g:if>
     }
 

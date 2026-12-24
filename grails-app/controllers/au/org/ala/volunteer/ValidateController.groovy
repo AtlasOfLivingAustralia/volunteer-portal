@@ -89,6 +89,7 @@ class ValidateController {
 
             render(view: '../transcribe/templateViews/' + template.viewName,
                     model: [taskInstance        : task,
+                            institutionId        : project?.institution?.id,
                             recordValues        : recordValues,
                             isReadonly          : isReadonly,
                             nextTask            : adjacentTasks.next,

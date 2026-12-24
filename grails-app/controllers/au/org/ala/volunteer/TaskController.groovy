@@ -333,6 +333,7 @@ class TaskController {
                 def adjacentTasks = taskService.getAdjacentTasksBySequence(task)
                 def model = [
                         taskInstance: task,
+                        institutionId: project?.institution?.id,
                         recordValues: recordValues,
                         isReadonly: isReadonly,
                         template: template,
