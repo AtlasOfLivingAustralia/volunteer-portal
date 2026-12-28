@@ -23,7 +23,7 @@
 <cl:globalErrors bean="${projectInstance}"/>
 
 <div class="row g-4">
-    <div class="col-xl-8">
+    <div class="col-12">
         <section class="card shadow-sm">
             <h2 class="card-header bg-light fs-6 fw-bold mb-0">Introduction</h2>
             <div class="card-body">
@@ -41,15 +41,16 @@
                     <div class="mb-3">
                         <g:textArea name="tutorialLinks" class="mce form-control" rows="10" value="${projectInstance?.tutorialLinks}"/>
                     </div>
-
-                    <g:actionSubmit class="btn btn-primary" action="updateTutorialLinksSettings"
-                                    value="${message(code: 'project.update.tutorial.info', default: 'Update Information')}"/>
                 </g:form>
             </div>
         </section>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <g:actionSubmit class="btn btn-primary" action="updateTutorialLinksSettings"
+                            value="${message(code: 'project.update.tutorial.info', default: 'Update Information')}"/>
+        </div>
     </div>
 
-    <div class="col-xl-4">
+    <div class="col-12">
         <section class="card shadow-sm">
             <h2 class="card-header bg-light fs-6 fw-bold mb-0">Select tutorials for your expedition</h2>
             <div class="card-body">
@@ -62,16 +63,18 @@
                             <g:each in="${tutorialList}" var="tutorial">
                                 <tr>
                                     <td><g:checkBox name="tutorials" value="${tutorial.id}" class="form-check-input" checked="${projectInstance.tutorials.contains(tutorial)}"/></td>
-                                    <td>${tutorial.name} <cl:tutorialLink tutorial="${tutorial}"/></td>
+                                    <td class="fs-7 align-middle">${tutorial.name} <cl:tutorialLink tutorial="${tutorial}"/></td>
                                 </tr>
                             </g:each>
                         </table>
                     </div>
-                    <g:actionSubmit class="btn btn-primary" action="updateTutorialsInProject"
-                                    value="${message(code: 'project.update.tutorial.links', default: 'Update Tutorials')}"/>
                 </g:form>
             </div>
         </section>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <g:actionSubmit class="btn btn-primary" action="updateTutorialsInProject"
+                            value="${message(code: 'project.update.tutorial.links', default: 'Update Tutorials')}"/>
+        </div>
     </div>
 </div>
 

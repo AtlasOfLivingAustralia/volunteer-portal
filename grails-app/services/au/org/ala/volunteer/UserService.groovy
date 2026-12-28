@@ -666,6 +666,9 @@ class UserService {
         }
         int purgeCount = 0
         oldRecords.each { userActivity ->
+            User.executeUpdate('''update User u set u.lastVisit = :lastVisit
+                where u.userId = :userId and (u.lastVisit is null or u.lastVisit < :lastVisit)''',
+                    [userId: userActivity.userId, lastVisit: userActivity.timeLastActivity])
             purgeCount++
             userActivity.delete(flush: true)
         }

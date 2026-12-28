@@ -4,10 +4,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
+    <meta name="layout" content="digivol-admin">
+    <meta name="admin-nav" content="tags">
     <g:set var="entityName" value="${message(code: 'default.label.label', default: 'Tag')}"/>
     <g:set var="entityNamePlural" value="${message(code: 'default.label.plural.label', default: 'Tags')}"/>
-    <title><g:message code="label.admin.editCategory.label" default="Edit Category"/></title>
+    <title><cl:pageTitle title="${message(code: 'label.admin.editCategory.label', default: 'Edit Category')}"/></title>
     <style>
         .save-label-button, .cancel-label-button {
             display: none;
@@ -24,48 +25,58 @@
     </style>
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'label.admin.editCategory.label', default: 'Edit Category')}" selectedNavItem="bvpadmin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'label.admin.editCategory.label', default: 'Edit Category')}" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'label'), label: message(code: 'default.label.admin', default: 'Manage Tags')]
         ]
     %>
-</cl:headerContent>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'label.admin.editCategory.label', default: 'Edit Category')}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
 <g:set var="isProtected" value="${(loadedDefaultLabels && labelCategory.isDefault)}"/>
 
-<div class="container" role="main">
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">${message(code: 'default.label.category.label', default: 'Category')} Details</h4>
-            <p class="card-subtitle text-muted small mb-0">Edit the following details for your ${message(code: 'default.label.category.label', default: 'Category')}. </p>
-            <g:if test="${isProtected}">
-                <blockquote class="card-subtitle text-muted small mt-2 quote mb-0">
-                    <i class="bi bi-info-lg me-2" aria-hidden="true"></i>This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags, however.
-                </blockquote>
-            </g:if>
+<div>
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Edit the category details and manage its tags below.</p>
+                <p class="mb-0">* denotes required information.</p>
+            </div>
         </div>
+    </div>
 
-        <g:form controller="label" action="updateCategory" method="POST">
+    <g:form controller="label" action="updateCategory" method="POST">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${message(code: 'default.label.category.label', default: 'Category')} details</h2>
             <div class="card-body">
-                <div class="mb-3 form-group required">
-                    <label class="form-label fw-semibold col-md-2" for="name">
-                        Category Name:
-                    </label>
-
+                <g:if test="${isProtected}">
+                    <blockquote class="text-muted small quote mb-3">
+                        <i class="bi bi-info-lg me-2" aria-hidden="true"></i>This category is a default, system-loaded category. It and default tags are not editable. You may add to the existing tags, however.
+                    </blockquote>
+                </g:if>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="name">Category Name<web:requiredStar/></label>
                     <input class="form-control" id="name" name="name" type="text"
                            placeholder="Example category"
                            value="${labelCategory.name}"
                            ${(isProtected ? "disabled='disabled'" : '')} required="required"/>
                     <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
                 </div>
-                <div class="mb-3 form-group required">
-                    <label class="form-label fw-semibold col-md-2" for="labelColour">
-                        Tag Colour:
-                    </label>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="label-colour">Tag Colour<web:requiredStar/></label>
                     <g:select name="labelColour" id="label-colour"
                               class="form-select mb-3"
                               from="${LabelColour.values()}"
@@ -79,37 +90,29 @@
                     </div>
                 </div>
             </div>
-            <div class="card-footer bg-light d-flex justify-content-start py-3">
-                <input type="submit" class="save btn btn-sm btn-primary" id="addButton"
-                       value="${message(code: 'default.button.add.label', default: 'Save Category')}"/>
-            </div>
-        </g:form>
-    </div>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">${entityNamePlural} for ${labelCategory.name}</h4>
-            <p class="card-subtitle text-muted small mb-0">Update the tags for this category. </p>
+        </section>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <input type="submit" class="save btn btn-primary px-4" id="addButton"
+                   value="${message(code: 'default.button.add.label', default: 'Save Category')}"/>
         </div>
+    </g:form>
 
+    <section class="card shadow-sm mt-4 mb-4">
+        <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${entityNamePlural} for ${labelCategory.name}</h2>
         <div class="card-body">
-            <div class="row mb-3">
-                <g:form controller="label" action="saveNewLabel" method="POST">
-                    <div class="mb-3 form-group required">
-                        <label class="form-label fw-semibold col-md-2" for="value">
-                            Add ${entityName}:
-                        </label>
-                        <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
-                        <div class="input-group">
-                            <input class="form-control" id="value" name="value" type="text"
-                                   placeholder="Example ${entityName}"
-                                   required="required"/>
-                            <input type="submit" class="save btn btn-secondary" id="addLabelButton"
-                                   value="${message(code: 'default.button.add.label', default: 'Add Tag')}"/>
-                        </div>
+            <g:form controller="label" action="saveNewLabel" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="value">Add ${entityName}<web:requiredStar/></label>
+                    <input type="hidden" name="categoryId" value="${labelCategory.id}"/>
+                    <div class="input-group">
+                        <input class="form-control" id="value" name="value" type="text"
+                               placeholder="Example ${entityName}"
+                               required="required"/>
+                        <input type="submit" class="save btn btn-secondary" id="addLabelButton"
+                               value="${message(code: 'default.button.add.label', default: 'Add Tag')}"/>
                     </div>
-                </g:form>
-            </div>
+                </div>
+            </g:form>
 
             <div class="row">
                 <div class="col-12">
@@ -190,7 +193,7 @@
             </div>
 
         </div>
-    </div>
+    </section>
     <div class="row">
         <div class="col-12 mb-3">
             <cl:returnToTopButton/>

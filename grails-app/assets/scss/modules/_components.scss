@@ -1552,7 +1552,7 @@ table.task-table {
 	}
 }
 
-.card-body > .twitter-typeahead {
+.card-body > .twitter-typeahead, #typeahead-row > .twitter-typeahead {
 	display: block !important;
 }
 

@@ -59,16 +59,6 @@
                     <li class="nav-item"><g:link uri="${grailsApplication.config.getProperty("grails.serverURL", String) ?: '/'}" class="nav-link">Home</g:link></li>
                     <li class="nav-item"><g:link controller="institution" action="list" class="nav-link">Institutions</g:link></li>
                     <li class="nav-item"><g:link controller="project" action="list" class="nav-link">Expeditions</g:link></li>
-                    <!-- GSP: keep your existing code that builds this menu from the landing pages -->
-%{--                    <li class="nav-item dropdown">--}%
-%{--                        <a class="nav-link dropdown-toggle" href="#" id="cameraTrapsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">--}%
-%{--                            <i class="bi bi-camera-fill me-1" aria-hidden="true"></i>Camera Traps--}%
-%{--                        </a>--}%
-%{--                        <ul class="dropdown-menu" aria-labelledby="cameraTrapsMenu">--}%
-%{--                            <li><a class="dropdown-item" href="/digivol/wildlife-spotter">Wildlife Spotter</a></li>--}%
-%{--                            <li><a class="dropdown-item" href="/digivol/Bushfire-Recovery-Projects">Bushfire Recovery Projects</a></li>--}%
-%{--                        </ul>--}%
-%{--                    </li>--}%
                     <cl:showLandingPage />
                     <li class="nav-item"><g:link controller="tutorials" action="index" class="nav-link">Tutorials</g:link></li>
                     <li class="nav-item"><g:link controller="forum" action="index" class="nav-link">Forum</g:link></li>
@@ -96,23 +86,6 @@
                         </cl:ifAdmin>
                     </cl:isLoggedIn>
                     <!-- Logged In Ends -->
-
-%{--                    <li class="nav-item dropdown">--}%
-%{--                        <a class="nav-link dropdown-toggle" href="#" id="profileMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">--}%
-%{--                            <i class="bi bi-person-fill me-1" aria-hidden="true"></i>My Profile--}%
-%{--                        </a>--}%
-%{--                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileMenu">--}%
-%{--                            <!-- GSP: current user's name and email -->--}%
-%{--                            <li class="px-3 py-1">--}%
-%{--                                <strong class="d-block">User name</strong>--}%
-%{--                                <span class="small text-muted">user@example.org</span>--}%
-%{--                            </li>--}%
-%{--                            <li><hr class="dropdown-divider"></li>--}%
-%{--                            <li><a class="dropdown-item" href="https://auth.ala.org.au/userdetails/my-profile" target="_blank" rel="noopener">View Profile</a></li>--}%
-%{--                            <li><a class="dropdown-item" href="/digivol/user/notebook">Notebook</a></li>--}%
-%{--                            <li><a class="dropdown-item" href="/digivol/logout">Logout</a></li>--}%
-%{--                        </ul>--}%
-%{--                    </li>--}%
                 </ul>
             </nav>
         </div>
@@ -148,7 +121,19 @@
                             <cl:ifSiteAdmin>
                                 <li class="nav-item"><a class="nav-link" data-nav="task-uploads" href="${createLink(controller: 'task', action: 'manageProjectTaskUploads')}">Task Uploads</a></li>
                             </cl:ifSiteAdmin>
-                            <li class="nav-item"><a class="nav-link" data-nav="tutorials" href="${createLink(controller: 'tutorials', action: 'manage')}">Tutorials</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-nav="tutorials" href="${createLink(controller: 'tutorials', action: 'manage')}">Tutorials</a>
+
+                                <ul id="tutorialsMenu" class="nav nav-pills flex-column gap-1 small ms-3 border-start d-none">
+                                    <cl:ifAdmin>
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'tutorials', action: 'create')}">Create Tutorial</a></li>
+                                    </cl:ifAdmin>
+                                    <cl:ifSiteAdmin>
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'tutorials', action: 'manage', params: [digivolTutorials: true])}">DigiVol Tutorial List</a></li>
+                                    </cl:ifSiteAdmin>
+                                </ul>
+
+                            </li>
                             <cl:ifSiteAdmin>
                                 <li class="nav-item"><a class="nav-link" data-nav="tags" href="${createLink(controller: 'label', action: 'index')}">Tags</a></li>
                             </cl:ifSiteAdmin>
@@ -170,7 +155,16 @@
                     <div class="sidebar-group mb-3">
                         <div class="dv-nav-heading">Institutions &amp; Users</div>
                         <ul class="nav nav-pills flex-column gap-1 small">
-                            <li class="nav-item"><a class="nav-link" data-nav="institutions" href="${createLink(controller: 'institutionAdmin', action: 'index')}">Institutions</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-nav="institutions" href="${createLink(controller: 'institutionAdmin', action: 'index')}">Institutions</a>
+                                <cl:ifSiteAdmin>
+                                    <ul id="institutionsMenu" class="nav nav-pills flex-column gap-1 small ms-3 border-start d-none">
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'institutionAdmin', action: 'create')}">New Institution</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'institutionAdmin', action: 'applications')}">Manage Applications</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'institutionAdmin', action: 'apply')}" target="_blank" rel="noopener">Application Form</a></li>
+                                    </ul>
+                                </cl:ifSiteAdmin>
+                            </li>
                             <!-- Restricted: the next three -->
                             <cl:ifSiteAdmin>
                                 <li class="nav-item"><a class="nav-link" data-nav="institution-admins" href="${createLink(controller: 'admin', action: 'manageInstitutionAdmins')}">Institution Admins</a></li>
@@ -231,15 +225,6 @@
 
             <g:layoutBody/>
 
-%{--            --}%
-%{--            <div class="card shadow-sm">--}%
-%{--                <div class="card-header"><h2 class="fs-6 fw-bold mb-0">Card title</h2></div>--}%
-%{--                <div class="card-body">Page content goes here.--}%
-%{--                --}%
-%{--                </div>--}%
-%{--            </div>--}%
-
-
         </main>
     </div>
 
@@ -258,9 +243,6 @@
             <g:if env="production">
                 <span class="badge bg-success text-uppercase">Production</span>
             </g:if>
-%{--            <span class="badge bg-success">${grails.util.Environment.current}</span>--}%
-%{--            <a class="font-monospace text-muted text-decoration-none" title="Git commit SHA"--}%
-%{--               href="https://github.com/AtlasOfLivingAustralia/volunteer-portal/commit/90a286451db85e89233e7e1f6168014d46c04e4b">sha: 90a28645</a>--}%
             <a href="https://github.com/AtlasOfLivingAustralia/volunteer-portal/commit/${g.meta(name: 'info.git.commit')}" class="font-monospace text-muted text-decoration-none">
                 <span class="font-monospace user-select-all" title="Git commit SHA">
                     sha: <span class="d-none d-sm-inline"><g:meta name="info.git.commit" /></span><span class="d-inline d-sm-none">${g.meta(name: 'info.git.commit')?.take(8)}</span>

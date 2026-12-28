@@ -1,25 +1,52 @@
 <%@ page import="au.org.ala.volunteer.TemplateField" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="validation-rules">
     <g:set var="entityName" value="${message(code: 'validationRule.label', default: 'Validation Rule')}"/>
-    <title><g:message code="default.list.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="${message(code: 'default.validationRuleList.label', default: 'Manage Validation Rules')}"/></title>
 </head>
 
-<body class="admin">
-<div class="container">
-    <cl:headerContent title="${message(code: 'default.validationRuleList.label', default: 'Manage Validation Rules')}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
-            ]
-        %>
-        <a href="${createLink(action: 'addRule')}" class="btn btn-primary">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add new rule
-        </a>
-    </cl:headerContent>
-    <div class="card">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.validationRuleList.label', default: 'Manage Validation Rules')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.validationRuleList.label', default: 'Manage Validation Rules')}</h1>
+            <p class="text-body-secondary mb-0">Manage validation patterns applied to transcription values.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+            <a href="${createLink(action: 'addRule')}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add new rule
+            </a>
+        </div>
+    </div>
+</cl:adminHeaderContent>
+
+<div>
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Validation rules define patterns used to check values entered during transcription.</p>
+                <p class="mb-0">Select a rule to edit it, or use the delete action to remove a rule.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <div class="row">
+                <div class="col-12">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: totalCount ?: 0, format: '###,###')} Validation Rules found</web:badge>
+                </div>
+            </div>
+        </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">

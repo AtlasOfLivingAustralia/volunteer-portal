@@ -7,7 +7,7 @@ import spock.lang.Specification
 class UserControllerSpec extends Specification implements ControllerUnitTest<UserController>, DataTest {
 
     def setup() {
-        mockDomains(User, Label, LabelCategory)
+        mockDomains(User, Label, LabelCategory, Project, Task, Transcription)
         controller.userService = Stub(UserService) {
             isAdmin() >> true
             getCurrentUserId() >> 'admin'
@@ -34,6 +34,91 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         model.roles == []
         model.userDetails.userId == 'user'
         model.userLabelList == []
+    }
+
+    void "recalculation stores exact counts for the selected user's external ID"() {
+        given:
+        def user = new User(userId: 'target', email: 'user@example.org', created: new Date(),
+                transcribedCount: 0, validatedCount: 9).save(failOnError: true)
+        def project = new Project()
+        def task = new Task(project: project, fullyValidatedBy: 'target').save(validate: false)
+        new Task(project: project, fullyValidatedBy: 'other').save(validate: false)
+        new Task(project: project).save(validate: false)
+        new Transcription(project: project, task: task, fullyTranscribedBy: 'target').save(validate: false)
+        new Transcription(project: project, task: task, fullyTranscribedBy: 'target').save(validate: false)
+        new Transcription(project: project, task: task, fullyTranscribedBy: 'other').save(validate: false)
+        new Transcription(project: project, task: task).save(validate: false)
+        params.id = user.id
+        params.email = 'changed@example.org'
+        request.method = 'POST'
+
+        when:
+        controller.recalculateScores()
+
+        then:
+        User.get(user.id).transcribedCount == 2
+        User.get(user.id).validatedCount == 1
+        User.get(user.id).email == 'user@example.org'
+        response.redirectedUrl == "/user/edit/${user.id}"
+        flash.message
+    }
+
+    void "recalculation clears scores when no records match"() {
+        given:
+        def user = new User(userId: 'target', email: 'user@example.org', created: new Date(),
+                transcribedCount: 3, validatedCount: 4).save(failOnError: true)
+        params.id = user.id
+        request.method = 'POST'
+
+        when:
+        controller.recalculateScores()
+
+        then:
+        User.get(user.id).transcribedCount == 0
+        User.get(user.id).validatedCount == 0
+    }
+
+    void "recalculation rejects non-admin users"() {
+        given:
+        def user = new User(userId: 'target', email: 'user@example.org', created: new Date(),
+                transcribedCount: 3, validatedCount: 4).save(failOnError: true)
+        controller.userService = Stub(UserService) {
+            isAdmin() >> false
+        }
+        params.id = user.id
+        request.method = 'POST'
+
+        when:
+        controller.recalculateScores()
+
+        then:
+        view == '/notPermitted'
+        User.get(user.id).transcribedCount == 3
+        User.get(user.id).validatedCount == 4
+    }
+
+    void "recalculation handles a missing user"() {
+        given:
+        params.id = 999
+        request.method = 'POST'
+
+        when:
+        controller.recalculateScores()
+
+        then:
+        response.redirectedUrl == '/user/adminList'
+        flash.message
+    }
+
+    void "recalculation is POST only"() {
+        given:
+        request.method = 'GET'
+
+        when:
+        controller.recalculateScores()
+
+        then:
+        response.status == 405
     }
 
     void "admin user list can filter users by transcription score"() {
@@ -71,5 +156,21 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         then:
         allUsers.userInstanceList*.id as Set == [scoredByTranscription.id, scoredByValidation.id, noScore.id, nullScore.id] as Set
         allUsers.userInstanceTotal == 4
+    }
+
+    void "admin user list can sort by last visit"() {
+        given:
+        def earlier = new User(userId: 'earlier', email: 'earlier@example.org', created: new Date(),
+                lastVisit: new Date(1_000)).save(failOnError: true)
+        def later = new User(userId: 'later', email: 'later@example.org', created: new Date(),
+                lastVisit: new Date(2_000)).save(failOnError: true)
+        params.sort = 'lastVisit'
+        params.order = 'desc'
+
+        when:
+        def result = controller.adminList()
+
+        then:
+        result.userInstanceList*.id == [later.id, earlier.id]
     }
 }

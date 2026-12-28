@@ -1,0 +1,1 @@
+ALTER TABLE vp_user ADD COLUMN last_visit TIMESTAMP NULL;

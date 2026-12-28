@@ -1,123 +1,138 @@
 <%@ page import="au.org.ala.volunteer.Institution" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <title><g:message code="admin.institution-admin.label" default="Administration - Institution Admin"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="institution-admins">
+    <title><cl:pageTitle title="${message(code: 'admin.institution-admin.label', default: 'Institution Admins')}"/></title>
     <asset:stylesheet src="label-autocomplete"/>
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'default.institution-admin.label', default: 'Institution Admin')}" selectedNavItem="bvpadmin">
-<%
-    pageScope.crumbs = [
-        [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
-    ]
-%>
-</cl:headerContent>
+<body>
+<cl:adminHeaderContent title="${message(code: 'admin.institution-admin.label', default: 'Institution Admins')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'admin.institution-admin.label', default: 'Institution Admins')}</h1>
+            <p class="text-body-secondary mb-0">Assign and manage institution administrator roles.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+            <button type="button" class="btn btn-primary"
+                    data-bs-toggle="collapse" data-bs-target="#addInstitutionAdmin"
+                    aria-expanded="false" aria-controls="addInstitutionAdmin">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Institution Admin
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
 <g:render template="/common/notificationAlert"
           model="[style: 'danger', initiallyVisible: false,
                   alertTitle: message(code: 'default.success.label', default: 'Success'),
                   alertDescription: 'Status message']"/>
 
-<div class="container">
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">Add new Institution Admin</h4>
-            <p class="card-subtitle text-muted small mb-0 mt-2">
-                Select the institution and enter the user's name or email address. The system will search for a users
-                that match the search. <br>
-                If no users appear, enter the email address and click the 'Add' button to search the ALA's CAS
-                Authorisation system and import them into DigiVol.
-            </p>
+<div>
+    <div class="collapse mb-4" id="aboutPage">
+        <div class="card shadow-sm">
+            <div class="card-body small">
+                <p>Assign institution administrator roles to existing DigiVol users or import a user from the ALA CAS system.</p>
+                <p class="mb-0">Filter by institution or search the list by administrator name. Use the remove action to revoke a role.</p>
+            </div>
         </div>
-        <g:form controller="admin" action="addInstituionAdmin" method="POST">
-            <div class="card-body">
+    </div>
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold" for="user">User name</label>
-                        <input class="form-control" id="user" name="userSearch" type="text" placeholder="Search for user..." value="${displayName}" required="required" autocomplete="new-password"/>
-                        <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
-                        <input id="userId" name="userId" type="hidden" value="${userId}"/>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="institution" class="form-label fw-semibold">Institution</label>
-                        <g:select class="form-select" name="institution" required="required" from="${Institution.listApproved([sort: 'name', order: 'asc'])}"
-                                  optionKey="id"
-                                  value="${params?.institution}" noSelection="['':'- Select an Institution -']"/>
-                    </div>
-                    <div class="col-12 text-start">
-                        <input type="submit" class="save btn btn-sm btn-primary" id="addButton"
-                               value="${message(code: 'default.button.add.label', default: 'Add Admin role to user')}"/>
+    <div class="collapse mb-4" id="addInstitutionAdmin">
+        <g:form controller="admin" action="addInstituionAdmin" method="POST">
+            <div class="card shadow-sm">
+                <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Add new Institution Admin</h2>
+                <div class="card-body">
+                    <p class="small text-body-secondary">
+                        Select the institution and enter the user's name or email address. If no users appear, enter the email address to search the ALA CAS authorisation system and import them into DigiVol.
+                    </p>
+                    <div class="row g-3">
+                        <div id="typeahead-row" class="mb-3">
+                            <label class="form-label fw-semibold" for="user">User name</label>
+                            <input class="form-control" id="user" name="userSearch typeahead" type="text" placeholder="Search for user..." value="${displayName}" required="required" autocomplete="new-password"/>
+                            <i id="ajax-spinner" class="bi bi-gear-fill icon-spin d-none" aria-hidden="true"></i>
+                            <input id="userId" name="userId" type="hidden" value="${userId}"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="institution" class="form-label fw-semibold">Institution</label>
+                            <g:select class="form-select" name="institution" required="required" from="${Institution.listApproved([sort: 'name', order: 'asc'])}"
+                                      optionKey="id"
+                                      value="${params?.institution}" noSelection="['':'- Select an Institution -']"/>
+                        </div>
                     </div>
                 </div>
-
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-4">
+                <input type="submit" class="save btn btn-primary" id="addButton"
+                       value="${message(code: 'default.button.add.label', default: 'Add Admin role to user')}"/>
             </div>
         </g:form>
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">Maintain Institution Admins</h4>
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <div class="row g-2 mb-2">
+                <div class="col-lg-5">
+                    <g:select class="form-select" name="institutionFilter" from="${Institution.listApproved([sort: 'name', order: 'asc'])}"
+                              optionKey="id"
+                              value="${params?.institution}" noSelection="['':'- Filter by Institution -']" />
+                </div>
+                <div class="col-lg-5">
+                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Institution Admins" placeholder="Search Institution Admins..." />
+                </div>
+                <div class="col-lg-2 d-grid">
+                    <a class="btn btn-outline-secondary" href="${createLink(controller: 'admin', action: 'manageInstitutionAdmins')}">Reset</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: institutionAdminRoles.size() ?: 0, format: '###,###')} Users found</web:badge>
+                </div>
+            </div>
         </div>
 
         <div class="card-body">
             <div id="maintain-message">
 
             </div>
-
-            <div class="row">
-                <div class="col-md-5">
-                    <g:form controller="admin" action="manageInstitutionAdmins" method="GET">
-                        <g:select class="form-select" name="institution" from="${Institution.listApproved([sort: 'name', order: 'asc'])}"
-                                  optionKey="id"
-                                  value="${params?.institution}" noSelection="['':'- Filter by Institution -']" onchange="submit()" />
-                    </g:form>
-                </div>
-                <div class="col-md-5">
-                    <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Institution Admins" placeholder="Search Institution Admins..." />
-                </div>
-                <div class="col-md-2 text-end">
-                    <a class="btn btn-sm btn-outline-secondary" href="${createLink(controller: 'admin', action: 'manageInstitutionAdmins')}">Reset</a>
-                </div>
-            </div>
-            <div class="row mb-2">
-                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
-                    <web:badge badge="default" class="me-1">${formatNumber(number: institutionAdminRoles.size() ?: 0, format: '###,###')} Users found</web:badge>
-                </div>
-            </div>
-            <div class="row mt-2">
-                <div class="col-md-12 table-responsive">
-                    <table class="table table-hover align-middle border-top" id="institution-admins-table">
-                        <thead class="table-light">
-                        <tr class="fs-7 text-uppercase text-muted border-bottom">
-                            <th><span><g:message code="admin.institution-admin.name.label" default="Name" /></span></th>
-                            <th><span><g:message code="admin.institution-admin.institution.label" default="Institution" /></span></th>
-                            <th><span><g:message code="admin.institution-admin.createdby.label" default="Added By" /></span></th>
-                            <th><span><g:message code="admin.institution-admin.dateadded.label" default="Date Added" /></span></th>
-                            <th>Action</th>
-                        </tr>
-                        </thead>
-                        <tbody class="fs-7">
-                        <g:each in="${institutionAdminRoles}" var="userRole" status="i">
-                            <tr id="userRole_${userRole.id}">
-
-                                <td class="role-user" width="20%">${userRole.user?.displayName}</td>
-                                <td width="40%">${userRole.institution?.name}</td>
-                                <td width="20%">${userRole.createdBy?.displayName}</td>
-                                <td width="20%"><g:formatDate format="yyyy-MM-dd HH:mm" date="${userRole.dateCreated}"/></td>
-                                <td width="10%">
-                                    <button class="btn btn-sm btn-danger deleteRole" userRoleId="${userRole.id}" aria-label="Remove institution administrator">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top mb-3 dv-table" id="institution-admins-table" style="width: 100%; min-width: 800px; table-layout: fixed;">
+                    <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-body-secondary">
+                        <th scope="col" style="width: 25%;"><g:message code="admin.institution-admin.name.label" default="Name" /></th>
+                        <th scope="col" style="width: 25%;"><g:message code="admin.institution-admin.institution.label" default="Institution" /></th>
+                        <th scope="col" style="width: 20%;"><g:message code="admin.institution-admin.createdby.label" default="Added By" /></th>
+                        <th scope="col" style="width: 20%;"><g:message code="admin.institution-admin.dateadded.label" default="Date Added" /></th>
+                        <th scope="col" class="text-end" style="width: 10%;"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="fs-7">
+                    <g:each in="${institutionAdminRoles}" var="userRole">
+                        <tr id="userRole_${userRole.id}">
+                            <td class="role-user text-truncate">${userRole.user?.displayName}</td>
+                            <td class="text-truncate">${userRole.institution?.name}</td>
+                            <td class="text-truncate">${userRole.createdBy?.displayName}</td>
+                            <td class="text-nowrap"><g:formatDate format="yyyy-MM-dd HH:mm" date="${userRole.dateCreated}"/></td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-danger deleteRole" userRoleId="${userRole.id}" aria-label="Remove institution administrator">
                                         <i class="bi bi-x-lg" aria-hidden="true"></i>
                                     </button>
-                                </td>
-                            </tr>
-                        </g:each>
-                        </tbody>
-                    </table>
-                </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </g:each>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -128,48 +143,53 @@
     </div>
 
 </div>
-</body>
 
 <asset:javascript src="label-autocomplete" asset-defer=""/>
 <asset:script type="text/javascript">
-$(function($) {
-    const url = "${createLink(controller: 'user', action: 'listUsersForJson')}";
-    const PAGE_PARAMS = ['institution', 'userRoleId'];
+    $(function($) {
+        const url = "${createLink(controller: 'user', action: 'listUsersForJson')}";
+        const PAGE_PARAMS = ['institution', 'userRoleId'];
 
-    labelAutocomplete("#user", url, '#ajax-spinner', function(item) {
-        $('#userId').val(item.userId);
-        return null;
-    }, 'displayName');
+        labelAutocomplete("#user", url, '#ajax-spinner', function(item) {
+            $('#userId').val(item.userId);
+            return null;
+        }, 'displayName');
 
-    $(".deleteRole").click(function (e) {
-        e.preventDefault();
-        const id = $(this).attr("userRoleId");
-        const roleUser = $(this).closest('tr').find('.role-user').html().trim();
+        $(".deleteRole").click(function (e) {
+            e.preventDefault();
+            const id = $(this).attr("userRoleId");
+            const roleUser = $(this).closest('tr').find('.role-user').html().trim();
 
-        if (id) {
-            let confirmMsg = 'Are you sure you wish to delete the Institution Admin role for ' + roleUser + '?';
+            if (id) {
+                let confirmMsg = 'Are you sure you wish to delete the Institution Admin role for ' + roleUser + '?';
 
-            bvp.confirm(confirmMsg, function() {
-                let url = "${createLink(controller: 'admin', action: 'deleteUserRole')}";
-                url = bvp.getNewLink(url, window.location.search, PAGE_PARAMS, {userRoleId: id});
-                window.location = url;
+                bvp.confirm(confirmMsg, function() {
+                    let url = "${createLink(controller: 'admin', action: 'deleteUserRole')}";
+                    url = bvp.getNewLink(url, window.location.search, PAGE_PARAMS, {userRoleId: id});
+                    window.location = url;
+                });
+            } else {
+                bvp.notification("Unable to delete User Role due to missing information. Please contact DigiVol Admins.", "danger", 4000);
+            }
+        });
+
+        // Filter by institution
+        $('select[name="institutionFilter"]').change(function() {
+            const institutionId = $(this).val();
+            let url = "${createLink(controller: 'admin', action: 'manageInstitutionAdmins')}";
+            url = bvp.getNewLink(url, window.location.search, PAGE_PARAMS, {institution: institutionId});
+            window.location = url;
+        });
+
+        // Filter rows in the table when typing into #searchbox
+        $('#searchbox').on('input', function() {
+            let searchTerm = $(this).val().toLowerCase();
+            $('#institution-admins-table tbody tr').each(function() {
+                let adminName = $(this).find('.role-user').text().toLowerCase();
+                $(this).toggle(adminName.indexOf(searchTerm) !== -1);
             });
-        } else {
-            bvp.notification("Unable to delete User Role due to missing information. Please contact DigiVol Admins.", "danger", 4000);
-        }
-    });
-
-    // Filter rows in the table when typing into #searchbox
-    $('#searchbox').on('input', function() {
-        let searchTerm = $(this).val().toLowerCase();
-        $('#institution-admins-table tbody tr').each(function() {
-            let adminName = $(this).find('.role-user').text().toLowerCase();
-            $(this).toggle(adminName.indexOf(searchTerm) !== -1);
         });
     });
-
-
-});
 </asset:script>
 </body>
 </html>

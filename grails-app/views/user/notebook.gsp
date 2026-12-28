@@ -7,17 +7,21 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
     <g:set var="entityName" value="${message(code: 'user.label')}"/>
+    <g:set var="displayName" value="${cl.displayNameForUserId(id: userInstance.userId)}"/>
+    <g:if test="${!displayName?.find(/\p{L}/)}">
+        <g:set var="displayName" value="Volunteer User"/>
+    </g:if>
     <g:if test="${project}">
-        <title><cl:pageTitle title="${message(code: 'user.notebook.titleProject', args: [cl.displayNameForUserId(id: userInstance.userId), project?.name ?: 'Unknown project'])}"/></title>
+        <title><cl:pageTitle title="${message(code: 'user.notebook.titleProject', args: [displayName, project?.name ?: 'Unknown project'])}"/></title>
     </g:if>
     <g:else>
-        <title><cl:pageTitle title="${message(code: 'user.notebook.title', args: [cl.displayNameForUserId(id: userInstance.userId)])}"/></title>
+        <title><cl:pageTitle title="${message(code: 'user.notebook.title', args: [displayName])}"/></title>
     </g:else>
 </head>
 <body class="bg-light-subtle py-4">
 
-<cl:headerContent crumbLabel="${cl.displayNameForUserId(id: userInstance.userId)}"
-                  title="User Notebook for ${cl.displayNameForUserId(id: userInstance.userId)}"
+<cl:headerContent crumbLabel="${displayName}"
+                  title="User Notebook for ${displayName}"
                   hideTitle="true"
                   selectedNavItem="userDashboard">
 
@@ -31,7 +35,7 @@
         </g:else>
 
         <h1 class="mb-0 fw-bold text-dark">
-            ${cl.displayNameForUserId(id: userInstance.userId)}
+            ${displayName}
         <cl:ifSiteAdmin>
             <a href="${createLink(controller: 'user', action: 'edit', id: userInstance.id)}" class="text-muted ms-2 fs-6" title="Administrator: Edit User" aria-label="Administrator: Edit User"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
         </cl:ifSiteAdmin>

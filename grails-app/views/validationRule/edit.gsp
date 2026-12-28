@@ -1,33 +1,50 @@
 <%@ page import="au.org.ala.volunteer.TemplateField" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <g:set var="entityName" value="${message(code: 'validationRule.label', default: 'ValidationRule')}"/>
-    <title><g:message code="default.edit.label" args="[entityName]"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="validation-rules">
+    <g:set var="entityName" value="${message(code: 'validationRule.label', default: 'Validation Rule')}"/>
+    <g:set var="pageAction" value="${isNew ? 'create' : 'edit'}"/>
+    <title><cl:pageTitle title="${message(code: 'default.' + pageAction + '.label', args: [entityName])}"/></title>
 </head>
 
-<body class="admin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.' + pageAction + '.label', args: [entityName])} - ${rule.name}" hideTitle="true">
+    <%
+        pageScope.crumbs = [
+                [link: createLink(controller: 'validationRule', action: 'list'), label: message(code: 'default.validationRuleList.label', default: 'Manage Validation Rules')]
+        ]
+    %>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.' + pageAction + '.label', args: [entityName])} - ${rule.name}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
 <cl:globalErrors bean="${rule}"/>
 
-<div class="container">
-    <cl:headerContent title="${message(code: 'default.edit.label', args: [entityName])} - ${rule.name}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
-                    [link: createLink(controller: 'validationRule', action: 'list'), label: message(code: 'default.list.label', args: ['ValidationRule'])],
-            ]
-        %>
-    </cl:headerContent>
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
-            <p class="card-subtitle text-muted small mb-0">
-                Edit the following details for your ${entityName}.
-            </p>
+<div id="edit-validation-rule">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Edit the validation rule's pattern, test behavior, and messages below.</p>
+            </div>
         </div>
-        <g:form method="post">
+    </div>
+
+    <g:form method="post">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${entityName} details</h2>
             <div class="card-body">
                 <g:hiddenField name="id" value="${rule?.id}"/>
                 <g:hiddenField name="version" value="${rule?.version}"/>
@@ -69,17 +86,17 @@
                     <cl:fieldError bean="${rule}" field="message"/>
                 </div>
             </div>
-            <div class="card-footer bg-light d-flex justify-content-start py-3">
-                <g:if test="${isNew}">
-                    <g:actionSubmit class="btn save btn-primary" action="update" value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                </g:if>
-                <g:if test="${!isNew}">
-                    <g:actionSubmit class="btn save btn-primary" action="update" value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                </g:if>
-                <a href="${createLink(controller: 'validationRule', action: 'list')}" class="btn btn-secondary ms-1">Cancel</a>
-            </div>
+        </section>
+        <div class="d-flex align-items-center gap-2 mt-4">
+            <g:if test="${isNew}">
+                <g:actionSubmit class="btn save btn-primary px-4" action="update" value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+            </g:if>
+            <g:if test="${!isNew}">
+                <g:actionSubmit class="btn save btn-primary px-4" action="update" value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+            </g:if>
+            <a href="${createLink(controller: 'validationRule', action: 'list')}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
         </g:form>
-    </div>
 </div>
 </body>
 </html>

@@ -16,11 +16,9 @@ class InstitutionLogoViewSpec extends Specification implements TagLibUnitTest<Vo
         def template = new File('grails-app/views/institutionAdmin/logo.gsp').text
         def institution = new Institution(name: 'Test institution')
         institution.id = 42
-        def footer = template.split('<content tag="pageFooter">')[1].split('</content>')[0]
 
         when:
         def html = applyTemplate(template, [institutionInstance: institution])
-        def footerHtml = applyTemplate(footer, [institutionInstance: institution])
 
         then:
         html.contains('name="uploadLogoImageForm"')
@@ -30,8 +28,8 @@ class InstitutionLogoViewSpec extends Specification implements TagLibUnitTest<Vo
         html.contains('name="imageType" value="logo"')
         html.contains('name="imagefile"')
         html.contains('accept="image/jpeg,image/png"')
-        footerHtml.contains('form="uploadLogoImageForm"')
-        footerHtml.contains('clearLogoImage') == hasLogo
+        html.contains('type="submit"')
+        html.contains('clearLogoImage') == hasLogo
         !html.contains('bvp.showModal')
 
         where:

@@ -1,58 +1,71 @@
 <%@ page import="au.org.ala.volunteer.Template" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="templates">
     <g:set var="entityName" value="${message(code: 'template.label', default: 'Template')}"/>
-    <title><g:message code="default.edit.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="${message(code: 'default.edit.label', args: [entityName])}"/></title>
     <style>
-        .card-title:hover {
-            cursor: pointer;
-        }
-
         .collapse-toggle {
             border-radius: 5px;
         }
     </style>
 </head>
 
-<body class="admin">
-<div class="container">
-    <cl:headerContent title="${message(code: 'default.edit.label', args: [entityName])} - ${templateInstance.name}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
-                    [link: createLink(controller: 'template', action: 'list'), label: message(code: 'template.manage.label', default: "Manage Templates")]
-            ]
-        %>
-    </cl:headerContent>
-
-    <cl:globalErrors bean="${templateInstance}"/>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <button class="btn btn-sm btn-outline-secondary float-end" id="btnPreview">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.edit.label', args: [entityName])} - ${templateInstance.name}" hideTitle="true">
+    <%
+        pageScope.crumbs = [
+                [link: createLink(controller: 'template', action: 'list'), label: message(code: 'template.manage.label', default: 'Manage Templates')]
+        ]
+    %>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.edit.label', args: [entityName])} - ${templateInstance.name}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="btnPreview">
                 <i class="bi bi-tv me-2" aria-hidden="true"></i>Preview Template
             </button>
-            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
-            <p class="card-subtitle text-muted small mb-0">
-                Edit the following details for your ${entityName}.
-            </p>
         </div>
+    </div>
+</cl:adminHeaderContent>
 
-        <g:form method="post">
+<cl:globalErrors bean="${templateInstance}"/>
+
+<div id="edit-template">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Edit the template details, configured fields and view settings below.</p>
+                <p class="mb-0">* denotes required information.</p>
+            </div>
+        </div>
+    </div>
+
+    <g:form method="post">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${entityName} details</h2>
             <div class="card-body">
                 <g:hiddenField name="id" value="${templateInstance?.id}"/>
                 <g:hiddenField name="version" value="${templateInstance?.version}"/>
 
-                <div class="mb-3 form-group required">
-                    <label for="name" class="form-label fw-semibold"><g:message code="template.name.label" default="Name"/></label>
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold"><g:message code="template.name.label" default="Name"/><web:requiredStar/></label>
                     <g:textField name="name" class="form-control ${hasErrors(bean: templateInstance, field: 'name', 'is-invalid')}" maxlength="200" required="required" value="${templateInstance?.name}"/>
                     <cl:fieldError bean="${templateInstance}" field="name"/>
                 </div>
 
                 <div class="mb-3">
-                    <div class="accordian" id="projectAccordian">
+                    <label class="form-label fw-semibold"><g:message code="template.fields.label" default="Fields"/></label>
+                    <div class="accordian" id="fieldAccordion">
                         <div class="accordion-item">
                             <h2 class="accordion-header d-flex align-items-center justify-content-between pe-2" id="fieldHeading">
                                 <button class="accordion-button collapsed py-2 flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFieldList" aria-expanded="false" aria-controls="collapseFieldList">
@@ -153,28 +166,25 @@
                     </div>
                 </cl:ifSiteAdmin>
             </div>
-            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
-                <g:actionSubmit class="btn btn-primary" action="update"
-                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                <cl:ifSiteAdmin>
-                    <g:actionSubmit class="btn btn-danger delete" action="delete" id="deleteButton"
-                                    disabled="${templateInstance.projects?.size() > 0}"
-                                    title="${(templateInstance.projects?.size() > 0 ? "Delete is not allowed when template is linked to an existing expedition." : "Delete")}"
-                                    value="${message(code: 'default.button.delete.label', default: 'Delete')}"/>
-                </cl:ifSiteAdmin>
-            </div>
-        </g:form>
-    </div>
+        </section>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <g:actionSubmit class="btn btn-primary px-4" action="update"
+                            value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+            <cl:ifSiteAdmin>
+                <g:actionSubmit class="btn btn-danger delete" action="delete" id="deleteButton"
+                                disabled="${templateInstance.projects?.size() > 0}"
+                                title="${(templateInstance.projects?.size() > 0 ? "Delete is not allowed when template is linked to an existing expedition." : "Delete")}"
+                                value="${message(code: 'default.button.delete.label', default: 'Delete')}"/>
+            </cl:ifSiteAdmin>
+        </div>
+    </g:form>
 
-    <div class="card shadow-sm mb-4">
+    <section class="card shadow-sm mt-4">
+        <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between gap-2">
+            <h2 class="fs-6 fw-semibold mb-0"><g:message code="template.project.label" default="Projects that use this template:"/></h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary collapse-toggle" id="collapse-all-button" aria-label="Expand/Collapse all"><i id="collapse-all" class="bi bi-arrows-expand" title="Expand/Collapse all" aria-hidden="true"></i></button>
+        </div>
         <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label fw-semibold" style="padding-top: 5px;">
-                    <g:message code="template.project.label"
-                               default="Projects that use this template:"/>
-                </label>
-                <button class="btn btn-sm btn-outline-secondary collapse-toggle" style="float: right;" id="collapse-all-button" aria-label="Expand/Collapse all"><i id="collapse-all" class="bi bi-arrows-expand" title="Expand/Collapse all" aria-hidden="true"></i></button>
-            </div>
             %{-- Accordian display --}%
             <div class="accordian" id="projectAccordian">
                 <g:set var="instCounter" value="${0}"/>
@@ -203,7 +213,7 @@
                 </g:each>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
 <asset:javascript src="underscore" asset-defer=""/>

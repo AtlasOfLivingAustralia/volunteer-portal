@@ -2,44 +2,55 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="institutions">
     <g:set var="entityName" value="${message(code: 'institution.label', default: 'Institution')}"/>
     <g:set var="entry" value="CREATE"/>
-    <title><g:message code="default.create.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="${message(code: 'default.create.label', args: [entityName])}"/></title>
     <asset:stylesheet src="bootstrap-colorpicker"/>
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'default.create.label', args: [entityName])}" selectedNavItem="bvpadmin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.create.label', args: [entityName])}" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'institutionAdmin'), label: message(code: 'default.institutions.label', default: 'Manage Institutions')]
         ]
     %>
-</cl:headerContent>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.create.label', args: [entityName])}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
 <cl:globalErrors bean="${institutionInstance}"/>
 
-<div id="create-institution" class="container">
-
-    <div class="card shadow mb-3">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">Institution Details</h4>
-            <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Institution. </p>
+<div id="create-institution">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Enter the institution's contact and public details below.</p>
+                <p class="mb-0">* denotes required information.</p>
+            </div>
         </div>
-
-        <g:form name="createInstitutionForm" action="save">
-            <div class="card-body">
-                <input type="hidden" name="isApproved" value="true" />
-                <g:render template="form"/>
-            </div>
-            <div class="card-footer bg-light d-flex justify-content-start py-3">
-                <g:submitButton name="create" class="save btn btn-primary"
-                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-            </div>
-        </g:form>
     </div>
+
+    <g:form name="createInstitutionForm" action="save">
+        <input type="hidden" name="isApproved" value="true" />
+        <g:render template="form" model="[cards: true]"/>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <g:submitButton name="create" class="save btn btn-primary px-4"
+                            value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+        </div>
+    </g:form>
 </div>
 </body>
 </html>

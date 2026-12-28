@@ -13,6 +13,7 @@ class User implements AsyncEntity<User> {
     Integer validatedCount = 0      // the number of task completed by this user and then validated by a validator
     Date created                    // set to the date when the user first contributed
     Date welcomeEmailSent           // Datetime user is sent the 'welcome' email.
+    Date lastVisit
 
     String displayName // computed
 
@@ -37,6 +38,7 @@ class User implements AsyncEntity<User> {
         userId maxSize: 200
         email maxSize: 200
         welcomeEmailSent nullable: true
+        lastVisit nullable: true
     }
 
     @Override
@@ -95,12 +97,12 @@ class User implements AsyncEntity<User> {
     def getInitials() {
         def initials = ""
         if (firstName) {
-            initials += firstName[0]
+            initials += firstName[0].find(/\p{L}/) ? firstName[0] : ""
         }
         if (lastName) {
-            initials += lastName[0]
+            initials += lastName[0].find(/\p{L}/) ? lastName[0] : ""
         }
-        if (!initials) {
+        if (!initials || !initials.find(/\p{L}/)) {
             initials = "VU" // default to Volunteer User if no initials can be derived
         }
         return initials.toUpperCase()

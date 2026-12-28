@@ -1,47 +1,57 @@
 <%@ page import="au.org.ala.volunteer.FieldDefinitionType; au.org.ala.volunteer.Project" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <title><g:message code="admin.label" default="Administration"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="templates">
+    <title><cl:pageTitle title="${message(code: 'default.manageTemplateFields.label', default: 'Manage Template Fields')}"/></title>
 </head>
 
-<body class="admin">
-<div class="container">
-    <cl:headerContent
-            title="${message(code: 'default.manageTemplateFields.label', default: 'Manage Template Fields')} - ${templateInstance.name}"  selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
-                    [link: createLink(controller: 'template', action: 'list'), label: message(code: 'template.manage.label', default: "Manage Templates")],
-                    [link: createLink(controller: 'template', action: 'edit', id: templateInstance.id), label: message(code: 'default.edit.label', args: ['Template'])]
-            ]
-        %>
-    </cl:headerContent>
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.manageTemplateFields.label', default: 'Manage Template Fields')} - ${templateInstance.name}" hideTitle="true">
+    <%
+        pageScope.crumbs = [
+                [link: createLink(controller: 'template', action: 'list'), label: message(code: 'template.manage.label', default: 'Manage Templates')],
+                [link: createLink(controller: 'template', action: 'edit', id: templateInstance.id), label: message(code: 'default.edit.label', args: ['Template'])]
+        ]
+    %>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.manageTemplateFields.label', default: 'Manage Template Fields')} - ${templateInstance.name}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-primary" id="btnAddField">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add field
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="btnPreviewTemplate"><i class="bi bi-tv me-1" aria-hidden="true"></i> Preview Template</button>
+            <button type="button" class="btn btn-outline-secondary" id="btnExportAsCSV"><i class="bi bi-download me-1" aria-hidden="true"></i> Export as CSV</button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
-    <div class="card">
-        <div class="card-body">
-            <g:uploadForm action="importFieldsFromCSV" controller="template">
-            <div class="row align-items-center">
-                <g:hiddenField name="id" value="${templateInstance.id}"/>
-                <div class="col-md-6 mb-3 mb-md-0">
-                    <div class="input-group">
-                        <input type="file" class="form-control" id="uploadFile" name="uploadFile" accept=".csv,text/csv,text/plain"/>
-                        <button class="btn btn-sm btn-secondary" id="btnImportFromCSV">Import from CSV</button>
+<div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <g:uploadForm action="importFieldsFromCSV" controller="template" name="fieldImportForm">
+                <label for="uploadFile" class="form-label fw-semibold"><g:message code="template.edit.import.fields.label" default="Import Fields from CSV"/></label>
+                <div class="row g-2 align-items-center">
+                    <g:hiddenField name="id" value="${templateInstance.id}"/>
+                    <div class="col-lg-11">
+                        <div class="input-group">
+                            <input type="file" class="form-control" id="uploadFile" name="uploadFile" accept=".csv,text/csv,text/plain" aria-label="CSV file"/>
+                            <button type="button" class="btn btn-secondary" id="btnImportFromCSV">Import from CSV</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <button type="button" class="btn btn-outline-secondary" id="btnCleanUpOrdering" title="Clean up ordering" aria-label="Clean up ordering">
+                            <i class="bi bi-text-indent-left" aria-hidden="true"></i><span class="d-lg-none"> Clean up ordering</span>
+                        </button>
                     </div>
                 </div>
-                <div class="col-md-6 d-flex gap-2 flex-wrap">
-                    <button class="btn btn-sm btn-primary" id="btnAddField">
-                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add field
-                    </button>
-                    <button class="btn btn-sm btn-secondary" id="btnCleanUpOrdering"><i class="bi bi-text-indent-left me-1" aria-hidden="true"></i> Clean up ordering</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnPreviewTemplate"><i class="bi bi-tv me-1" aria-hidden="true"></i> Preview Template</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnExportAsCSV"><i class="bi bi-download me-1" aria-hidden="true"></i> Export as CSV</button>
-                </div>
-
-            </div>
             </g:uploadForm>
-
+        </div>
+        <div class="card-body">
             <g:render template="/common/notificationAlert"
                       model="[style: 'danger', initiallyVisible: false,
                               alertTitle: message(code: 'default.success.label', default: 'Success'),
@@ -65,11 +75,11 @@
                             <th scope="col"></th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="small">
 
                         <g:each in="${fields}" var="field">
                             <tr fieldId="${field.id}" fieldOrder="${field.displayOrder}">
-                                <td class="text-end text-muted fw-mono text-nowrap">
+                                <td class="text-muted fw-mono text-nowrap gap-2">
                                     <span class="field-drag-handle me-2" draggable="true" title="Drag to reorder field" aria-label="Drag to reorder field"><i class="bi bi-list" aria-hidden="true"></i></span>
                                     <span class="field-order">${field.displayOrder}</span>
                                 </td>
@@ -142,7 +152,8 @@
     $(document).ready(function() {
 
         const fieldTable = document.querySelector('.template-fields');
-        const fieldManager = fieldTable.closest('.container');
+        const fieldManager = fieldTable.closest('main');
+        const importForm = fieldManager.querySelector('form[name="fieldImportForm"]');
         const fieldRows = fieldTable.tBodies[0];
         const orderingStatus = document.getElementById('fieldOrderingStatus');
         let draggedRow = null;
@@ -176,7 +187,6 @@
                 handle.draggable = !saving;
             });
             const controls = Array.from(fieldManager.querySelectorAll('button, input'));
-            controls.push(document.getElementById('btnApplyMove'));
             controls.forEach(function(control) {
                 if (saving) {
                     control.dataset.orderingDisabled = control.disabled;
@@ -194,7 +204,7 @@
                 event.stopImmediatePropagation();
             }
         }, true);
-        fieldManager.querySelector('form').addEventListener('submit', function(event) {
+        importForm.addEventListener('submit', function(event) {
             if (savingOrder) {
                 event.preventDefault();
             }
@@ -363,7 +373,7 @@
         $("#btnImportFromCSV").click(function(e) {
             e.preventDefault();
             bvp.confirm("This will remove all existing fields, and replace them with the contents of the selected file. Are you sure?", function() {
-                $("form").submit();
+                $(importForm).submit();
             });
         });
 

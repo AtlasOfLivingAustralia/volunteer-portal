@@ -3,45 +3,54 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="institutions">
     <g:set var="entityName" value="${message(code: 'institution.label', default: 'Institution')}"/>
-    <title><g:message code="default.list.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="Manage Institution Applications"/></title>
 </head>
 
-<body class="admin">
-
-<cl:headerContent title="${message(code: 'default.institutions.label', default: 'Manage Institution Applications')}" selectedNavItem="bvpadmin">
+<body>
+<cl:adminHeaderContent title="Manage Institution Applications" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
+                [link: createLink(controller: 'institutionAdmin', action: 'index'), label: message(code: 'default.institutions.label', default: 'Manage Institutions')]
         ]
-
     %>
-
-    <cl:ifSiteAdmin>
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" id="applicationDropdownMenu" aria-expanded="false" data-bs-toggle="dropdown" href="#">
-                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="applicationDropdownMenu">
-                <li>
-                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Institution</a>
-                </li>
-                <li class="divider"></li>
-                <li>
-                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="bi bi-building" aria-hidden="true"></i>&nbsp;Manage Institutions</a>
-                </li>
-                <li class="divider"></li>
-                <li>
-                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>&nbsp;Application Form</a>
-                </li>
-            </ul>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">Manage Institution Applications</h1>
+            <p class="text-body-secondary mb-0">Review applications to add new institutions to DigiVol.</p>
         </div>
-    </cl:ifSiteAdmin>
-</cl:headerContent>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+            <a href="${createLink(action: 'create')}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New Institution
+            </a>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
-<div class="container">
-    <div class="card">
+<div>
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>This page lists institution applications awaiting review.</p>
+                <p class="mb-0">Select an institution name to review its details and approve it, or use the delete action to remove an application.</p>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <div class="row">
+                <div class="col-12">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: institutionInstanceCount ?: 0, format: '###,###')} Applications found</web:badge>
+                </div>
+            </div>
+        </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
@@ -60,7 +69,7 @@
                             <g:sortableColumn property="dateCreated"
                                               title="${message(code: 'institution.dateCreated.label', default: 'Date Created')}"
                                               params="${params}"/>
-                            <th/>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody class="fs-7">

@@ -3,64 +3,70 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="institutions">
     <g:set var="entityName" value="${message(code: 'institution.label', default: 'Institution')}"/>
-    <title><g:message code="default.list.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="${message(code: 'default.institutions.label', default: 'Manage Institutions')}"/></title>
 </head>
 
-<body class="admin">
-
-<cl:headerContent title="${message(code: 'default.institutions.label', default: 'Manage Institutions')}" selectedNavItem="bvpadmin">
-    <%
-        pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
-        ]
-
-    %>
-
-    <cl:ifSiteAdmin>
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" id="institutionDropdown" aria-expanded="false" data-bs-toggle="dropdown" href="#">
-                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="institutionDropdown">
-                <li>
-                    <a href="${createLink(action: "create")}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Add Institution</a>
-                </li>
-                <li class="divider"></li>
-                <li>
-                    <a href="${createLink(action: "applications")}" class="dropdown-item"><i class="bi bi-inbox-fill" aria-hidden="true"></i>&nbsp;Manage Applications</a>
-                </li>
-                <li class="divider"></li>
-                <li>
-                    <a href="${createLink(action: "apply")}" target="_blank" class="dropdown-item"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>&nbsp;Application Form</a>
-                </li>
-            </ul>
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.institutions.label', default: 'Manage Institutions')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.institutions.label', default: 'Manage Institutions')}</h1>
+            <p class="text-body-secondary mb-0">Manage institutions and their contact details.</p>
         </div>
-    </cl:ifSiteAdmin>
-</cl:headerContent>
-
-<div class="container">
-    <div class="card">
-        <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
             <cl:ifSiteAdmin>
-            <div class="row mb-2">
-                <div class="col-md-5">
+                <a href="${createLink(action: 'create')}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New Institution
+                </a>
+            </cl:ifSiteAdmin>
+        </div>
+    </div>
+</cl:adminHeaderContent>
+
+<div>
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>View and manage institutions, including their contact details and active status.</p>
+                <p class="mb-0">Site administrators can filter the list by status or search for an institution by name.</p>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <cl:ifSiteAdmin>
+            <div class="row g-2 mb-2">
+                <div class="col-lg-5">
                     <g:select class="form-select statusFilter" name="statusFilter" from="${[[key: 'active', value: 'Active Institutions'], [key: 'inactive', value: 'Inactive Institutions']]}"
                               optionKey="key"
                               optionValue="value"
                               value="${params?.statusFilter}"
                               noSelection="['':'- Filter by Status -']" />
                 </div>
-                <div class="col-md-5">
+                <div class="col-lg-5">
                     <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Institutions" placeholder="Filter by Institution..." />
                 </div>
-                <div class="col-md-2 text-end">
-                    <a class="btn btn-sm btn-outline-secondary"
+                <div class="col-lg-2 d-grid">
+                    <a class="btn btn-outline-secondary"
                         href="${createLink(controller: 'institutionAdmin', action: 'index')}">Reset</a>
                 </div>
             </div>
             </cl:ifSiteAdmin>
+            <div class="row">
+                <div class="col-12">
+                    <web:badge badge="default" class="me-1">${formatNumber(number: institutionInstanceCount ?: 0, format: '###,###')} Institutions found</web:badge>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
                     <table class="table table-hover align-middle border-top">
@@ -69,6 +75,9 @@
                         <tr class="fs-7 text-uppercase text-muted border-bottom">
                             <g:sortableColumn property="name"
                                               title="${message(code: 'institution.name.label', default: 'Name')}"
+                                              params="${params}"/>
+                            <g:sortableColumn property="isInactive"
+                                              title="${message(code: 'institution.status.label', default: 'Status')}"
                                               params="${params}"/>
                             <g:sortableColumn property="contactName"
                                               title="${message(code: 'institution.contactName.label', default: 'Contact Name')}"
@@ -79,15 +88,17 @@
                             <g:sortableColumn property="dateCreated"
                                               title="${message(code: 'institution.dateCreated.label', default: 'Date Created')}"
                                               params="${params}"/>
-                            <th/>
+                            <th><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </cl:ifSiteAdmin>
                         <cl:ifNotSiteAdmin>
                             <tr class="fs-7 text-uppercase text-muted border-bottom">
                                 <th>${message(code: 'institution.name.label', default: 'Name')}</th>
+                                <th>${message(code: 'institution.status.label', default: 'Status')}</th>
                                 <th>${message(code: 'institution.contactName.label', default: 'Contact Name')}</th>
                                 <th>${message(code: 'institution.contactEmail.label', default: 'Contact Email')}</th>
                                 <th>${message(code: 'institution.dateCreated.label', default: 'Date Created')}</th>
+                                <th><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </cl:ifNotSiteAdmin>
                         </thead>
@@ -97,9 +108,15 @@
 
                                 <td width="35%"><g:link action="edit"
                                             id="${institutionInstance.id}">${fieldValue(bean: institutionInstance, field: "name")}</g:link>
+                                </td>
+
+                                <td class="text-nowrap">
                                     <g:if test="${institutionInstance.isInactive}">
                                         <web:badge badge="inactive">Inactive</web:badge>
                                     </g:if>
+                                    <g:else>
+                                        <web:badge badge="success">Active</web:badge>
+                                    </g:else>
                                 </td>
 
                                 <td>${fieldValue(bean: institutionInstance, field: "contactName")}</td>

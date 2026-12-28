@@ -1,93 +1,83 @@
 <%@ page import="au.org.ala.volunteer.Template" %>
 <%@ page import="au.org.ala.volunteer.Institution" %>
-
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <g:set var="entityName" value="${message(code: 'template.label', default: 'Template')}"/>
-
-    <title><g:message code="default.list.label" args="[entityName]"/></title>
-    <style type="text/css">
-
-    table.bvp-expeditions thead th {
-        text-align: left;
-    }
-
-    </style>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="templates">
+    <title><cl:pageTitle title="${message(code: 'template.manage.label', default: 'Manage Templates')}"/></title>
 </head>
 
-<body class="admin">
-<div class="container">
-    <cl:headerContent title="${message(code: 'template.manage.label', default: "Manage Templates")}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration']
-            ]
-        %>
+<body>
+<cl:adminHeaderContent title="${message(code: 'template.manage.label', default: 'Manage Templates')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
         <div>
+            <h1 class="h3 mb-1">${message(code: 'template.manage.label', default: 'Manage Templates')}</h1>
+            <p class="text-body-secondary mb-0">Manage templates used for transcription in expeditions.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#collapseInformation"
+                    aria-expanded="false" aria-controls="collapseInformation">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
             <a href="${createLink(action: 'create')}" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Create new template
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Create new template
             </a>
         </div>
-    </cl:headerContent>
+    </div>
+</cl:adminHeaderContent>
 
-    <div class="card">
-        <div class="card-body">
-            <p>
-                This tool allows Administrators to manage the templates for transcriptions in expeditions. <br/>
-                <a data-bs-toggle="collapse" href="#collapseInformation" aria-expanded="false"
-                   aria-controls="collapseInformation">Click here for more information</a>.
-            </p>
-            <div class="collapse" id="collapseInformation">
-                <div class="card card-body text-muted">
-                    <h5>Global Templates:</h5>
-                    <p>Global Templates (marked with the <i class="bi bi-globe" title="Global Template" role="img" aria-label="Global Template"></i> icon) are read-only
+<div>
+    <div class="collapse" id="collapseInformation">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <h5>Global Templates:</h5>
+                <p>Global Templates (marked with the <i class="bi bi-globe" title="Global Template" role="img" aria-label="Global Template"></i> icon) are read-only
                     templates available to all expeditions.</p>
 
-                    <h5>Editing:</h5>
-                    <p>
-                        Editing is restricted to only those templates that are assigned to expeditions for your institution(s)
-                        or templates that are not yet assigned to an expedition. All other templates are viewable and may be
-                        cloned for your own institutions/expeditions.
-                    </p>
-                    <p>
-                        To view templates that are not yet assigned to an expedition, select 'View all institutions' and filter by
-                        'Unassigned templates'.
-                    </p>
+                <h5>Editing:</h5>
+                <p>
+                    Editing is restricted to only those templates that are assigned to expeditions for your institution(s)
+                    or templates that are not yet assigned to an expedition. All other templates are viewable and may be
+                    cloned for your own institutions/expeditions.
+                </p>
+                <p>
+                    To view templates that are not yet assigned to an expedition, select 'View all institutions' and filter by
+                    'Unassigned templates'.
+                </p>
 
-                    <h5>Clone Template:</h5>
-                    <p>
-                        When cloning a template, it will be created unassigned to any expeditions. To find your newly
-                        cloned template, select 'View ALL Institutions' in the institution filter and 'Unassigned templates'
-                        in the status filter.
-                    </p>
+                <h5>Clone Template:</h5>
+                <p>
+                    When cloning a template, it will be created unassigned to any expeditions. To find your newly
+                    cloned template, select 'View ALL Institutions' in the institution filter and 'Unassigned templates'
+                    in the status filter.
+                </p>
                 <cl:ifSiteAdmin>
                     <h5>Deleting:</h5>
                     <p>
                         Deleting is only available when the template is not assigned to an expedition. Please be aware
-                        that this action is final and not reversable.
+                        that this action is final and not reversible.
                     </p>
                 </cl:ifSiteAdmin>
 
-                </div>
             </div>
         </div>
     </div>
-    <div class="card">
-        <div class="card-body">
-            <div class="row g-2">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body-tertiary pt-3 pb-2">
+            <div class="row g-2 mb-2">
                 <div class="col-md-6">
                     <g:select class="form-select" name="institution" id="institution" from="${Institution.listApproved(sort: 'name', order: 'asc')}"
                               optionKey="id"
                               value="${params?.institution}" noSelection="['all':'- View ALL Institutions -']" />
                 </div>
                 <div class="col-md-6">
-                    <label class="visually-hidden" for="searchbox">Search templates</label>
                     <cl:searchBox id="searchbox" value="${params.q}" searchWhat="Templates" placeholder="Filter by template name ..." />
                 </div>
             </div>
-            <div class="row g-2" style="margin-top: 8px;">
+            <div class="row g-2 mb-2">
                 <div class="col-md-6">
                     <g:select class="form-select" name="viewName" id="viewName" from="${viewFilter}"
                               value="${params?.viewName}" noSelection="['':'- View ALL views -']" />
@@ -97,17 +87,19 @@
                         optionKey="key" optionValue="value"
                               value="${params?.status}" noSelection="['':'- View ALL templates -']" />
                 </div>
-                <div class="col-md-2 text-end">
-                    <button type="button" class="btn btn-sm btn-secondary" id="apply-filter">Apply</button>
-                    <a class="btn btn-sm btn-outline-secondary"
+                <div class="col-md-2 d-flex flex-wrap gap-2 justify-content-md-end">
+                    <button type="button" class="btn btn-secondary" id="apply-filter">Apply</button>
+                    <a class="btn btn-outline-secondary"
                        href="${createLink(controller: 'template', action: 'list')}">Reset</a>
                 </div>
             </div>
-            <div class="row mb-2">
-                <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+            <div class="row">
+                <div class="col-12">
                     <web:badge badge="default" class="me-1">${formatNumber(number: templateInstanceTotal ?: 0, format: '###,###')} Templates found</web:badge>
                 </div>
             </div>
+        </div>
+        <div class="card-body">
             <div class="row">
                 <div class="col-md-12 table-responsive">
                     <table class="table table-hover align-middle border-top admin-table">
@@ -136,7 +128,7 @@
                                     ${fieldValue(bean: templateInstance, field: "name")}&nbsp;
                                     <cl:ifSiteAdmin><span style="color: #bbbbbb">(${templateListItem.projectCount} Projects)</span></cl:ifSiteAdmin>
                                 </td>
-                                <td class="text-center"><span>
+                                <td class="text-center">
                                 <g:if test="${templateInstance.isGlobal}">
                                     <web:badge badge="global" class="me-1"><i class="bi bi-globe me-1" title="Global Template" aria-hidden="true"></i>Global</web:badge>
                                 </g:if>

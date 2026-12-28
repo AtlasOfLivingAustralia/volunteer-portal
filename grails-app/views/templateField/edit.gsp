@@ -1,36 +1,52 @@
 <%@ page import="au.org.ala.volunteer.FieldType; au.org.ala.volunteer.DarwinCoreField; au.org.ala.volunteer.TemplateField" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <g:set var="entityName" value="${message(code: 'templateField.label', default: 'TemplateField')}"/>
-    <title><g:message code="default.edit.label" args="[entityName]"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="templates">
+    <g:set var="entityName" value="${message(code: 'templateField.label', default: 'Template Field')}"/>
+    <title><cl:pageTitle title="${message(code: 'default.edit.label', args: [entityName])}"/></title>
 </head>
 
-<body class="admin">
-    <cl:headerContent
-            title="${message(code: 'default.edit.label', args: [entityName])} - ${templateFieldInstance.fieldType}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin', action: 'index'), label: 'Administration'],
-                    [link: createLink(controller: 'template', action: 'list'), label: message(code: 'default.list.label', args: ['Template'])],
-                    [link: createLink(controller: 'template', action: 'edit', id: templateFieldInstance.template.id), label: message(code: 'default.edit.label', args: ['Template'])],
-                    [link: createLink(controller: 'template', action: 'manageFields', id: templateFieldInstance.template.id), label: 'Manage Template Fields']
-            ]
-        %>
-    </cl:headerContent>
-
-    <cl:globalErrors bean="${templateFieldInstance}"/>
-
-<div class="container">
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">Template Field Details</h4>
-            <p class="card-subtitle text-muted small mb-0">Fill out the following details for your Template Field. </p>
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.edit.label', args: [entityName])} - ${templateFieldInstance.fieldType}" hideTitle="true">
+    <%
+        pageScope.crumbs = [
+                [link: createLink(controller: 'template', action: 'list'), label: message(code: 'template.manage.label', default: 'Manage Templates')],
+                [link: createLink(controller: 'template', action: 'edit', id: templateFieldInstance.template.id), label: message(code: 'default.edit.label', args: ['Template'])],
+                [link: createLink(controller: 'template', action: 'manageFields', id: templateFieldInstance.template.id), label: 'Manage Template Fields']
+        ]
+    %>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.edit.label', args: [entityName])} - ${templateFieldInstance.fieldType}</h1>
         </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
+<cl:globalErrors bean="${templateFieldInstance}"/>
 
-        <g:form method="post">
+<div id="edit-template-field">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Edit the details and validation settings for this template field below.</p>
+                <p class="mb-0">* denotes required information.</p>
+            </div>
+        </div>
+    </div>
+
+    <g:form method="post">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Template Field details</h2>
             <g:hiddenField name="id" value="${templateFieldInstance?.id}"/>
             <g:hiddenField name="version" value="${templateFieldInstance?.version}"/>
 
@@ -147,16 +163,15 @@
                 </div>
             </div>
 
-            <div class="card-footer bg-light d-flex justify-content-start py-3 gap-2">
+            <div class="card-footer bg-body-tertiary d-flex justify-content-start py-3 gap-2">
                 <g:actionSubmit class="btn btn-primary save" action="update" id="${templateFieldInstance?.id}"
                                 value="${message(code: 'default.button.update.label', default: 'Update')}"/>
                 <a href="${createLink(controller: 'template', action: 'manageFields', id: templateFieldInstance?.template?.id)}" class="btn btn-secondary">Cancel</a>
                 <g:actionSubmit class="btn btn-danger delete ms-5" action="delete"
                                 value="${message(code: 'default.button.delete.label', default: 'Delete')}"/>
             </div>
-        </g:form>
-    </div>
-
+        </section>
+    </g:form>
 </div>
 
 <asset:script type="text/javascript">

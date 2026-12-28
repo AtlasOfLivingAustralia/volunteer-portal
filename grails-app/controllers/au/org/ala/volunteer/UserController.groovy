@@ -14,7 +14,7 @@ import static org.springframework.http.HttpStatus.NO_CONTENT
 
 class UserController {
 
-    static allowedMethods = [save: "POST", update: "POST", delete: "POST"]
+    static allowedMethods = [save: "POST", update: "POST", delete: "POST", recalculateScores: "POST"]
 
     def taskService
     def userService
@@ -318,6 +318,29 @@ class UserController {
         def userLabelList = Label.findAllByCategory(category)
 
         return [userInstance: user, roles: roles, userDetails: authService.getUserForUserId(user.getUserId()), userLabelList: userLabelList]
+    }
+
+    @Transactional
+    def recalculateScores() {
+        if (!userService.isAdmin()) {
+            render(view: '/notPermitted')
+            return
+        }
+
+        def user = User.get(params.long('id'))
+        if (!user) {
+            flash.message = message(code: 'default.not.found.message',
+                    args: [message(code: 'user.label', default: 'User'), params.id]) as String
+            redirect(action: 'adminList')
+            return
+        }
+
+        user.transcribedCount = Math.toIntExact(Transcription.countByFullyTranscribedBy(user.userId))
+        user.validatedCount = Math.toIntExact(Task.countByFullyValidatedBy(user.userId))
+        user.save(flush: true, failOnError: true)
+
+        flash.message = message(code: 'user.scores.recalculated', default: 'User scores recalculated.') as String
+        redirect(action: 'edit', id: user.id)
     }
 
     @Transactional

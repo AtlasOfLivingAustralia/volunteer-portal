@@ -1,29 +1,43 @@
 <%@ page import="au.org.ala.volunteer.Project; au.org.ala.volunteer.Picklist; au.org.ala.volunteer.DarwinCoreField" %>
-
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="picklists">
     <g:set var="entityName" value="${message(code: 'picklist.label', default: 'Picklist')}"/>
-    <title><g:message code="default.list.label" args="[entityName]"/></title>
+    <title><cl:pageTitle title="${message(code: 'default.picklists.label', default: 'Manage Picklists')}"/></title>
 </head>
 
-<body class="admin">
-<div class="container">
-    <cl:headerContent title="${message(code: 'default.picklists.label', default: 'Manage Picklists')}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
-            ]
-        %>
-    </cl:headerContent>
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.picklists.label', default: 'Manage Picklists')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.picklists.label', default: 'Manage Picklists')}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
+
+<div id="manage-picklists">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                <p>Select a collection code and picklist to view or edit its entries.</p>
+                <p class="mb-0">Picklist entries can be entered as CSV, uploaded from a file, sorted, or reversed before saving.</p>
+            </div>
+        </div>
+    </div>
+
     <div class="card shadow-sm mb-4">
         <g:form method="post" name="picklist-form" id="picklist-form">
-            <div class="card-header bg-white py-3">
-                <h4 class="card-title mb-1 fw-bold text-dark">Picklist Details</h4>
-                <p class="card-subtitle text-muted small mb-0">Select a collection and picklist to view or edit entries.</p>
-            </div>
-
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Picklist details</h2>
             <div class="card-body">
                 <div class="row">
                     <g:hiddenField name="id" value="${params.id}"/>
@@ -113,15 +127,15 @@
                     </div>
                 </div>
             </div>
-
-            <div class="card-footer bg-light d-flex justify-content-start py-3">
-                <g:actionSubmit id="upload-picklist-button"
-                                disabled="${(picklistData?.getBytes('UTF-8')?.length ?: 0) > (grailsApplication.config.getProperty('bvp.maxPostSize', Long) ?: 2097152)}"
-                                class="btn btn-sm btn-primary" name="upload.picklist"
-                                value="${message(code: 'save.picklist.label', default: 'Save')}"
-                                action="uploadCsvData"/>
-            </div>
         </g:form>
+    </div>
+
+    <div class="d-flex align-items-center gap-3 mt-4">
+        <g:actionSubmit id="upload-picklist-button"
+                        disabled="${(picklistData?.getBytes('UTF-8')?.length ?: 0) > (grailsApplication.config.getProperty('bvp.maxPostSize', Long) ?: 2097152)}"
+                        class="btn btn-primary" name="upload.picklist"
+                        value="${message(code: 'save.picklist.label', default: 'Save')}"
+                        action="uploadCsvData"/>
     </div>
 
     <!-- Upload Picklist File Modal -->
