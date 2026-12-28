@@ -118,7 +118,7 @@
         labelAutocomplete("#user", url, '#ajax-spinner', function(item) {
             $('#userId').val(item.userId);
             return null;
-        }, 'displayName');
+        }, 'displayName', true);
 
         $('.delete-optout').click(function(e) {
             var $this = $(this);

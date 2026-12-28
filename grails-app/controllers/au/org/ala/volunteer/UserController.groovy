@@ -200,7 +200,7 @@ class UserController {
     }
 
     /**
-     * AJAX endpoint for listing users
+     * AJAX endpoint for listing all matching users
      * @return
      */
     def listUsersForJson() {
@@ -216,13 +216,17 @@ class UserController {
                 ilike 'displayName', search
                 ilike 'email', search
             }
-            maxResults 20
-            order "displayName", "desc"
+            order "displayName", "asc"
         } as List<User>
 
         // Don't divulge email addresses.
         def userList = users.collect { user ->
-            [id: user.id, userId: user.userId, displayName: "${user.displayName} (${user.id})"]
+            def obfuscatedEmail = user.email ? user.email.replaceAll(/(?<=.).(?=[^@]*?.@)/, '*') : null
+            if (obfuscatedEmail.contains('*')) {
+                // If the email has been obfuscated, only show 5 asterisks, regardless of how many characters were replaced.
+                obfuscatedEmail = obfuscatedEmail.replaceAll(/\*+/, '*****')
+            }
+            [id: user.id, userId: user.userId, displayName: "${user.displayName} (${obfuscatedEmail})"]
         }
 
         render userList as JSON

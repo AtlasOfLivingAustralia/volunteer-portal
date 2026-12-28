@@ -97,10 +97,10 @@ class User implements AsyncEntity<User> {
     def getInitials() {
         def initials = ""
         if (firstName) {
-            initials += firstName[0].find(/\p{L}/) ? firstName[0] : ""
+            initials += firstName[0]
         }
         if (lastName) {
-            initials += lastName[0].find(/\p{L}/) ? lastName[0] : ""
+            initials += lastName[0]
         }
         if (!initials || !initials.find(/\p{L}/)) {
             initials = "VU" // default to Volunteer User if no initials can be derived

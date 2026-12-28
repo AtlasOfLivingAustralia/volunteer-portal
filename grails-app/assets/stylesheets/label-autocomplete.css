@@ -13,3 +13,7 @@ div#labels > span.label {
 i.icon-remove, i.delete-label {
     cursor: pointer;
 }
+.tt-menu-scrollable {
+    max-height: 250px;
+    overflow-y: auto;
+}

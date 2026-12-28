@@ -3,7 +3,7 @@
 //  assume jquery
 //= require typeahead
 //= require_self
-function labelAutocomplete(input, findUrl, ajaxSpinnerSelector, selectedCallback, listTextKey) {
+function labelAutocomplete(input, findUrl, ajaxSpinnerSelector, selectedCallback, listTextKey, showAllResults) {
   var url = findUrl;
 
   function showSpinner() {
@@ -30,8 +30,13 @@ function labelAutocomplete(input, findUrl, ajaxSpinnerSelector, selectedCallback
   }, {
     source: bh,
     async: true,
+    limit: showAllResults ? Infinity : 5,
     display: listTextKey || 'value'
   });
+
+  if (showAllResults) {
+    $input.siblings('.tt-menu').addClass('tt-menu-scrollable');
+  }
 
   $input.on('typeahead:select', function(e, obj) {
     selectedCallback(obj);

@@ -153,7 +153,7 @@
         labelAutocomplete("#user", url, '#ajax-spinner', function(item) {
             $('#userId').val(item.userId);
             return null;
-        }, 'displayName');
+        }, 'displayName', true);
 
         $(".deleteRole").click(function (e) {
             e.preventDefault();

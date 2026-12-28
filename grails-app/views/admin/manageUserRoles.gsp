@@ -266,12 +266,12 @@ $(function($) {
     labelAutocomplete("#user", USER_API, '#ajax-spinner', function(item) {
         $('#userId').val(item.userId);
         return null;
-    }, 'displayName');
+    }, 'displayName', true);
 
     labelAutocomplete("#user-searchbox", USER_API, '#ajax-filter-spinner', function(item) {
         $('#filter-userId').val(item.id);
         return null;
-    }, 'displayName');
+    }, 'displayName', true);
 
     labelAutocomplete("#searchbox", PROJECT_API, '#ajax-filter-spinner', function(item) {
         $('#filter-expeditionId').val(item.id);

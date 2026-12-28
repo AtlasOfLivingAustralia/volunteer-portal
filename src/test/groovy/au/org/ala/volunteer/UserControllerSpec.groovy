@@ -16,6 +16,47 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.authService = [getUserForUserId: { String userId -> [userId: userId] }]
     }
 
+    void "user autocomplete returns all name and email matches without exposing emails"() {
+        given:
+        controller.userService = Stub(UserService) {
+            isInstitutionAdmin() >> true
+        }
+        def users = (1..25).collect { index ->
+            new User(userId: "user-${index}", displayName: "Matching user ${index}",
+                    email: "user${index}@example.org", created: new Date()).save(failOnError: true)
+        }
+        def emailMatch = new User(userId: 'email-match', displayName: 'Another user',
+                email: 'matching@example.org', created: new Date()).save(failOnError: true)
+        new User(userId: 'unrelated', displayName: 'Unrelated user',
+                email: 'unrelated@example.org', created: new Date()).save(failOnError: true)
+        params.term = 'matching'
+
+        when:
+        controller.listUsersForJson()
+
+        then:
+        response.json.size() == 26
+        response.json*.id as Set == (users*.id + emailMatch.id) as Set
+        response.json*.displayName == (users + emailMatch).sort { a, b ->
+            b.displayName <=> a.displayName
+        }.collect { "${it.displayName} (${it.id})".toString() }
+        response.json.every { it.keySet() == ['id', 'userId', 'displayName'] as Set }
+    }
+
+    void "user autocomplete rejects users without institution admin access"() {
+        given:
+        controller.userService = Stub(UserService) {
+            isInstitutionAdmin() >> false
+        }
+        params.term = 'matching'
+
+        when:
+        controller.listUsersForJson()
+
+        then:
+        response.status == 403
+    }
+
     void "stale user edit retains its model and reports a global error"() {
         given:
         def user = new User(userId: 'user', email: 'user@example.org', created: new Date()).save(failOnError: true)
