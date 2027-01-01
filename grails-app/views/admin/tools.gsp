@@ -1,116 +1,112 @@
-<%@ page import="au.org.ala.volunteer.Project" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
-    <title><g:message code="admin.tools.label" default="Administration - Tools"/></title>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="tools">
+    <title><cl:pageTitle title="${message(code: 'default.tools.label', default: 'Tools')}"/></title>
     <asset:stylesheet src="codemirror/codemirror-monokai.css"/>
 </head>
 
-<body class="admin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.tools.label', default: 'Tools')}" hideTitle="true">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.tools.label', default: 'Tools')}</h1>
+            <p class="text-body-secondary mb-0">Manage system utilities, caches, search indexing and storage diagnostics.</p>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
-<div class="container">
-    <cl:headerContent title="${message(code: 'default.tools.label', default: 'Tools')}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                    [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')]
-            ]
-        %>
-    </cl:headerContent>
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h3>General</h3>
-                            <hr/>
-                            <a href="${createLink(action: 'mappingTool')}" class="btn btn-sm btn-outline-secondary">Mapping tool</a>
-                            <a href="${createLink(controller: 'picklist', action: 'list')}" class="btn btn-sm btn-outline-secondary">Show all picklists</a>
-%{--                            <a href="${createLink(action: 'migrateProjectsToInstitutions')}"--}%
-%{--                               class="btn btn-sm btn-outline-secondary">Expedition-Institution migration tool</a>--}%
-                            <g:link action="updateUsers" class="btn btn-sm btn-outline-secondary">Update users from Auth</g:link>
-                        </div>
-                    </div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <section class="card shadow-sm h-100">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">General</h2>
+            <div class="card-body">
+                <p class="small text-body-secondary">Access mapping and picklist tools, or update users from the authorisation service.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="${createLink(action: 'mappingTool')}" class="btn btn-outline-secondary">Mapping tool</a>
+                    <a href="${createLink(controller: 'picklist', action: 'list')}" class="btn btn-outline-secondary">Show all picklists</a>
+                    <g:link action="updateUsers" class="btn btn-outline-secondary">Update users from Auth</g:link>
                 </div>
             </div>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h3>Caches</h3>
-                            <hr/>
-                            <a href="${createLink(action: 'clearPageCaches')}" class="btn btn-sm btn-outline-secondary">Clear page caches</a>
-                            <a href="${createLink(action: 'clearAllCaches')}" class="btn btn-sm btn-outline-secondary">Clear entity caches</a>
-                        </div>
-                    </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card shadow-sm h-100">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Caches</h2>
+            <div class="card-body">
+                <p class="small text-body-secondary">Clear cached pages or entities.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="${createLink(action: 'clearPageCaches')}" class="btn btn-outline-secondary">Clear page caches</a>
+                    <a href="${createLink(action: 'clearAllCaches')}" class="btn btn-outline-secondary">Clear entity caches</a>
                 </div>
             </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card shadow-sm h-100">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">S3 Configuration</h2>
+            <div class="card-body">
+                <p class="small text-body-secondary">Check the current storage configuration and connectivity.</p>
+                <div class="d-flex align-items-center gap-2">
+                    <button id="test-s3" type="button" class="btn btn-outline-secondary" data-href="${createLink(action: 'testS3')}">Test S3</button>
+                    <span id="test-s3-spinner" class="d-none"><cl:spinner/></span>
+                </div>
+                <div id="test-s3-results" class="d-none mt-3">
+                    <div id="test-s3-message" class="alert" role="alert"></div>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <tbody>
+                            <tr><th scope="row">Status</th><td id="test-s3-status"></td></tr>
+                            <tr><th scope="row">Enabled</th><td id="test-s3-enabled"></td></tr>
+                            <tr><th scope="row">Region</th><td id="test-s3-region"></td></tr>
+                            <tr><th scope="row">Bucket</th><td id="test-s3-bucket"></td></tr>
+                            <tr><th scope="row">Auth Mode</th><td id="test-s3-auth-mode"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <pre id="test-s3-json" class="small overflow-auto mb-0"></pre>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card mt-2">
-                        <div class="card-body">
-                            <h3>Full Text Index</h3>
-                            <hr/>
-                            <div class="alert alert-warning" role="alert">
-                                These functions will overwrite the current indexes with new values. This could take some time.
-                            </div>
-                            <button class="confirmation-required btn btn-sm btn-warning" data-href="${createLink(action: 'reindexAllTasks')}"
-                                    data-message="reindex all Task objects?  This will take a long time.">Reindex all tasks</button>
-                            <button class="confirmation-required btn btn-sm btn-warning" data-href="${createLink(action: 'rebuildIndex')}"
-                                    data-message="destroy and recreate the search index?  This will take a long time.">Recreate index</button>
-
-                            <div>
-                                Background queue length: <span id="queueLength"><cl:spinner/></span>
-                            </div>
-                            <g:form method="GET" action="testQuery">
-                                <fieldset>
-                                    <legend>Raw Search Query</legend>
-
-                                    <div class="form-group">
-                                        <div id="set-query" class="col-sm-10">
-                                            <button id="match_all" type="button" class="btn btn-sm btn-outline-secondary" data-query="matchAll">Match All</button>
-                                            <button id="project_name" class="btn btn-sm btn-outline-secondary"
-                                                    type="button" data-query="projectName">Project Name</button>
-                                            <button id="project_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="projectId">Project Id</button>
-                                            <button id="task_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="taskId">Task Id</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label fw-semibold col-sm-2" for="query">Query text</label>
-
-                                        <div class="col-sm-10">
-                                            <textarea class="form-control" id="query" name="query" rows="10">{
+<section class="card shadow-sm">
+    <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Full Text Index</h2>
+    <div class="card-body">
+        <div class="alert alert-warning" role="alert">
+            These functions will overwrite the current indexes with new values. This could take some time.
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <button type="button" class="confirmation-required btn btn-warning" data-href="${createLink(action: 'reindexAllTasks')}"
+                    data-message="reindex all Task objects?  This will take a long time.">Reindex all tasks</button>
+            <button type="button" class="confirmation-required btn btn-warning" data-href="${createLink(action: 'rebuildIndex')}"
+                    data-message="destroy and recreate the search index?  This will take a long time.">Recreate index</button>
+            <span class="small text-body-secondary ms-lg-2">Background queue length: <span id="queueLength"><cl:spinner/></span></span>
+        </div>
+        <g:form method="GET" action="testQuery">
+            <fieldset>
+                <legend class="fs-6 fw-semibold">Raw Search Query</legend>
+                <div id="set-query" class="d-flex flex-wrap gap-2 mb-3">
+                    <button id="match_all" type="button" class="btn btn-sm btn-outline-secondary" data-query="matchAll">Match All</button>
+                    <button id="project_name" type="button" class="btn btn-sm btn-outline-secondary" data-query="projectName">Project Name</button>
+                    <button id="project_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="projectId">Project Id</button>
+                    <button id="task_id" type="button" class="btn btn-sm btn-outline-secondary" data-query="taskId">Task Id</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-xl-6">
+                        <label class="form-label fw-semibold" for="query">Query text</label>
+                        <textarea class="form-control" id="query" name="query" rows="10">{
         "query_string": {
             "query": "query string"
         }
     }</textarea>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label fw-semibold col-sm-2" for="searchType">Search Type</label>
-
-                                        <div class="col-sm-10">
-                                            <select id="searchType" class="form-select" name="searchType">
-                                                <option value="dfs_query_then_fetch">DFS Query then Fetch</option>
-                                                <option value="dfs_query_and_fetch">DFS Query and Fetch</option>
-                                                <option value="query_then_fetch" selected>Query then Fetch</option>
-                                                <option value="query_and_fetch">Query and Fetch</option>
-                                                <option value="scan">Scan</option>
-                                                <option value="count">Count</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label fw-semibold col-sm-2" for="aggregation">Aggregation</label>
-
-                                        <div class="col-sm-10">
-                                            <textarea class="form-control" id="aggregation" name="aggregation" rows="10">{
+                    </div>
+                    <div class="col-xl-6">
+                        <label class="form-label fw-semibold" for="aggregation">Aggregation</label>
+                        <textarea class="form-control" id="aggregation" name="aggregation" rows="10">{
         "&lt;aggregation_name>" : {
             "&lt;aggregation_type>" : {
                 &lt;aggregation_body>
@@ -119,66 +115,27 @@
         }
         [,"&lt;aggregation_name_2>" : { ... } ]*
     }</textarea>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <div class="col-sm-offset-2 col-sm-10">
-                                            <g:submitButton class="btn btn-sm btn-primary" name="submitQuery" value="Run Query"/>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </g:form>
-                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <label class="form-label fw-semibold" for="searchType">Search Type</label>
+                        <select id="searchType" class="form-select" name="searchType">
+                            <option value="dfs_query_then_fetch">DFS Query then Fetch</option>
+                            <option value="dfs_query_and_fetch">DFS Query and Fetch</option>
+                            <option value="query_then_fetch" selected>Query then Fetch</option>
+                            <option value="query_and_fetch">Query and Fetch</option>
+                            <option value="scan">Scan</option>
+                            <option value="count">Count</option>
+                        </select>
                     </div>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card mt-2">
-                        <div class="card-body">
-                            <h3>S3 Configuration</h3>
-                            <hr/>
-                            <button id="test-s3" class="btn btn-sm btn-secondary" data-href="${createLink(action: 'testS3')}">Test S3</button>
-                            <span id="test-s3-spinner" class="d-none"><cl:spinner/></span>
-
-                            <div id="test-s3-results" class="d-none" style="margin-top: 15px">
-                                <div id="test-s3-message" class="alert" role="alert"></div>
-                                <table class="table table-sm table-bordered">
-                                    <tbody>
-                                    <tr>
-                                        <th>Status</th>
-                                        <td id="test-s3-status"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Enabled</th>
-                                        <td id="test-s3-enabled"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Region</th>
-                                        <td id="test-s3-region"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Bucket</th>
-                                        <td id="test-s3-bucket"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Auth Mode</th>
-                                        <td id="test-s3-auth-mode"></td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <pre id="test-s3-json"></pre>
-                            </div>
-                        </div>
-                    </div>
+                <div class="mt-3">
+                    <g:submitButton class="btn btn-primary" name="submitQuery" value="Run Query"/>
                 </div>
-            </div>
-        </div>
+            </fieldset>
+        </g:form>
     </div>
-</div>
-</body>
+</section>
+
 <asset:javascript src="codemirror/codemirror-js-sublime" asset-defer="" />
 <asset:script type='text/javascript'>
 
@@ -278,12 +235,13 @@
             taskId: { q: { "constant_score": { "filter": { "term" : { "id" : 0 } } } } }
         }
 
-        $('#set-query').click('button', function(e) {
+        $('#set-query').on('click', 'button', function(e) {
             e.preventDefault();
-            var q = queries[e.target.dataset.query];
+            var q = queries[this.dataset.query];
             qEditor.getDoc().setValue(JSON.stringify(q.q, null, 2));
             aEditor.getDoc().setValue(q.a ? JSON.stringify(q.a, null, 2) : "");
         });
 
 </asset:script>
+</body>
 </html>

@@ -3,7 +3,8 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="messages">
     <g:set var="entityName" value="${message(code: 'institutionMessage.default.label', default: 'Institution Message')}"/>
     <title><cl:pageTitle title="${g.message(code: "default.new.label", args: [entityName], default:"Create Institution Message")}" /></title>
     <asset:javascript src="bvp-select.js" asset-defer="" />
@@ -13,43 +14,51 @@
     <g:set var="disableEdit" value="${false}"/>
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'default.new.label', args: [entityName])}" selectedNavItem="bvpadmin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.new.label', args: [entityName])}" hideTitle="true">
     <%
         def institution = (params.institution ?: 0) as int
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: (institution > 0 ? createLink(controller: 'institutionMessage', params: [institution: institution]) :
                         createLink(controller: 'institutionMessage')),
                     label: message(code: 'institutionMessage.list.label', default: 'Institution Messages')]
-
         ]
     %>
-</cl:headerContent>
-<div id="create-institution" class="container">
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
-            <p class="card-subtitle text-muted small mb-0">
-                Fill out the following details for your ${entityName}.
-            </p>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.new.label', args: [entityName])}</h1>
         </div>
-
-        <g:form action="save">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
+<div id="create-institution">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                Fill out the message details and select recipients. Messages are sent only after approval by DigiVol administrators.
+            </div>
+        </div>
+    </div>
+    <g:form action="save">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${entityName} Details</h2>
             <div class="card-body">
                 <g:render template="form"/>
-                <div class="mb-3">
-                    <small id="includeContactHelp" class="form-text text-muted" style="margin-bottom: 2em;">Note: Creating this message does not send immediately to volunteers. Messages must be approved by DigiVol Administrators before messages are sent.</small><br />
-                </div>
+                <div class="form-text">Creating this message does not send it immediately. Messages must be approved by DigiVol administrators before they are sent.</div>
             </div>
-            <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
-                <g:submitButton name="create" class="save btn btn-primary"
-                                value="${message(code: 'default.button.create.label', default: 'Create')}"/>
-                <a href="${createLink(controller: 'institutionMessage', action: 'manage')}" class="btn btn-outline-secondary">Cancel</a>
-            </div>
-        </g:form>
-    </div>
+        </section>
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <g:submitButton name="create" class="save btn btn-primary px-4"
+                            value="${message(code: 'default.button.create.label', default: 'Create')}"/>
+            <a href="${createLink(controller: 'institutionMessage', action: 'index', params: [institution: params.institution])}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </g:form>
 </div>
 
 <asset:javascript src="institution-message-recipient.js" asset-defer="" />

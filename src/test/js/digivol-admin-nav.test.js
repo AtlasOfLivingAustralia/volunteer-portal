@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-test('institutions admin navigation reveals its submenu and marks the section active', () => {
+function assertNavigation(section, menuId) {
     const script = fs.readFileSync(
         path.join(__dirname, '../../../grails-app/assets/javascripts/digivol-admin.js'),
         'utf8'
@@ -18,14 +18,14 @@ test('institutions admin navigation reveals its submenu and marks the section ac
         },
         setAttribute(name, value) { this[name] = value; }
     };
-    const institutionsMenu = {
+    const menu = {
         classList: {
             toggle(name, force) { toggles.push([name, force]); }
         }
     };
     const nav = {
         querySelector(selector) {
-            assert.equal(selector, '[data-nav="institutions"]');
+            assert.equal(selector, `[data-nav="${section}"]`);
             return currentLink;
         },
         querySelectorAll() { return []; }
@@ -41,13 +41,13 @@ test('institutions admin navigation reveals its submenu and marks the section ac
         adminSidebar: sidebar,
         sidebarToolFilter: filter,
         sidebarNoMatch: noMatch,
-        institutionsMenu
+        [menuId]: menu
     };
     const document = {
         getElementById(id) { return nodes[id]; },
         querySelector(selector) {
             assert.equal(selector, 'meta[name="admin-nav"]');
-            return { content: 'institutions' };
+            return { content: section };
         }
     };
 
@@ -60,4 +60,12 @@ test('institutions admin navigation reveals its submenu and marks the section ac
     assert.deepEqual(toggles, [['d-none', false]]);
     assert.deepEqual(classes, ['remove:text-danger', 'add:active']);
     assert.equal(currentLink['aria-current'], 'page');
+}
+
+test('institutions admin navigation reveals its submenu and marks the section active', () => {
+    assertNavigation('institutions', 'institutionsMenu');
+});
+
+test('messages admin navigation reveals its submenu and marks the section active', () => {
+    assertNavigation('messages', 'messagesMenu');
 });

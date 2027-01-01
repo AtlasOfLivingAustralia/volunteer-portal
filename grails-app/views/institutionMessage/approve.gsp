@@ -2,51 +2,51 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}">
+    <meta name="layout" content="digivol-admin">
+    <meta name="admin-nav" content="messages">
     <g:set var="entityName" value="${message(code: 'institutionMessage.default.label', default: 'Message')}"/>
     <title><cl:pageTitle title="${g.message(code:"institutionMessage.approve.list.label", default:"Approve Institution Messages")}" /></title>
-    <style type="text/css">
-        table {
-            font-size: 0.9em;
-        }
-    </style>
 </head>
 
-<body class="admin">
-    <cl:headerContent title="${message(code: 'institutionMessage.approve.list.label', default: 'Approve Institution Messages')}" selectedNavItem="bvpadmin">
-        <%
-            pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
-                [link: createLink(controller: 'institutionMessage', action: 'index'),
-                    label: message(code: 'institutionMessage.list.label', default: 'Institution Messages')]
-            ]
-        %>
-
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" id="institutionMessageDropdownMenuLink" data-bs-toggle="dropdown" href="#">
-                <i class="bi bi-gear-fill" aria-hidden="true"></i> Tools
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="institutionMessageDropdownMenuLink">
-                <li>
-                    <a href="${createLink(action: "create", params: params)}" class="dropdown-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>&nbsp;Create ${entityName}</a>
-                </li>
-                <li class="dropdown-divider"></li>
-                <li>
-                    <a href="${createLink(action: "index")}" class="dropdown-item"><i class="bi bi-envelope-fill" aria-hidden="true"></i>&nbsp
-                        ${message(code: 'institutionMessage.list.label', default: 'Institution Messages')}
-                    </a>
-                </li>
-            </ul>
+<body>
+    <cl:adminHeaderContent title="${message(code: 'institutionMessage.approve.list.label', default: 'Approve Institution Messages')}" hideTitle="true">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+            <div>
+                <h1 class="h3 mb-1">${message(code: 'institutionMessage.approve.list.label', default: 'Approve Institution Messages')}</h1>
+                <p class="text-body-secondary mb-0">Review institution messages awaiting approval.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-toggle="collapse" data-bs-target="#collapseInformation"
+                        aria-expanded="false" aria-controls="collapseInformation">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+                </button>
+                <a href="${createLink(action: 'index')}" class="btn btn-outline-secondary">
+                    <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i>${message(code: 'institutionMessage.list.label', default: 'Institution Messages')}
+                </a>
+                <a href="${createLink(action: 'create', params: params)}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Create ${entityName}
+                </a>
+            </div>
         </div>
-    </cl:headerContent>
-    <div class="container" role="main">
-        <div class="card">
-            <div class="card-body">
-                <div class="row mb-2">
-                    <div class="col-md-6" style="margin-top: 20px;margin-left: 5px;">
+    </cl:adminHeaderContent>
+    <div>
+        <div class="collapse" id="collapseInformation">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body small">
+                    Select a message subject to review and approve it, or use the delete action to remove a pending message.
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-body-tertiary pt-3 pb-2">
+                <div class="row">
+                    <div class="col-12">
                         <web:badge badge="default" class="me-1">${formatNumber(number: messageCount ?: 0, format: '###,###')} Messages found</web:badge>
                     </div>
                 </div>
+            </div>
+            <div class="card-body">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
                         <table class="table table-hover align-middle border-top">
@@ -131,7 +131,7 @@
                             </tbody>
                         </table>
 
-                        <cl:paginate total="${messageCount ?: 0}" action="index" params="${params}"/>
+                        <cl:paginate total="${messageCount ?: 0}" action="approve" params="${params}"/>
                     </div>
                 </div>
             </div>

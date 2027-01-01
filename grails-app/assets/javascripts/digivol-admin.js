@@ -23,6 +23,11 @@
             if (institutionsMenu) {
                 institutionsMenu.classList.toggle('d-none', false);
             }
+        } else if (meta.content === 'messages') {
+            const messagesMenu = document.getElementById('messagesMenu');
+            if (messagesMenu) {
+                messagesMenu.classList.toggle('d-none', false);
+            }
         }
     }
 

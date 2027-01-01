@@ -3,7 +3,8 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="layout" content="${grailsApplication.config.getProperty('ala.skin', String)}"/>
+    <meta name="layout" content="digivol-admin"/>
+    <meta name="admin-nav" content="messages">
     <g:set var="entityName" value="${message(code: 'institutionMessage.default.label', default: 'Institution Message')}"/>
     <title><cl:pageTitle title="${g.message(code: "default.edit.label", args: [entityName], default:"Edit Institution Message")}" /></title>
     <asset:javascript src="bvp-select.js" asset-defer="" />
@@ -23,17 +24,27 @@
 
 </head>
 
-<body class="admin">
-<cl:headerContent title="${message(code: 'default.edit.label', args: [entityName])}" selectedNavItem="bvpadmin">
+<body>
+<cl:adminHeaderContent title="${message(code: 'default.edit.label', args: [entityName])}" hideTitle="true">
     <%
         pageScope.crumbs = [
-                [link: createLink(controller: 'admin'), label: message(code: 'default.admin.label', default: 'Administration')],
                 [link: createLink(controller: 'institutionMessage', params: [institution: institutionMessageInstance.institution.id]),
                     label: message(code: 'institutionMessage.list.label', default: 'Institution Messages')]
-
         ]
     %>
-</cl:headerContent>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">${message(code: 'default.edit.label', args: [entityName])}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="collapse" data-bs-target="#aboutPage"
+                    aria-expanded="false" aria-controls="aboutPage">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>About this page
+            </button>
+        </div>
+    </div>
+</cl:adminHeaderContent>
 
 <g:hasErrors bean="${institutionMessageInstance}">
     <g:render template="/common/notificationAlert"
@@ -43,41 +54,41 @@
                               default: 'There were errors with saving your Institution Message. Please review the errors below and try again.', args: [entityName])]"/>
 </g:hasErrors>
 
-<div id="create-institution" class="container">
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <h4 class="card-title mb-1 fw-bold text-dark">${entityName} Details</h4>
-            <p class="card-subtitle text-muted small mb-0">
-                ${institutionMessageInstance.dateSent ? 'Review the following message details.' : 'Edit the following details for your message.'}
-            </p>
+<div id="create-institution">
+    <div class="collapse" id="aboutPage">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body small">
+                ${institutionMessageInstance.dateSent ? 'Review the message details and recipients below.' : 'Edit the message details and recipients below. Messages must be approved before they are sent.'}
+            </div>
         </div>
-        <g:form action="update">
+    </div>
+    <g:form action="update">
+        <section class="card shadow-sm">
+            <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">${entityName} Details</h2>
             <div class="card-body">
-                    <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
+                <input type="hidden" name="id" value="${institutionMessageInstance.id}" />
                 <g:if test="${institutionMessageInstance.dateSent}">
                     <g:render template="review"/>
                 </g:if>
                 <g:else>
                     <g:render template="form"/>
                 </g:else>
-
-
             </div>
-            <g:if test="${!disableEdit}">
-                <div class="card-footer bg-light d-flex justify-content-start gap-2 py-3">
-                    <g:submitButton name="update" class="save btn btn-primary"
-                                    value="${message(code: 'default.button.update.label', default: 'Update')}"/>
-                    <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
-                                    value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
-                </div>
-            </g:if>
-        </g:form>
-    </div>
+        </section>
+        <g:if test="${!disableEdit}">
+            <div class="d-flex align-items-center gap-3 mt-4">
+                <g:submitButton name="update" class="save btn btn-primary px-4"
+                                value="${message(code: 'default.button.update.label', default: 'Update')}"/>
+                <g:actionSubmit action="approveMessage" name="approve" class="save btn btn-success"
+                                value="${message(code: 'institutionMessage.approve.label', default: 'Approve and Send')}"/>
+            </div>
+        </g:if>
+    </g:form>
 
 <g:if test="${institutionMessageInstance.approved}">
-    <div class="card">
+    <div class="card shadow-sm mt-4">
+        <h2 class="card-header bg-body-tertiary fs-6 fw-semibold mb-0">Recipients</h2>
         <div class="card-body">
-            <h4>Recipients</h4>
             <p>
                 This message was sent to the following
                 <g:if test="${recipientList.size() > 0}"><strong>${recipientList.size()}</strong></g:if>

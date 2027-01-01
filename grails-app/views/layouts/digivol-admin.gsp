@@ -177,7 +177,15 @@
                     <div class="sidebar-group mb-3">
                         <div class="dv-nav-heading">Community &amp; Engagement</div>
                         <ul class="nav nav-pills flex-column gap-1 small">
-                            <li class="nav-item"><a class="nav-link" data-nav="messages" href="${createLink(controller: 'institutionMessage', action: 'index')}">Institution Messages</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-nav="messages" href="${createLink(controller: 'institutionMessage', action: 'index')}">Institution Messages</a>
+                                <ul id="messagesMenu" class="nav nav-pills flex-column gap-1 small ms-3 border-start d-none">
+                                    <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'institutionMessage', action: 'create')}">New Message</a></li>
+                                    <cl:ifSiteAdmin>
+                                        <li class="nav-item"><a class="nav-link" href="${createLink(controller: 'institutionMessage', action: 'approve')}">Approve Messages</a></li>
+                                    </cl:ifSiteAdmin>
+                                </ul>
+                            </li>
                             <!-- Restricted: the next three -->
                             <cl:ifSiteAdmin>
                                 <li class="nav-item"><a class="nav-link" data-nav="opt-outs" href="${createLink(controller: 'user', action: 'listOptOut')}">Users Opted-Out</a></li>
