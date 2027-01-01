@@ -209,7 +209,10 @@ class UserController {
             return
         }
 
-        def term = params.term
+        def term = params.term as String
+        // decode the term if it has been encoded by the browser (e.g. spaces replaced with %20)
+        term = URLDecoder.decode(term, "UTF-8")
+
         def search = "%${term}%"
         def users = User.withCriteria {
             or {

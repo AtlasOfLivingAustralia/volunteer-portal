@@ -37,9 +37,13 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         then:
         response.json.size() == 26
         response.json*.id as Set == (users*.id + emailMatch.id) as Set
-        response.json*.displayName == (users + emailMatch).sort { a, b ->
-            b.displayName <=> a.displayName
-        }.collect { "${it.displayName} (${it.id})".toString() }
+        response.json*.id == (users + emailMatch).sort { it.displayName }*.id
+        response.json.find { it.id == users[0].id }.displayName == 'Matching user 1 (u*****1@example.org)'
+        response.json.find { it.id == users[9].id }.displayName == 'Matching user 10 (u*****0@example.org)'
+        response.json.find { it.id == emailMatch.id }.displayName == 'Another user (m*****g@example.org)'
+        response.json.every { result ->
+            !(users + emailMatch).any { user -> result.displayName.contains(user.email) }
+        }
         response.json.every { it.keySet() == ['id', 'userId', 'displayName'] as Set }
     }
 

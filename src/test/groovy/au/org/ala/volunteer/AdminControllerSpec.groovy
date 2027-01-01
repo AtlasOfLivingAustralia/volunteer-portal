@@ -27,6 +27,27 @@ class AdminControllerSpec extends Specification implements ControllerUnitTest<Ad
         settingsService.getSetting('system.activity.admin.tokens', ['/admin/']) >> { adminTokens }
     }
 
+    void "manageUserRoles forwards a valid role level to the query"() {
+        given:
+        mockDomains(Institution, Project)
+        params.roleLevel = level
+        userService.getCurrentUser() >> new User(userId: 'admin')
+        userService.isSiteAdmin() >> true
+
+        when:
+        controller.manageUserRoles()
+
+        then:
+        1 * userService.listUserRoles({ it.roleLevel == expectedLevel }) >> [userRoleList: [], totalCount: 0]
+        view == '/admin/manageUserRoles'
+
+        where:
+        level         | expectedLevel
+        'institution' | 'institution'
+        'expedition'  | 'expedition'
+        ''            | null
+    }
+
     void "systemActivityData rejects non-admin users before reading activity data"() {
         when:
         controller.systemActivityData()

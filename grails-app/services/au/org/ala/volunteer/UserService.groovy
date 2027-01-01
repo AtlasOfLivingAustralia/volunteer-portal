@@ -497,6 +497,12 @@ class UserService {
             clause.add(" and p.name ilike '%${parameters.q}%' ")
         }
 
+        if (parameters.roleLevel == 'institution') {
+            clause.add(" and u.project_id is null ")
+        } else if (parameters.roleLevel == 'expedition') {
+            clause.add(" and u.project_id is not null ")
+        }
+
         if (!Strings.isNullOrEmpty(parameters.userid as String)) {
             clause.add(" and u.user_id = ${parameters.userid} ")
         }
@@ -532,8 +538,9 @@ class UserService {
             results.add(userRole)
         }
 
-        if (pValues) sql.eachRow(query, pValues, parameters.offset as int, parameters.max as int, processUser)
-        else sql.eachRow(query, parameters.offset as int, parameters.max as int, processUser)
+        int firstRow = (parameters.offset as int) + 1
+        if (pValues) sql.eachRow(query, pValues, firstRow, parameters.max as int, processUser)
+        else sql.eachRow(query, firstRow, parameters.max as int, processUser)
 
         def countQuery = "select count(*) as row_count_total from (" + query + ") as countQuery"
         def countRows = pValues ? sql.firstRow(countQuery, pValues) : sql.firstRow(countQuery)

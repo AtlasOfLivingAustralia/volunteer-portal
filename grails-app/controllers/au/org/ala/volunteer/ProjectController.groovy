@@ -1545,7 +1545,7 @@ class ProjectController {
             return
         }
 
-        def term = params.term
+        def term = params.term as String
         // decode the term to handle special characters like spaces, etc.
         if (term) {
             term = URLDecoder.decode(term, "UTF-8")

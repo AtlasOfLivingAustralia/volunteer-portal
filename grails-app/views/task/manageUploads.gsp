@@ -62,84 +62,86 @@
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle border-top mb-3 task-descriptor-table" style="table-layout: fixed; width: 100%;">
-                <thead class="table-light">
-                    <tr class="fs-7 text-uppercase text-muted border-bottom">
-                        <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="externalIdentifier"
-                                          title="${message(code: 'task.externalIdentifier.label')}"
-                                          params="${params}"/></th>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top mb-3 task-descriptor-table" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light">
+                        <tr class="fs-7 text-uppercase text-muted border-bottom">
+                            <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="externalIdentifier"
+                                              title="${message(code: 'task.externalIdentifier.label')}"
+                                              params="${params}"/></th>
 
-                        <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="project"
-                                          title="${message(code: 'project.name.label')}"
-                                          params="${params}"/></th>
+                            <th scope="col" style="width: 33%;"><cl:sortTableByColumn property="project"
+                                              title="${message(code: 'project.name.label')}"
+                                              params="${params}"/></th>
 
-                        <th scope="col"><cl:sortTableByColumn property="retriesRemaining"
-                                          title="${message(code: 'task.manage.retriesRemaining.label')}"
-                                          params="${params}"/></th>
+                            <th scope="col"><cl:sortTableByColumn property="retriesRemaining"
+                                              title="${message(code: 'task.manage.retriesRemaining.label')}"
+                                              params="${params}"/></th>
 
-                        <th scope="col"><cl:sortTableByColumn property="dateUpdated"
-                                          title="${message(code: 'task.manage.dateUpdated.label')}"
-                                          params="${params}"/></th>
+                            <th scope="col"><cl:sortTableByColumn property="dateUpdated"
+                                              title="${message(code: 'task.manage.dateUpdated.label')}"
+                                              params="${params}"/></th>
 
-                        <th><span class="visually-hidden">Actions</span></th>
-                    </tr>
-                </thead>
-                <tbody class="fs-7">
-                <g:each in="${taskList}" status="i" var="taskUpload">
-                    <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" taskId="${taskUpload.id}">
-                        <td style="width: 33%;">
-                            <span class="d-block text-truncate" title="${taskUpload.externalIdentifier}">${taskUpload.externalIdentifier}</span>
-                            <span class="d-block fs-8 text-body-secondary fw-mono mt-1" title="Task ID">${taskUpload.id}</span>
-                        </td>
-                        <td style="width: 33%; max-width: 33%;">
-                            <div class="d-flex align-items-center gap-2">
-                                <g:link controller="project" action="show" id="${taskUpload.projectId}"
-                                        class="flex-grow-1 text-truncate fw-semibold text-decoration-none"
-                                        style="min-width: 0;"
-                                        title="${taskUpload.project}">
-                                    ${taskUpload.project}
-                                </g:link>
-                                <g:if test="${taskUpload.projectIsArchived}">
-                                    <web:badge badge="archived">Archived</web:badge>
+                            <th><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="fs-7">
+                    <g:each in="${taskList}" status="i" var="taskUpload">
+                        <tr class="${(i % 2) == 0 ? 'even' : 'odd'}" taskId="${taskUpload.id}">
+                            <td style="width: 33%;">
+                                <span class="d-block text-truncate" title="${taskUpload.externalIdentifier}">${taskUpload.externalIdentifier}</span>
+                                <span class="d-block fs-8 text-body-secondary fw-mono mt-1" title="Task ID">${taskUpload.id}</span>
+                            </td>
+                            <td style="width: 33%; max-width: 33%;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <g:link controller="project" action="show" id="${taskUpload.projectId}"
+                                            class="flex-grow-1 text-truncate fw-semibold text-decoration-none"
+                                            style="min-width: 0;"
+                                            title="${taskUpload.project}">
+                                        ${taskUpload.project}
+                                    </g:link>
+                                    <g:if test="${taskUpload.projectIsArchived}">
+                                        <web:badge badge="archived">Archived</web:badge>
+                                    </g:if>
+                                    <g:if test="${taskUpload.projectIsInactive}">
+                                        <web:badge badge="inactive">Inactive</web:badge>
+                                    </g:if>
+                                    <g:else>
+                                        <web:badge badge="success">Active</web:badge>
+                                    </g:else>
+                                </div>
+                                <g:if test="${!params.institutionFilter}">
+                                    <span class="task-descriptor-institution">(${taskUpload.institution})</span>
                                 </g:if>
-                                <g:if test="${taskUpload.projectIsInactive}">
-                                    <web:badge badge="inactive">Inactive</web:badge>
-                                </g:if>
-                                <g:else>
-                                    <web:badge badge="success">Active</web:badge>
-                                </g:else>
-                            </div>
-                            <g:if test="${!params.institutionFilter}">
-                                <span class="task-descriptor-institution">(${taskUpload.institution})</span>
-                            </g:if>
-                        </td>
-                        <td class="row-centered">${taskUpload.retriesRemaining}</td>
-                        <td class="text-nowrap"><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
-                        <td class="text-nowrap">
-                            <button role="button" class="btn btn-sm btn-warning action-button task-error-count fw-semibold"
-                                    data-task-id="${taskUpload.id}"
-                                    data-href="${createLink(controller: "task", action: "taskDescriptorErrors", id: taskUpload.id)}"
-                                    data-external-id="${taskUpload.externalIdentifier}"
-                                    title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">
-                                ${taskUpload.errorCount}
-                            </button>
+                            </td>
+                            <td class="row-centered">${taskUpload.retriesRemaining}</td>
+                            <td class="text-nowrap"><g:formatDate date="${taskUpload.dateUpdated}" format="dd/MM/yyyy HH:mm:ss"/></td>
+                            <td class="text-nowrap">
+                                <button role="button" class="btn btn-sm btn-warning action-button task-error-count fw-semibold"
+                                        data-task-id="${taskUpload.id}"
+                                        data-href="${createLink(controller: "task", action: "taskDescriptorErrors", id: taskUpload.id)}"
+                                        data-external-id="${taskUpload.externalIdentifier}"
+                                        title="${message(code: "task.manage.view.errors.label", default: "View Upload Errors")}">
+                                    ${taskUpload.errorCount}
+                                </button>
 
-                            <button role="button" class="btn btn-sm btn-light border action-button reset-task-descriptor"
-                                data-href="${createLink(controller: "task", action: "resetTaskDescriptorRetries", id: taskUpload.id, params: params)}"
-                                title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}" aria-label="${message(code: 'task.manage.resetRetries.label', default: 'Reset Retries')}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                                <button role="button" class="btn btn-sm btn-light border action-button reset-task-descriptor"
+                                    data-href="${createLink(controller: "task", action: "resetTaskDescriptorRetries", id: taskUpload.id, params: params)}"
+                                    title="${message(code: "task.manage.resetRetries.label", default: "Reset Retries")}" aria-label="${message(code: 'task.manage.resetRetries.label', default: 'Reset Retries')}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
 
-                            <button role="button" class="btn btn-sm btn-danger action-button delete-task-descriptor"
-                                    data-image-name="${taskUpload.externalIdentifier}"
-                                    data-href="${createLink(controller: "task", action: "deleteTaskDescriptor", id: taskUpload.id, params: params)}"
-                                    title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}" aria-label="${message(code: 'task.manage.delete.label', default: 'Delete Queued Task')}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-                        </td>
-                    </tr>
-                </g:each>
-                </tbody>
-            </table>
+                                <button role="button" class="btn btn-sm btn-danger action-button delete-task-descriptor"
+                                        data-image-name="${taskUpload.externalIdentifier}"
+                                        data-href="${createLink(controller: "task", action: "deleteTaskDescriptor", id: taskUpload.id, params: params)}"
+                                        title="${message(code: "task.manage.delete.label", default: "Delete Queued Task")}" aria-label="${message(code: 'task.manage.delete.label', default: 'Delete Queued Task')}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                            </td>
+                        </tr>
+                    </g:each>
+                    </tbody>
+                </table>
 
-            <cl:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
+                <cl:paginate total="${taskListCount ?: 0}" action="manageProjectTaskUploads" params="${params}"/>
+            </div>
         </div>
     </div>
 

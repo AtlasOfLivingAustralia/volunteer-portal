@@ -254,6 +254,7 @@ class AdminController {
 
         def reloadParams = [:]
         if (params.institution)  reloadParams.institution = params.institution
+        if (params.roleLevel) reloadParams.roleLevel = params.roleLevel
 
         flash.message = "User Role successfully deleted."
 
@@ -388,6 +389,7 @@ class AdminController {
         def projectId = params.long('projectId')
         if (institution) parameters.institution = institution.id
         if (projectId) parameters.projectId = projectId
+        if (params.roleLevel in ['institution', 'expedition']) parameters.roleLevel = params.roleLevel
 
         if (params.max) parameters.max = params.int('max')
         else params.max = parameters.max = 25

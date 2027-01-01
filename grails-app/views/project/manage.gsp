@@ -91,150 +91,152 @@
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle border-top mb-3 dv-table" style="width: 100%; min-width: 1100px; table-layout: fixed;">
-                <thead class="table-light">
-                <tr class="fs-7 text-uppercase text-body-secondary">
-                    <th scope="col" style="width: 33%;">
-                        <cl:sortTableByColumn property="name" title="${message(code: 'project.name.label')}" params="${params}" />
-                        <span class="ms-1 fs-8">
-                            (<cl:sortTableByColumn property="dateCreated" title="${message(code: 'project.dateCreated.label')}" params="${params}" />)
-                        </span>
-                    </th>
-                    <th scope="col" class="text-center text-no-wrap me-1" style="width: 7%;"><cl:sortTableByColumn property="numTasks" title="${message(code: 'project.numTasks.label')}" params="${params}" /></th>
-                    <th scope="col" style="width: 13%;"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
-                    <th scope="col" style="width: 22%;">Progress</th>
-                    <th scope="col" class="text-end" style="width: 9%;"><cl:sortTableByColumn property="sizeInBytes" title="${message(code: 'project.manage.size.label')}" params="${params}" /></th>
-                    <th scope="col" class="text-end" style="width: 16%;"><span class="visually-hidden">Actions</span></th>
-                </tr>
-                </thead>
-                <tbody>
-                    <g:each in="${archiveProjectInstanceList}" status="i" var="projectInstance">
-                        <tr data-project-id="${projectInstance.project.id}">
-                            <!-- Name + metadata stacked -->
-                            <td class="ps-3">
-                                <g:link action="edit" class="d-block fw-semibold text-truncate text-decoration-none" id="${projectInstance.project.id}" title="${projectInstance.project.name}">${fieldValue(bean: projectInstance.project, field: "name")}</g:link>
-                                <div class="d-flex fs-8 text-body-secondary text-nowrap tnum mt-1">
-                                    <span class="flex-shrink-0">
-                                        <span class="fw-mono" title="Expedition ID">${projectInstance.project.id}</span> ·
-                                        <span class="fw-mono" title="Date Created"><g:formatDate date="${projectInstance.project.dateCreated}" format="${DateConstants.DATE_FORMAT_SHORT_REV}"/></span>
-                                    </span>
-                                    <g:if test="${institutionList.size() > 1 && params.institutionFilter == null}">
-                                        <span class="flex-shrink-0">&nbsp;·&nbsp;</span>
-                                        <span class="fw-mono text-truncate" style="min-width: 0;" title="${projectInstance.project.institution.name}">${projectInstance.project.institution.name}</span>
-                                    </g:if>
-                                </div>
-                            </td>
-
-                            <td class="text-center text-nowrap small tnum me-1">
-                                ${formatNumber(number: projectInstance.numTasks, type: 'number')}
-                            </td>
-
-                            <!-- Status: labelled badges instead of bare icons -->
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <g:if test="${projectInstance.project.archived}">
-                                        <web:badge badge="archived">Archived</web:badge>
-                                    </g:if>
-                                    <g:if test="${projectInstance.project.inactive}">
-                                        <web:badge badge="inactive">Inactive</web:badge>
-                                    </g:if>
-                                    <g:else>
-                                        <web:badge badge="success">Active</web:badge>
-                                    </g:else>
-                                    <g:if test="${projectInstance.project.tutorials.size() == 0}">
-                                        <web:badge badge="no-tutorial" class="text-danger-emphasis border border-danger-subtle">No Tutorial</web:badge>
-                                    </g:if>
-                                </div>
-                            </td>
-
-                            <!-- Progress: two labelled mini bars -->
-                            <td>
-                                <div class="project-manage-progress">
-                                    <span class="text-body-secondary">Transcribed</span>
-                                    <div class="progress" role="progressbar"
-                                         aria-label="Transcribed" aria-valuenow="${fieldValue(bean: projectInstance, field: "percentTranscribed")}" aria-valuemin="0" aria-valuemax="100">
-                                        <div class="progress-bar bg-primary" style="width:${fieldValue(bean: projectInstance, field: "percentTranscribed")}%"></div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top mb-3 dv-table" style="width: 100%; min-width: 1100px; table-layout: fixed;">
+                    <thead class="table-light">
+                    <tr class="fs-7 text-uppercase text-body-secondary">
+                        <th scope="col" style="width: 33%;">
+                            <cl:sortTableByColumn property="name" title="${message(code: 'project.name.label')}" params="${params}" />
+                            <span class="ms-1 fs-8">
+                                (<cl:sortTableByColumn property="dateCreated" title="${message(code: 'project.dateCreated.label')}" params="${params}" />)
+                            </span>
+                        </th>
+                        <th scope="col" class="text-center text-no-wrap me-1" style="width: 7%;"><cl:sortTableByColumn property="numTasks" title="${message(code: 'project.numTasks.label')}" params="${params}" /></th>
+                        <th scope="col" style="width: 13%;"><cl:sortTableByColumn property="status" title="${message(code: 'project.status.label')}" params="${params}" /></th>
+                        <th scope="col" style="width: 22%;">Progress</th>
+                        <th scope="col" class="text-end" style="width: 9%;"><cl:sortTableByColumn property="sizeInBytes" title="${message(code: 'project.manage.size.label')}" params="${params}" /></th>
+                        <th scope="col" class="text-end" style="width: 16%;"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        <g:each in="${archiveProjectInstanceList}" status="i" var="projectInstance">
+                            <tr data-project-id="${projectInstance.project.id}">
+                                <!-- Name + metadata stacked -->
+                                <td class="ps-3">
+                                    <g:link action="edit" class="d-block fw-semibold text-truncate text-decoration-none" id="${projectInstance.project.id}" title="${projectInstance.project.name}">${fieldValue(bean: projectInstance.project, field: "name")}</g:link>
+                                    <div class="d-flex fs-8 text-body-secondary text-nowrap tnum mt-1">
+                                        <span class="flex-shrink-0">
+                                            <span class="fw-mono" title="Expedition ID">${projectInstance.project.id}</span> ·
+                                            <span class="fw-mono" title="Date Created"><g:formatDate date="${projectInstance.project.dateCreated}" format="${DateConstants.DATE_FORMAT_SHORT_REV}"/></span>
+                                        </span>
+                                        <g:if test="${institutionList.size() > 1 && params.institutionFilter == null}">
+                                            <span class="flex-shrink-0">&nbsp;·&nbsp;</span>
+                                            <span class="fw-mono text-truncate" style="min-width: 0;" title="${projectInstance.project.institution.name}">${projectInstance.project.institution.name}</span>
+                                        </g:if>
                                     </div>
-                                    <span class="text-end text-nowrap tnum">${formatNumber(number: fieldValue(bean: projectInstance, field: "percentTranscribed"), type: 'number', maxFractionDigits: 1)}%</span>
-                                    <span class="text-body-secondary">Validated</span>
-                                    <div class="progress" role="progressbar"
-                                         aria-label="Validated" aria-valuenow="${fieldValue(bean: projectInstance, field: "percentValidated")}" aria-valuemin="0" aria-valuemax="100">
-                                        <div class="progress-bar bg-success" style="width:${fieldValue(bean: projectInstance, field: "percentValidated")}%"></div>
-                                    </div>
-                                    <span class="text-end text-nowrap tnum">${formatNumber(number: fieldValue(bean: projectInstance, field: "percentValidated"), type: 'number', maxFractionDigits: 1)}%</span>
-                                </div>
-                            </td>
+                                </td>
 
-                            <!-- Storage: backend + size -->
-                            <td class="text-end small">
-                                <div class="tnum text-nowrap">
-                                    <span class="me-2" data-id="${projectInstance.project.id}">${projectInstance.project.getProjectSizeFormatted()}</span>
-                                    <g:if test="${projectInstance.projectUsesS3}">
-                                        <i class="bi bi-cloud me-1" title="S3" aria-hidden="true"></i>
-                                    </g:if>
-                                    <g:else>
-                                        <i class="bi bi-hdd me-1" title="Local Storage" aria-hidden="true"></i>
-                                    </g:else>
-                                </div>
-                            </td>
+                                <td class="text-center text-nowrap small tnum me-1">
+                                    ${formatNumber(number: projectInstance.numTasks, type: 'number')}
+                                </td>
 
-                            <!-- Actions -->
-                            <td class="text-end">
-                                <div class="btn-group btn-group-sm" role="group" aria-label="Expedition actions">
-                                    <!-- Toggle Status -->
-                                    <g:if test="${projectInstance.project.inactive}">
+                                <!-- Status: labelled badges instead of bare icons -->
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
                                         <g:if test="${projectInstance.project.archived}">
-                                            <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="You cannot activate an archived expedition" data-bs-toggle="tooltip" title="You cannot activate an archived expedition">
-                                                <button class="btn btn-light text-dark border" disabled aria-label="You cannot activate an archived expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
-                                            </span>
+                                            <web:badge badge="archived">Archived</web:badge>
+                                        </g:if>
+                                        <g:if test="${projectInstance.project.inactive}">
+                                            <web:badge badge="inactive">Inactive</web:badge>
                                         </g:if>
                                         <g:else>
-                                            <button class="btn btn-light text-dark border toggle-project-status" data-bs-toggle="tooltip" title="Activate Expedition" aria-label="Activate Expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
+                                            <web:badge badge="success">Active</web:badge>
                                         </g:else>
-                                    </g:if>
-                                    <g:else>
-                                        <button class="btn btn-light text-primary border toggle-project-status" data-bs-toggle="tooltip" title="Deactivate Expedition" aria-label="Deactivate Expedition"><i class="bi bi-toggle-on" aria-hidden="true"></i></button>
-                                    </g:else>
+                                        <g:if test="${projectInstance.project.tutorials.size() == 0}">
+                                            <web:badge badge="no-tutorial" class="text-danger-emphasis border border-danger-subtle">No Tutorial</web:badge>
+                                        </g:if>
+                                    </div>
+                                </td>
 
-                                    <!-- Export -->
-                                    <button class="btn btn-light text-dark border export-project" data-bs-toggle="tooltip" title="View data" aria-label="View data"><i class="bi bi-table" aria-hidden="true"></i></button>
+                                <!-- Progress: two labelled mini bars -->
+                                <td>
+                                    <div class="project-manage-progress">
+                                        <span class="text-body-secondary">Transcribed</span>
+                                        <div class="progress" role="progressbar"
+                                             aria-label="Transcribed" aria-valuenow="${fieldValue(bean: projectInstance, field: "percentTranscribed")}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar bg-primary" style="width:${fieldValue(bean: projectInstance, field: "percentTranscribed")}%"></div>
+                                        </div>
+                                        <span class="text-end text-nowrap tnum">${formatNumber(number: fieldValue(bean: projectInstance, field: "percentTranscribed"), type: 'number', maxFractionDigits: 1)}%</span>
+                                        <span class="text-body-secondary">Validated</span>
+                                        <div class="progress" role="progressbar"
+                                             aria-label="Validated" aria-valuenow="${fieldValue(bean: projectInstance, field: "percentValidated")}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar bg-success" style="width:${fieldValue(bean: projectInstance, field: "percentValidated")}%"></div>
+                                        </div>
+                                        <span class="text-end text-nowrap tnum">${formatNumber(number: fieldValue(bean: projectInstance, field: "percentValidated"), type: 'number', maxFractionDigits: 1)}%</span>
+                                    </div>
+                                </td>
 
-                                    <!-- Clone -->
-                                    <button class="btn btn-light text-dark border clone-project" data-bs-toggle="tooltip" title="Clone" aria-label="Clone"><i class="bi bi-copy" aria-hidden="true"></i></button>
+                                <!-- Storage: backend + size -->
+                                <td class="text-end small">
+                                    <div class="tnum text-nowrap">
+                                        <span class="me-2" data-id="${projectInstance.project.id}">${projectInstance.project.getProjectSizeFormatted()}</span>
+                                        <g:if test="${projectInstance.projectUsesS3}">
+                                            <i class="bi bi-cloud me-1" title="S3" aria-hidden="true"></i>
+                                        </g:if>
+                                        <g:else>
+                                            <i class="bi bi-hdd me-1" title="Local Storage" aria-hidden="true"></i>
+                                        </g:else>
+                                    </div>
+                                </td>
 
-                                    <!-- Download Archive -->
-                                    <g:if test="${!projectInstance.project.archived}">
-                                        <button class="btn btn-light text-dark border download-archive" data-project-id="${projectInstance.project.id}"
-                                            data-href="${createLink(controller: "project", action: "downloadImageArchive", id: projectInstance.project.id, params: params)}"
-                                            data-bs-toggle="tooltip" title="Download" aria-label="Download"><i class="bi bi-download" aria-hidden="true"></i></button>
-                                    </g:if>
-                                    <g:else>
-                                        <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="You cannot download images from an archived expedition" data-bs-toggle="tooltip" title="You cannot download images from an archived expedition">
-                                            <button class="btn btn-light text-dark border" disabled aria-label="You cannot download images from an archived expedition"><i class="bi bi-download" aria-hidden="true"></i></button>
-                                        </span>
-                                    </g:else>
+                                <!-- Actions -->
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Expedition actions">
+                                        <!-- Toggle Status -->
+                                        <g:if test="${projectInstance.project.inactive}">
+                                            <g:if test="${projectInstance.project.archived}">
+                                                <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="You cannot activate an archived expedition" data-bs-toggle="tooltip" title="You cannot activate an archived expedition">
+                                                    <button class="btn btn-light text-dark border" disabled aria-label="You cannot activate an archived expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
+                                                </span>
+                                            </g:if>
+                                            <g:else>
+                                                <button class="btn btn-light text-dark border toggle-project-status" data-bs-toggle="tooltip" title="Activate Expedition" aria-label="Activate Expedition"><i class="bi bi-toggle-off" aria-hidden="true"></i></button>
+                                            </g:else>
+                                        </g:if>
+                                        <g:else>
+                                            <button class="btn btn-light text-primary border toggle-project-status" data-bs-toggle="tooltip" title="Deactivate Expedition" aria-label="Deactivate Expedition"><i class="bi bi-toggle-on" aria-hidden="true"></i></button>
+                                        </g:else>
 
-                                    <!-- Archive -->
-                                    <g:if test="${!projectInstance.project.archived}">
-                                        <button class="btn btn-outline-danger archive-project" data-project-name="${projectInstance.project.name}"
-                                            data-href="${createLink(controller: "project", action: "archive", id: projectInstance.project.id, params: params)}"
-                                            data-bs-toggle="tooltip" data-bs-placement="left" title="Archive Expedition" aria-label="Archive Expedition"><i class="bi bi-archive" aria-hidden="true"></i></button>
-                                    </g:if>
-                                    <g:else>
-                                        <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="This expedition has already been archived." data-bs-toggle="tooltip" data-bs-placement="left" title="This expedition has already been archived.">
-                                            <button class="btn btn-outline-danger" disabled aria-label="This expedition has already been archived."><i class="bi bi-archive" aria-hidden="true"></i></button>
-                                        </span>
-                                    </g:else>
-                                </div>
-                            </td>
-                        </tr>
-                    </g:each>
-                </tbody>
-            </table>
+                                        <!-- Export -->
+                                        <button class="btn btn-light text-dark border export-project" data-bs-toggle="tooltip" title="View data" aria-label="View data"><i class="bi bi-table" aria-hidden="true"></i></button>
 
-            <cl:paginate total="${archiveProjectInstanceListSize ?: 0}" action="manage" params="${params}"/>
+                                        <!-- Clone -->
+                                        <button class="btn btn-light text-dark border clone-project" data-bs-toggle="tooltip" title="Clone" aria-label="Clone"><i class="bi bi-copy" aria-hidden="true"></i></button>
 
+                                        <!-- Download Archive -->
+                                        <g:if test="${!projectInstance.project.archived}">
+                                            <button class="btn btn-light text-dark border download-archive" data-project-id="${projectInstance.project.id}"
+                                                data-href="${createLink(controller: "project", action: "downloadImageArchive", id: projectInstance.project.id, params: params)}"
+                                                data-bs-toggle="tooltip" title="Download" aria-label="Download"><i class="bi bi-download" aria-hidden="true"></i></button>
+                                        </g:if>
+                                        <g:else>
+                                            <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="You cannot download images from an archived expedition" data-bs-toggle="tooltip" title="You cannot download images from an archived expedition">
+                                                <button class="btn btn-light text-dark border" disabled aria-label="You cannot download images from an archived expedition"><i class="bi bi-download" aria-hidden="true"></i></button>
+                                            </span>
+                                        </g:else>
+
+                                        <!-- Archive -->
+                                        <g:if test="${!projectInstance.project.archived}">
+                                            <button class="btn btn-outline-danger archive-project" data-project-name="${projectInstance.project.name}"
+                                                data-href="${createLink(controller: "project", action: "archive", id: projectInstance.project.id, params: params)}"
+                                                data-bs-toggle="tooltip" data-bs-placement="left" title="Archive Expedition" aria-label="Archive Expedition"><i class="bi bi-archive" aria-hidden="true"></i></button>
+                                        </g:if>
+                                        <g:else>
+                                            <span class="btn-group btn-group-sm" tabindex="0" role="button" aria-disabled="true" aria-label="This expedition has already been archived." data-bs-toggle="tooltip" data-bs-placement="left" title="This expedition has already been archived.">
+                                                <button class="btn btn-outline-danger" disabled aria-label="This expedition has already been archived."><i class="bi bi-archive" aria-hidden="true"></i></button>
+                                            </span>
+                                        </g:else>
+                                    </div>
+                                </td>
+                            </tr>
+                        </g:each>
+                    </tbody>
+                </table>
+
+                <cl:paginate total="${archiveProjectInstanceListSize ?: 0}" action="manage" params="${params}"/>
+
+            </div>
         </div>
     </div>
 </div>
